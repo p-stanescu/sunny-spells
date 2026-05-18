@@ -1,0 +1,81 @@
+{
+  "recommendations": [
+    // JavaScript and TypeScript Nightly
+    "ms-vscode.vscode-typescript-next",
+
+    // Better Comments
+    "aaron-bond.better-comments",
+
+    // Bookmarks
+    "alefragnani.bookmarks",
+
+    // Code Spell Checker
+    "streetsidesoftware.code-spell-checker",
+
+    // Container Tools
+    "ms-vscode.vscode-container-tools",
+
+    // Dev Containers
+    "ms-vscode-remote.remote-containers",
+
+    // Docker
+    "ms-azuretools.vscode-docker",
+
+    // Docker DX
+    "docker.docker-dx",
+
+    // ESLint
+    "dbaeumer.vscode-eslint",
+
+    // Git Graph
+    "mhutchie.git-graph",
+
+    // IntelliSense for CSS class names in HTML
+    "zignd.html-css-class-completion",
+
+    // npm IntelliSense
+    "christian-kohler.npm-intellisense",
+
+    // Prettier - Code formatter
+    "esbenp.prettier-vscode",
+
+    // Quokka.js
+    "wallabyjs.quokka-vscode",
+
+    // Abracadabra, refactor this!
+    "nicoespeon.abracadabra",
+
+    // Pretty TypeScript Errors
+    "yoavbls.pretty-ts-errors",
+
+    // Vitest Explorer
+    "vitest.explorer",
+
+    // Turbo Console Log
+    "chakrounanas.turbo-console-log",
+
+    // Color Highlight
+    "sergii-n.color-highlight",
+
+    // CSS Peek
+    "pranaygp.vscode-css-peek",
+
+    // HTML CSS Support
+    "ecmel.vscode-html-css",
+
+    // PostCSS Language Support
+    "csstools.postcss",
+
+    // Even Better TOML
+    "tamasfe.even-better-toml",
+
+    // Terraform
+    "hashicorp.terraform",
+
+    // Live Server
+    "ritwickdey.liveserver",
+
+    // Stylelint
+    "stylelint.vscode-stylelint"
+  ]
+}

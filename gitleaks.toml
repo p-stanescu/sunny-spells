@@ -1,0 +1,23 @@
+title = "Secret scanning rules"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Files to exclude from the scan"
+paths = [
+  '''(^|/)node_modules(/|$)''',
+  '''(^|/)pnpm-lock\.yaml$''',
+  '''(^|/)\.stryker-tmp(/|$)''',
+  '''(^|/)coverage(/|$)''',
+  '''(^|/)reports(/|$)''',
+  '''(^|/)dist(/|$)''',
+  '''(^|/)build(/|$)'''
+]
+
+[[rules]]
+id = "generic-secret-assignment"
+description = "Detect potential secrets assigned to variables or keys"
+regex = '''(?i)(password|passwd|pwd|secret|token|api[_-]?key|apikey|private[_-]?key|ssh[_-]?key)\s*[:=]\s*["']?([a-zA-Z0-9_\-\/+=]{8,})["']?'''
+secretGroup = 2
+entropy = 3.5

@@ -1,0 +1,54 @@
+{
+  "name": "sunny-spells",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "safe-install": "bash ./util-scripts/safe-install.sh",
+    "clear:node-modules": "rm -rf node_modules",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "test:mutation": "stryker run",
+    "secrets:staged": "gitleaks protect --staged --redact -v",
+    "secrets:local:all-files": "gitleaks detect --no-git --source . --redact -v",
+    "lint": "eslint \"src/**/*.ts\"",
+    "lint:fix": "eslint \"src/**/*.ts\" --fix",
+    "lint:fix:dry": "eslint \"src/**/*.ts\"  --fix --fix-dry-run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "format:debug": "prettier . --debug-check",
+    "format:list-different": "prettier . --list-different"
+  },
+  "author": "p-stanescu",
+  "license": "ISC",
+  "devDependencies": {
+    "@stryker-mutator/core": "9.6.1",
+    "@stryker-mutator/vitest-runner": "9.6.1",
+    "@types/node": "25.6.2",
+    "@typescript-eslint/eslint-plugin": "8.59.3",
+    "@typescript-eslint/parser": "8.59.3",
+    "@vitest/coverage-v8": "4.1.6",
+    "@vitest/ui": "4.1.6",
+    "eslint": "10.3.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-sonarjs": "4.0.3",
+    "lefthook": "2.1.6",
+    "prettier": "3.8.3",
+    "tsx": "4.21.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.59.3",
+    "vite": "8.0.12",
+    "vitest": "4.1.6"
+  },
+  "dependencies": {
+    "dotenv": "17.4.2",
+    "zod": "4.4.3"
+  }
+}

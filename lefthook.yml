@@ -1,0 +1,8 @@
+# Reference for usage:
+# https://lefthook.dev/configuration/
+
+pre-commit:
+  parallel: false
+  jobs:
+    - name: repo checks
+      run: bash ./util-scripts/pre-commit-checks.sh

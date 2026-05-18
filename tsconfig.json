@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "module": "nodenext",
+
+    "moduleResolution": "nodenext",
+
+    "esModuleInterop": true,
+
+    "target": "es2025",
+
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+
+    "types": ["node", "vitest/globals"],
+
+    // Type safety rules
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": true,
+    "useUnknownInCatchVariables": true,
+
+    // Module syntax safety rules
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+
+    // Import safety rules
+    "allowSyntheticDefaultImports": true,
+    "noUncheckedSideEffectImports": true
+  },
+  "exclude": [
+    ".vscode",
+    "node_modules/**",
+    "dist/**",
+    "coverage/**",
+    "*.config.cjs"
+  ]
+}

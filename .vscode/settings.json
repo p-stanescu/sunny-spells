@@ -1,0 +1,97 @@
+{
+  // Disable minimap
+  "editor.minimap.enabled": false,
+
+  // Diff editor behaviour
+  "diffEditor.ignoreTrimWhitespace": true,
+  "diffEditor.hideUnchangedRegions.enabled": true,
+
+  // Theme
+  "workbench.colorTheme": "Dark Modern",
+
+  // Disable AI features
+  "chat.disableAIFeatures": true,
+
+  // Allow JSON schema downloads from trusted domains
+  "json.schemaDownload.trustedDomains": {
+    "https://developer.microsoft.com/json-schemas/": true,
+    "https://docs.renovatebot.com": true,
+    "https://json-schema.org/": true,
+    "https://json.schemastore.org/": true,
+    "https://raw.githubusercontent.com/devcontainers/spec/": true,
+    "https://raw.githubusercontent.com/microsoft/vscode/": true,
+    "https://schemastore.azurewebsites.net/": true,
+    "https://www.schemastore.org/": true
+  },
+
+  "editor.wordWrap": "on",
+  "editor.wrappingIndent": "indent",
+
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+
+  // ESLint
+  "eslint.validate": ["typescript"],
+
+  // Format using Prettier
+  "eslint.format.enable": false,
+
+  // File handling settings
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+
+  // Problems panel
+  "problems.decorations.enabled": true,
+  "problems.showCurrentInStatus": true,
+
+  // Package manager enforcement - pnpm only
+  "npm.packageManager": "pnpm",
+
+  // Typescript rules
+  "js/ts.preferences.includePackageJsonAutoImports": "on",
+  "js/ts.suggest.autoImports": true,
+
+  // Code Spell Checker configuration
+  "cSpell.language": "en-GB",
+
+  // Words to add to dictionary for a workspace.
+  "cSpell.words": [
+    "apikey",
+    "esbenp",
+    "lefthook",
+    "Lockfiles",
+    "nodenext",
+    "nums",
+    "quokka",
+    "reflog",
+    "reflogs",
+    "sonarjs",
+    "subj",
+    "toplevel",
+    "Typosquat",
+    "vars",
+    "Vitest",
+    "wallabyjs",
+    "freecodecamp",
+    "lefthook"
+  ],
+
+  // Enable / Disable compound words like 'errormessage'
+  "cSpell.allowCompoundWords": true,
+
+  // Specify paths/files to ignore.
+  "cSpell.ignorePaths": [
+    "**/node_modules/**",
+    ".vscode/extensions.json",
+    ".git",
+    "pnpm-lock.yaml",
+    "package.json",
+    "./dist"
+  ]
+}
