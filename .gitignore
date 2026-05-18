@@ -17,4 +17,21 @@ coverage/
 .stryker-tmp
 reports/mutation
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.tfstate.backup
+*.terraform-version
+tfplan
+*.tfplan
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+crash.log
+.terraform.lock.hcl
+
 spec

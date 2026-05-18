@@ -71,6 +71,8 @@
     "quokka",
     "reflog",
     "reflogs",
+    "tfstate",
+    "tfvars",
     "sonarjs",
     "subj",
     "toplevel",
@@ -92,6 +94,11 @@
     ".git",
     "pnpm-lock.yaml",
     "package.json",
-    "./dist"
+    "./dist",
+    "**/.terraform/**",
+    ".vscode/extensions.json",
+    ".git",
+    "*.tfstate",
+    "*.tfstate.*"
   ]
 }
