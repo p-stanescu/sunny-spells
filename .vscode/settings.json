@@ -2,6 +2,8 @@
   // Disable minimap
   "editor.minimap.enabled": false,
 
+  "todo-tree.ripgrep.ripgrep": "/opt/homebrew/bin/rg",
+
   // Diff editor behaviour
   "diffEditor.ignoreTrimWhitespace": true,
   "diffEditor.hideUnchangedRegions.enabled": true,

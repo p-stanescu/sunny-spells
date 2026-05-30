@@ -6,9 +6,7 @@
  */
 
 export class TemperatureService {
-  constructor() {}
-
-  async getTemperatures() {
-    // call adapter functions here
+  async getCurrentTemperatureByLocation(location: string) {
+    // TODO: call OpenWeather adapter
   }
 }
