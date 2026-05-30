@@ -4,3 +4,11 @@
  * Coordinates calls to weather adapters and applies any temperature-specific
  * rules before returning data to the caller.
  */
+
+export class TemperatureService {
+  constructor() {}
+
+  async getTemperatures() {
+    // call adapter functions here
+  }
+}
