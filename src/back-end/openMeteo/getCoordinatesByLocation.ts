@@ -1,4 +1,4 @@
-import { type GetCoordinatesArgs } from './types/openMeteoDataTypes.ts';
+import { type GetCoordinatesArgs } from './types/getCoordinatesByLocationTypes.ts';
 
 /**
  * OpenWeather class for interacting with the OpenWeather API.
