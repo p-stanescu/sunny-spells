@@ -1,7 +1,7 @@
 /**
- * Adapter for interacting with the OpenWeather API.
+ * OpenWeather class for interacting with the OpenWeather API.
  */
-export class OpenWeatherAdapter {
+export class OpenWeatherData {
   constructor() {}
 
   async getCurrentTemperatureByLocation(location: string) {
