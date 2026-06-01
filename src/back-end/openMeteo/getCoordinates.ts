@@ -1,10 +1,10 @@
-import { type GetCoordinatesArgs } from './types/getCoordinatesByLocationTypes.ts';
+import { type GetCoordinatesArgs } from './types/getCoordinatesTypes.ts';
 
 /**
  * OpenWeather class for interacting with the OpenWeather API.
  */
 
-export async function getCoordinatesByLocation({
+export async function getCoordinates({
   location,
   countryCode,
 }: GetCoordinatesArgs) {
