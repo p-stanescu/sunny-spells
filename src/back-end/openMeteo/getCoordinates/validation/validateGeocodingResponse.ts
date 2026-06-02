@@ -1,16 +1,19 @@
 import { z } from 'zod';
 
-import { type Result, failure, success } from '../../../resultUtils/result.ts';
+import { formatZodError } from '../../../../formattingUtils/formatZodError.ts';
+import {
+  type Result,
+  failure,
+  success,
+} from '../../../../resultUtils/result.ts';
 
 const GeocodingResponseSchema = z.object({
   results: z
     .array(
-      z
-        .object({
-          latitude: z.number(),
-          longitude: z.number(),
-        })
-        .passthrough(),
+      z.object({
+        latitude: z.number(),
+        longitude: z.number(),
+      }),
     )
     .min(1),
 });
@@ -23,7 +26,10 @@ export const validateGeocodingResponse = (
   const parsed = GeocodingResponseSchema.safeParse(data);
 
   if (parsed.success === false) {
-    const validationError = new Error(parsed.error.message);
+    const zodErrorMessage = formatZodError(parsed.error);
+
+    const validationError = new Error(zodErrorMessage);
+
     return failure(validationError);
   }
 
