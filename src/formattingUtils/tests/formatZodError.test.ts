@@ -25,6 +25,7 @@ describe('formatZodError', () => {
       'name: Invalid input: expected string, received number',
     );
   });
+
   it('should format multiple issues separated by a comma', () => {
     const result = TestSchema.safeParse({ name: 123, age: 'old' });
 
