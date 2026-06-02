@@ -13,17 +13,13 @@ export async function getCoordinates({
       'https://geocoding-api.open-meteo.com/v1/search',
     );
 
-    /*
-    Look at using Zod for validation
-    use good error handling techniques: https://dev.to/_gdelgado/type-safe-error-handling-in-typescript-1p4n
-
-    https://khalilstemmler.com/articles/enterprise-typescript-nodejs/handling-errors-result-class/
-
-    */
-
     geocodingUrl.searchParams.set('name', location);
     geocodingUrl.searchParams.set('countryCode', countryCode);
     geocodingUrl.searchParams.set('count', '1');
+
+    /*
+    Look at using Zod for validation
+    */
 
     const geocodingResponse = await fetch(geocodingUrl);
 
