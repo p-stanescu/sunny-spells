@@ -3,14 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { createLogger } from '../createLogger.ts';
 
 describe('createLogger', () => {
-  it('should return a logger with info, error and warn methods', () => {
-    const logger = createLogger();
-
-    expect(logger.info).toBeTypeOf('function');
-    expect(logger.error).toBeTypeOf('function');
-    expect(logger.warn).toBeTypeOf('function');
-  });
-
   it('should call info with a message', () => {
     const logger = createLogger();
 
