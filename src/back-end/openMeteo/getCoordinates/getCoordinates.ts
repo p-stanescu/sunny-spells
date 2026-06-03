@@ -1,38 +1,30 @@
-import { type GetCoordinatesArgs } from './types/getCoordinatesTypes.ts';
-
-/**
- * OpenWeather class for interacting with the OpenWeather API.
- */
+import { buildUrl } from '../../../urlBuilderUtils/urlBuilder.ts';
+import { validate } from '../../../validationUtils/validate.ts';
+import type { GetCoordinatesArgs } from './types/getCoordinatesTypes.ts';
+import { GeocodingResponseSchema } from './validationSchemas/validateGeocodingResponse.ts';
 
 export async function getCoordinates({
   location,
   countryCode,
 }: GetCoordinatesArgs) {
-  try {
-    const geocodingUrl = new URL(
-      'https://geocoding-api.open-meteo.com/v1/search',
-    );
+  const geocodingUrl = buildUrl(
+    'https://geocoding-api.open-meteo.com/v1/search',
+    {
+      name: location,
+      countryCode,
+      count: '1',
+    },
+  );
 
-    geocodingUrl.searchParams.set('name', location);
-    geocodingUrl.searchParams.set('countryCode', countryCode);
-    geocodingUrl.searchParams.set('count', '1');
+  const json = await fetch(geocodingUrl).then((res) => res.json());
 
-    /*
-    Look at using Zod for validation
-    */
+  const result = validate(GeocodingResponseSchema, json);
 
-    const geocodingResponse = await fetch(geocodingUrl);
-
-    const {
-      results: [{ latitude, longitude }],
-    } = await geocodingResponse.json();
-
-    return {
-      latitude,
-      longitude,
-    };
-  } catch (error) {
-    console.error(error);
-    throw error;
+  if (!result.ok) {
+    throw result.error;
   }
+
+  const [{ latitude, longitude }] = result.value.results;
+
+  return { latitude, longitude };
 }
