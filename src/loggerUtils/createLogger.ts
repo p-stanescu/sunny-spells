@@ -1,6 +1,6 @@
 import winston, { type Logger as WinstonLogger } from 'winston';
 
-export interface Logger {
+interface Logger {
   info(message: string, meta?: Record<string, unknown>): void;
   error(message: string, meta?: Record<string, unknown>): void;
   warn(message: string, meta?: Record<string, unknown>): void;
