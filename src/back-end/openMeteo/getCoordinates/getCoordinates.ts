@@ -1,5 +1,6 @@
 import ky from 'ky';
-import { validate } from '../../../validationUtils/validate.ts';
+
+import { failure, success, type Result } from '../../../resultUtils/result.ts';
 import type {
   GetCoordinatesArgs,
   GetCoordinatesResult,
@@ -9,7 +10,7 @@ import { GeocodingResponseSchema } from './validationSchemas/validateGeocodingRe
 export async function getCoordinates({
   location,
   countryCode,
-}: GetCoordinatesArgs): Promise<GetCoordinatesResult> {
+}: GetCoordinatesArgs): Promise<Result<GetCoordinatesResult, unknown>> {
   try {
     const geocodingData = await ky
       .get('https://geocoding-api.open-meteo.com/v1/search', {
@@ -19,18 +20,12 @@ export async function getCoordinates({
           count: '1',
         },
       })
-      .json();
+      .json(GeocodingResponseSchema);
 
-    const result = validate(GeocodingResponseSchema, geocodingData);
+    const [{ latitude, longitude }] = geocodingData.results;
 
-    if (result.ok === false) {
-      throw result.error;
-    }
-
-    const [{ latitude, longitude }] = result.value.results;
-
-    return { latitude, longitude };
+    return success({ latitude, longitude });
   } catch (error) {
-    throw error;
+    return failure(error);
   }
 }
