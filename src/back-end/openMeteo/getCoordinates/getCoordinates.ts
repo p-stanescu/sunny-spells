@@ -1,4 +1,4 @@
-import { createAppContainer } from '../../../appContainer/createAppContainer.ts';
+import { logger } from '../../../loggerUtils/createLogger.ts';
 import { failure, success, type Result } from '../../../resultUtils/result.ts';
 import { buildUrl } from '../../../urlBuilderUtils/urlBuilder.ts';
 import { validate } from '../../../validationUtils/validate.ts';
@@ -12,8 +12,6 @@ export async function getCoordinates({
   location,
   countryCode,
 }: GetCoordinatesArgs): Promise<Result<GetCoordinatesResult, unknown>> {
-  const { logger } = createAppContainer();
-
   try {
     const url = buildUrl('https://geocoding-api.open-meteo.com/v1/search', {
       name: location,
@@ -25,20 +23,20 @@ export async function getCoordinates({
 
     const data = await response.json();
 
-    const result = validate(GeocodingResponseSchema, data);
+    const geoCodingResult = validate(GeocodingResponseSchema, data);
 
-    if (result.ok === false) {
+    if (geoCodingResult.ok === false) {
       logger.error(
         'Response failed validation against GeocodingResponseSchema',
         {
-          error: result.error.message,
+          error: geoCodingResult.error.message,
         },
       );
 
-      return failure(result.error);
+      return failure(geoCodingResult.error);
     }
 
-    const [firstResult] = result.value.results;
+    const [firstResult] = geoCodingResult.value.results;
 
     const { latitude, longitude } = firstResult;
 

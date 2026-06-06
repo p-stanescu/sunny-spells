@@ -6,7 +6,7 @@ Creates a logger that outputs to the console in JSON format with timestamps.
 
 @returns A Logger instance that writes to the console.
 */
-export function createLogger(): Logger {
+function createLogger(): Logger {
   const format: WinstonLogger['format'] = winston.format.combine(
     winston.format.colorize({ all: true }),
     winston.format.timestamp(),
@@ -25,3 +25,8 @@ export function createLogger(): Logger {
 
   return logger;
 }
+
+/**
+ Singleton logger instance
+ */
+export const logger = createLogger();

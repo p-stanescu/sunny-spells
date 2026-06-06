@@ -1,11 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createLogger } from '../createLogger.ts';
+import { logger } from '../createLogger.ts';
 
 describe('createLogger', () => {
   it('should call info with a message', () => {
-    const logger = createLogger();
-
     const spy = vi.spyOn(logger, 'info');
 
     logger.info('test message');
@@ -14,8 +12,6 @@ describe('createLogger', () => {
   });
 
   it('should call error with a message and meta', () => {
-    const logger = createLogger();
-
     const spy = vi.spyOn(logger, 'error');
 
     logger.error('something went wrong', { code: 500 });
@@ -24,8 +20,6 @@ describe('createLogger', () => {
   });
 
   it('should call warn with a message', () => {
-    const logger = createLogger();
-
     const spy = vi.spyOn(logger, 'warn');
 
     logger.warn('this is a warning');
