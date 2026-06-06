@@ -1,10 +1,5 @@
 import winston, { type Logger as WinstonLogger } from 'winston';
-
-interface Logger {
-  info(message: string, meta?: Record<string, unknown>): void;
-  error(message: string, meta?: Record<string, unknown>): void;
-  warn(message: string, meta?: Record<string, unknown>): void;
-}
+import type { Logger } from './loggerTypes.ts';
 
 /**
 Creates a logger that outputs to the console in JSON format with timestamps.
