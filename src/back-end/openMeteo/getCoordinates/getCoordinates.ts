@@ -36,9 +36,7 @@ export async function getCoordinates({
       return failure(geoCodingResult.error);
     }
 
-    const [firstResult] = geoCodingResult.value.results;
-
-    const { latitude, longitude } = firstResult;
+    const { latitude, longitude } = geoCodingResult.value;
 
     logger.info('Successfully retrieved coordinates', {
       location,
@@ -52,4 +50,12 @@ export async function getCoordinates({
     logger.error('Unexpected error in getCoordinates', { error });
     return failure(error);
   }
+}
+
+const result = await getCoordinates({ location: 'London', countryCode: 'GB' });
+
+if (result.ok) {
+  console.log(result.value);
+} else {
+  console.error(result.error);
 }
