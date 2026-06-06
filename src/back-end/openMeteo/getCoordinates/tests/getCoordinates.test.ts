@@ -18,7 +18,7 @@ describe('getCoordinates unit test cases', () => {
 
   describe('success test case', () => {
     it('should return coordinates when the geocoding response is valid', async () => {
-      const apiResponse = {
+      const openMeteoApiResponse = {
         results: [
           {
             name: 'Leeds',
@@ -30,7 +30,7 @@ describe('getCoordinates unit test cases', () => {
         ],
       };
 
-      const response = new Response(JSON.stringify(apiResponse));
+      const response = new Response(JSON.stringify(openMeteoApiResponse));
 
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
 
@@ -116,11 +116,11 @@ describe('getCoordinates unit test cases', () => {
     });
 
     it('should return a failure result when validation fails', async () => {
-      const apiResponse = {
+      const openMeteoApiResponse = {
         results: [],
       };
 
-      const response = new Response(JSON.stringify(apiResponse));
+      const response = new Response(JSON.stringify(openMeteoApiResponse));
 
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
 
