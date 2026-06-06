@@ -1,9 +1,7 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../loggerUtils/createLogger.ts';
-import { validate } from '../../../../validationUtils/validate.ts';
 import { getCoordinates } from '../getCoordinates.ts';
-import { GeocodingResponseSchema } from '../validationSchemas/validateGeocodingResponse.ts';
 
 vi.mock('../../../../loggerUtils/createLogger.ts', () => ({
   logger: {
@@ -12,72 +10,127 @@ vi.mock('../../../../loggerUtils/createLogger.ts', () => ({
   },
 }));
 
-vi.mock('../../../../validationUtils/validate.ts', () => ({
-  validate: vi.fn(),
-}));
-
-describe('getCoordinates', () => {
+describe('getCoordinates unit test cases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it('should return coordinates when the geocoding response is valid', async () => {
-    const apiResponse = {
-      results: [
-        {
-          name: 'Leeds',
-          latitude: 53.79648,
-          longitude: -1.54785,
-          country: 'United Kingdom',
-          country_code: 'GB',
-        },
-      ],
-    };
+  describe('success test case', () => {
+    it('should return coordinates when the geocoding response is valid', async () => {
+      const apiResponse = {
+        results: [
+          {
+            name: 'Leeds',
+            latitude: 53.79648,
+            longitude: -1.54785,
+            country: 'United Kingdom',
+            country_code: 'GB',
+          },
+        ],
+      };
 
-    const response = new Response(JSON.stringify(apiResponse));
+      const response = new Response(JSON.stringify(apiResponse));
 
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
 
-    vi.mocked(validate).mockReturnValue({
-      ok: true,
-      value: {
-        name: 'Leeds',
-        latitude: 53.79648,
-        longitude: -1.54785,
-        country: 'United Kingdom',
-        country_code: 'GB',
-      },
-    });
-
-    const result = await getCoordinates({
-      location: 'Leeds',
-      countryCode: 'GB',
-    });
-
-    assert(result.ok === true);
-
-    expect(result.value).toEqual({
-      latitude: 53.79648,
-      longitude: -1.54785,
-    });
-
-    expect(fetch).toHaveBeenCalledWith(
-      new URL(
-        'https://geocoding-api.open-meteo.com/v1/search?name=Leeds&countryCode=GB&count=1',
-      ),
-    );
-
-    expect(validate).toHaveBeenCalledWith(GeocodingResponseSchema, apiResponse);
-
-    expect(logger.info).toHaveBeenCalledWith(
-      'Successfully retrieved coordinates',
-      {
+      const result = await getCoordinates({
         location: 'Leeds',
         countryCode: 'GB',
+      });
+
+      assert(result.ok === true);
+
+      expect(result.value).toEqual({
         latitude: 53.79648,
         longitude: -1.54785,
-      },
-    );
+      });
+
+      expect(fetch).toHaveBeenCalledWith(
+        new URL(
+          'https://geocoding-api.open-meteo.com/v1/search?name=Leeds&countryCode=GB&count=1',
+        ),
+      );
+
+      expect(logger.info).toHaveBeenCalledWith(
+        'Successfully retrieved coordinates',
+        {
+          location: 'Leeds',
+          countryCode: 'GB',
+          latitude: 53.79648,
+          longitude: -1.54785,
+        },
+      );
+    });
+  });
+
+  describe('failure test cases', () => {
+    it('should return a failure result when fetch throws', async () => {
+      const error = new Error('Open Meteo network error');
+
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
+
+      const result = await getCoordinates({
+        location: 'Leeds',
+        countryCode: 'GB',
+      });
+
+      assert(result.ok === false);
+
+      expect(result.error).toBe(error);
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Unexpected error in getCoordinates',
+        { error },
+      );
+    });
+
+    it('should return a failure result when json parsing fails', async () => {
+      const error = new Error('Invalid JSON');
+
+      const response = new Response();
+
+      vi.spyOn(response, 'json').mockRejectedValue(error);
+
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+
+      const result = await getCoordinates({
+        location: 'Leeds',
+        countryCode: 'GB',
+      });
+
+      assert(result.ok === false);
+
+      expect(result.error).toBe(error);
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Unexpected error in getCoordinates',
+        { error },
+      );
+    });
+
+    it('should return a failure result when validation fails', async () => {
+      const apiResponse = {
+        results: [],
+      };
+
+      const response = new Response(JSON.stringify(apiResponse));
+
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+
+      const result = await getCoordinates({
+        location: 'Leeds',
+        countryCode: 'GB',
+      });
+
+      assert(result.ok === false && result.error instanceof Error);
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Response failed validation against GeocodingResponseSchema',
+        {
+          error: result.error.message,
+        },
+      );
+    });
   });
 });
