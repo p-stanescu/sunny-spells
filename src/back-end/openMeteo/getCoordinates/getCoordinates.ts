@@ -25,7 +25,7 @@ export async function getCoordinates({
     const [{ latitude, longitude }] = geocodingData.results;
 
     return success({ latitude, longitude });
-  } catch (error) {
+  } catch (error: unknown) {
     return failure(error);
   }
 }
