@@ -48,6 +48,7 @@ export async function getCoordinates({
     return success({ latitude, longitude });
   } catch (error: unknown) {
     logger.error('Unexpected error in getCoordinates', { error });
+
     return failure(error);
   }
 }
