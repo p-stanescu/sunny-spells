@@ -1,4 +1,4 @@
-import { assert, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../loggerUtils/createLogger.ts';
 import { validate } from '../../../../validationUtils/validate.ts';
@@ -17,6 +17,11 @@ vi.mock('../../../../validationUtils/validate.ts', () => ({
 }));
 
 describe('getCoordinates', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   it('should return coordinates when the geocoding response is valid', async () => {
     const apiResponse = {
       results: [
@@ -30,12 +35,9 @@ describe('getCoordinates', () => {
       ],
     };
 
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        json: vi.fn().mockResolvedValue(apiResponse),
-      }),
-    );
+    const response = new Response(JSON.stringify(apiResponse));
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
 
     vi.mocked(validate).mockReturnValue({
       ok: true,
@@ -67,6 +69,7 @@ describe('getCoordinates', () => {
     );
 
     expect(validate).toHaveBeenCalledWith(GeocodingResponseSchema, apiResponse);
+
     expect(logger.info).toHaveBeenCalledWith(
       'Successfully retrieved coordinates',
       {

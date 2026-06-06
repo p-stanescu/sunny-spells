@@ -66,6 +66,7 @@
   "cSpell.words": [
     "apikey",
     "esbenp",
+    "freecodecamp",
     "lefthook",
     "Lockfiles",
     "nodenext",
@@ -73,17 +74,16 @@
     "quokka",
     "reflog",
     "reflogs",
-    "tfstate",
-    "tfvars",
     "sonarjs",
     "subj",
+    "tfstate",
+    "tfvars",
     "toplevel",
     "Typosquat",
+    "unstub",
     "vars",
     "Vitest",
-    "wallabyjs",
-    "freecodecamp",
-    "lefthook"
+    "wallabyjs"
   ],
 
   // Enable / Disable compound words like 'errormessage'
