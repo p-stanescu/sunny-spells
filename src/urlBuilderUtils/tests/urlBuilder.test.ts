@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildUrl } from '../urlBuilder.ts';
+import { buildUrl } from '../buildUrl.ts';
 
 describe('buildUrl', () => {
   it('should build a url with no params', () => {

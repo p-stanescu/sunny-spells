@@ -1,6 +1,6 @@
 import { logger } from '../../../loggerUtils/createLogger.ts';
 import { failure, success, type Result } from '../../../resultUtils/result.ts';
-import { buildUrl } from '../../../urlBuilderUtils/urlBuilder.ts';
+import { buildUrl } from '../../../urlBuilderUtils/buildUrl.ts';
 import { validate } from '../../../validationUtils/validate.ts';
 import type {
   GetCoordinatesArgs,
