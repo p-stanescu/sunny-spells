@@ -51,11 +51,3 @@ export async function getCoordinates({
     return failure(error);
   }
 }
-
-const result = await getCoordinates({ location: 'London', countryCode: 'GB' });
-
-if (result.ok) {
-  console.log(result.value);
-} else {
-  console.error(result.error);
-}
