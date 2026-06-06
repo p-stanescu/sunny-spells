@@ -46,6 +46,8 @@ describe('getCoordinates unit test cases', () => {
         longitude: -1.54785,
       });
 
+      expect(fetch).toHaveBeenCalledTimes(1);
+
       expect(fetch).toHaveBeenCalledWith(
         new URL(
           'https://geocoding-api.open-meteo.com/v1/search?name=Leeds&countryCode=GB&count=1',
@@ -79,6 +81,8 @@ describe('getCoordinates unit test cases', () => {
 
       expect(result.error).toBe(error);
 
+      expect(fetch).toHaveBeenCalledTimes(1);
+
       expect(logger.error).toHaveBeenCalledWith(
         'Unexpected error in getCoordinates',
         { error },
@@ -103,6 +107,8 @@ describe('getCoordinates unit test cases', () => {
 
       expect(result.error).toBe(error);
 
+      expect(fetch).toHaveBeenCalledTimes(1);
+
       expect(logger.error).toHaveBeenCalledWith(
         'Unexpected error in getCoordinates',
         { error },
@@ -124,6 +130,8 @@ describe('getCoordinates unit test cases', () => {
       });
 
       assert(result.ok === false && result.error instanceof Error);
+
+      expect(fetch).toHaveBeenCalledTimes(1);
 
       expect(logger.error).toHaveBeenCalledWith(
         'Response failed validation against GeocodingResponseSchema',
