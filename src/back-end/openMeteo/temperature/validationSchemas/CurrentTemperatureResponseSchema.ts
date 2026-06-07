@@ -10,6 +10,6 @@ export const CurrentTemperatureResponseSchema = z
   })
   .transform(({ current }) => current.temperature_2m);
 
-export type CurrentTemperatureResponse = z.infer<
+export type GetCurrentTemperatureResult = z.infer<
   typeof CurrentTemperatureResponseSchema
 >;

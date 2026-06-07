@@ -3,4 +3,4 @@ export type GetCurrentTemperatureArgs = {
   longitude: number;
 };
 
-export type GetCurrentTemperatureResult = number;
+// export type GetCurrentTemperatureResult = number;

@@ -73,8 +73,7 @@ describe('getCurrentTemperature unit test cases', () => {
       expect(logger.info).toHaveBeenCalledWith(
         'Successfully retrieved current temperature from Open Meteo API',
         {
-          latitude: 53.75,
-          longitude: -1.5,
+          currentTemperature: 19.9,
         },
       );
     });

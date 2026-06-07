@@ -1,12 +1,14 @@
 import axios from 'axios';
 
 import { logger } from '../../../loggerUtils/createLogger.ts';
-import { failure, type Result } from '../../../resultUtils/result.ts';
+import { failure, success, type Result } from '../../../resultUtils/result.ts';
+import { validate } from '../../../validationUtils/validate.ts';
+import {
+  CurrentTemperatureResponseSchema,
+  type GetCurrentTemperatureResult,
+} from './validationSchemas/CurrentTemperatureResponseSchema.ts';
 
-import type {
-  GetCurrentTemperatureArgs,
-  GetCurrentTemperatureResult,
-} from './types/currentTemperatureTypes.ts';
+import type { GetCurrentTemperatureArgs } from './types/currentTemperatureTypes.ts';
 
 export async function getCurrentTemperature({
   latitude,
@@ -23,8 +25,35 @@ export async function getCurrentTemperature({
         current: 'temperature_2m',
       },
     });
+
+    const currentTemperatureValidationResult = validate(
+      CurrentTemperatureResponseSchema,
+      response.data,
+    );
+
+    if (currentTemperatureValidationResult.ok === false) {
+      logger.error(
+        'Response failed validation against CurrentTemperatureResponseSchema',
+        {
+          error: currentTemperatureValidationResult.error.message,
+        },
+      );
+
+      return failure(currentTemperatureValidationResult.error);
+    }
+
+    const currentTemperature = currentTemperatureValidationResult.value;
+
+    logger.info(
+      'Successfully retrieved current temperature from Open Meteo API',
+      {
+        currentTemperature,
+      },
+    );
+
+    return success(currentTemperature);
   } catch (error: unknown) {
-    logger.error('Unexpected error in getOpenMeteoCurrentWeather', { error });
+    logger.error('Unexpected error in getCurrentTemperature', { error });
 
     return failure(error);
   }
