@@ -1,0 +1,94 @@
+import axios from 'axios';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { logger } from '../../../../loggerUtils/createLogger.ts';
+import { getCurrentTemperature } from '../getCurrentTemperature.ts';
+
+vi.mock('axios', () => ({
+  default: {
+    get: vi.fn(),
+  },
+}));
+
+vi.mock('../../../../loggerUtils/createLogger.ts', () => ({
+  logger: {
+    info: vi.fn(),
+    error: vi.fn(),
+  },
+}));
+
+const openMeteoGeocodingResponse = {
+  results: [
+    {
+      name: 'Leeds',
+      latitude: 53.79648,
+      longitude: -1.54785,
+      country: 'United Kingdom',
+      country_code: 'GB',
+    },
+  ],
+};
+
+const openMeteoCurrentTemperatureResponse = {
+  current: {
+    time: '2026-06-07T14:00',
+    interval: 900,
+    temperature_2m: 19.9,
+  },
+};
+
+describe('getCurrentTemperature unit test cases', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('success test case', () => {
+    it('should return the current temperature when both adapter calls succeed', async () => {
+      vi.mocked(axios.get)
+        .mockResolvedValueOnce({ data: openMeteoGeocodingResponse })
+        .mockResolvedValueOnce({ data: openMeteoCurrentTemperatureResponse });
+
+      const result = await getCurrentTemperature({
+        location: 'Leeds',
+        countryCode: 'GB',
+      });
+
+      assert(result.ok === true);
+
+      expect(result.value).toBe(19.9);
+
+      expect(logger.info).toHaveBeenCalledWith(
+        'Successfully retrieved current temperature',
+        {
+          location: 'Leeds',
+          countryCode: 'GB',
+          currentTemperature: 19.9,
+        },
+      );
+    });
+  });
+
+  describe('failure test cases', () => {
+    it('should log and return a failure when the adapter returns a failure result', async () => {
+      const openMeteoGeocodingResponseWithNoResults = {
+        results: [],
+      };
+
+      vi.mocked(axios.get).mockResolvedValueOnce({
+        data: openMeteoGeocodingResponseWithNoResults,
+      });
+
+      const result = await getCurrentTemperature({
+        location: 'Leeds',
+        countryCode: 'GB',
+      });
+
+      assert(result.ok === false && result.error instanceof Error);
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Failed to get current temperature from getCurrentTemperatureForLocation',
+        { error: result.error },
+      );
+    });
+  });
+});
