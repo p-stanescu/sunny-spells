@@ -3,7 +3,7 @@ import axios from 'axios';
 import { logger } from '../../../loggerUtils/createLogger.ts';
 import { failure, success, type Result } from '../../../resultUtils/result.ts';
 import { validate } from '../../../validationUtils/validate.ts';
-import { GeocodingResponseSchema } from './validationSchemas/validateGeocodingResponse.ts';
+import { GeocodingResponseSchema } from './validationSchemas/GeocodingResponseSchema.ts';
 
 import type {
   GetCoordinatesArgs,
@@ -44,12 +44,15 @@ export async function getCoordinates({
 
     const { latitude, longitude } = geocodingValidationResult.value;
 
-    logger.info('Successfully retrieved coordinates from Open Meteo API', {
-      location,
-      countryCode,
-      latitude,
-      longitude,
-    });
+    logger.info(
+      'Successfully retrieved location coordinates from Open Meteo API',
+      {
+        location,
+        countryCode,
+        latitude,
+        longitude,
+      },
+    );
 
     return success({ latitude, longitude });
   } catch (error: unknown) {

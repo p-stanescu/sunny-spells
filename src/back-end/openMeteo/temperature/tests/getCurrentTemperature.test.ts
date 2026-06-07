@@ -2,7 +2,7 @@ import axios from 'axios';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../loggerUtils/createLogger.ts';
-import { getCoordinates } from '../getCoordinates.ts';
+import { getCurrentTemperature } from '../getCurrentTemperature.ts';
 
 vi.mock('axios', () => ({
   default: {
@@ -17,61 +17,64 @@ vi.mock('../../../../loggerUtils/createLogger.ts', () => ({
   },
 }));
 
-describe('getCoordinates unit test cases', () => {
+describe('getCurrentTemperature unit test cases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   describe('success test case', () => {
-    it('should return coordinates when the geocoding response is valid', async () => {
+    it('should return the current temperature when the response is valid', async () => {
       const openMeteoApiResponse = {
-        results: [
-          {
-            name: 'Leeds',
-            latitude: 53.79648,
-            longitude: -1.54785,
-            country: 'United Kingdom',
-            country_code: 'GB',
-          },
-        ],
+        latitude: 53.75,
+        longitude: -1.5,
+        generationtime_ms: 163.27834129333496,
+        utc_offset_seconds: 0,
+        timezone: 'GMT',
+        timezone_abbreviation: 'GMT',
+        elevation: 49.0,
+        current_units: {
+          time: 'iso8601',
+          interval: 'seconds',
+          temperature_2m: '°C',
+        },
+        current: {
+          time: '2026-06-07T14:00',
+          interval: 900,
+          temperature_2m: 19.9,
+        },
       };
 
       vi.mocked(axios.get).mockResolvedValue({
         data: openMeteoApiResponse,
       });
 
-      const result = await getCoordinates({
-        location: 'Leeds',
-        countryCode: 'GB',
+      const result = await getCurrentTemperature({
+        latitude: 53.75,
+        longitude: -1.5,
       });
 
       assert(result.ok === true);
 
-      expect(result.value).toEqual({
-        latitude: 53.79648,
-        longitude: -1.54785,
-      });
+      expect(result.value).toBe(19.9);
 
       expect(axios.get).toHaveBeenCalledTimes(1);
 
       expect(axios.get).toHaveBeenCalledWith(
-        'https://geocoding-api.open-meteo.com/v1/search',
+        'https://api.open-meteo.com/v1/forecast',
         {
           params: {
-            name: 'Leeds',
-            countryCode: 'GB',
-            count: 1,
+            latitude: 53.75,
+            longitude: -1.5,
+            current: 'temperature_2m',
           },
         },
       );
 
       expect(logger.info).toHaveBeenCalledWith(
-        'Successfully retrieved coordinates',
+        'Successfully retrieved current temperature from Open Meteo API',
         {
-          location: 'Leeds',
-          countryCode: 'GB',
-          latitude: 53.79648,
-          longitude: -1.54785,
+          latitude: 53.75,
+          longitude: -1.5,
         },
       );
     });
@@ -83,9 +86,9 @@ describe('getCoordinates unit test cases', () => {
 
       vi.mocked(axios.get).mockRejectedValue(error);
 
-      const result = await getCoordinates({
-        location: 'Leeds',
-        countryCode: 'GB',
+      const result = await getCurrentTemperature({
+        latitude: 53.75,
+        longitude: -1.5,
       });
 
       assert(result.ok === false);
@@ -95,23 +98,27 @@ describe('getCoordinates unit test cases', () => {
       expect(axios.get).toHaveBeenCalledTimes(1);
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Unexpected error in getCoordinates',
+        'Unexpected error in getCurrentTemperature',
         { error },
       );
     });
 
     it('should return a failure result when validation fails', async () => {
       const openMeteoApiResponse = {
-        results: [],
+        current: {
+          time: '2026-06-07T14:00',
+          interval: 900,
+          temperature_2m: 'not a number',
+        },
       };
 
       vi.mocked(axios.get).mockResolvedValue({
         data: openMeteoApiResponse,
       });
 
-      const result = await getCoordinates({
-        location: 'Leeds',
-        countryCode: 'GB',
+      const result = await getCurrentTemperature({
+        latitude: 53.75,
+        longitude: -1.5,
       });
 
       assert(result.ok === false && result.error instanceof Error);
@@ -119,7 +126,7 @@ describe('getCoordinates unit test cases', () => {
       expect(axios.get).toHaveBeenCalledTimes(1);
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Response failed validation against GeocodingResponseSchema',
+        'Response failed validation against CurrentTemperatureResponseSchema',
         {
           error: result.error.message,
         },
