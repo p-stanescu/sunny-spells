@@ -3,12 +3,12 @@ import axios from 'axios';
 import { logger } from '../../../loggerUtils/createLogger.ts';
 import { failure, success, type Result } from '../../../resultUtils/result.ts';
 import { validate } from '../../../validationUtils/validate.ts';
-import { GeocodingResponseSchema } from './validationSchemas/GeocodingResponseSchema.ts';
+import {
+  GeocodingResponseSchema,
+  type GetCoordinatesResult,
+} from './validationSchemas/GeocodingResponseSchema.ts';
 
-import type {
-  GetCoordinatesArgs,
-  GetCoordinatesResult,
-} from './types/getCoordinatesTypes.ts';
+import type { GetCoordinatesArgs } from './types/getCoordinatesTypes.ts';
 
 export async function getCoordinates({
   location,

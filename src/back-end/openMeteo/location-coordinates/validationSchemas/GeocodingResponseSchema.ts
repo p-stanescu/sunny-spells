@@ -16,5 +16,4 @@ export const GeocodingResponseSchema = z
   })
   .transform(({ results }) => results[0]);
 
-// TODO remove this as its probably not used
-export type GeocodingResponse = z.infer<typeof GeocodingResponseSchema>;
+export type GetCoordinatesResult = z.infer<typeof GeocodingResponseSchema>;
