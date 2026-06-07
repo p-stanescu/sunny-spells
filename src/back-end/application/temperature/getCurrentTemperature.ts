@@ -8,6 +8,8 @@ import type { GetCurrentTemperatureArgs } from './types/getCurrentTemperatureTyp
 
 No dependency injection yet - add later if there is an increase in complexity
 
+Use return type as contract between use case and Open Meteo adapter for now
+
 */
 
 export async function getCurrentTemperature({
