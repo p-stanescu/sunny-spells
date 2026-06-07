@@ -5,16 +5,16 @@ import { failure, success, type Result } from '../../../resultUtils/result.ts';
 import { validate } from '../../../validationUtils/validate.ts';
 import {
   CurrentTemperatureResponseSchema,
-  type GetCurrentTemperatureResult,
+  type GetCurrentTemperatureByCoordinatesResult,
 } from './validationSchemas/CurrentTemperatureResponseSchema.ts';
 
-import type { GetCurrentTemperatureArgs } from './types/currentTemperatureTypes.ts';
+import type { GetCurrentTemperatureByCoordinatesArgs } from './types/currentTemperatureTypesByCoordinates.ts';
 
-export async function getCurrentTemperature({
+export async function getCurrentTemperatureByCoordinates({
   latitude,
   longitude,
-}: GetCurrentTemperatureArgs): Promise<
-  Result<GetCurrentTemperatureResult, unknown>
+}: GetCurrentTemperatureByCoordinatesArgs): Promise<
+  Result<GetCurrentTemperatureByCoordinatesResult, unknown>
 > {
   try {
     const response = await axios.get('https://api.open-meteo.com/v1/forecast', {
@@ -53,7 +53,9 @@ export async function getCurrentTemperature({
 
     return success(currentTemperature);
   } catch (error: unknown) {
-    logger.error('Unexpected error in getCurrentTemperature', { error });
+    logger.error('Unexpected error in getCurrentTemperatureByCoordinates', {
+      error,
+    });
 
     return failure(error);
   }

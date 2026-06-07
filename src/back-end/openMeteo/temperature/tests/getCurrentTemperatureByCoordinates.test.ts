@@ -2,7 +2,7 @@ import axios from 'axios';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../loggerUtils/createLogger.ts';
-import { getCurrentTemperature } from '../getCurrentTemperature.ts';
+import { getCurrentTemperatureByCoordinates } from '../getCurrentTemperatureByCoordinates.ts';
 
 vi.mock('axios', () => ({
   default: {
@@ -17,7 +17,7 @@ vi.mock('../../../../loggerUtils/createLogger.ts', () => ({
   },
 }));
 
-describe('getCurrentTemperature unit test cases', () => {
+describe('getCurrentTemperatureByCoordinates unit test cases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -48,7 +48,7 @@ describe('getCurrentTemperature unit test cases', () => {
         data: openMeteoApiResponse,
       });
 
-      const result = await getCurrentTemperature({
+      const result = await getCurrentTemperatureByCoordinates({
         latitude: 53.75,
         longitude: -1.5,
       });
@@ -85,7 +85,7 @@ describe('getCurrentTemperature unit test cases', () => {
 
       vi.mocked(axios.get).mockRejectedValue(error);
 
-      const result = await getCurrentTemperature({
+      const result = await getCurrentTemperatureByCoordinates({
         latitude: 53.75,
         longitude: -1.5,
       });
@@ -97,7 +97,7 @@ describe('getCurrentTemperature unit test cases', () => {
       expect(axios.get).toHaveBeenCalledTimes(1);
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Unexpected error in getCurrentTemperature',
+        'Unexpected error in getCurrentTemperatureByCoordinates',
         { error },
       );
     });
@@ -115,7 +115,7 @@ describe('getCurrentTemperature unit test cases', () => {
         data: openMeteoApiResponse,
       });
 
-      const result = await getCurrentTemperature({
+      const result = await getCurrentTemperatureByCoordinates({
         latitude: 53.75,
         longitude: -1.5,
       });
