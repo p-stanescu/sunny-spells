@@ -21,7 +21,7 @@ export async function getCurrentTemperature({
       params: {
         latitude,
         longitude,
-        // Temperature is measured 2 meters above ground
+        // Temperature is measured 2 meters above the ground as standard
         current: 'temperature_2m',
       },
     });
