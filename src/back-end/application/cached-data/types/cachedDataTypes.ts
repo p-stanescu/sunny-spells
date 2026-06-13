@@ -20,23 +20,24 @@ export type ParkArea =
   | 'north-west'
   | 'central';
 
-export type CachedDataLocation = {
+export type LocationData = {
   id: string;
   name: string;
   lat: Latitude;
   lon: Longitude;
   type: LocationType;
   area: ParkArea;
-  insidePark: boolean;
+  populationRank?: number;
 };
 
-export type CachedDataNationalPark = {
+export type NationalPark = {
   id: string;
   name: string;
-  locations: readonly CachedDataLocation[];
+  locationType: 'national-park';
+  locations: readonly LocationData[];
 };
 
-export type CachedDataNationalParkKey =
+export type NationalParkKey =
   | 'bannauBrycheiniog'
   | 'broads'
   | 'cairngorms'
@@ -53,11 +54,8 @@ export type CachedDataNationalParkKey =
   | 'southDowns'
   | 'yorkshireDales';
 
-export type CachedDataNationalParks = Record<
-  CachedDataNationalParkKey,
-  CachedDataNationalPark
->;
+export type NationalParksByKey = Record<NationalParkKey, NationalPark>;
 
 export type CachedDataLocations = {
-  nationalParks: CachedDataNationalParks;
+  nationalParks: NationalParksByKey;
 };
