@@ -1,4 +1,4 @@
-import type { GeoLocationData } from './types/cachedDataTypes.ts';
+import type { GeoLocationData } from './types/geoLocationDataTypes.ts';
 
 export const geoLocationData = {
   nationalParks: {
