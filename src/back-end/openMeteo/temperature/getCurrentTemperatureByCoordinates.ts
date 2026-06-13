@@ -1,12 +1,12 @@
 import axios from 'axios';
 
-import { logger } from '../../../loggerUtils/createLogger.ts';
+import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { validate } from '../../../validationUtils/validate.ts';
+import { validate } from '../../../validation-utils/validate.ts';
 import {
   CurrentTemperatureResponseSchema,
   type GetCurrentTemperatureByCoordinatesResult,
-} from './validationSchemas/CurrentTemperatureResponseSchema.ts';
+} from './validation-schemas/CurrentTemperatureResponseSchema.ts';
 
 import type { GetCurrentTemperatureByCoordinatesArgs } from './types/currentTemperatureTypesByCoordinates.ts';
 

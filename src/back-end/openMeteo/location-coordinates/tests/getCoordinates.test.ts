@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../../../../loggerUtils/createLogger.ts';
+import { logger } from '../../../../logger-utils/createLogger.ts';
 import { getCoordinates } from '../getCoordinates.ts';
 
 vi.mock('axios', () => ({

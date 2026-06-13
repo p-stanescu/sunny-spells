@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-import { logger } from '../../../loggerUtils/createLogger.ts';
+import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { validate } from '../../../validationUtils/validate.ts';
+import { validate } from '../../../validation-utils/validate.ts';
 import {
   GeocodingResponseSchema,
   type GetCoordinatesResult,

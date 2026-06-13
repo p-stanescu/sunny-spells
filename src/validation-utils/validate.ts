@@ -1,6 +1,6 @@
 import { ZodType } from 'zod';
 
-import { formatZodError } from '../formattingUtils/formatZodError.ts';
+import { formatZodError } from '../formatting-utils/formatZodError.ts';
 import { type Result, failure, success } from '../result-utils/result.ts';
 
 /**

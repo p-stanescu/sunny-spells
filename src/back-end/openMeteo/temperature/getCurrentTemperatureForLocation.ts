@@ -1,4 +1,4 @@
-import { logger } from '../../../loggerUtils/createLogger.ts';
+import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, type Result } from '../../../result-utils/result.ts';
 
 import { getCoordinates } from '../location-coordinates/getCoordinates.ts';
