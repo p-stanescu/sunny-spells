@@ -84,7 +84,9 @@
     "unstub",
     "vars",
     "Vitest",
-    "wallabyjs"
+    "wallabyjs",
+    "bannauBrycheiniog",
+    "eryri",
   ],
 
   // Enable / Disable compound words like 'errormessage'
