@@ -79,7 +79,7 @@ export type GeoLocationPoint = {
  * This describes what kind of recognised area the object represents.
  * At present this is limited to National Parks.
  */
-export type DesignatedAreaDesignation = 'national-park';
+export type AreaDesignation = 'national-park';
 
 /**
  * Stable geographic identifier for a National Park.
@@ -115,7 +115,7 @@ export type NationalParkId =
 export type NationalPark = {
   id: NationalParkId;
   name: string;
-  designation: DesignatedAreaDesignation;
+  designation: AreaDesignation;
   points: readonly GeoLocationPoint[];
 };
 
