@@ -1,82 +1,97 @@
-import type { CachedDataLocations } from './types/cachedDataTypes.ts';
+import type { GeoLocationPoints } from './types/cachedDataTypes.ts';
 
-export const cachedDataLocations = {
+export const geoLocationData = {
   nationalParks: {
     northYorkMoors: {
       id: 'north-york-moors',
       name: 'North York Moors',
-      locationType: 'national-park',
-      locations: [
+      designation: 'national-park',
+      points: [
         {
           id: 'fylingdales',
           name: 'Fylingdales',
-          lat: 54.35857,
-          lon: -0.66999,
+          coordinate: {
+            lat: 54.35857,
+            lon: -0.66999,
+          },
           type: 'metoffice-auto-weather-station',
-          area: 'north-east',
+          zone: 'north-east',
         },
         {
           id: 'whitby',
           name: 'Whitby',
-          lat: 54.4877,
-          lon: -0.6149,
-          type: 'gateway-settlement',
-          area: 'north-east',
+          coordinate: {
+            lat: 54.4877,
+            lon: -0.6149,
+          },
+          type: 'settlement',
+          zone: 'north-east',
           populationRank: 1,
         },
         {
           id: 'thornton-le-dale',
           name: 'Thornton-le-Dale',
-          lat: 54.236,
-          lon: -0.72,
+          coordinate: {
+            lat: 54.236,
+            lon: -0.72,
+          },
           type: 'settlement',
-          area: 'south',
+          zone: 'south',
           populationRank: 2,
         },
         {
           id: 'danby',
           name: 'Danby',
-          lat: 54.466,
-          lon: -0.91,
+          coordinate: {
+            lat: 54.466,
+            lon: -0.91,
+          },
           type: 'settlement',
-          area: 'north',
+          zone: 'north',
           populationRank: 3,
         },
         {
           id: 'glaisdale',
           name: 'Glaisdale',
-          lat: 54.439,
-          lon: -0.793,
+          coordinate: {
+            lat: 54.439,
+            lon: -0.793,
+          },
           type: 'settlement',
-          area: 'north',
-
+          zone: 'north',
           populationRank: 4,
         },
         {
           id: 'osmotherley',
           name: 'Osmotherley',
-          lat: 54.368,
-          lon: -1.299,
+          coordinate: {
+            lat: 54.368,
+            lon: -1.299,
+          },
           type: 'settlement',
-          area: 'west',
+          zone: 'west',
           populationRank: 5,
         },
         {
           id: 'goathland',
           name: 'Goathland',
-          lat: 54.4003,
-          lon: -0.7136,
+          coordinate: {
+            lat: 54.4003,
+            lon: -0.7136,
+          },
           type: 'settlement',
-          area: 'central',
+          zone: 'central',
           populationRank: 6,
         },
         {
           id: 'helmsley',
           name: 'Helmsley',
-          lat: 54.2469,
-          lon: -1.0569,
-          type: 'gateway-settlement',
-          area: 'south-west',
+          coordinate: {
+            lat: 54.2469,
+            lon: -1.0569,
+          },
+          type: 'settlement',
+          zone: 'south-west',
           populationRank: 7,
         },
       ],
@@ -85,100 +100,100 @@ export const cachedDataLocations = {
     bannauBrycheiniog: {
       id: 'bannau-brycheiniog',
       name: 'Bannau Brycheiniog',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     broads: {
       id: 'broads',
       name: 'The Broads',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     cairngorms: {
       id: 'cairngorms',
       name: 'Cairngorms',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     dartmoor: {
       id: 'dartmoor',
       name: 'Dartmoor',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     eryri: {
       id: 'eryri',
       name: 'Eryri',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     exmoor: {
       id: 'exmoor',
       name: 'Exmoor',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     lakeDistrict: {
       id: 'lake-district',
       name: 'Lake District',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     lochLomondAndTheTrossachs: {
       id: 'loch-lomond-and-the-trossachs',
       name: 'Loch Lomond & The Trossachs',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     newForest: {
       id: 'new-forest',
       name: 'New Forest',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     northumberland: {
       id: 'northumberland',
       name: 'Northumberland',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     peakDistrict: {
       id: 'peak-district',
       name: 'Peak District',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     pembrokeshireCoast: {
       id: 'pembrokeshire-coast',
       name: 'Pembrokeshire Coast',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     southDowns: {
       id: 'south-downs',
       name: 'South Downs',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
 
     yorkshireDales: {
       id: 'yorkshire-dales',
       name: 'Yorkshire Dales',
-      locationType: 'national-park',
-      locations: [],
+      designation: 'national-park',
+      points: [],
     },
   },
   // Safer than annotating the variable directly: validates the shape without widening literal IDs/types.
-} as const satisfies CachedDataLocations;
+} as const satisfies GeoLocationPoints;
