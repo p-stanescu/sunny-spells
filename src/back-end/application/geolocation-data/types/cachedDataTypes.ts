@@ -155,10 +155,10 @@ export type NationalParks = Record<NationalParkKey, NationalPark>;
 /**
  * Root collection of authored geographic location points.
  *
- * GeoLocationPoints is built from collections of larger geographic
+ * GeoLocationData is built from collections of larger geographic
  * areas.
  *
  */
-export type GeoLocationPoints = {
+export type GeoLocationData = {
   nationalParks: NationalParks;
 };

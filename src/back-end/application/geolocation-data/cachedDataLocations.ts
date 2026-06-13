@@ -1,4 +1,4 @@
-import type { GeoLocationPoints } from './types/cachedDataTypes.ts';
+import type { GeoLocationData } from './types/cachedDataTypes.ts';
 
 export const geoLocationData = {
   nationalParks: {
@@ -196,4 +196,4 @@ export const geoLocationData = {
     },
   },
   // Safer than annotating the variable directly: validates the shape without widening literal IDs/types.
-} as const satisfies GeoLocationPoints;
+} as const satisfies GeoLocationData;
