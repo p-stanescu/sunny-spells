@@ -1,7 +1,7 @@
 import { ZodType } from 'zod';
 
 import { formatZodError } from '../formattingUtils/formatZodError.ts';
-import { type Result, failure, success } from '../resultUtils/result.ts';
+import { type Result, failure, success } from '../result-utils/result.ts';
 
 /**
 Validates unknown data against a Zod schema, returning a typed Result.

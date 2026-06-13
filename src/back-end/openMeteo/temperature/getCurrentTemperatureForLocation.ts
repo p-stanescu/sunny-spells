@@ -1,5 +1,5 @@
 import { logger } from '../../../loggerUtils/createLogger.ts';
-import { failure, type Result } from '../../../resultUtils/result.ts';
+import { failure, type Result } from '../../../result-utils/result.ts';
 
 import { getCoordinates } from '../location-coordinates/getCoordinates.ts';
 import { getCurrentTemperatureByCoordinates } from './getCurrentTemperatureByCoordinates.ts';
