@@ -4,7 +4,7 @@
  * This represents the north–south position of a point on the earth’s
  * surface and forms one half of a GeographicCoordinate.
  */
-export type Latitude = number;
+type Latitude = number;
 
 /**
  * Longitude in decimal degrees.
@@ -12,7 +12,7 @@ export type Latitude = number;
  * This represents the east–west position of a point on the earth’s
  * surface and forms one half of a GeographicCoordinate.
  */
-export type Longitude = number;
+type Longitude = number;
 
 /**
  * A geographic coordinate pair.
@@ -22,16 +22,16 @@ export type Longitude = number;
  * of a GeoLocationPoint.
  */
 export type GeographicCoordinate = {
-  lat: Latitude;
-  lon: Longitude;
+  readonly lat: Latitude;
+  readonly lon: Longitude;
 };
 
 /**
- *
- * Describes the real-world type of geographic point.
+ * Describes the real-world feature represented by a GeoLocationPoint.
  *
  * A point may represent an official weather station or a settlement.
- *
+ * The coordinate describes where the feature is located; this type
+ * describes what the feature is.
  */
 export type GeoLocationPointType =
   | 'metoffice-auto-weather-station'
@@ -61,16 +61,19 @@ export type GeoLocationZone =
  * A named geographic point.
  *
  * A GeoLocationPoint is built from a name, identifier, coordinate,
- * real-world point type and directional zone. Multiple points are
- * associated with a larger designated area such as a National Park.
+ * feature type and directional zone. It represents a geographic
+ * feature at a specific point location.
+ *
+ * Multiple points are associated with a larger designated area such
+ * as a National Park.
  */
 export type GeoLocationPoint = {
-  id: string;
-  name: string;
-  coordinate: GeographicCoordinate;
-  type: GeoLocationPointType;
-  zone: GeoLocationZone;
-  populationRank?: number;
+  readonly id: string;
+  readonly name: string;
+  readonly coordinate: GeographicCoordinate;
+  readonly type: GeoLocationPointType;
+  readonly zone: GeoLocationZone;
+  readonly populationRank?: number;
 };
 
 /**
@@ -113,10 +116,10 @@ export type NationalParkId =
  *
  */
 export type NationalPark = {
-  id: NationalParkId;
-  name: string;
-  designation: AreaDesignation;
-  points: readonly GeoLocationPoint[];
+  readonly id: NationalParkId;
+  readonly name: string;
+  readonly designation: AreaDesignation;
+  readonly points: readonly GeoLocationPoint[];
 };
 
 /**
@@ -150,15 +153,14 @@ export type NationalParkKey =
  * references, so each park can be addressed as one complete designated
  * geographic area.
  */
-export type NationalParks = Record<NationalParkKey, NationalPark>;
+export type NationalParks = Readonly<Record<NationalParkKey, NationalPark>>;
 
 /**
  * Root collection of authored geographic location points.
  *
  * GeoLocationData is built from collections of larger geographic
  * areas.
- *
  */
 export type GeoLocationData = {
-  nationalParks: NationalParks;
+  readonly nationalParks: NationalParks;
 };
