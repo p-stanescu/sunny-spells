@@ -28,6 +28,7 @@ describe('getCoordinatesFromGeoLocationData unit test cases', () => {
                 },
                 type: 'metoffice-auto-weather-station',
                 zone: 'north-east',
+                populationRank: 0,
               },
               {
                 id: 'whitby',
