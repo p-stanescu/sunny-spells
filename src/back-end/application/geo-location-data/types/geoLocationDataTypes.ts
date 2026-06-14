@@ -73,7 +73,7 @@ export type GeoLocationPoint = {
   readonly coordinate: GeographicCoordinate;
   readonly type: GeoLocationPointType;
   readonly zone: GeoLocationZone;
-  readonly populationRank?: number;
+  readonly populationRank: number;
 };
 
 /**

@@ -14,6 +14,7 @@ export const northYorkMoors = {
       },
       type: 'metoffice-auto-weather-station',
       zone: 'north-east',
+      populationRank: 0,
     },
     {
       id: 'whitby',

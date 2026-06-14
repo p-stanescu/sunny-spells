@@ -4,7 +4,6 @@ import type {
   GeoLocationPointType,
   GeoLocationZone,
   NationalParkId,
-  NationalParkKey,
 } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 
 /**
@@ -42,7 +41,7 @@ export type WeatherDataPoint = {
   readonly coordinate: GeographicCoordinate;
   readonly type: GeoLocationPointType;
   readonly zone: GeoLocationZone;
-  readonly populationRank?: number;
+  readonly populationRank: number;
   readonly weather: WeatherConditions;
 };
 
@@ -67,7 +66,7 @@ export type WeatherDataNationalPark = {
  * National Park references used by the authored geographic data.
  */
 export type WeatherDataNationalParks = Readonly<
-  Record<NationalParkKey, WeatherDataNationalPark>
+  Record<string, WeatherDataNationalPark>
 >;
 
 /**

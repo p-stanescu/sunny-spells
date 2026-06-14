@@ -1,6 +1,10 @@
 import { logger } from '../../../logger-utils/createLogger.ts';
-import { failure, type Result } from '../../../result-utils/result.ts';
+import { failure, success, type Result } from '../../../result-utils/result.ts';
+import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
+import { putJsonToR2 } from '../../r2-storage/putJsonToR2.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
+import { createGeoLocationWeatherData } from './createGeoLocationWeatherData.ts';
+import { getCoordinatesFromGeoLocationData } from './getCoordinatesFromGeoLocationData.ts';
 
 import type {
   CreateWeatherDataCacheArgs,
@@ -15,14 +19,58 @@ export async function createWeatherDataCache({
   try {
     const authoredGeoLocationData = geoLocationData;
 
-    // TODO:
-    // 1. Read authoredGeoLocationData
-    // 2. Get coordinates from all geographic points
-    // 3. Fetch current temperatures for those coordinates
-    // 4. Build GeoLocationWeatherData
-    // 5. Store GeoLocationWeatherData in R2 using bucket
+    const coordinates = getCoordinatesFromGeoLocationData(
+      authoredGeoLocationData,
+    );
 
-    throw new Error('createWeatherDataCache is not implemented yet');
+    const currentTemperatures = await getCurrentTemperaturesForCoordinates({
+      coordinates,
+    });
+
+    if (currentTemperatures.ok === false) {
+      return currentTemperatures;
+    }
+
+    if (coordinates.length !== currentTemperatures.value.length) {
+      const errorMessage =
+        'The number of current temperatures does not match the number of geographic coordinates';
+
+      const error = new Error(errorMessage);
+
+      logger.error(errorMessage, {
+        coordinateCount: coordinates.length,
+        currentTemperatureCount: currentTemperatures.value.length,
+        error,
+      });
+
+      return failure(error);
+    }
+
+    const generatedAt = new Date().toISOString();
+
+    const geoLocationWeatherData = createGeoLocationWeatherData({
+      geoLocationData: authoredGeoLocationData,
+      currentTemperatures: currentTemperatures.value,
+      generatedAt,
+    });
+
+    const putJsonToR2Result = await putJsonToR2({
+      bucket,
+      key: 'geo-location-weather-data.json',
+      value: geoLocationWeatherData,
+    });
+
+    if (putJsonToR2Result.ok === false) {
+      return putJsonToR2Result;
+    }
+
+    logger.info('Successfully created and stored weather data cache', {
+      generatedAt,
+      coordinateCount: coordinates.length,
+      key: 'geo-location-weather-data.json',
+    });
+
+    return success(geoLocationWeatherData);
   } catch (error: unknown) {
     logger.error('Unexpected error in createWeatherDataCache', { error });
 
