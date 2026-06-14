@@ -1,4 +1,5 @@
+import type { GeographicCoordinate } from '../../../application/geo-location-data/types/geoLocationDataTypes.ts';
+
 export type GetCurrentTemperatureByCoordinatesArgs = {
-  latitude: number;
-  longitude: number;
+  readonly coordinates: GeographicCoordinate;
 };

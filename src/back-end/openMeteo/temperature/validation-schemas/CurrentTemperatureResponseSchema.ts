@@ -10,6 +10,14 @@ export const CurrentTemperatureResponseSchema = z
   })
   .transform(({ current }) => current.temperature_2m);
 
+export const CurrentTemperaturesResponseSchema = z.array(
+  CurrentTemperatureResponseSchema,
+);
+
 export type GetCurrentTemperatureByCoordinatesResult = z.infer<
   typeof CurrentTemperatureResponseSchema
+>;
+
+export type GetCurrentTemperaturesForCoordinatesResult = z.infer<
+  typeof CurrentTemperaturesResponseSchema
 >;
