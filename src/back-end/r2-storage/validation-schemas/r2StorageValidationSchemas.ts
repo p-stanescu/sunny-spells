@@ -11,6 +11,10 @@ export const JsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
   ]),
 );
 
+export const R2ObjectKeySchema = z.string().min(1);
+
+export type R2ObjectKey = z.infer<typeof R2ObjectKeySchema>;
+
 export type JsonValue =
   | string
   | number

@@ -1,26 +1,13 @@
-import type { GetCurrentTemperaturesForCoordinatesResult } from '../../../openMeteo/temperature/validation-schemas/CurrentTemperatureResponseSchema.ts';
-import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 import type { GeoLocationWeatherData } from './weatherDataCacheTypes.ts';
 
 /**
- * Current temperature values for geographic points.
+ * Input required to create and store weather data for geographic locations.
  *
- * Each temperature value corresponds by position to a geographic point
- * in the ordered list of coordinates used to request weather data.
- */
-export type CurrentTemperatures = GetCurrentTemperaturesForCoordinatesResult;
-
-/**
- * Input required to create weather data for geographic locations.
- *
- * CreateWeatherDataCacheArgs combines authored geographic location data
- * with current temperature values. The temperatures must be in the same
- * order as the geographic points derived from the location data.
+ * CreateWeatherDataCacheArgs provides the R2 bucket binding used to
+ * store the generated weather data object.
  */
 export type CreateWeatherDataCacheArgs = {
-  readonly geoLocationData: GeoLocationData;
-  readonly currentTemperatures: CurrentTemperatures;
-  readonly generatedAt: string;
+  readonly bucket: R2Bucket;
 };
 
 /**
