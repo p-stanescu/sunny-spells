@@ -21,9 +21,9 @@ type Temperature = {
 /**
  * The weather conditions associated with a geographic point.
  *
- * WeatherData describes atmospheric conditions for the real-world
- * feature represented by a WeatherDataCachePoint. (At present this is
- * limited to air temperature, but will contain other measurements in the future)
+ * WeatherConditions describes atmospheric conditions for the real-world
+ * feature represented by a WeatherDataPoint. At present this is limited
+ * to air temperature, but it may contain other measurements in the future.
  */
 export type WeatherConditions = {
   readonly temperature: Temperature;
@@ -32,7 +32,7 @@ export type WeatherConditions = {
 /**
  * A named geographic point with associated weather data.
  *
- * A WeatherDataCachePoint is derived from a GeoLocationPoint. It keeps
+ * A WeatherDataPoint is derived from a GeoLocationPoint. It keeps
  * the point’s real-world identity, coordinate, feature type and
  * directional zone, then adds the weather conditions for that point.
  */
@@ -49,9 +49,9 @@ export type WeatherDataPoint = {
 /**
  * A National Park with weather data for its representative points.
  *
- * A WeatherDataCacheNationalPark is derived from a National Park in
+ * A WeatherDataNationalPark is derived from a National Park in
  * the authored geographic data. It represents the same real-world
- * designated area, but its points include generated weather data.
+ * designated area, but also includes weather conditions.
  */
 export type WeatherDataNationalPark = {
   readonly id: NationalParkId;
@@ -63,9 +63,8 @@ export type WeatherDataNationalPark = {
 /**
  * A collection of National Park weather data.
  *
- * WeatherDataCacheNationalParks groups generated weather data by the
- * same named National Park references used by the authored geographic
- * data.
+ * WeatherDataNationalParks groups weather data by the same named
+ * National Park references used by the authored geographic data.
  */
 export type WeatherDataNationalParks = Readonly<
   Record<NationalParkKey, WeatherDataNationalPark>
