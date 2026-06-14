@@ -42,19 +42,19 @@ export async function getCoordinates({
       return failure(geocodingValidationResult.error);
     }
 
-    const { latitude, longitude } = geocodingValidationResult.value;
+    const { lat, lon } = geocodingValidationResult.value;
 
     logger.info(
       'Successfully retrieved location coordinates from Open Meteo API',
       {
         location,
         countryCode,
-        latitude,
-        longitude,
+        lat,
+        lon,
       },
     );
 
-    return success({ latitude, longitude });
+    return success({ lat, lon });
   } catch (error: unknown) {
     logger.error('Unexpected error in getCoordinates', { error });
 

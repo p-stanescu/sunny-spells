@@ -12,6 +12,7 @@
     "safe-install": "bash ./util-scripts/safe-install.sh",
     "clear:node-modules": "rm -rf node_modules",
     "typecheck": "tsc",
+    "typecheck:watch": "tsc --noEmit --watch",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",

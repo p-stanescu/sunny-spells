@@ -14,6 +14,13 @@ export const GeocodingResponseSchema = z
       )
       .min(1),
   })
-  .transform(({ results }) => results[0]);
+  .transform(({ results }) => {
+    const firstResult = results[0];
+
+    return {
+      lat: firstResult.latitude,
+      lon: firstResult.longitude,
+    };
+  });
 
 export type GetCoordinatesResult = z.infer<typeof GeocodingResponseSchema>;

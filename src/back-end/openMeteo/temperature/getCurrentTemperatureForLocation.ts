@@ -22,9 +22,9 @@ export async function getCurrentTemperatureForLocation({
       return failure(coordinatesResult.error);
     }
 
-    const currentTemperature = await getCurrentTemperatureByCoordinates(
-      coordinatesResult.value,
-    );
+    const currentTemperature = await getCurrentTemperatureByCoordinates({
+      coordinates: coordinatesResult.value,
+    });
 
     if (currentTemperature.ok === false) {
       return failure(currentTemperature.error);

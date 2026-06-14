@@ -11,16 +11,15 @@ import {
 import type { GetCurrentTemperatureByCoordinatesArgs } from './types/currentTemperatureTypesByCoordinates.ts';
 
 export async function getCurrentTemperatureByCoordinates({
-  latitude,
-  longitude,
+  coordinates,
 }: GetCurrentTemperatureByCoordinatesArgs): Promise<
   Result<GetCurrentTemperatureByCoordinatesResult, unknown>
 > {
   try {
     const response = await axios.get('https://api.open-meteo.com/v1/forecast', {
       params: {
-        latitude,
-        longitude,
+        latitude: coordinates.lat,
+        longitude: coordinates.lon,
         // Temperature is measured 2 meters above the ground as standard
         current: 'temperature_2m',
       },

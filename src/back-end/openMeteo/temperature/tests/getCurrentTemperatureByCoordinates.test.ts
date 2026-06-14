@@ -49,8 +49,10 @@ describe('getCurrentTemperatureByCoordinates unit test cases', () => {
       });
 
       const result = await getCurrentTemperatureByCoordinates({
-        latitude: 53.75,
-        longitude: -1.5,
+        coordinates: {
+          lat: 53.75,
+          lon: -1.5,
+        },
       });
 
       assert(result.ok === true);
@@ -86,8 +88,10 @@ describe('getCurrentTemperatureByCoordinates unit test cases', () => {
       vi.mocked(axios.get).mockRejectedValue(error);
 
       const result = await getCurrentTemperatureByCoordinates({
-        latitude: 53.75,
-        longitude: -1.5,
+        coordinates: {
+          lat: 53.75,
+          lon: -1.5,
+        },
       });
 
       assert(result.ok === false);
@@ -116,8 +120,10 @@ describe('getCurrentTemperatureByCoordinates unit test cases', () => {
       });
 
       const result = await getCurrentTemperatureByCoordinates({
-        latitude: 53.75,
-        longitude: -1.5,
+        coordinates: {
+          lat: 53.75,
+          lon: -1.5,
+        },
       });
 
       assert(result.ok === false && result.error instanceof Error);
