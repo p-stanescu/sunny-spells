@@ -10,7 +10,7 @@ vi.mock('axios', () => ({
   },
 }));
 
-vi.mock('../../../../loggerUtils/createLogger.ts', () => ({
+vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),
@@ -48,8 +48,8 @@ describe('getCoordinates unit test cases', () => {
       assert(result.ok === true);
 
       expect(result.value).toEqual({
-        latitude: 53.79648,
-        longitude: -1.54785,
+        lat: 53.79648,
+        lon: -1.54785,
       });
 
       expect(axios.get).toHaveBeenCalledTimes(1);
@@ -70,8 +70,8 @@ describe('getCoordinates unit test cases', () => {
         {
           location: 'Leeds',
           countryCode: 'GB',
-          latitude: 53.79648,
-          longitude: -1.54785,
+          lat: 53.79648,
+          lon: -1.54785,
         },
       );
     });

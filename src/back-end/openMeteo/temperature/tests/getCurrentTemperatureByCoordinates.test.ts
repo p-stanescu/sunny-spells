@@ -10,7 +10,7 @@ vi.mock('axios', () => ({
   },
 }));
 
-vi.mock('../../../../loggerUtils/createLogger.ts', () => ({
+vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),
