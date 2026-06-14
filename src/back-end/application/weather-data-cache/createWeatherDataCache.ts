@@ -32,12 +32,11 @@ export async function createWeatherDataCache({
     }
 
     if (coordinates.length !== currentTemperatures.value.length) {
-      const errorMessage =
-        'The number of current temperatures does not match the number of geographic coordinates';
+      const error = new Error(
+        'The number of current temperatures does not match the number of geographic coordinates',
+      );
 
-      const error = new Error(errorMessage);
-
-      logger.error(errorMessage, {
+      logger.error(error.message, {
         coordinateCount: coordinates.length,
         currentTemperatureCount: currentTemperatures.value.length,
         error,
