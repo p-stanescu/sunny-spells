@@ -22,31 +22,6 @@ type WeatherDataNationalParksFromGeoLocationData<
   readonly [TNationalParkKey in keyof TGeoLocationData['nationalParks']]: WeatherDataNationalPark;
 };
 
-function createWeatherDataPoint({
-  geoLocationPoint,
-  temperature,
-}: {
-  readonly geoLocationPoint: GeoLocationPoint;
-  readonly temperature: number;
-}): WeatherDataPoint {
-  const weatherDataPoint = {
-    id: geoLocationPoint.id,
-    name: geoLocationPoint.name,
-    coordinate: geoLocationPoint.coordinate,
-    type: geoLocationPoint.type,
-    zone: geoLocationPoint.zone,
-    populationRank: geoLocationPoint.populationRank,
-    weather: {
-      temperature: {
-        value: temperature,
-        unit: 'celsius' as const,
-      },
-    },
-  };
-
-  return weatherDataPoint;
-}
-
 function createWeatherDataPointsFromGeoLocationPoints({
   geoLocationPoints,
   currentTemperatures,
@@ -61,32 +36,25 @@ function createWeatherDataPointsFromGeoLocationPoints({
 
     const temperature = currentTemperatures[index];
 
-    const weatherDataPoint = createWeatherDataPoint({
-      geoLocationPoint,
-      temperature,
-    });
+    const weatherDataPoint = {
+      id: geoLocationPoint.id,
+      name: geoLocationPoint.name,
+      coordinate: geoLocationPoint.coordinate,
+      type: geoLocationPoint.type,
+      zone: geoLocationPoint.zone,
+      populationRank: geoLocationPoint.populationRank,
+      weather: {
+        temperature: {
+          value: temperature,
+          unit: 'celsius' as const,
+        },
+      },
+    };
 
     weatherDataPoints.push(weatherDataPoint);
   }
 
   return weatherDataPoints;
-}
-
-function createWeatherDataNationalPark({
-  nationalPark,
-  points,
-}: {
-  readonly nationalPark: NationalPark;
-  readonly points: readonly WeatherDataPoint[];
-}): WeatherDataNationalPark {
-  const weatherDataNationalPark = {
-    id: nationalPark.id,
-    name: nationalPark.name,
-    designation: nationalPark.designation,
-    points,
-  };
-
-  return weatherDataNationalPark;
 }
 
 function createWeatherDataNationalParks<
@@ -113,10 +81,12 @@ function createWeatherDataNationalParks<
 
     pointStartIndex = pointEndIndex;
 
-    const weatherDataNationalPark = createWeatherDataNationalPark({
-      nationalPark,
+    const weatherDataNationalPark = {
+      id: nationalPark.id,
+      name: nationalPark.name,
+      designation: nationalPark.designation,
       points,
-    });
+    };
 
     nationalParks[nationalParkKey] = weatherDataNationalPark;
   }
