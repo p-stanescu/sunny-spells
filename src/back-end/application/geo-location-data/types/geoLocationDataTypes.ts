@@ -21,10 +21,10 @@ type Longitude = number;
  * earth’s surface. A GeographicCoordinate is the spatial foundation
  * of a GeoLocationPoint.
  */
-export type GeographicCoordinate = {
-  readonly lat: Latitude;
-  readonly lon: Longitude;
-};
+export type GeographicCoordinate = Readonly<{
+  lat: Latitude;
+  lon: Longitude;
+}>;
 
 /**
  * Describes the real-world feature represented by a GeoLocationPoint.
@@ -67,14 +67,14 @@ export type GeoLocationZone =
  * Multiple points are associated with a larger designated area such
  * as a National Park.
  */
-export type GeoLocationPoint = {
-  readonly id: string;
-  readonly name: string;
-  readonly coordinate: GeographicCoordinate;
-  readonly type: GeoLocationPointType;
-  readonly zone: GeoLocationZone;
-  readonly populationRank: number;
-};
+export type GeoLocationPoint = Readonly<{
+  id: string;
+  name: string;
+  coordinate: GeographicCoordinate;
+  type: GeoLocationPointType;
+  zone: GeoLocationZone;
+  populationRank: number;
+}>;
 
 /**
  * The formal designation of a larger geographic area.
@@ -115,12 +115,12 @@ export type NationalParkId =
  * name, formal designation and a collection of GeoLocationPoints.
  *
  */
-export type NationalPark = {
-  readonly id: NationalParkId;
-  readonly name: string;
-  readonly designation: AreaDesignation;
-  readonly points: readonly GeoLocationPoint[];
-};
+export type NationalPark = Readonly<{
+  id: NationalParkId;
+  name: string;
+  designation: AreaDesignation;
+  points: ReadonlyArray<GeoLocationPoint>;
+}>;
 
 /**
  * A named reference to one National Park in the authored collection.
@@ -161,6 +161,6 @@ export type NationalParks = Readonly<Record<NationalParkKey, NationalPark>>;
  * GeoLocationData is built from collections of larger geographic
  * areas.
  */
-export type GeoLocationData = {
-  readonly nationalParks: NationalParks;
-};
+export type GeoLocationData = Readonly<{
+  nationalParks: NationalParks;
+}>;

@@ -1,37 +1,16 @@
-import type {
-  GeographicCoordinate,
-  GeoLocationPoint,
-} from '../geo-location-data/types/geoLocationDataTypes.ts';
+import type { GeographicCoordinate } from '../geo-location-data/types/geoLocationDataTypes.ts';
+import { extractCoordinatesFromGeoLocationPoints } from './extractCoordinatesFromGeoLocationPoints.ts';
+import { extractGeoLocationPointsFromGeoLocationData } from './extractGeoLocationPointsFromGeoLocationData.ts';
+import type { GeoLocationDataWithPoints } from './types/createWeatherDataCacheTypes.ts';
 
-type GeoLocationDataWithPoints = {
-  readonly nationalParks: Readonly<
-    Record<
-      string,
-      {
-        readonly points: readonly GeoLocationPoint[];
-      }
-    >
-  >;
-};
+export function getCoordinatesFromGeoLocationData<
+  TGeoLocationData extends GeoLocationDataWithPoints,
+>(geoLocationData: TGeoLocationData): GeographicCoordinate[] {
+  const geoLocationPoints =
+    extractGeoLocationPointsFromGeoLocationData(geoLocationData);
 
-export function getCoordinatesFromGeoLocationData(
-  geoLocationData: GeoLocationDataWithPoints,
-): GeographicCoordinate[] {
-  const nationalParks = Object.values(geoLocationData.nationalParks);
-
-  const geoLocationPoints = nationalParks.flatMap((nationalPark) => {
-    const points = nationalPark.points;
-
-    return points;
-  });
-
-  const coordinates: GeographicCoordinate[] = [];
-
-  for (const geoLocationPoint of geoLocationPoints) {
-    const coordinate = geoLocationPoint.coordinate;
-
-    coordinates.push(coordinate);
-  }
+  const coordinates =
+    extractCoordinatesFromGeoLocationPoints(geoLocationPoints);
 
   return coordinates;
 }

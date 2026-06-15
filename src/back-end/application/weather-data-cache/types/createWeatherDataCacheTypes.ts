@@ -1,3 +1,4 @@
+import type { GeoLocationPoint } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 import type { GeoLocationWeatherData } from './weatherDataCacheTypes.ts';
 
 /**
@@ -18,3 +19,13 @@ export type CreateWeatherDataCacheArgs = {
  * point.
  */
 export type CreateWeatherDataCacheResult = GeoLocationWeatherData;
+export type GeoLocationDataWithPoints = {
+  readonly nationalParks: Readonly<
+    Record<
+      string,
+      {
+        readonly points: readonly GeoLocationPoint[];
+      }
+    >
+  >;
+};
