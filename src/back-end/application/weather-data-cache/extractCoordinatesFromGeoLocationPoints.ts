@@ -4,7 +4,7 @@ import type {
 } from '../geo-location-data/types/geoLocationDataTypes.ts';
 
 export function extractCoordinatesFromGeoLocationPoints(
-  geoLocationPoints: GeoLocationPoint[],
+  geoLocationPoints: readonly GeoLocationPoint[],
 ): GeographicCoordinate[] {
   const coordinates: GeographicCoordinate[] = [];
 
