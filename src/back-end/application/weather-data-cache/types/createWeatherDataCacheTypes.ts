@@ -1,5 +1,11 @@
-import type { GeoLocationPoint } from '../../geo-location-data/types/geoLocationDataTypes.ts';
-import type { GeoLocationWeatherData } from './weatherDataCacheTypes.ts';
+import type {
+  GeoLocationPoint,
+  NationalPark,
+} from '../../geo-location-data/types/geoLocationDataTypes.ts';
+import type {
+  GeoLocationWeatherData,
+  WeatherDataNationalPark,
+} from './weatherDataCacheTypes.ts';
 
 /**
  * Input required to create and store weather data for geographic locations.
@@ -28,4 +34,12 @@ export type GeoLocationDataWithPoints = {
       }
     >
   >;
+};
+export type GeoLocationDataWithNationalParks = {
+  readonly nationalParks: Readonly<Record<string, NationalPark>>;
+};
+export type WeatherDataNationalParksFromGeoLocationData<
+  TGeoLocationData extends GeoLocationDataWithNationalParks,
+> = {
+  readonly [TNationalParkKey in keyof TGeoLocationData['nationalParks']]: WeatherDataNationalPark;
 };
