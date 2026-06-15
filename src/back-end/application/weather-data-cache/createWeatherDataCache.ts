@@ -11,6 +11,20 @@ import type {
   CreateWeatherDataCacheResult,
 } from './types/createWeatherDataCacheTypes.ts';
 
+/*
+TODO
+
+For cache construction, prefer transforming the existing tree shape directly:
+
+geoLocationData.nationalParks
+  -> each national park
+  -> each point
+  -> attach next temperature
+  -> build weather national park
+
+Avoid the flatten → transform → slice/rebuild approach unless there’s a strong reason. It adds unnecessary indexing and reconstruction complexity.
+*/
+
 export async function createWeatherDataCache({
   bucket,
 }: CreateWeatherDataCacheArgs): Promise<

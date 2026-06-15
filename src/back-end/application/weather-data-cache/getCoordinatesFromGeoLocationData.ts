@@ -1,6 +1,6 @@
 import type { GeographicCoordinate } from '../geo-location-data/types/geoLocationDataTypes.ts';
 import { extractCoordinatesFromGeoLocationPoints } from './extractCoordinatesFromGeoLocationPoints.ts';
-import { extractGeoLocationPointsFromGeoLocationData } from './extractGeoLocationPointsFromGeoLocationData.1.ts';
+import { extractGeoLocationPointsFromGeoLocationData } from './extractGeoLocationPointsFromGeoLocationData.ts';
 import type { GeoLocationDataWithPoints } from './types/createWeatherDataCacheTypes.ts';
 
 export function getCoordinatesFromGeoLocationData<
