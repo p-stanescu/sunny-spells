@@ -4,26 +4,13 @@ import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperatur
 import { putJsonToR2 } from '../../r2-storage/putJsonToR2.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
 import { createGeoLocationWeatherData } from './createGeoLocationWeatherData.ts';
-import { getCoordinatesFromGeoLocationData } from './getCoordinatesFromGeoLocationData.ts';
+import { extractCoordinatesFromGeoLocationPoints } from './extractCoordinatesFromGeoLocationPoints.ts';
+import { extractGeoLocationPointsFromGeoLocationData } from './extractGeoLocationPointsFromGeoLocationData.ts';
 
 import type {
   CreateWeatherDataCacheArgs,
   CreateWeatherDataCacheResult,
 } from './types/createWeatherDataCacheTypes.ts';
-
-/*
-TODO
-
-For cache construction, prefer transforming the existing tree shape directly:
-
-geoLocationData.nationalParks
-  -> each national park
-  -> each point
-  -> attach next temperature
-  -> build weather national park
-
-Avoid the flatten → transform → slice/rebuild approach unless there’s a strong reason. It adds unnecessary indexing and reconstruction complexity.
-*/
 
 export async function createWeatherDataCache({
   bucket,
@@ -31,11 +18,11 @@ export async function createWeatherDataCache({
   Result<CreateWeatherDataCacheResult, unknown>
 > {
   try {
-    const authoredGeoLocationData = geoLocationData;
+    const geoLocationPoints =
+      extractGeoLocationPointsFromGeoLocationData(geoLocationData);
 
-    const coordinates = getCoordinatesFromGeoLocationData(
-      authoredGeoLocationData,
-    );
+    const coordinates =
+      extractCoordinatesFromGeoLocationPoints(geoLocationPoints);
 
     const currentTemperatures = await getCurrentTemperaturesForCoordinates({
       coordinates,
@@ -62,7 +49,7 @@ export async function createWeatherDataCache({
     const generatedAt = new Date().toISOString();
 
     const geoLocationWeatherData = createGeoLocationWeatherData({
-      geoLocationData: authoredGeoLocationData,
+      geoLocationData,
       currentTemperatures: currentTemperatures.value,
       generatedAt,
     });
