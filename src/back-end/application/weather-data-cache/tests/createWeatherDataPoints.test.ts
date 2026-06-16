@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { createWeatherDataPointsFromGeoLocationPoints } from '../createWeatherDataPointsFromGeoLocationPoints.ts';
+import { createWeatherDataPoints } from '../createWeatherDataPoints.ts';
 
-describe('createWeatherDataPointsFromGeoLocationPoints unit test cases', () => {
+describe('createWeatherDataPoints unit test cases', () => {
   describe('success test case', () => {
     it('should create weather data points from geographic location points using temperatures in point order', () => {
       const geoLocationPoints = [
@@ -43,7 +43,7 @@ describe('createWeatherDataPointsFromGeoLocationPoints unit test cases', () => {
 
       const currentTemperatures = [14.1, 15, 16.2];
 
-      const result = createWeatherDataPointsFromGeoLocationPoints({
+      const result = createWeatherDataPoints({
         geoLocationPoints,
         currentTemperatures,
       });

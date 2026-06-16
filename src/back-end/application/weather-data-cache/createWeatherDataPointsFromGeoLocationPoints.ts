@@ -16,12 +16,7 @@ export function createWeatherDataPointsFromGeoLocationPoints({
     const temperature = currentTemperatures[index];
 
     const weatherDataPoint = {
-      id: geoLocationPoint.id,
-      name: geoLocationPoint.name,
-      coordinate: geoLocationPoint.coordinate,
-      type: geoLocationPoint.type,
-      zone: geoLocationPoint.zone,
-      populationRank: geoLocationPoint.populationRank,
+      ...geoLocationPoint,
       weather: {
         temperature: {
           value: temperature,
