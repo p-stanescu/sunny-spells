@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractCoordinatesFromGeoLocationPoints } from '../extractCoordinatesFromGeoLocationPoints.ts';
+import { extractCoordinates } from '../extractCoordinates.ts';
 
-describe('extractCoordinatesFromGeoLocationPoints unit test cases', () => {
+describe('extractCoordinates unit test cases', () => {
   describe('success test case', () => {
     it('should extract coordinates from geographic location points in point order', () => {
       const geoLocationPoints = [
@@ -41,7 +41,7 @@ describe('extractCoordinatesFromGeoLocationPoints unit test cases', () => {
         },
       ] as const;
 
-      const result = extractCoordinatesFromGeoLocationPoints(geoLocationPoints);
+      const result = extractCoordinates(geoLocationPoints);
 
       expect(result).toEqual([
         {

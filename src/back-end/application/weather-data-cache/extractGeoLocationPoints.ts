@@ -4,7 +4,7 @@ import type {
   NationalParkKey,
 } from '../geo-location-data/types/geoLocationDataTypes.ts';
 
-export function extractGeoLocationPointsFromGeoLocationData(
+export function extractGeoLocationPoints(
   geoLocationData: GeoLocationData,
 ): GeoLocationPoint[] {
   const geoLocationPoints: GeoLocationPoint[] = [];

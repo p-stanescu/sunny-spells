@@ -3,7 +3,7 @@ import type {
   GeographicCoordinate,
 } from '../geo-location-data/types/geoLocationDataTypes.ts';
 
-export function extractCoordinatesFromGeoLocationPoints(
+export function extractCoordinates(
   geoLocationPoints: readonly GeoLocationPoint[],
 ): GeographicCoordinate[] {
   const coordinates: GeographicCoordinate[] = [];

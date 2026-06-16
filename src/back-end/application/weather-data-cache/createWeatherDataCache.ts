@@ -4,8 +4,8 @@ import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperatur
 import { putJsonToR2 } from '../../r2-storage/putJsonToR2.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
 import { createGeoLocationWeatherData } from './createGeoLocationWeatherData.ts';
-import { extractCoordinatesFromGeoLocationPoints } from './extractCoordinatesFromGeoLocationPoints.ts';
-import { extractGeoLocationPointsFromGeoLocationData } from './extractGeoLocationPointsFromGeoLocationData.ts';
+import { extractCoordinates } from './extractCoordinates.ts';
+import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
 import type { CreateWeatherDataCacheArgs } from './types/createWeatherDataCacheTypes.ts';
 import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
@@ -17,10 +17,10 @@ export async function createWeatherDataCache({
 > {
   try {
     const geoLocationPoints =
-      extractGeoLocationPointsFromGeoLocationData(geoLocationData);
+      extractGeoLocationPoints(geoLocationData);
 
     const coordinates =
-      extractCoordinatesFromGeoLocationPoints(geoLocationPoints);
+      extractCoordinates(geoLocationPoints);
 
     const currentTemperatures = await getCurrentTemperaturesForCoordinates({
       coordinates,

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
-import { extractGeoLocationPointsFromGeoLocationData } from '../extractGeoLocationPointsFromGeoLocationData.ts';
+import { extractGeoLocationPoints } from '../extractGeoLocationPoints.ts';
 
-describe('extractGeoLocationPointsFromGeoLocationData unit test cases', () => {
+describe('extractGeoLocationPoints unit test cases', () => {
   describe('success test case', () => {
     it('should extract geographic location points from geographic location data in point order', () => {
       const geoLocationData = {
@@ -61,7 +61,7 @@ describe('extractGeoLocationPointsFromGeoLocationData unit test cases', () => {
       } as unknown as GeoLocationData;
 
       const result =
-        extractGeoLocationPointsFromGeoLocationData(geoLocationData);
+        extractGeoLocationPoints(geoLocationData);
 
       expect(result).toEqual([
         {
