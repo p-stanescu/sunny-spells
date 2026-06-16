@@ -10,10 +10,10 @@ import type {
  * This represents the measured or forecast air temperature for a
  * geographic point at 2 metres above ground.
  */
-type Temperature = Readonly<{
+type Temperature = {
   value: number;
   unit: 'celsius';
-}>;
+};
 
 /**
  * The weather conditions associated with a geographic point.
@@ -22,9 +22,9 @@ type Temperature = Readonly<{
  * feature represented by a WeatherDataPoint. At present this is limited
  * to air temperature, but it may contain other measurements in the future.
  */
-export type WeatherConditions = Readonly<{
+export type WeatherConditions = {
   temperature: Temperature;
-}>;
+};
 
 /**
  * A named geographic point with associated weather data.
@@ -33,11 +33,9 @@ export type WeatherConditions = Readonly<{
  * the point’s real-world identity, coordinate, feature type and
  * directional zone, then adds the weather conditions for that point.
  */
-export type WeatherDataPoint = Readonly<
-  GeoLocationPoint & {
-    weather: WeatherConditions;
-  }
->;
+export type WeatherDataPoint = GeoLocationPoint & {
+  weather: WeatherConditions;
+};
 
 /**
  * A National Park with weather data for its representative points.
@@ -46,12 +44,12 @@ export type WeatherDataPoint = Readonly<
  * the authored geographic data. It represents the same real-world
  * designated area, but also includes weather conditions.
  */
-export type WeatherDataNationalPark = Readonly<{
+export type WeatherDataNationalPark = {
   id: NationalParkId;
   name: string;
   designation: AreaDesignation;
   points: ReadonlyArray<WeatherDataPoint>;
-}>;
+};
 
 /**
  * A collection of National Park weather data.
@@ -59,9 +57,7 @@ export type WeatherDataNationalPark = Readonly<{
  * WeatherDataNationalParks groups weather data by the same named
  * National Park references used by the authored geographic data.
  */
-export type WeatherDataNationalParks = Readonly<
-  Record<string, WeatherDataNationalPark>
->;
+export type WeatherDataNationalParks = Record<string, WeatherDataNationalPark>;
 
 /**
  * Root collection of weather data for geographic locations.
@@ -71,7 +67,7 @@ export type WeatherDataNationalParks = Readonly<
  * National Parks and their representative points, then associates each
  * point with weather conditions.
  */
-export type GeoLocationWeatherData = Readonly<{
+export type GeoLocationWeatherData = {
   generatedAt: string;
   nationalParks: WeatherDataNationalParks;
-}>;
+};

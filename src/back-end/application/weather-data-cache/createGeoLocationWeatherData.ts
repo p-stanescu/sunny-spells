@@ -4,6 +4,7 @@ import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 import type {
   GeoLocationWeatherData,
   WeatherDataNationalPark,
+  WeatherDataNationalParks,
   WeatherDataPoint,
 } from './types/weatherDataCacheTypes.ts';
 
@@ -12,9 +13,9 @@ export function createGeoLocationWeatherData({
   currentTemperatures,
   generatedAt,
 }: {
-  readonly geoLocationData: GeoLocationData;
-  readonly currentTemperatures: readonly number[];
-  readonly generatedAt: string;
+  geoLocationData: GeoLocationData;
+  currentTemperatures: readonly number[];
+  generatedAt: string;
 }): GeoLocationWeatherData {
   const geoLocationPoints = extractGeoLocationPoints(geoLocationData);
 
@@ -38,15 +39,13 @@ export function createGeoLocationWeatherData({
     weatherDataPoints.push(weatherDataPoint);
   }
 
-  const nationalParks: Record<string, WeatherDataNationalPark> = {};
+  const nationalParks: WeatherDataNationalParks = {};
 
   const { nationalParks: geoLocationNationalParks } = geoLocationData;
 
-  const geoLocationNationalParksByKey: Readonly<
-    Record<
-      string,
-      GeoLocationData['nationalParks'][keyof GeoLocationData['nationalParks']]
-    >
+  const geoLocationNationalParksByKey: Record<
+    string,
+    GeoLocationData['nationalParks'][keyof GeoLocationData['nationalParks']]
   > = geoLocationNationalParks;
 
   let pointStartIndex = 0;
