@@ -56,14 +56,19 @@ describe('createGeoLocationWeatherData unit test cases', () => {
             ],
           },
         },
-      } as const;
+        /*
+      Using casting here because the test mock fixture only includes the national
+      parks needed for this test. The production function accepts GeoLocationData,
+      which requires every national park key.
+      */
+      } as unknown as GeoLocationData;
 
       const currentTemperatures = [14.1, 15, 16.2];
 
       const generatedAt = '2026-06-14T12:00:00.000Z';
 
       const result = createGeoLocationWeatherData({
-        geoLocationData: geoLocationData as unknown as GeoLocationData,
+        geoLocationData,
         currentTemperatures,
         generatedAt,
       });
