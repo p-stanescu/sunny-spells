@@ -1,15 +1,18 @@
-import type { GeoLocationPoint } from '../geo-location-data/types/geoLocationDataTypes.ts';
-import type { GeoLocationDataWithPoints } from './types/createWeatherDataCacheTypes.ts';
+import type {
+  GeoLocationData,
+  GeoLocationPoint,
+  NationalParkKey,
+} from '../geo-location-data/types/geoLocationDataTypes.ts';
 
-export function extractGeoLocationPointsFromGeoLocationData<
-  TDataWithNationalParkPoints extends GeoLocationDataWithPoints,
->(geoLocationData: TDataWithNationalParkPoints): GeoLocationPoint[] {
+export function extractGeoLocationPointsFromGeoLocationData(
+  geoLocationData: GeoLocationData,
+): GeoLocationPoint[] {
   const geoLocationPoints: GeoLocationPoint[] = [];
 
   const { nationalParks } = geoLocationData;
 
   for (const nationalParkKey in nationalParks) {
-    const nationalPark = nationalParks[nationalParkKey];
+    const nationalPark = nationalParks[nationalParkKey as NationalParkKey];
 
     const { points } = nationalPark;
 

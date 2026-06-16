@@ -7,15 +7,13 @@ import { createGeoLocationWeatherData } from './createGeoLocationWeatherData.ts'
 import { extractCoordinatesFromGeoLocationPoints } from './extractCoordinatesFromGeoLocationPoints.ts';
 import { extractGeoLocationPointsFromGeoLocationData } from './extractGeoLocationPointsFromGeoLocationData.ts';
 
-import type {
-  CreateWeatherDataCacheArgs,
-  CreateWeatherDataCacheResult,
-} from './types/createWeatherDataCacheTypes.ts';
+import type { CreateWeatherDataCacheArgs } from './types/createWeatherDataCacheTypes.ts';
+import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
 
 export async function createWeatherDataCache({
   bucket,
 }: CreateWeatherDataCacheArgs): Promise<
-  Result<CreateWeatherDataCacheResult, unknown>
+  Result<GeoLocationWeatherData, unknown>
 > {
   try {
     const geoLocationPoints =

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 import { createWeatherDataNationalParks } from '../createWeatherDataNationalParks.ts';
 
 describe('createWeatherDataNationalParks unit test cases', () => {
@@ -61,7 +62,7 @@ describe('createWeatherDataNationalParks unit test cases', () => {
             points: [],
           },
         },
-      } as const;
+      } as unknown as GeoLocationData;
 
       const weatherDataPoints = [
         {
@@ -117,6 +118,9 @@ describe('createWeatherDataNationalParks unit test cases', () => {
         },
       ] as const;
 
+      // Using casting here because the test fixture only includes the national
+      // parks needed for this test. The production function accepts GeoLocationData,
+      // which requires every national park key.
       const result = createWeatherDataNationalParks({
         geoLocationData,
         weatherDataPoints,

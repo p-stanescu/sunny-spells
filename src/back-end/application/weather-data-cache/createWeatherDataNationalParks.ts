@@ -1,21 +1,19 @@
 import type {
-  GeoLocationDataWithNationalParks,
-  WeatherDataNationalParksFromGeoLocationData,
-} from './types/createWeatherDataCacheTypes.ts';
+  GeoLocationData,
+  NationalParkKey,
+} from '../geo-location-data/types/geoLocationDataTypes.ts';
 import type {
   WeatherDataNationalPark,
   WeatherDataPoint,
 } from './types/weatherDataCacheTypes.ts';
 
-export function createWeatherDataNationalParks<
-  TGeoLocationData extends GeoLocationDataWithNationalParks,
->({
+export function createWeatherDataNationalParks({
   geoLocationData,
   weatherDataPoints,
 }: {
-  readonly geoLocationData: TGeoLocationData;
+  readonly geoLocationData: GeoLocationData;
   readonly weatherDataPoints: readonly WeatherDataPoint[];
-}): WeatherDataNationalParksFromGeoLocationData<TGeoLocationData> {
+}): Readonly<Record<string, WeatherDataNationalPark>> {
   const nationalParks: Record<string, WeatherDataNationalPark> = {};
 
   const { nationalParks: geoLocationNationalParks } = geoLocationData;
@@ -23,7 +21,8 @@ export function createWeatherDataNationalParks<
   let pointStartIndex = 0;
 
   for (const nationalParkKey in geoLocationNationalParks) {
-    const nationalPark = geoLocationNationalParks[nationalParkKey];
+    const nationalPark =
+      geoLocationNationalParks[nationalParkKey as NationalParkKey];
 
     const pointEndIndex = pointStartIndex + nationalPark.points.length;
 
@@ -31,7 +30,7 @@ export function createWeatherDataNationalParks<
 
     pointStartIndex = pointEndIndex;
 
-    const weatherDataNationalPark = {
+    const weatherDataNationalPark: WeatherDataNationalPark = {
       id: nationalPark.id,
       name: nationalPark.name,
       designation: nationalPark.designation,
@@ -41,5 +40,5 @@ export function createWeatherDataNationalParks<
     nationalParks[nationalParkKey] = weatherDataNationalPark;
   }
 
-  return nationalParks as WeatherDataNationalParksFromGeoLocationData<TGeoLocationData>;
+  return nationalParks;
 }

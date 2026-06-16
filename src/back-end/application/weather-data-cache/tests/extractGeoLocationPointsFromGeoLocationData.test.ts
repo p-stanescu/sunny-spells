@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 import { extractGeoLocationPointsFromGeoLocationData } from '../extractGeoLocationPointsFromGeoLocationData.ts';
 
 describe('extractGeoLocationPointsFromGeoLocationData unit test cases', () => {
@@ -52,7 +53,12 @@ describe('extractGeoLocationPointsFromGeoLocationData unit test cases', () => {
             points: [],
           },
         },
-      } as const;
+        /*
+      Using casting here because the test mock fixture only includes the national
+      parks needed for this test. The production function accepts GeoLocationData,
+      which requires every national park key.
+      */
+      } as unknown as GeoLocationData;
 
       const result =
         extractGeoLocationPointsFromGeoLocationData(geoLocationData);
