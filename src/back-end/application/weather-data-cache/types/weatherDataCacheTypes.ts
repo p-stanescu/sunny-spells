@@ -1,10 +1,7 @@
 import type {
   AreaDesignation,
-  GeographicCoordinate,
-  GeoLocationPointType,
-  GeoLocationZone,
+  GeoLocationPoint,
   NationalParkId,
-  NationalParkKey,
 } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 
 /**
@@ -36,15 +33,11 @@ export type WeatherConditions = Readonly<{
  * the point’s real-world identity, coordinate, feature type and
  * directional zone, then adds the weather conditions for that point.
  */
-export type WeatherDataPoint = Readonly<{
-  id: string;
-  name: string;
-  coordinate: GeographicCoordinate;
-  type: GeoLocationPointType;
-  zone: GeoLocationZone;
-  populationRank: number;
-  weather: WeatherConditions;
-}>;
+export type WeatherDataPoint = Readonly<
+  GeoLocationPoint & {
+    weather: WeatherConditions;
+  }
+>;
 
 /**
  * A National Park with weather data for its representative points.
@@ -67,7 +60,7 @@ export type WeatherDataNationalPark = Readonly<{
  * National Park references used by the authored geographic data.
  */
 export type WeatherDataNationalParks = Readonly<
-  Record<NationalParkKey, WeatherDataNationalPark>
+  Record<string, WeatherDataNationalPark>
 >;
 
 /**
