@@ -29,17 +29,26 @@ export async function createWeatherDataCache({
     });
 
     if (currentTemperatures.ok === false) {
-      return currentTemperatures;
+      const error = currentTemperatures.error;
+
+      logger.error('Failed to get current temperatures for coordinates', {
+        coordinateCount: coordinates.length,
+        error,
+      });
+
+      return failure(error);
     }
 
-    if (coordinates.length !== currentTemperatures.value.length) {
+    const { value: currentTemperatureValues } = currentTemperatures;
+
+    if (coordinates.length !== currentTemperatureValues.length) {
       const error = new Error(
         'The number of current temperatures does not match the number of geographic coordinates',
       );
 
       logger.error(error.message, {
         coordinateCount: coordinates.length,
-        currentTemperatureCount: currentTemperatures.value.length,
+        currentTemperatureCount: currentTemperatureValues.length,
         error,
       });
 
@@ -50,7 +59,7 @@ export async function createWeatherDataCache({
 
     const geoLocationWeatherData = createGeoLocationWeatherData({
       geoLocationData,
-      currentTemperatures: currentTemperatures.value,
+      currentTemperatures: currentTemperatureValues,
       generatedAt,
     });
 
