@@ -1,7 +1,7 @@
 import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
+import { putJsonToR2 } from '../../object-storage/r2/putJsonToR2.ts';
 import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
-import { putJsonToR2 } from '../../r2-storage/putJsonToR2.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
 import { createGeoLocationWeatherData } from './createGeoLocationWeatherData.ts';
 import { extractCoordinates } from './extractCoordinates.ts';

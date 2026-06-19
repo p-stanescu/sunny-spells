@@ -1,8 +1,8 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
+import { putJsonToR2 } from '../../../object-storage/r2/putJsonToR2.ts';
 import { getCurrentTemperaturesForCoordinates } from '../../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
-import { putJsonToR2 } from '../../../r2-storage/putJsonToR2.ts';
 import { createWeatherDataCache } from '../createWeatherDataCache.ts';
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
@@ -20,7 +20,7 @@ vi.mock(
   }),
 );
 
-vi.mock('../../../r2-storage/putJsonToR2.ts', () => ({
+vi.mock('../../../object-storage/r2/putJsonToR2.ts', () => ({
   putJsonToR2: vi.fn(),
 }));
 
