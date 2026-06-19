@@ -30,11 +30,6 @@
     "allowSyntheticDefaultImports": true,
     "noUncheckedSideEffectImports": true
   },
-  "exclude": [
-    ".vscode",
-    "node_modules/**",
-    "dist/**",
-    "coverage/**",
-    "*.config.cjs"
-  ]
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "coverage", "dist", ".vite-cache"]
 }
