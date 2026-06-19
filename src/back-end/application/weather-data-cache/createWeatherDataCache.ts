@@ -16,11 +16,9 @@ export async function createWeatherDataCache({
   Result<GeoLocationWeatherData, unknown>
 > {
   try {
-    const geoLocationPoints =
-      extractGeoLocationPoints(geoLocationData);
+    const geoLocationPoints = extractGeoLocationPoints(geoLocationData);
 
-    const coordinates =
-      extractCoordinates(geoLocationPoints);
+    const coordinates = extractCoordinates(geoLocationPoints);
 
     const currentTemperatures = await getCurrentTemperaturesForCoordinates({
       coordinates,

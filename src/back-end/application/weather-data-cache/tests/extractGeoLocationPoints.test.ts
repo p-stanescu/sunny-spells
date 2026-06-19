@@ -60,8 +60,7 @@ describe('extractGeoLocationPoints unit test cases', () => {
       */
       } as unknown as GeoLocationData;
 
-      const result =
-        extractGeoLocationPoints(geoLocationData);
+      const result = extractGeoLocationPoints(geoLocationData);
 
       expect(result).toEqual([
         {
