@@ -1,10 +1,20 @@
 import prettier from 'eslint-config-prettier';
+import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
 import sonarjs from 'eslint-plugin-sonarjs';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['node_modules/**', 'dist/**', 'coverage/**'],
+    ignores: [
+      'node_modules/**',
+      'dist/**',
+      'coverage/**',
+      '.vite-cache/**',
+      '.wrangler/**',
+    ],
   },
 
   // Recommended TypeScript rules (ref: https://typescript-eslint.io/getting-started/)
@@ -42,6 +52,41 @@ export default [
         { blankLine: 'always', prev: 'const', next: 'const' },
         { blankLine: 'always', prev: 'let', next: 'let' },
         { blankLine: 'always', prev: 'var', next: 'var' },
+      ],
+    },
+  },
+
+  // Recommended React rules
+  {
+    files: ['**/*.tsx'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+    plugins: {
+      react,
+      'react-hooks': reactHooks,
+      'react-refresh': reactRefresh,
+    },
+    settings: {
+      react: {
+        version: 'detect',
+      },
+    },
+    rules: {
+      ...react.configs.flat.recommended.rules,
+      ...react.configs.flat['jsx-runtime'].rules,
+      ...reactHooks.configs.recommended.rules,
+
+      // React rules
+      'react/prop-types': 'off',
+      'react/react-in-jsx-scope': 'off',
+
+      // React refresh rules
+      'react-refresh/only-export-components': [
+        'warn',
+        { allowConstantExport: true },
       ],
     },
   },
