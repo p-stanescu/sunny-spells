@@ -4,17 +4,23 @@ title = "Secret scanning rules"
 useDefault = true
 
 [[allowlists]]
-description = "Files to exclude from the scan"
+description = "Files and directories to exclude from the scan"
 paths = [
   '''(^|/)node_modules(/|$)''',
   '''(^|/)pnpm-lock\.yaml$''',
-  '''(^|/)\.stryker-tmp(/|$)''',
+  '''(^|/)\.git(/|$)''',
+
+  '''(^|/)dist(/|$)''',
+  '''(^|/)build(/|$)''',
   '''(^|/)coverage(/|$)''',
   '''(^|/)reports(/|$)''',
-  '''(^|/)build(/|$)''',
+
+  '''(^|/)\.vite-cache(/|$)''',
+  '''(^|/)\.wrangler(/|$)''',
+  '''(^|/)\.turbo(/|$)''',
+
   '''(^|/)\.terraform(/|$)''',
-  '''(^|/)\.terraform\.lock\.hcl$''',
-  '''(^|/)\.git(/|$)''',
+  '''(^|/)\.terraform\.lock\.hcl$'''
 ]
 
 [[rules]]
