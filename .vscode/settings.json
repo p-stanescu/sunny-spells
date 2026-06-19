@@ -65,6 +65,10 @@
   // Words to add to dictionary for a workspace.
   "cSpell.words": [
     "apikey",
+    "Bannau",
+    "bannauBrycheiniog",
+    "Brycheiniog",
+    "eryri",
     "esbenp",
     "freecodecamp",
     "lefthook",
@@ -83,12 +87,9 @@
     "Typosquat",
     "unstub",
     "vars",
+    "vite",
     "Vitest",
-    "wallabyjs",
-    "bannauBrycheiniog",
-    "eryri",
-    "Brycheiniog",
-    "Bannau"
+    "wallabyjs"
   ],
 
   // Enable / Disable compound words like 'errormessage'
