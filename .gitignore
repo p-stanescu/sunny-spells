@@ -13,9 +13,8 @@ coverage/
 # Environment variables
 .env.local
 
-# stryker temp files
-.stryker-tmp
-reports/mutation
+# Vitest cache files
+.vite-cache
 
 # Terraform
 .terraform/
