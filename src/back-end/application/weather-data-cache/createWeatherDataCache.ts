@@ -1,17 +1,19 @@
 import { logger } from '../../../logger-utils/createLogger.ts';
+
 import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { putJsonToR2 } from '../../object-storage/r2/putJsonToR2.ts';
+import type { CreateWeatherDataCacheArgs } from './types/createWeatherDataCacheTypes.ts';
+import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
+
 import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
 import { createGeoLocationWeatherData } from './createGeoLocationWeatherData.ts';
 import { extractCoordinates } from './extractCoordinates.ts';
 import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
-import type { CreateWeatherDataCacheArgs } from './types/createWeatherDataCacheTypes.ts';
-import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
-
 export async function createWeatherDataCache({
+  putToStorage,
   bucket,
+  key,
 }: CreateWeatherDataCacheArgs): Promise<
   Result<GeoLocationWeatherData, unknown>
 > {
@@ -59,20 +61,20 @@ export async function createWeatherDataCache({
       generatedAt,
     });
 
-    const putJsonToR2Result = await putJsonToR2({
+    const putToStorageResult = await putToStorage({
       bucket,
-      key: 'geo-location-weather-data.json',
+      key,
       value: geoLocationWeatherData,
     });
 
-    if (putJsonToR2Result.ok === false) {
-      return putJsonToR2Result;
+    if (putToStorageResult.ok === false) {
+      return putToStorageResult;
     }
 
     logger.info('Successfully created and stored weather data cache', {
       generatedAt,
       coordinateCount: coordinates.length,
-      key: 'geo-location-weather-data.json',
+      key,
     });
 
     return success(geoLocationWeatherData);
