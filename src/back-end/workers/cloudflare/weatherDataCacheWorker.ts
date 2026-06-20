@@ -3,6 +3,25 @@ import { createWeatherDataCache } from '../../application/weather-data-cache/cre
 import { putJsonToR2 } from '../../object-storage/r2/putJsonToR2.ts';
 import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJobTypes.ts';
 
+/**
+ *
+ * Cloudflare scheduled Worker handler.
+ *
+ * Cloudflare calls this function automatically when the cron trigger
+ * configured for the Worker runs. The configuration is found in the Cloudflare
+ * toml file.
+ *
+ * The `controller`, `env` and `ctx` arguments are passed in by the
+ * Cloudflare Workers runtime:
+ *
+ * - `controller` contains information about the scheduled event, such as
+ *   the cron expression and scheduled time.
+ * - `env` contains the Worker bindings and environment variables configured
+ *   in `wrangler.toml`, including the R2 bucket binding.
+ * - `ctx` is the Worker execution context. It can be used for background
+ *   work with `ctx.waitUntil`, although this Worker does not currently need it.
+ *
+ */
 export async function weatherDataCacheWorker(
   _controller: ScheduledController,
   env: WeatherDataCacheJobEnvironment,
@@ -30,6 +49,7 @@ export async function weatherDataCacheWorker(
 }
 
 /**
+ *
  * Default Cloudflare Worker export.
  *
  * Wrangler loads the file listed in `wrangler.toml` as `main`, then
@@ -37,6 +57,7 @@ export async function weatherDataCacheWorker(
  *
  * The exported object must expose a `scheduled` property so Cloudflare
  * knows which handler to call when the configured cron trigger runs.
+ *
  */
 export default {
   scheduled: weatherDataCacheWorker,
