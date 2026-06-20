@@ -18,8 +18,7 @@ import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJob
  *   the cron expression and scheduled time.
  * - `env` contains the Worker bindings and environment variables configured
  *   in `wrangler.toml`, including the R2 bucket binding.
- * - `ctx` is the Worker execution context. It can be used for background
- *   work with `ctx.waitUntil`, although this Worker does not currently need it.
+ * - `ctx` is the Worker execution context.
  *
  */
 export async function weatherDataCacheWorker(
