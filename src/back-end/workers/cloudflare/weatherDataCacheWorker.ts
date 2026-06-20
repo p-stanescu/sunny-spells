@@ -1,0 +1,43 @@
+import { logger } from '../../../logger-utils/createLogger.ts';
+import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
+import { putJsonToR2 } from '../../object-storage/r2/putJsonToR2.ts';
+import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJobTypes.ts';
+
+export async function weatherDataCacheWorker(
+  _controller: ScheduledController,
+  env: WeatherDataCacheJobEnvironment,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _ctx: ExecutionContext,
+): Promise<void> {
+  const weatherDataCacheResult = await createWeatherDataCache({
+    putToStorage: putJsonToR2,
+    bucket: env.WEATHER_DATA_BUCKET,
+    key: 'geo-location-weather-data.json',
+  });
+
+  if (weatherDataCacheResult.ok === false) {
+    logger.error('Weather data cache job failed', {
+      error: weatherDataCacheResult.error,
+      key: 'geo-location-weather-data.json',
+    });
+
+    throw weatherDataCacheResult.error;
+  }
+
+  logger.info('Weather data cache job completed successfully', {
+    key: 'geo-location-weather-data.json',
+  });
+}
+
+/**
+ * Default Cloudflare Worker export.
+ *
+ * Wrangler loads the file listed in `wrangler.toml` as `main`, then
+ * Cloudflare reads the module's default export.
+ *
+ * The exported object must expose a `scheduled` property so Cloudflare
+ * knows which handler to call when the configured cron trigger runs.
+ */
+export default {
+  scheduled: weatherDataCacheWorker,
+} satisfies ExportedHandler<WeatherDataCacheJobEnvironment>;
