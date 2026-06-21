@@ -11,10 +11,12 @@ coverage/
 *.tsbuildinfo
 
 # Environment variables
+.env
 .env.local
 
 # Vitest cache files
 .vite-cache
+/src/back-end/api-server/localWeatherDataCache/weatherDataCache.json
 
 # Terraform
 .terraform/

@@ -58,6 +58,10 @@ export type WeatherDataNationalPark = {
  * National Park references used by the authored geographic data.
  */
 export type WeatherDataNationalParks = Record<string, WeatherDataNationalPark>;
+/**
+ * TODO: tighten this to Record<NationalParkKey, WeatherDataNationalPark>
+ * once the weather-data transformation preserves the authored park keys, if possible
+ */
 
 /**
  * Root collection of weather data for geographic locations.
