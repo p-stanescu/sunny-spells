@@ -1,15 +1,6 @@
 import { access, readFile, rm } from 'node:fs/promises';
 
-import {
-  afterAll,
-  afterEach,
-  assert,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { afterAll, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
@@ -44,20 +35,20 @@ async function removeLocalWeatherDataCache(): Promise<void> {
 }
 
 describe('putJsonToLocalFile integration test cases', () => {
-  beforeEach(async () => {
-    vi.clearAllMocks();
-
+  beforeAll(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
+  });
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
 
     await removeLocalWeatherDataCache();
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   afterAll(async () => {
+    vi.useRealTimers();
+
     await removeLocalWeatherDataCache();
   });
 
