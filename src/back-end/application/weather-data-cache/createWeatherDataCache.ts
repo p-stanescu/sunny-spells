@@ -10,11 +10,11 @@ import { createGeoLocationWeatherData } from './createGeoLocationWeatherData.ts'
 import { extractCoordinates } from './extractCoordinates.ts';
 import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
-export async function createWeatherDataCache({
+export async function createWeatherDataCache<TBucket>({
   putToStorage,
   bucket,
   key,
-}: CreateWeatherDataCacheArgs): Promise<
+}: CreateWeatherDataCacheArgs<TBucket>): Promise<
   Result<GeoLocationWeatherData, unknown>
 > {
   try {

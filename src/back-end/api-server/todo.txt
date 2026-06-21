@@ -1,3 +1,0 @@
-Add here the routes to fetch the locally generated data and the ones which will be used by the cloudflare worker, but only export to the worker the routes that you want exposed to the internet. Include routes that would be useful for local development. I need to remember to separate these into protected and not protected routes.
-
-Think about the stampede effect of many users making even a simple request at once.
