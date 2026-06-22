@@ -1,14 +1,19 @@
-import { access, readFile } from 'node:fs/promises';
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { server } from '../server.ts';
 
-vi.mock('node:fs/promises', () => ({
+const fsMocks = vi.hoisted(() => ({
   access: vi.fn(),
   readFile: vi.fn(),
+  writeFile: vi.fn(),
+  mkdir: vi.fn(),
+}));
+
+vi.mock('node:fs/promises', () => ({
+  default: fsMocks,
+  ...fsMocks,
 }));
 
 vi.mock(
@@ -39,8 +44,10 @@ describe('GET /dev/weather-cache', () => {
       },
     };
 
-    vi.mocked(access).mockResolvedValue(undefined);
-    vi.mocked(readFile).mockResolvedValue(JSON.stringify(cachedWeatherData));
+    vi.mocked(fsMocks.access).mockResolvedValue(undefined);
+    vi.mocked(fsMocks.readFile).mockResolvedValue(
+      JSON.stringify(cachedWeatherData),
+    );
 
     const response = await server.request('/dev/weather-cache');
 
@@ -51,9 +58,11 @@ describe('GET /dev/weather-cache', () => {
       data: cachedWeatherData,
     });
 
-    expect(access).toHaveBeenCalledWith(LOCAL_WEATHER_DATA_CACHE_FILE_PATH);
+    expect(fsMocks.access).toHaveBeenCalledWith(
+      LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+    );
 
-    expect(readFile).toHaveBeenCalledWith(
+    expect(fsMocks.readFile).toHaveBeenCalledWith(
       LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
       'utf-8',
     );
@@ -74,7 +83,9 @@ describe('GET /dev/weather-cache', () => {
       },
     };
 
-    vi.mocked(access).mockRejectedValue(new Error('File does not exist'));
+    vi.mocked(fsMocks.access).mockRejectedValue(
+      new Error('File does not exist'),
+    );
 
     vi.mocked(createWeatherDataCache).mockResolvedValue({
       ok: true,
@@ -90,7 +101,7 @@ describe('GET /dev/weather-cache', () => {
       data: generatedWeatherData,
     });
 
-    expect(readFile).not.toHaveBeenCalled();
+    expect(fsMocks.readFile).not.toHaveBeenCalled();
 
     expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
 
@@ -102,7 +113,9 @@ describe('GET /dev/weather-cache', () => {
   });
 
   it('should return a 500 response when creating the local weather cache fails', async () => {
-    vi.mocked(access).mockRejectedValue(new Error('File does not exist'));
+    vi.mocked(fsMocks.access).mockRejectedValue(
+      new Error('File does not exist'),
+    );
 
     vi.mocked(createWeatherDataCache).mockResolvedValue({
       ok: false,
@@ -118,7 +131,7 @@ describe('GET /dev/weather-cache', () => {
       error: 'Local weather data cache could not be created',
     });
 
-    expect(readFile).not.toHaveBeenCalled();
+    expect(fsMocks.readFile).not.toHaveBeenCalled();
 
     expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
   });
