@@ -56,9 +56,15 @@
     "vitest": "4.1.9"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.101.0",
+    "@tanstack/react-router": "^1.170.16",
     "axios": "^1.18.0",
     "dotenv": "17.4.2",
     "hono": "^4.12.26",
+    "leaflet": "^1.9.4",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-leaflet": "^5.0.0",
     "winston": "^3.19.0",
     "zod": "4.4.3"
   }
