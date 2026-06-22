@@ -11,7 +11,12 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
 
-    "types": ["node", "vitest/globals", "@cloudflare/workers-types"],
+    "types": [
+      "node",
+      "vite/client",
+      "vitest/globals",
+      "@cloudflare/workers-types"
+    ],
 
     // Type safety rules
     "strict": true,
@@ -30,6 +35,7 @@
     "allowSyntheticDefaultImports": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "**/*.tsx"],
+  "jsx": "react-jsx",
   "exclude": ["node_modules", "coverage", "dist", ".vite-cache"]
 }
