@@ -1,8 +1,13 @@
 #!/bin/sh
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+ENV_FILE="$ROOT_DIR/.env.local"
 
-if [ -f ./.env.local ]; then
-  export $(grep -v '^#' ./.env.local | xargs)
+if [ -f "$ENV_FILE" ]; then
+  set -a
+  . "$ENV_FILE"
+  set +a
 fi
 
 if [ "$SKIP_HOOKS" = "true" ]; then

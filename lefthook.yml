@@ -5,4 +5,13 @@ pre-commit:
   parallel: false
   jobs:
     - name: repo checks
+      skip:
+        - run: |
+            if [ -f .env.local ]; then
+              set -a
+              . ./.env.local
+              set +a
+            fi
+
+            test "$SKIP_HOOKS" = "true"
       run: bash ./util-scripts/pre-commit-checks.sh
