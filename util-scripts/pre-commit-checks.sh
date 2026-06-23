@@ -1,12 +1,6 @@
-#!/bin/sh
-
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-ENV_FILE="$ROOT_DIR/.env.local"
-
-if [ -f "$ENV_FILE" ]; then
+if [ -f .env.local ]; then
   set -a
-  . "$ENV_FILE"
+  . ./.env.local
   set +a
 fi
 
@@ -14,8 +8,6 @@ if [ "$SKIP_HOOKS" = "true" ]; then
   printf "⏭️  Skipping pre-commit checks because SKIP_HOOKS=true\n"
   exit 0
 fi
-
-printf "📋 Starting pre-commit checks...\n\n"
 
 printf "📋 Starting pre-commit checks...\n\n"
 
