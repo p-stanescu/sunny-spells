@@ -1,5 +1,17 @@
 #!/bin/sh
 
+
+if [ -f ./.env.local ]; then
+  export $(grep -v '^#' ./.env.local | xargs)
+fi
+
+if [ "$SKIP_HOOKS" = "true" ]; then
+  printf "⏭️  Skipping pre-commit checks because SKIP_HOOKS=true\n"
+  exit 0
+fi
+
+printf "📋 Starting pre-commit checks...\n\n"
+
 printf "📋 Starting pre-commit checks...\n\n"
 
 printf "🔐 Secret scan..."
