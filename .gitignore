@@ -14,6 +14,9 @@ coverage/
 .env
 .env.local
 
+# Design sources
+.design-sources
+
 # Vitest cache files
 .vite-cache
 /src/back-end/api-server/localWeatherDataCache/weatherDataCache.json
