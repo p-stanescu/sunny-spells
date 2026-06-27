@@ -61,7 +61,7 @@ type ThemeValues = {
 const themeContract = {
   color: {
     /**
-     * Page-level colours.
+     * Page-level colors.
      */
     page: {
       background: null,
@@ -69,7 +69,7 @@ const themeContract = {
     },
 
     /**
-     * Surface colours.
+     * Surface colors.
      */
     surface: {
       background: null,
@@ -78,7 +78,7 @@ const themeContract = {
     },
 
     /**
-     * Action colours.
+     * Action colors.
      */
     action: {
       primary: null,
@@ -86,14 +86,14 @@ const themeContract = {
     },
 
     /**
-     * Text-specific colours.
+     * Text-specific colors.
      */
     text: {
       muted: null,
     },
 
     /**
-     * Feedback colours.
+     * Feedback colors.
      */
     feedback: {
       success: null,

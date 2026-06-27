@@ -9,8 +9,8 @@ globalStyle('body', {
   margin: 0,
   fontFamily: vars.font.body,
   fontSize: vars.fontSize.md,
-  background: vars.colour.background,
-  color: vars.colour.text,
+  background: vars.color.page.background,
+  color: vars.color.page.text,
 });
 
 globalStyle('button, input, textarea, select', {
