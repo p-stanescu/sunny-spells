@@ -9,13 +9,12 @@ import { useSplashScreen } from './useSplashScreen.ts';
 export function SplashScreen() {
   const { isLeaving, isVisible, handleTransitionEnd } = useSplashScreen();
 
-  if (isVisible === false) return null;
+  if (!isVisible) return null;
+
+  const splashClassName = isLeaving ? styles.splashLeaving : styles.splash;
 
   return (
-    <div
-      className={isLeaving ? styles.splashLeaving : styles.splash}
-      onTransitionEnd={handleTransitionEnd}
-    >
+    <div className={splashClassName} onTransitionEnd={handleTransitionEnd}>
       <BackgroundImage src={moorlandBackground} alt="" />
     </div>
   );
