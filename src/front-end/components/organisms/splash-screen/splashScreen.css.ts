@@ -7,7 +7,7 @@ export const splash = style({
   overflow: 'hidden',
   opacity: 1,
   filter: 'blur(0)',
-  transition: 'opacity 700ms ease, filter 700ms ease',
+  transition: 'opacity 900ms ease',
 });
 
 export const splashLeaving = style([

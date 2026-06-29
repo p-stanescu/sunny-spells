@@ -21,28 +21,12 @@ describe('useSplashScreen', () => {
     expect(result.current.isLeaving).toBe(true);
   });
 
-  it('sets isVisible to false when opacity transition ends', () => {
+  it('sets isVisible to false when transition ends', () => {
     const { result } = renderHook(() => useSplashScreen());
 
-    act(() => {
-      result.current.handleTransitionEnd({
-        propertyName: 'opacity',
-      } as React.TransitionEvent);
-    });
+    act(() => result.current.handleTransitionEnd());
 
     expect(result.current.isVisible).toBe(false);
-  });
-
-  it('does not hide when a non-opacity transition ends', () => {
-    const { result } = renderHook(() => useSplashScreen());
-
-    act(() => {
-      result.current.handleTransitionEnd({
-        propertyName: 'filter',
-      } as React.TransitionEvent);
-    });
-
-    expect(result.current.isVisible).toBe(true);
   });
 
   it('clears the timer on unmount', () => {
