@@ -11,7 +11,7 @@ import { type SplashScreenState } from './types/SplashScreenHookTypes.ts';
  * @returns {SplashScreenState} The current transition state and transition end handler
  *
  * @example
- * const { isLeaving, isVisible, onTransitionEnd } = useSplashScreen();
+ * const { isLeaving, isVisible, handleTransitionEnd } = useSplashScreen();
  */
 export function useSplashScreen(): SplashScreenState {
   const [isLeaving, setIsLeaving] = useState(false);
