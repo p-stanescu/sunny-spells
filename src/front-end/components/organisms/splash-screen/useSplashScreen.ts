@@ -6,7 +6,7 @@ import { type SplashScreenState } from './types/SplashScreenHookTypes.ts';
  *
  * Initialises with the splash fully visible, then after {@link SPLASH_DURATION}ms
  * triggers the leaving transition. Once the opacity transition ends, the splash
- * is removed from the DOM entirely.
+ * is removed from the DOM.
  *
  * @returns {SplashScreenState} The current transition state and transition end handler
  *
