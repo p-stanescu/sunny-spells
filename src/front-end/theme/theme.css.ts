@@ -54,9 +54,6 @@ type ThemeValues = {
 
 /**
  * The theme contract defines the CSS variable structure.
- *
- * The null values are placeholders. vanilla-extract replaces them with CSS
- * variables, and each theme supplies the real values later.
  */
 const themeContract = {
   color: {
