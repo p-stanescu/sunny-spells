@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev:api": "tsx src/back-end/api-server/index.ts",
+    "dev:app": "vite",
     "safe-install": "bash ./util-scripts/safe-install.sh",
     "clear:node-modules": "rm -rf node_modules",
     "typecheck": "tsc",
