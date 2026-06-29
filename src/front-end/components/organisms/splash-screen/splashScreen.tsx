@@ -1,4 +1,3 @@
-// organisms/SplashScreen/splashScreen.tsx
 import moorlandBackground from '../../../assets/background/splash-page/moorland_splash_background.webp';
 
 import * as styles from './splashScreen.css.ts';
