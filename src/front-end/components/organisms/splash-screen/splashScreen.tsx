@@ -23,15 +23,13 @@ export function SplashScreen() {
       />
 
       <section className={styles.content}>
-        <header className={styles.textStack}>
-          <Heading headingSize="h1" className={styles.heading}>
-            Sunny spells
-          </Heading>
+        <Heading headingSize="h1" className={styles.heading}>
+          Sunny spells
+        </Heading>
 
-          <Subheading subheadingSize="h4" className={styles.subheading}>
-            Find your next great outdoors
-          </Subheading>
-        </header>
+        <Subheading subheadingSize="h3" className={styles.subheading}>
+          Find your next great outdoors
+        </Subheading>
       </section>
     </main>
   );

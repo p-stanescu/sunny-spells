@@ -26,14 +26,11 @@ export const content = style({
   gridArea: '1 / 1',
   zIndex: 1,
   display: 'grid',
-  placeItems: 'center',
+  alignContent: 'center',
+  justifyItems: 'center',
+  gap: '2rem',
   textAlign: 'center',
   transform: 'translateY(-15vh)',
-});
-
-export const textStack = style({
-  display: 'grid',
-  gap: '2rem',
 });
 
 export const heading = style({
