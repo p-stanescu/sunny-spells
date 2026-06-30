@@ -13,12 +13,12 @@ import { type SplashScreenState } from './types/SplashScreenHookTypes.ts';
  * @example
  * const { isLeaving, isVisible, handleTransitionEnd } = useSplashScreen();
  */
-export function useSplashScreen(): SplashScreenState {
+export function useSplashScreenHook(): SplashScreenState {
   const [isLeaving, setIsLeaving] = useState(false);
 
   const [isVisible, setIsVisible] = useState(true);
 
-  const SPLASH_DURATION = 1300;
+  const SPLASH_DURATION = 50300;
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLeaving(true), SPLASH_DURATION);
