@@ -28,11 +28,18 @@ export const content = style({
   display: 'grid',
   placeItems: 'center',
   textAlign: 'center',
-  color: '#fff',
   transform: 'translateY(-15vh)',
 });
 
 export const textStack = style({
   display: 'grid',
   gap: '2rem',
+});
+
+export const heading = style({
+  color: '#fff',
+});
+
+export const subheading = style({
+  color: '#fff',
 });

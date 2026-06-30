@@ -7,12 +7,19 @@ type SubheadingSize = 'h4' | 'h5' | 'h6';
 type SubheadingProps = {
   children: ReactNode;
   subheadingSize: SubheadingSize;
+  className?: string;
 };
 
-export function Subheading({ children, subheadingSize }: SubheadingProps) {
+export function Subheading({
+  children,
+  subheadingSize,
+  className = '',
+}: SubheadingProps) {
   const SubheadingTag = subheadingSize;
 
   return (
-    <SubheadingTag className={styles.subheading}>{children}</SubheadingTag>
+    <SubheadingTag className={`${styles.subheading} ${className}`}>
+      {children}
+    </SubheadingTag>
   );
 }

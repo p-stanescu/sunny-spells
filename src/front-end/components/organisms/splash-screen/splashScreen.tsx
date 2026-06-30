@@ -15,7 +15,7 @@ export function SplashScreen() {
   const splashClassName = isLeaving ? styles.splashLeaving : styles.splash;
 
   return (
-    <div className={splashClassName} onTransitionEnd={handleTransitionEnd}>
+    <main className={splashClassName} onTransitionEnd={handleTransitionEnd}>
       <BackgroundImage
         className={styles.background}
         src={moorlandBackground}
@@ -24,12 +24,15 @@ export function SplashScreen() {
 
       <section className={styles.content}>
         <header className={styles.textStack}>
-          <Heading headingSize="h1">Sunny spells</Heading>
-          <Subheading subheadingSize="h4">
+          <Heading headingSize="h1" className={styles.heading}>
+            Sunny spells
+          </Heading>
+
+          <Subheading subheadingSize="h4" className={styles.subheading}>
             Find your next great outdoors
           </Subheading>
         </header>
       </section>
-    </div>
+    </main>
   );
 }
