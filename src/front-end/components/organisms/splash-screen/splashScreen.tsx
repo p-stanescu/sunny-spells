@@ -1,6 +1,8 @@
 import moorlandBackground from '../../../assets/background/splash-page/moorland_splash_background.webp';
+import splashRouteOverlay from '../../../assets/overlays/sunny-spells-overlay.svg';
 
 import { BackgroundImage } from '../../atoms/backgrounds/backgroundImage.tsx';
+import { OverlayImage } from '../../atoms/overlays/overlayImage.tsx';
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 import { Subheading } from '../../atoms/typorgraphy/subheading/subheading.tsx';
 import { useSplashScreenHook } from './useSplashScreenHook.ts';
@@ -26,6 +28,12 @@ export function SplashScreen() {
       <BackgroundImage
         className={styles.background}
         src={moorlandBackground}
+        alt=""
+      />
+
+      <OverlayImage
+        className={styles.overlay}
+        src={splashRouteOverlay}
         alt=""
       />
 

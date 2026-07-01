@@ -22,9 +22,20 @@ export const background = style({
   gridArea: '1 / 1',
 });
 
-export const content = style({
+export const overlay = style({
   gridArea: '1 / 1',
   zIndex: 1,
+  alignSelf: 'center',
+  justifySelf: 'center',
+  width: 'min(88vmin, 64rem)',
+  height: 'auto',
+  pointerEvents: 'none',
+  userSelect: 'none',
+});
+
+export const content = style({
+  gridArea: '1 / 1',
+  zIndex: 2,
   display: 'grid',
   alignContent: 'center',
   justifyItems: 'center',
