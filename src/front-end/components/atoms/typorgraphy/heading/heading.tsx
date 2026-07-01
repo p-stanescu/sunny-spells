@@ -1,7 +1,5 @@
 import { type ReactNode } from 'react';
 
-import * as styles from './heading.css.ts';
-
 type HeadingSize = 'h1' | 'h2' | 'h3';
 
 type HeadingProps = {
@@ -10,16 +8,8 @@ type HeadingProps = {
   className?: string;
 };
 
-export function Heading({
-  children,
-  headingSize,
-  className = '',
-}: HeadingProps) {
+export function Heading({ children, headingSize, className }: HeadingProps) {
   const HeadingTag = headingSize;
 
-  return (
-    <HeadingTag className={`${styles.heading} ${className}`}>
-      {children}
-    </HeadingTag>
-  );
+  return <HeadingTag className={className}>{children}</HeadingTag>;
 }

@@ -35,8 +35,12 @@ export const content = style({
 
 export const heading = style({
   color: '#fff',
+  fontSize: 'clamp(2rem, 8vw, 5rem)',
 });
 
 export const subheading = style({
   color: '#fff',
+  fontSize: 'clamp(1rem, 4vw, 2rem)',
+  letterSpacing: '0.12em',
+  textTransform: 'uppercase',
 });

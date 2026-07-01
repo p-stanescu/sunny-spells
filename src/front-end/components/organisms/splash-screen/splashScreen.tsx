@@ -1,11 +1,11 @@
 import moorlandBackground from '../../../assets/background/splash-page/moorland_splash_background.webp';
 
-import * as styles from './splashScreen.css.ts';
-
 import { BackgroundImage } from '../../atoms/backgrounds/backgroundImage.tsx';
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 import { Subheading } from '../../atoms/typorgraphy/subheading/subheading.tsx';
 import { useSplashScreenHook } from './useSplashScreenHook.ts';
+
+import * as styles from './splashScreen.css.ts';
 
 export function SplashScreen() {
   const { isLeaving, isVisible, handleTransitionEnd } = useSplashScreenHook();
@@ -15,7 +15,14 @@ export function SplashScreen() {
   const splashClassName = isLeaving ? styles.splashLeaving : styles.splash;
 
   return (
-    <main className={splashClassName} onTransitionEnd={handleTransitionEnd}>
+    <main
+      className={splashClassName}
+      onTransitionEnd={(event) => {
+        if (event.currentTarget === event.target) {
+          handleTransitionEnd();
+        }
+      }}
+    >
       <BackgroundImage
         className={styles.background}
         src={moorlandBackground}
