@@ -31,20 +31,24 @@ export function SplashScreen() {
         alt=""
       />
 
-      <OverlayImage
-        className={styles.overlay}
-        src={splashRouteOverlay}
-        alt=""
-      />
-
       <section className={styles.content}>
-        <Heading headingSize="h1" className={styles.heading}>
-          Sunny spells
-        </Heading>
+        <div className={styles.titleFrame}>
+          <OverlayImage
+            className={styles.overlay}
+            src={splashRouteOverlay}
+            alt=""
+          />
 
-        <Subheading subheadingSize="h3" className={styles.subheading}>
-          Find your next great outdoors
-        </Subheading>
+          <div className={styles.textStack}>
+            <Heading headingSize="h1" className={styles.heading}>
+              Sunny spells
+            </Heading>
+
+            <Subheading subheadingSize="h3" className={styles.subheading}>
+              Find your next great outdoors
+            </Subheading>
+          </div>
+        </div>
       </section>
     </main>
   );

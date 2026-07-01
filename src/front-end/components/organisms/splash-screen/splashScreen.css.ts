@@ -22,36 +22,59 @@ export const background = style({
   gridArea: '1 / 1',
 });
 
-export const overlay = style({
-  gridArea: '1 / 1',
-  zIndex: 1,
-  alignSelf: 'center',
-  justifySelf: 'center',
-  width: 'min(88vmin, 64rem)',
-  height: 'auto',
-  pointerEvents: 'none',
-  userSelect: 'none',
-});
-
 export const content = style({
   gridArea: '1 / 1',
-  zIndex: 2,
+  zIndex: 1,
+  placeSelf: 'center',
   display: 'grid',
-  alignContent: 'center',
   justifyItems: 'center',
   gap: '2rem',
   textAlign: 'center',
-  transform: 'translateY(-15vh)',
+  transform: 'translateY(-10vh)',
+});
+
+export const titleFrame = style({
+  position: 'relative',
+  display: 'inline-grid',
+  placeItems: 'center',
+  isolation: 'isolate',
+});
+
+export const overlay = style({
+  position: 'absolute',
+  left: '50%',
+  top: '50%',
+  zIndex: -1,
+  display: 'block',
+  width: 'min(150vmin, 60rem)',
+  height: 'auto',
+  pointerEvents: 'none',
+  userSelect: 'none',
+  transform: 'translate(-50%, -50%) translateY(-0.5vh)',
 });
 
 export const heading = style({
+  position: 'relative',
+  zIndex: 1,
+  margin: 0,
   color: '#fff',
   fontSize: 'clamp(2rem, 8vw, 5rem)',
+  lineHeight: 1,
 });
 
 export const subheading = style({
+  margin: 0,
   color: '#fff',
   fontSize: 'clamp(1rem, 4vw, 2rem)',
   letterSpacing: '0.12em',
   textTransform: 'uppercase',
+});
+
+export const textStack = style({
+  gridArea: '1 / 1',
+  zIndex: 1,
+  display: 'grid',
+  justifyItems: 'center',
+  gap: '2rem',
+  transform: 'translateY(-6vh)',
 });
