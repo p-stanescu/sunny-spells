@@ -45,7 +45,10 @@ export function SplashScreen() {
             </Heading>
 
             <Subheading subheadingSize="h3" className={styles.subheading}>
-              Find your next great outdoors
+              <span className={styles.subheadingLine}>Find your next</span>
+              <span className={styles.subheadingLine}>
+                great outdoor adventure
+              </span>
             </Subheading>
           </div>
         </div>

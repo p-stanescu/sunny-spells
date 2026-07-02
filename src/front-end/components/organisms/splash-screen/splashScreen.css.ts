@@ -50,7 +50,7 @@ export const overlay = style({
   height: 'auto',
   pointerEvents: 'none',
   userSelect: 'none',
-  transform: 'translate(-50%, -50%) translateY(-0.5vh)',
+  transform: 'translate(-50%, -50%) translateY(6vh)',
 });
 
 export const heading = style({
@@ -64,10 +64,20 @@ export const heading = style({
 
 export const subheading = style({
   margin: 0,
+  display: 'grid',
+  justifyItems: 'center',
+  gap: '0.15em',
   color: '#fff',
   fontSize: 'clamp(1rem, 4vw, 2rem)',
+  lineHeight: 1.15,
   letterSpacing: '0.12em',
+  textAlign: 'center',
   textTransform: 'uppercase',
+});
+
+export const subheadingLine = style({
+  display: 'block',
+  whiteSpace: 'nowrap',
 });
 
 export const textStack = style({
@@ -76,5 +86,5 @@ export const textStack = style({
   display: 'grid',
   justifyItems: 'center',
   gap: '2rem',
-  transform: 'translateY(-6vh)',
+  transform: 'translateY(-4vh)',
 });
