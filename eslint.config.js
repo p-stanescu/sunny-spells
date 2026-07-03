@@ -14,6 +14,7 @@ export default [
       'coverage/**',
       '.vite-cache/**',
       '.wrangler/**',
+      'src/front-end/routeTree.gen.ts',
     ],
   },
 

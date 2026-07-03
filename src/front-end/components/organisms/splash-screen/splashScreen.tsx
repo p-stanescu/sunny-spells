@@ -9,7 +9,11 @@ import { useSplashScreenHook } from './useSplashScreenHook.ts';
 
 import * as styles from './splashScreen.css.ts';
 
-export function SplashScreen() {
+type SplashScreenProps = {
+  onComplete?: () => void;
+};
+
+export function SplashScreen({ onComplete }: SplashScreenProps) {
   const { isLeaving, isVisible, handleTransitionEnd } = useSplashScreenHook();
 
   if (!isVisible) return null;
@@ -20,9 +24,12 @@ export function SplashScreen() {
     <main
       className={splashClassName}
       onTransitionEnd={(event) => {
-        if (event.currentTarget === event.target) {
-          handleTransitionEnd();
+        if (event.currentTarget !== event.target) {
+          return;
         }
+
+        handleTransitionEnd();
+        onComplete?.();
       }}
     >
       <BackgroundImage
@@ -46,6 +53,7 @@ export function SplashScreen() {
 
             <Subheading subheadingSize="h3" className={styles.subheading}>
               <span className={styles.subheadingLine}>Find your next</span>
+
               <span className={styles.subheadingLine}>
                 great outdoor adventure
               </span>

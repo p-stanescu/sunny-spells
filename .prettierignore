@@ -18,3 +18,4 @@ lefthook.yml
 gitleaks.toml
 
 util-scripts/**
+src/front-end/routeTree.gen.ts

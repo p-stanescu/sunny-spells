@@ -1,18 +1,6 @@
-import {
-  createRootRoute,
-  createRoute,
-  createRouter,
-} from '@tanstack/react-router';
+import { createRouter } from '@tanstack/react-router';
 
-const rootRoute = createRootRoute();
-
-const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/',
-  component: () => <div>Hello app</div>,
-});
-
-const routeTree = rootRoute.addChildren([indexRoute]);
+import { routeTree } from './routeTree.gen.ts';
 
 export const router = createRouter({
   routeTree,
