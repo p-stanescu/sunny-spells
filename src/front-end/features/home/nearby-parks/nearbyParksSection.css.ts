@@ -1,7 +1,16 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
 export const section = style({
+  display: 'grid',
+  gridTemplateRows: 'auto minmax(0, 1fr)',
+  gap: '1.5rem',
+  minWidth: 0,
+  minHeight: 0,
   padding: 'clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem)',
+});
+
+export const introContainer = style({
+  minWidth: 0,
 });
 
 export const intro = style({
@@ -27,5 +36,12 @@ export const overlay = style({
   display: 'block',
   width: '100%',
   height: 'auto',
-  marginTop: '0.5rem',
+  marginTop: '0.75rem',
+});
+
+export const carouselContainer = style({
+  display: 'grid',
+  placeItems: 'center',
+  minWidth: 0,
+  minHeight: 0,
 });
