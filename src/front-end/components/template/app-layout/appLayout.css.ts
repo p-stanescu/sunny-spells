@@ -37,7 +37,7 @@ export const navigationLink = style({
   gridTemplateRows: '4rem auto',
   justifyItems: 'center',
   alignItems: 'end',
-  gap: '0.5rem',
+  gap: '2rem',
   padding: '0.75rem 0.5rem',
   color: '#68736D',
   textDecoration: 'none',
@@ -50,9 +50,9 @@ export const activeNavigationLink = style({
 export const navigationIcon = style({
   display: 'grid',
   placeItems: 'center',
-  width: '4rem',
-  height: '4rem',
-  fontSize: '4rem',
+  width: '5rem',
+  height: '5rem',
+  fontSize: '5rem',
 });
 
 export const navigationLabel = style({
