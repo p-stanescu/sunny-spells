@@ -24,6 +24,7 @@ export const bannerFrame = style({
 export const banner = style({
   display: 'block',
   width: '100%',
-  aspectRatio: '3 / 1',
+  aspectRatio: '4 / 1',
   objectFit: 'cover',
+  objectPosition: 'center 55%',
 });
