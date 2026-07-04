@@ -56,7 +56,6 @@ export const navigationIcon = style({
 });
 
 export const navigationLabel = style({
-  alignSelf: 'end',
   fontSize: '2rem',
   lineHeight: 1.1,
   textAlign: 'center',
