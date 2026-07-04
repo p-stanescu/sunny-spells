@@ -1,6 +1,7 @@
 import { Children, type ReactNode } from 'react';
 
 import * as styles from './homePageCarousel.css.ts';
+import { useHomePageCarousel } from './useHomePageCarousel.ts';
 
 type HomePageCarouselProps = {
   children: ReactNode;
@@ -10,8 +11,13 @@ type HomePageCarouselProps = {
 export function HomePageCarousel({
   children,
   ariaLabel,
-}: HomePageCarouselProps) {
+}: HomePageCarouselProps): ReactNode {
   const slides = Children.toArray(children);
+
+  const { viewportRef, activeSlideIndex, scrollToSlide, handleScroll } =
+    useHomePageCarousel({
+      slideCount: slides.length,
+    });
 
   if (slides.length === 0) {
     return null;
@@ -23,7 +29,11 @@ export function HomePageCarousel({
       aria-label={ariaLabel}
       aria-roledescription="carousel"
     >
-      <div className={styles.viewport}>
+      <div
+        ref={viewportRef}
+        className={styles.viewport}
+        onScroll={handleScroll}
+      >
         <div className={styles.track}>
           {slides.map((slide, index) => (
             <div
@@ -37,6 +47,26 @@ export function HomePageCarousel({
             </div>
           ))}
         </div>
+      </div>
+
+      <div className={styles.pagination} aria-label="Choose carousel slide">
+        {slides.map((_, index) => (
+          <button
+            key={index}
+            type="button"
+            className={[
+              styles.paginationDot,
+              index === activeSlideIndex
+                ? styles.activePaginationDot
+                : undefined,
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            aria-label={`Show slide ${index + 1}`}
+            aria-current={index === activeSlideIndex ? 'true' : undefined}
+            onClick={scrollToSlide.bind(null, index)}
+          />
+        ))}
       </div>
     </section>
   );

@@ -1,7 +1,8 @@
 import {
-  type KeyboardEvent,
+  type Dispatch,
+  type RefObject,
+  type SetStateAction,
   type UIEvent,
-  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -10,112 +11,72 @@ type UseHomePageCarouselOptions = {
   slideCount: number;
 };
 
+type UseHomePageCarouselReturn = {
+  viewportRef: RefObject<HTMLDivElement | null>;
+  activeSlideIndex: number;
+  scrollToSlide: (index: number) => void;
+  handleScroll: (event: UIEvent<HTMLDivElement>) => void;
+};
+
+type ActiveSlideIndexSetter = Dispatch<SetStateAction<number>>;
+
+function calculateActiveSlideIndex(viewport: HTMLDivElement): number {
+  if (viewport.clientWidth === 0) {
+    return 0;
+  }
+
+  return Math.round(viewport.scrollLeft / viewport.clientWidth);
+}
+
+function isValidSlideIndex(index: number, slideCount: number): boolean {
+  return index >= 0 && index < slideCount;
+}
+
+function scrollToSlideHandler(
+  viewportRef: RefObject<HTMLDivElement | null>,
+  slideCount: number,
+  index: number,
+): void {
+  const viewport = viewportRef.current;
+
+  if (!viewport || !isValidSlideIndex(index, slideCount)) {
+    return;
+  }
+
+  viewport.scrollTo({
+    left: viewport.clientWidth * index,
+    behavior: 'smooth',
+  });
+}
+
+function handleScrollHandler(
+  setActiveSlideIndex: ActiveSlideIndexSetter,
+  event: UIEvent<HTMLDivElement>,
+): void {
+  const nextSlideIndex = calculateActiveSlideIndex(event.currentTarget);
+
+  setActiveSlideIndex(nextSlideIndex);
+}
+
 export function useHomePageCarousel({
   slideCount,
-}: UseHomePageCarouselOptions) {
+}: UseHomePageCarouselOptions): UseHomePageCarouselReturn {
   const viewportRef = useRef<HTMLDivElement>(null);
 
-  const slideRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const scrollToSlide = scrollToSlideHandler.bind(
+    null,
+    viewportRef,
+    slideCount,
+  );
 
-  const hasPreviousSlide = activeSlideIndex > 0;
-
-  const hasNextSlide = activeSlideIndex < slideCount - 1;
-
-  function setSlideRef(index: number, element: HTMLDivElement | null) {
-    slideRefs.current[index] = element;
-  }
-
-  function scrollToSlide(index: number) {
-    const slide = slideRefs.current[index];
-
-    if (!slide || index < 0 || index >= slideCount) {
-      return;
-    }
-
-    slide.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'start',
-    });
-
-    setActiveSlideIndex(index);
-  }
-
-  function showPreviousSlide() {
-    scrollToSlide(activeSlideIndex - 1);
-  }
-
-  function showNextSlide() {
-    scrollToSlide(activeSlideIndex + 1);
-  }
-
-  function handleScroll(event: UIEvent<HTMLDivElement>) {
-    const viewport = event.currentTarget;
-
-    let nearestSlideIndex = 0;
-
-    let nearestDistance = Number.POSITIVE_INFINITY;
-
-    slideRefs.current.forEach((slide, index) => {
-      if (!slide) {
-        return;
-      }
-
-      const distance = Math.abs(slide.offsetLeft - viewport.scrollLeft);
-
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestSlideIndex = index;
-      }
-    });
-
-    setActiveSlideIndex(nearestSlideIndex);
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    switch (event.key) {
-      case 'ArrowLeft':
-        event.preventDefault();
-        showPreviousSlide();
-        break;
-
-      case 'ArrowRight':
-        event.preventDefault();
-        showNextSlide();
-        break;
-
-      case 'Home':
-        event.preventDefault();
-        scrollToSlide(0);
-        break;
-
-      case 'End':
-        event.preventDefault();
-        scrollToSlide(slideCount - 1);
-        break;
-    }
-  }
-
-  useEffect(() => {
-    slideRefs.current = slideRefs.current.slice(0, slideCount);
-
-    setActiveSlideIndex((currentIndex) =>
-      Math.min(currentIndex, Math.max(slideCount - 1, 0)),
-    );
-  }, [slideCount]);
+  const handleScroll = handleScrollHandler.bind(null, setActiveSlideIndex);
 
   return {
-    activeSlideIndex,
     viewportRef,
-    setSlideRef,
+    activeSlideIndex,
     scrollToSlide,
-    showPreviousSlide,
-    showNextSlide,
     handleScroll,
-    handleKeyDown,
-    hasPreviousSlide,
-    hasNextSlide,
   };
 }
