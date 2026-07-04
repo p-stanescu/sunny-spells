@@ -2,6 +2,7 @@ import { createRootRoute, Outlet } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { SplashScreen } from '../components/organisms/splash-screen/splashScreen.tsx';
+import { AppLayout } from '../components/template/app-layout/AppLayout.tsx';
 import { lightTheme } from '../theme/theme.css.ts';
 
 export const Route = createRootRoute({
@@ -9,12 +10,15 @@ export const Route = createRootRoute({
 });
 
 function RootLayout() {
-  const [shouldShowSplash] = useState(() => window.location.pathname === '/');
+  const [showSplash] = useState(() => window.location.pathname === '/');
 
   return (
     <div className={lightTheme}>
-      {shouldShowSplash && <SplashScreen />}
-      <Outlet />
+      {showSplash ? <SplashScreen /> : null}
+
+      <AppLayout>
+        <Outlet />
+      </AppLayout>
     </div>
   );
 }
