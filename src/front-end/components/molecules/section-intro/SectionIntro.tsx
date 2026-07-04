@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 
-import { OverlayImage } from '../atoms/overlays/overlayImage.tsx';
-import { Heading } from '../atoms/typorgraphy/heading/heading.tsx';
+import { OverlayImage } from '../../atoms/overlays/overlayImage.tsx';
+import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 
 type SectionIntroProps = {
   heading: ReactNode;
