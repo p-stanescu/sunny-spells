@@ -19,6 +19,12 @@ export const card = style({
   textAlign: 'left',
 });
 
+export const pointName = style({
+  margin: 0,
+  fontSize: 'clamp(1rem, 3vw, 1.5rem)',
+  lineHeight: 1.2,
+});
+
 export const image = style({
   position: 'absolute',
   inset: 0,

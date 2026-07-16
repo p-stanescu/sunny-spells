@@ -2,10 +2,31 @@ import riverMotif from '../../../assets/overlays/river-motif.svg';
 import { CarouselCard } from '../../../components/molecules/carousel-card/CarouselCard.tsx';
 import { SectionIntro } from '../../../components/molecules/section-intro/SectionIntro.tsx';
 import { HomePageCarousel } from '../../../components/organisms/home-page-carousel/HomePageCarousel.tsx';
-
+import { findNearestParkPoints } from '../../../utilities/findNearestParkPoints.ts';
+import { useUserLocation } from './hooks/useUserLocation.ts';
+import { useWeatherDataCache } from './hooks/useWeatherDataCache.ts';
 import * as styles from './nearbyParksSection.css.ts';
 
 export function NearbyParksSection() {
+  const weatherQuery = useWeatherDataCache();
+  const userLocation = useUserLocation();
+
+  const isPending = weatherQuery.isPending || userLocation.isPending;
+
+  if (isPending) {
+    return <p>Finding nearby national parks…</p>;
+  }
+
+  if (weatherQuery.isError || !weatherQuery.data || !userLocation.coordinate) {
+    return <p>Nearby park information is unavailable.</p>;
+  }
+
+  const nearestPoints = findNearestParkPoints({
+    userCoordinate: userLocation.coordinate,
+    weatherData: weatherQuery.data,
+    limit: 3,
+  });
+
   return (
     <section className={styles.section}>
       <div className={styles.introContainer}>
@@ -22,30 +43,18 @@ export function NearbyParksSection() {
       </div>
 
       <div className={styles.carouselContainer}>
-        <HomePageCarousel ariaLabel="Nearby national parks">
-          <CarouselCard
-            parkName="North York Moors"
-            imageSrc="/placeholder-park-one.webp"
-            imageAlt="Placeholder landscape"
-            temperatureCelsius={14}
-            distanceMiles={28}
-          />
-
-          <CarouselCard
-            parkName="Peak District"
-            imageSrc="/placeholder-park-two.webp"
-            imageAlt="Placeholder landscape"
-            temperatureCelsius={12}
-            distanceMiles={41}
-          />
-
-          <CarouselCard
-            parkName="Yorkshire Dales"
-            imageSrc="/placeholder-park-three.webp"
-            imageAlt="Placeholder landscape"
-            temperatureCelsius={10}
-            distanceMiles={53}
-          />
+        <HomePageCarousel ariaLabel="Nearby national park locations">
+          {nearestPoints.map(({ park, point, distanceMiles }) => (
+            <CarouselCard
+              key={`${park.id}-${point.id}`}
+              parkName={park.name}
+              pointName={point.name}
+              imageSrc="/placeholder-park-one.webp"
+              imageAlt="Placeholder national park landscape"
+              temperatureCelsius={point.weather.temperature.value}
+              distanceMiles={distanceMiles}
+            />
+          ))}
         </HomePageCarousel>
       </div>
     </section>

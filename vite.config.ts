@@ -13,4 +13,13 @@ export default defineConfig({
     react(),
     vanillaExtractPlugin(),
   ],
+
+  server: {
+    proxy: {
+      '/dev': {
+        target: 'http://localhost:8787',
+        changeOrigin: true,
+      },
+    },
+  },
 });

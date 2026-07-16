@@ -4,6 +4,7 @@ import * as styles from './carouselCard.css.ts';
 
 type CarouselCardProps = {
   parkName: string;
+  pointName: string;
   imageSrc: string;
   imageAlt: string;
   temperatureCelsius: number;
@@ -23,6 +24,7 @@ function formatDistance(value: number): string {
 
 export function CarouselCard({
   parkName,
+  pointName,
   imageSrc,
   imageAlt,
   temperatureCelsius,
@@ -39,6 +41,7 @@ export function CarouselCard({
 
       <div className={styles.content}>
         <h3 className={styles.heading}>{parkName}</h3>
+        <p className={styles.pointName}>Near {pointName}</p>
 
         <dl className={styles.conditions}>
           <div className={styles.condition}>
