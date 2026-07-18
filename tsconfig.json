@@ -1,41 +1,11 @@
 {
-  "compilerOptions": {
-    "module": "nodenext",
-
-    "moduleResolution": "nodenext",
-
-    "esModuleInterop": true,
-
-    "target": "es2022",
-    "jsx": "react-jsx",
-
-    "allowImportingTsExtensions": true,
-    "noEmit": true,
-
-    "types": [
-      "node",
-      "vite/client",
-      "vitest/globals",
-      "@cloudflare/workers-types"
-    ],
-
-    // Type safety rules
-    "strict": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
-    "exactOptionalPropertyTypes": true,
-    "useUnknownInCatchVariables": true,
-
-    // Module syntax safety rules
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-
-    // Import safety rules
-    "allowSyntheticDefaultImports": true,
-    "noUncheckedSideEffectImports": true
-  },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "coverage", "dist", ".vite-cache"]
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.frontend.json"
+    },
+    {
+      "path": "./tsconfig.backend.json"
+    }
+  ]
 }
