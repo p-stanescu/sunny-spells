@@ -3,7 +3,10 @@ import { access, readFile, rm } from 'node:fs/promises';
 import { afterAll, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
+import { geoLocationData } from '../../../application/geo-location-data/geoLocationData.ts';
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
+import { extractCoordinates } from '../../../application/weather-data-cache/extractCoordinates.ts';
+import { extractGeoLocationPoints } from '../../../application/weather-data-cache/extractGeoLocationPoints.ts';
 import { getCurrentTemperaturesForCoordinates } from '../../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
 import { putJsonToLocalFile } from '../putJsonToLocalFile.ts';
 
@@ -26,6 +29,22 @@ const LOCAL_WEATHER_DATA_CACHE_DIRECTORY =
   'src/back-end/api-server/localWeatherDataCache';
 
 const LOCAL_WEATHER_DATA_CACHE_FILE_PATH = `${LOCAL_WEATHER_DATA_CACHE_DIRECTORY}/weatherDataCache.json`;
+
+const weatherCoordinates = extractCoordinates(
+  extractGeoLocationPoints(geoLocationData),
+);
+
+const currentTemperatureValues = weatherCoordinates.map(
+  (_coordinate, index) => 14.1 + index / 10,
+);
+
+const fylingdalesTemperatureValue =
+  currentTemperatureValues[
+    weatherCoordinates.findIndex(
+      (coordinate) =>
+        coordinate.lat === 54.35857 && coordinate.lon === -0.66999,
+    )
+  ];
 
 async function removeLocalWeatherDataCache(): Promise<void> {
   await rm(LOCAL_WEATHER_DATA_CACHE_DIRECTORY, {
@@ -56,7 +75,7 @@ describe('putJsonToLocalFile integration test cases', () => {
     it('should create the weather data cache and write it to the local weather data cache file', async () => {
       vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
         ok: true,
-        value: [14.1, 15, 16.2, 14.9, 15.1, 15.1, 14.8, 15.9],
+        value: currentTemperatureValues,
       });
 
       const weatherDataCache = await createWeatherDataCache({
@@ -97,7 +116,7 @@ describe('putJsonToLocalFile integration test cases', () => {
           populationRank: 0,
           weather: {
             temperature: {
-              value: 14.1,
+              value: fylingdalesTemperatureValue,
               unit: 'celsius',
             },
           },
@@ -139,7 +158,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       expect(logger.error).toHaveBeenCalledWith(
         'Failed to get current temperatures for coordinates',
         {
-          coordinateCount: 8,
+          coordinateCount: weatherCoordinates.length,
           error,
         },
       );

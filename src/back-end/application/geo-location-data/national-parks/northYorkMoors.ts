@@ -1,9 +1,12 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
+import { northYorkMoorsBoundary } from './boundaries/northYorkMoorsBoundary.ts';
+
 export const northYorkMoors = {
   id: 'north-york-moors',
   name: 'North York Moors',
   designation: 'national-park',
+  boundary: northYorkMoorsBoundary,
   points: [
     {
       id: 'fylingdales',

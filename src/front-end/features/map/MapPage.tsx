@@ -2,9 +2,17 @@ import { useEffect, useRef } from 'react';
 
 import maplibregl, { type ExpressionSpecification } from 'maplibre-gl';
 
+import type { GeoLocationWeatherData } from '../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useWeatherDataCache } from '../home/nearby-parks/hooks/useWeatherDataCache.ts';
 import * as styles from './mapPage.css.ts';
+
+const NATIONAL_PARK_BOUNDARIES_SOURCE_ID = 'national-park-boundaries';
+
+const NATIONAL_PARK_BOUNDARIES_FILL_LAYER_ID = 'national-park-boundaries-fill';
+
+const NATIONAL_PARK_BOUNDARIES_OUTLINE_LAYER_ID =
+  'national-park-boundaries-outline';
 
 type MapLabelStyle = {
   minZoom?: number;
@@ -91,6 +99,116 @@ const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
   },
 };
 
+type NationalParkBoundaryFeatureCollection = Readonly<{
+  type: 'FeatureCollection';
+  features: ReadonlyArray<{
+    type: 'Feature';
+    properties: {
+      id: string;
+      name: string;
+    };
+    geometry: NonNullable<
+      GeoLocationWeatherData['nationalParks'][string]['boundary']
+    >;
+  }>;
+}>;
+
+type NationalParkWithBoundary =
+  GeoLocationWeatherData['nationalParks'][string] & {
+    boundary: NonNullable<
+      GeoLocationWeatherData['nationalParks'][string]['boundary']
+    >;
+  };
+
+function hasBoundary(
+  park: GeoLocationWeatherData['nationalParks'][string],
+): park is NationalParkWithBoundary {
+  return park.boundary !== undefined;
+}
+
+function createNationalParkBoundaryFeatureCollection(
+  weatherData: GeoLocationWeatherData,
+): NationalParkBoundaryFeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: Object.values(weatherData.nationalParks)
+      .filter((park) => park.id === 'north-york-moors')
+      .filter(hasBoundary)
+      .map((park) => ({
+        type: 'Feature',
+        properties: {
+          id: park.id,
+          name: park.name,
+        },
+        geometry: park.boundary,
+      })),
+  };
+}
+
+function createEmptyNationalParkBoundaryFeatureCollection(): NationalParkBoundaryFeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: [],
+  };
+}
+
+function initializeNationalParkBoundaryLayers(map: maplibregl.Map): void {
+  if (map.getSource(NATIONAL_PARK_BOUNDARIES_SOURCE_ID)) {
+    return;
+  }
+
+  map.addSource(NATIONAL_PARK_BOUNDARIES_SOURCE_ID, {
+    type: 'geojson',
+    data: createEmptyNationalParkBoundaryFeatureCollection(),
+  });
+
+  map.addLayer({
+    id: NATIONAL_PARK_BOUNDARIES_FILL_LAYER_ID,
+    type: 'fill',
+    source: NATIONAL_PARK_BOUNDARIES_SOURCE_ID,
+    paint: {
+      'fill-color': '#6f8f63',
+      'fill-opacity': 0.18,
+    },
+  });
+
+  map.addLayer({
+    id: NATIONAL_PARK_BOUNDARIES_OUTLINE_LAYER_ID,
+    type: 'line',
+    source: NATIONAL_PARK_BOUNDARIES_SOURCE_ID,
+    paint: {
+      'line-color': '#1f5f2a',
+      'line-opacity': 1,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
+    },
+    layout: {
+      'line-cap': 'round',
+      'line-join': 'round',
+    },
+  });
+}
+
+function updateNationalParkBoundarySource({
+  map,
+  weatherData,
+}: {
+  map: maplibregl.Map;
+  weatherData: GeoLocationWeatherData;
+}): void {
+  const boundaryFeatureCollection =
+    createNationalParkBoundaryFeatureCollection(weatherData);
+
+  const source = map.getSource(NATIONAL_PARK_BOUNDARIES_SOURCE_ID) as
+    | maplibregl.GeoJSONSource
+    | undefined;
+
+  if (!source) {
+    return;
+  }
+
+  source.setData(boundaryFeatureCollection);
+}
+
 function applyMapLabelStyles(map: maplibregl.Map): void {
   Object.entries(MAP_LABEL_STYLES).forEach(([layerId, labelStyle]) => {
     if (!map.getLayer(layerId)) {
@@ -119,6 +237,7 @@ function applyMapLabelStyles(map: maplibregl.Map): void {
 
 export function MapPage() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
+
   const mapRef = useRef<maplibregl.Map | null>(null);
 
   const { data: weatherData } = useWeatherDataCache();
@@ -139,6 +258,7 @@ export function MapPage() {
 
     map.on('load', () => {
       applyMapLabelStyles(map);
+      initializeNationalParkBoundaryLayers(map);
     });
 
     map.addControl(
@@ -161,6 +281,16 @@ export function MapPage() {
 
     if (!map || !weatherData) {
       return;
+    }
+
+    if (map.isStyleLoaded()) {
+      initializeNationalParkBoundaryLayers(map);
+      updateNationalParkBoundarySource({ map, weatherData });
+    } else {
+      map.once('load', () => {
+        initializeNationalParkBoundaryLayers(map);
+        updateNationalParkBoundarySource({ map, weatherData });
+      });
     }
 
     const markers = Object.values(weatherData.nationalParks).flatMap((park) =>

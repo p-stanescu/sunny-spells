@@ -3,6 +3,7 @@ import { access, readFile } from 'node:fs/promises';
 import { Hono } from 'hono';
 
 import { createWeatherDataCache } from '../application/weather-data-cache/createWeatherDataCache.ts';
+import type { GeoLocationWeatherData } from '../application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { putJsonToLocalFile } from '../object-storage/localDevCacheStorage/putJsonToLocalFile.ts';
 
 export const localDevRouter = new Hono();
@@ -20,6 +21,12 @@ async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
+function localWeatherDataCacheHasNationalParkBoundaries(
+  weatherDataCache: GeoLocationWeatherData,
+): boolean {
+  return weatherDataCache.nationalParks.northYorkMoors?.boundary !== undefined;
+}
+
 localDevRouter.get('/weather-cache', async (c) => {
   const cacheHit = await fileExists(LOCAL_WEATHER_DATA_CACHE_FILE_PATH);
 
@@ -29,10 +36,16 @@ localDevRouter.get('/weather-cache', async (c) => {
       'utf-8',
     );
 
-    return c.json({
-      cacheHit: true,
-      data: JSON.parse(fileContents),
-    });
+    const cachedWeatherData = JSON.parse(
+      fileContents,
+    ) as GeoLocationWeatherData;
+
+    if (localWeatherDataCacheHasNationalParkBoundaries(cachedWeatherData)) {
+      return c.json({
+        cacheHit: true,
+        data: cachedWeatherData,
+      });
+    }
   }
 
   const result = await createWeatherDataCache({

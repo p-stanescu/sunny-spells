@@ -9,6 +9,18 @@ describe('extractGeoLocationPoints unit test cases', () => {
       const geoLocationData = {
         nationalParks: {
           northYorkMoors: {
+            boundary: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [-1.1, 54.2],
+                  [-0.7, 54.2],
+                  [-0.7, 54.5],
+                  [-1.1, 54.5],
+                  [-1.1, 54.2],
+                ],
+              ],
+            },
             points: [
               {
                 id: 'fylingdales',
@@ -61,6 +73,8 @@ describe('extractGeoLocationPoints unit test cases', () => {
       } as unknown as GeoLocationData;
 
       const result = extractGeoLocationPoints(geoLocationData);
+
+      expect(result).toHaveLength(3);
 
       expect(result).toEqual([
         {

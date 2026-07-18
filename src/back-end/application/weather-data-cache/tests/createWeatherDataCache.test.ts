@@ -1,8 +1,11 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
+import { geoLocationData } from '../../geo-location-data/geoLocationData.ts';
 import { getCurrentTemperaturesForCoordinates } from '../../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../createWeatherDataCache.ts';
+import { extractCoordinates } from '../extractCoordinates.ts';
+import { extractGeoLocationPoints } from '../extractGeoLocationPoints.ts';
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   logger: {
@@ -18,6 +21,22 @@ vi.mock(
     getCurrentTemperaturesForCoordinates: vi.fn(),
   }),
 );
+
+const weatherCoordinates = extractCoordinates(
+  extractGeoLocationPoints(geoLocationData),
+);
+
+const currentTemperatureValues = weatherCoordinates.map(
+  (_coordinate, index) => 14.1 + index / 10,
+);
+
+const fylingdalesTemperatureValue =
+  currentTemperatureValues[
+    weatherCoordinates.findIndex(
+      (coordinate) =>
+        coordinate.lat === 54.35857 && coordinate.lon === -0.66999,
+    )
+  ];
 
 describe('createWeatherDataCache unit test cases', () => {
   beforeEach(() => {
@@ -43,7 +62,7 @@ describe('createWeatherDataCache unit test cases', () => {
 
       vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
         ok: true,
-        value: [14.1, 15, 16.2, 14.9, 15.1, 15.1, 14.8, 15.9],
+        value: currentTemperatureValues,
       });
 
       const result = await createWeatherDataCache({
@@ -57,16 +76,7 @@ describe('createWeatherDataCache unit test cases', () => {
       expect(getCurrentTemperaturesForCoordinates).toHaveBeenCalledTimes(1);
 
       expect(getCurrentTemperaturesForCoordinates).toHaveBeenCalledWith({
-        coordinates: [
-          { lat: 54.35857, lon: -0.66999 },
-          { lat: 54.4877, lon: -0.6149 },
-          { lat: 54.236, lon: -0.72 },
-          { lat: 54.466, lon: -0.91 },
-          { lat: 54.439, lon: -0.793 },
-          { lat: 54.368, lon: -1.299 },
-          { lat: 54.4003, lon: -0.7136 },
-          { lat: 54.2469, lon: -1.0569 },
-        ],
+        coordinates: weatherCoordinates,
       });
 
       expect(result.value.generatedAt).toBe('2026-06-14T12:00:00.000Z');
@@ -85,7 +95,7 @@ describe('createWeatherDataCache unit test cases', () => {
         populationRank: 0,
         weather: {
           temperature: {
-            value: 14.1,
+            value: fylingdalesTemperatureValue,
             unit: 'celsius',
           },
         },
@@ -103,7 +113,7 @@ describe('createWeatherDataCache unit test cases', () => {
         'Successfully created and stored weather data cache',
         {
           generatedAt: '2026-06-14T12:00:00.000Z',
-          coordinateCount: 8,
+          coordinateCount: weatherCoordinates.length,
           key: 'geo-location-weather-data.json',
         },
       );
@@ -167,7 +177,7 @@ describe('createWeatherDataCache unit test cases', () => {
       expect(logger.error).toHaveBeenCalledWith(
         'The number of current temperatures does not match the number of geographic coordinates',
         {
-          coordinateCount: 8,
+          coordinateCount: weatherCoordinates.length,
           currentTemperatureCount: 1,
           error: result.error,
         },
@@ -188,7 +198,7 @@ describe('createWeatherDataCache unit test cases', () => {
 
       vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
         ok: true,
-        value: [14.1, 15, 16.2, 14.9, 15.1, 15.1, 14.8, 15.9],
+        value: currentTemperatureValues,
       });
 
       const result = await createWeatherDataCache({

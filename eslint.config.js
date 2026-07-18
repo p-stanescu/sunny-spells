@@ -72,7 +72,7 @@ export default [
     },
     settings: {
       react: {
-        version: 'detect',
+        version: '19.2',
       },
     },
     rules: {
@@ -81,6 +81,8 @@ export default [
       ...reactHooks.configs.recommended.rules,
 
       // React rules
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      'react/display-name': 'off',
       'react/prop-types': 'off',
       'react/react-in-jsx-scope': 'off',
 

@@ -12,6 +12,18 @@ describe('createGeoLocationWeatherData unit test cases', () => {
             id: 'north-york-moors',
             name: 'North York Moors',
             designation: 'national-park',
+            boundary: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [-1.1, 54.2],
+                  [-0.7, 54.2],
+                  [-0.7, 54.5],
+                  [-1.1, 54.5],
+                  [-1.1, 54.2],
+                ],
+              ],
+            },
             points: [
               {
                 id: 'fylingdales',
@@ -80,6 +92,18 @@ describe('createGeoLocationWeatherData unit test cases', () => {
             id: 'north-york-moors',
             name: 'North York Moors',
             designation: 'national-park',
+            boundary: {
+              type: 'Polygon',
+              coordinates: [
+                [
+                  [-1.1, 54.2],
+                  [-0.7, 54.2],
+                  [-0.7, 54.5],
+                  [-1.1, 54.5],
+                  [-1.1, 54.2],
+                ],
+              ],
+            },
             points: [
               {
                 id: 'fylingdales',

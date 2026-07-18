@@ -56,6 +56,7 @@ export function createGeoLocationWeatherData({
       id: nationalPark.id,
       name: nationalPark.name,
       designation: nationalPark.designation,
+      ...(nationalPark.boundary ? { boundary: nationalPark.boundary } : {}),
       points,
     };
   }
