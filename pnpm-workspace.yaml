@@ -1,3 +1,5 @@
+# This file is kept for pnpm build-script approvals, not because the project
+# currently uses multiple workspace packages.
 allowBuilds:
   esbuild: true
   lefthook: true
