@@ -209,6 +209,55 @@ function updateNationalParkBoundarySource({
   source.setData(boundaryFeatureCollection);
 }
 
+function createWeatherMarkerElement(temperature: number): HTMLElement {
+  const markerElement = document.createElement('div');
+  markerElement.className = styles.weatherMarker;
+
+  const pinElement = document.createElementNS(
+    'http://www.w3.org/2000/svg',
+    'svg',
+  );
+  pinElement.setAttribute('class', styles.weatherMarkerPin);
+  pinElement.setAttribute('viewBox', '0 0 27 41');
+  pinElement.setAttribute('aria-hidden', 'true');
+
+  const pinPathElement = document.createElementNS(
+    'http://www.w3.org/2000/svg',
+    'path',
+  );
+  pinPathElement.setAttribute(
+    'd',
+    'M13.5 0C6.04 0 0 6.04 0 13.5c0 10.13 13.5 27.5 13.5 27.5S27 23.63 27 13.5C27 6.04 20.96 0 13.5 0Z',
+  );
+  pinPathElement.setAttribute('fill', '#35a6c8');
+  pinPathElement.setAttribute('stroke', '#ffffff');
+  pinPathElement.setAttribute('stroke-width', '3');
+
+  const pinDotElement = document.createElementNS(
+    'http://www.w3.org/2000/svg',
+    'circle',
+  );
+  pinDotElement.setAttribute('cx', '13.5');
+  pinDotElement.setAttribute('cy', '13.5');
+  pinDotElement.setAttribute('r', '4');
+  pinDotElement.setAttribute('fill', '#ffffff');
+  pinElement.append(pinPathElement, pinDotElement);
+
+  const temperatureElement = document.createElement('div');
+  temperatureElement.className = styles.weatherMarkerTemperature;
+
+  const temperatureValueElement = document.createElement('span');
+  temperatureValueElement.textContent = `${Math.round(temperature)}`;
+
+  const temperatureUnitElement = document.createElement('strong');
+  temperatureUnitElement.textContent = '°C';
+
+  temperatureElement.append(temperatureValueElement, temperatureUnitElement);
+  markerElement.append(pinElement, temperatureElement);
+
+  return markerElement;
+}
+
 function applyMapLabelStyles(map: maplibregl.Map): void {
   Object.entries(MAP_LABEL_STYLES).forEach(([layerId, labelStyle]) => {
     if (!map.getLayer(layerId)) {
@@ -305,7 +354,10 @@ export function MapPage() {
           ${Math.round(point.weather.temperature.value)}°C
         `);
 
-        return new maplibregl.Marker()
+        return new maplibregl.Marker({
+          anchor: 'bottom',
+          element: createWeatherMarkerElement(point.weather.temperature.value),
+        })
           .setLngLat([point.coordinate.lon, point.coordinate.lat])
           .setPopup(popup)
           .addTo(map);
