@@ -14,6 +14,39 @@ const NATIONAL_PARK_BOUNDARIES_FILL_LAYER_ID = 'national-park-boundaries-fill';
 const NATIONAL_PARK_BOUNDARIES_OUTLINE_LAYER_ID =
   'national-park-boundaries-outline';
 
+const WEATHER_POINTS_SOURCE_ID = 'weather-points';
+
+const WEATHER_POINT_LAYER_TIERS = [
+  {
+    circleLayerId: 'weather-points-broad-circle',
+    labelLayerId: 'weather-points-broad-label',
+    maxPopulationRank: 0,
+    minZoom: 0,
+    maxZoom: 6,
+  },
+  {
+    circleLayerId: 'weather-points-regional-circle',
+    labelLayerId: 'weather-points-regional-label',
+    maxPopulationRank: 1,
+    minZoom: 6,
+    maxZoom: 7,
+  },
+  {
+    circleLayerId: 'weather-points-park-circle',
+    labelLayerId: 'weather-points-park-label',
+    maxPopulationRank: 3,
+    minZoom: 7,
+    maxZoom: 8.5,
+  },
+  {
+    circleLayerId: 'weather-points-local-circle',
+    labelLayerId: 'weather-points-local-label',
+    maxPopulationRank: 99,
+    minZoom: 8.5,
+    maxZoom: 24,
+  },
+] as const;
+
 type MapLabelStyle = {
   minZoom?: number;
   maxZoom?: number;
@@ -113,6 +146,25 @@ type NationalParkBoundaryFeatureCollection = Readonly<{
   }>;
 }>;
 
+type WeatherPointFeatureCollection = Readonly<{
+  type: 'FeatureCollection';
+  features: ReadonlyArray<{
+    type: 'Feature';
+    properties: {
+      id: string;
+      name: string;
+      parkName: string;
+      populationRank: number;
+      temperature: number;
+      temperatureLabel: string;
+    };
+    geometry: {
+      type: 'Point';
+      coordinates: [number, number];
+    };
+  }>;
+}>;
+
 type NationalParkWithBoundary =
   GeoLocationWeatherData['nationalParks'][string] & {
     boundary: NonNullable<
@@ -146,6 +198,42 @@ function createNationalParkBoundaryFeatureCollection(
 }
 
 function createEmptyNationalParkBoundaryFeatureCollection(): NationalParkBoundaryFeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: [],
+  };
+}
+
+function createWeatherPointFeatureCollection(
+  weatherData: GeoLocationWeatherData,
+): WeatherPointFeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: Object.values(weatherData.nationalParks).flatMap((park) =>
+      park.points.map((point) => {
+        const temperature = Math.round(point.weather.temperature.value);
+
+        return {
+          type: 'Feature',
+          properties: {
+            id: point.id,
+            name: point.name,
+            parkName: park.name,
+            populationRank: point.populationRank,
+            temperature,
+            temperatureLabel: `${temperature}°C`,
+          },
+          geometry: {
+            type: 'Point',
+            coordinates: [point.coordinate.lon, point.coordinate.lat],
+          },
+        };
+      }),
+    ),
+  };
+}
+
+function createEmptyWeatherPointFeatureCollection(): WeatherPointFeatureCollection {
   return {
     type: 'FeatureCollection',
     features: [],
@@ -188,6 +276,63 @@ function initializeNationalParkBoundaryLayers(map: maplibregl.Map): void {
   });
 }
 
+function initializeWeatherPointLayers(map: maplibregl.Map): void {
+  if (map.getSource(WEATHER_POINTS_SOURCE_ID)) {
+    return;
+  }
+
+  map.addSource(WEATHER_POINTS_SOURCE_ID, {
+    type: 'geojson',
+    data: createEmptyWeatherPointFeatureCollection(),
+  });
+
+  WEATHER_POINT_LAYER_TIERS.forEach((layerTier) => {
+    const populationRankFilter = [
+      '<=',
+      ['get', 'populationRank'],
+      layerTier.maxPopulationRank,
+    ] as maplibregl.FilterSpecification;
+
+    map.addLayer({
+      id: layerTier.circleLayerId,
+      type: 'circle',
+      source: WEATHER_POINTS_SOURCE_ID,
+      minzoom: layerTier.minZoom,
+      maxzoom: layerTier.maxZoom,
+      filter: populationRankFilter,
+      paint: {
+        'circle-color': '#35a6c8',
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 10, 11],
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 4],
+      },
+    });
+
+    map.addLayer({
+      id: layerTier.labelLayerId,
+      type: 'symbol',
+      source: WEATHER_POINTS_SOURCE_ID,
+      minzoom: layerTier.minZoom,
+      maxzoom: layerTier.maxZoom,
+      filter: populationRankFilter,
+      layout: {
+        'symbol-sort-key': ['get', 'populationRank'],
+        'text-allow-overlap': false,
+        'text-field': ['get', 'temperatureLabel'],
+        'text-ignore-placement': false,
+        'text-offset': [0.9, 0],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 24, 10, 30],
+      },
+      paint: {
+        'text-color': '#1f352d',
+        'text-halo-blur': 2,
+        'text-halo-color': '#ffffff',
+        'text-halo-width': 8,
+      },
+    });
+  });
+}
+
 function updateNationalParkBoundarySource({
   map,
   weatherData,
@@ -209,53 +354,25 @@ function updateNationalParkBoundarySource({
   source.setData(boundaryFeatureCollection);
 }
 
-function createWeatherMarkerElement(temperature: number): HTMLElement {
-  const markerElement = document.createElement('div');
-  markerElement.className = styles.weatherMarker;
+function updateWeatherPointSource({
+  map,
+  weatherData,
+}: {
+  map: maplibregl.Map;
+  weatherData: GeoLocationWeatherData;
+}): void {
+  const weatherPointFeatureCollection =
+    createWeatherPointFeatureCollection(weatherData);
 
-  const pinElement = document.createElementNS(
-    'http://www.w3.org/2000/svg',
-    'svg',
-  );
-  pinElement.setAttribute('class', styles.weatherMarkerPin);
-  pinElement.setAttribute('viewBox', '0 0 27 41');
-  pinElement.setAttribute('aria-hidden', 'true');
+  const source = map.getSource(WEATHER_POINTS_SOURCE_ID) as
+    | maplibregl.GeoJSONSource
+    | undefined;
 
-  const pinPathElement = document.createElementNS(
-    'http://www.w3.org/2000/svg',
-    'path',
-  );
-  pinPathElement.setAttribute(
-    'd',
-    'M13.5 0C6.04 0 0 6.04 0 13.5c0 10.13 13.5 27.5 13.5 27.5S27 23.63 27 13.5C27 6.04 20.96 0 13.5 0Z',
-  );
-  pinPathElement.setAttribute('fill', '#35a6c8');
-  pinPathElement.setAttribute('stroke', '#ffffff');
-  pinPathElement.setAttribute('stroke-width', '3');
+  if (!source) {
+    return;
+  }
 
-  const pinDotElement = document.createElementNS(
-    'http://www.w3.org/2000/svg',
-    'circle',
-  );
-  pinDotElement.setAttribute('cx', '13.5');
-  pinDotElement.setAttribute('cy', '13.5');
-  pinDotElement.setAttribute('r', '4');
-  pinDotElement.setAttribute('fill', '#ffffff');
-  pinElement.append(pinPathElement, pinDotElement);
-
-  const temperatureElement = document.createElement('div');
-  temperatureElement.className = styles.weatherMarkerTemperature;
-
-  const temperatureValueElement = document.createElement('span');
-  temperatureValueElement.textContent = `${Math.round(temperature)}`;
-
-  const temperatureUnitElement = document.createElement('strong');
-  temperatureUnitElement.textContent = '°C';
-
-  temperatureElement.append(temperatureValueElement, temperatureUnitElement);
-  markerElement.append(pinElement, temperatureElement);
-
-  return markerElement;
+  source.setData(weatherPointFeatureCollection);
 }
 
 function applyMapLabelStyles(map: maplibregl.Map): void {
@@ -308,6 +425,7 @@ export function MapPage() {
     map.on('load', () => {
       applyMapLabelStyles(map);
       initializeNationalParkBoundaryLayers(map);
+      initializeWeatherPointLayers(map);
     });
 
     map.addControl(
@@ -335,40 +453,16 @@ export function MapPage() {
     if (map.isStyleLoaded()) {
       initializeNationalParkBoundaryLayers(map);
       updateNationalParkBoundarySource({ map, weatherData });
+      initializeWeatherPointLayers(map);
+      updateWeatherPointSource({ map, weatherData });
     } else {
       map.once('load', () => {
         initializeNationalParkBoundaryLayers(map);
         updateNationalParkBoundarySource({ map, weatherData });
+        initializeWeatherPointLayers(map);
+        updateWeatherPointSource({ map, weatherData });
       });
     }
-
-    const markers = Object.values(weatherData.nationalParks).flatMap((park) =>
-      park.points.map((point) => {
-        const popup = new maplibregl.Popup({
-          offset: 24,
-        }).setHTML(`
-          <strong>${point.name}</strong>
-          <br />
-          ${park.name}
-          <br />
-          ${Math.round(point.weather.temperature.value)}°C
-        `);
-
-        return new maplibregl.Marker({
-          anchor: 'bottom',
-          element: createWeatherMarkerElement(point.weather.temperature.value),
-        })
-          .setLngLat([point.coordinate.lon, point.coordinate.lat])
-          .setPopup(popup)
-          .addTo(map);
-      }),
-    );
-
-    return () => {
-      markers.forEach((marker) => {
-        marker.remove();
-      });
-    };
   }, [weatherData]);
 
   return (
