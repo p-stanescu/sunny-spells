@@ -1,0 +1,43 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const APPLICATION_URL = 'http://127.0.0.1:4173';
+
+export default defineConfig({
+  testDir: './src/front-end',
+  testMatch: '**/tests/e2e/**/*.spec.ts',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 2 : 0,
+  reporter: process.env.CI ? 'github' : 'list',
+  use: {
+    baseURL: APPLICATION_URL,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+  expect: {
+    toHaveScreenshot: {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.01,
+    },
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: {
+          width: 1280,
+          height: 900,
+        },
+        deviceScaleFactor: 1,
+      },
+    },
+  ],
+  webServer: {
+    command: 'pnpm dev:app --host 127.0.0.1 --port 4173',
+    url: APPLICATION_URL,
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  },
+});
