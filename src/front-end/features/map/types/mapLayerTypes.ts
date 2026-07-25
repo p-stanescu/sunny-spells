@@ -32,6 +32,11 @@ export type MapLabelStyle = {
   iconSize?: unknown;
 };
 
+export type MapLabelZoomRange = {
+  minimumZoom: number;
+  maximumZoom: number;
+};
+
 export type MapLabelStyler = {
   getLayer(layerId: string): unknown;
   setLayoutProperty(

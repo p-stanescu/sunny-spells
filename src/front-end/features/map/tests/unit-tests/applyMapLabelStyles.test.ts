@@ -11,9 +11,15 @@ describe('applyMapLabelStyles', () => {
     const availableLayers = new Set(['label_city', 'poi_transit']);
 
     const map = {
-      getLayer: vi.fn((layerId: string) =>
-        availableLayers.has(layerId) ? {} : undefined,
-      ),
+      getLayer: vi.fn((layerId: string) => {
+        const layerIsAvailable = availableLayers.has(layerId);
+
+        if (layerIsAvailable) {
+          return {};
+        }
+
+        return undefined;
+      }),
       setLayoutProperty,
       setLayerZoomRange,
     } satisfies Parameters<typeof applyMapLabelStyles>[0];

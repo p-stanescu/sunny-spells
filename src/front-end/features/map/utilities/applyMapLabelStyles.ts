@@ -1,4 +1,5 @@
 import type { MapLabelStyle, MapLabelStyler } from '../types/mapLayerTypes.ts';
+import { resolveMapLabelZoomRange } from './resolveMapLabelZoomRange.ts';
 
 const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
   label_other: {
@@ -93,15 +94,15 @@ export function applyMapLabelStyles(map: MapLabelStyler): void {
       return;
     }
 
-    const { iconSize, maxZoom, minZoom, textSize } = labelStyle;
+    const { iconSize, textSize } = labelStyle;
 
     const hasTextSize = textSize !== undefined;
 
     const hasIconSize = iconSize !== undefined;
 
-    const minimumZoom = minZoom ?? 0;
+    const mapLabelZoomRange = resolveMapLabelZoomRange(labelStyle);
 
-    const maximumZoom = maxZoom ?? 24;
+    const { maximumZoom, minimumZoom } = mapLabelZoomRange;
 
     if (hasTextSize) {
       map.setLayoutProperty(layerId, 'text-size', textSize);
