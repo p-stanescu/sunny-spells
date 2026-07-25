@@ -12,9 +12,7 @@ export function createUseMapPageViewModel({
   const useMapPageViewModel = (): MapPageViewModel => {
     const mapContainerRef = useRef<HTMLDivElement>(null);
 
-    const weatherDataCacheResult = useWeatherDataCache();
-
-    const { data: weatherData } = weatherDataCacheResult;
+    const { data: weatherData } = useWeatherDataCache();
 
     const mapViewModelParameters = {
       mapContainerRef,
