@@ -79,27 +79,44 @@ const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
 };
 
 export function applyMapLabelStyles(map: MapLabelStyler): void {
-  Object.entries(MAP_LABEL_STYLES).forEach(([layerId, labelStyle]) => {
-    if (!map.getLayer(layerId)) {
+  const configuredLayerStyles = Object.entries(MAP_LABEL_STYLES);
+
+  const applyLabelStyle = ([layerId, labelStyle]: [
+    string,
+    MapLabelStyle,
+  ]): void => {
+    const mapLayer = map.getLayer(layerId);
+
+    const layerExists = Boolean(mapLayer);
+
+    if (!layerExists) {
       return;
     }
 
-    if (labelStyle.textSize !== undefined) {
-      map.setLayoutProperty(layerId, 'text-size', labelStyle.textSize);
+    const { iconSize, maxZoom, minZoom, textSize } = labelStyle;
+
+    const hasTextSize = textSize !== undefined;
+
+    const hasIconSize = iconSize !== undefined;
+
+    const minimumZoom = minZoom ?? 0;
+
+    const maximumZoom = maxZoom ?? 24;
+
+    if (hasTextSize) {
+      map.setLayoutProperty(layerId, 'text-size', textSize);
       map.setLayoutProperty(layerId, 'text-allow-overlap', false);
       map.setLayoutProperty(layerId, 'text-ignore-placement', false);
     }
 
-    if (labelStyle.iconSize !== undefined) {
-      map.setLayoutProperty(layerId, 'icon-size', labelStyle.iconSize);
+    if (hasIconSize) {
+      map.setLayoutProperty(layerId, 'icon-size', iconSize);
       map.setLayoutProperty(layerId, 'icon-allow-overlap', false);
       map.setLayoutProperty(layerId, 'icon-ignore-placement', false);
     }
 
-    map.setLayerZoomRange(
-      layerId,
-      labelStyle.minZoom ?? 0,
-      labelStyle.maxZoom ?? 24,
-    );
-  });
+    map.setLayerZoomRange(layerId, minimumZoom, maximumZoom);
+  };
+
+  configuredLayerStyles.forEach(applyLabelStyle);
 }

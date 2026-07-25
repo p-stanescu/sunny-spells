@@ -1,4 +1,12 @@
-import type { NationalParkBoundaryLayerMap } from '../types/mapLayerTypes.ts';
+import type {
+  GeoJsonSourceSpecification,
+  NationalParkBoundaryFeatureCollection,
+} from '../types/mapGeoJsonTypes.ts';
+import type {
+  NationalParkBoundaryFillLayerSpecification,
+  NationalParkBoundaryLayerMap,
+  NationalParkBoundaryOutlineLayerSpecification,
+} from '../types/mapLayerTypes.ts';
 import { createEmptyNationalParkBoundaryFeatureCollection } from './createEmptyNationalParkBoundaryFeatureCollection.ts';
 
 const NATIONAL_PARK_BOUNDARIES_SOURCE_ID = 'national-park-boundaries';
@@ -6,16 +14,26 @@ const NATIONAL_PARK_BOUNDARIES_SOURCE_ID = 'national-park-boundaries';
 export function initializeNationalParkBoundaryLayers(
   map: NationalParkBoundaryLayerMap,
 ): void {
-  if (map.getSource(NATIONAL_PARK_BOUNDARIES_SOURCE_ID)) {
+  const existingBoundarySource = map.getSource(
+    NATIONAL_PARK_BOUNDARIES_SOURCE_ID,
+  );
+
+  const boundarySourceExists = Boolean(existingBoundarySource);
+
+  if (boundarySourceExists) {
     return;
   }
 
-  map.addSource(NATIONAL_PARK_BOUNDARIES_SOURCE_ID, {
-    type: 'geojson',
-    data: createEmptyNationalParkBoundaryFeatureCollection(),
-  });
+  const emptyBoundaryFeatureCollection =
+    createEmptyNationalParkBoundaryFeatureCollection();
 
-  map.addLayer({
+  const boundarySourceSpecification: GeoJsonSourceSpecification<NationalParkBoundaryFeatureCollection> =
+    {
+      type: 'geojson',
+      data: emptyBoundaryFeatureCollection,
+    };
+
+  const boundaryFillLayer: NationalParkBoundaryFillLayerSpecification = {
     id: 'national-park-boundaries-fill',
     type: 'fill',
     source: NATIONAL_PARK_BOUNDARIES_SOURCE_ID,
@@ -23,9 +41,9 @@ export function initializeNationalParkBoundaryLayers(
       'fill-color': '#6f8f63',
       'fill-opacity': 0.18,
     },
-  });
+  };
 
-  map.addLayer({
+  const boundaryOutlineLayer: NationalParkBoundaryOutlineLayerSpecification = {
     id: 'national-park-boundaries-outline',
     type: 'line',
     source: NATIONAL_PARK_BOUNDARIES_SOURCE_ID,
@@ -38,5 +56,12 @@ export function initializeNationalParkBoundaryLayers(
       'line-cap': 'round',
       'line-join': 'round',
     },
-  });
+  };
+
+  map.addSource(
+    NATIONAL_PARK_BOUNDARIES_SOURCE_ID,
+    boundarySourceSpecification,
+  );
+  map.addLayer(boundaryFillLayer);
+  map.addLayer(boundaryOutlineLayer);
 }

@@ -1,5 +1,11 @@
 import type {
+  WeatherPointFeatureCollection,
+  GeoJsonSourceSpecification,
+} from '../types/mapGeoJsonTypes.ts';
+import type {
   PopulationRankFilter,
+  WeatherPointCircleLayerSpecification,
+  WeatherPointLabelLayerSpecification,
   WeatherPointLayerMap,
   WeatherPointLayerTier,
 } from '../types/mapLayerTypes.ts';
@@ -39,28 +45,41 @@ const WEATHER_POINT_LAYER_TIERS: ReadonlyArray<WeatherPointLayerTier> = [
 ];
 
 export function initializeWeatherPointLayers(map: WeatherPointLayerMap): void {
-  if (map.getSource(WEATHER_POINTS_SOURCE_ID)) {
+  const existingWeatherPointSource = map.getSource(WEATHER_POINTS_SOURCE_ID);
+
+  const weatherPointSourceExists = Boolean(existingWeatherPointSource);
+
+  if (weatherPointSourceExists) {
     return;
   }
 
-  map.addSource(WEATHER_POINTS_SOURCE_ID, {
-    type: 'geojson',
-    data: createEmptyWeatherPointFeatureCollection(),
-  });
+  const emptyWeatherPointFeatureCollection =
+    createEmptyWeatherPointFeatureCollection();
 
-  WEATHER_POINT_LAYER_TIERS.forEach((layerTier) => {
+  const weatherPointSourceSpecification: GeoJsonSourceSpecification<WeatherPointFeatureCollection> =
+    {
+      type: 'geojson',
+      data: emptyWeatherPointFeatureCollection,
+    };
+
+  map.addSource(WEATHER_POINTS_SOURCE_ID, weatherPointSourceSpecification);
+
+  const addWeatherPointLayerTier = (layerTier: WeatherPointLayerTier): void => {
+    const { circleLayerId, labelLayerId, maxPopulationRank, maxZoom, minZoom } =
+      layerTier;
+
     const populationRankFilter: PopulationRankFilter = [
       '<=',
       ['get', 'populationRank'],
-      layerTier.maxPopulationRank,
+      maxPopulationRank,
     ];
 
-    map.addLayer({
-      id: layerTier.circleLayerId,
+    const circleLayer: WeatherPointCircleLayerSpecification = {
+      id: circleLayerId,
       type: 'circle',
       source: WEATHER_POINTS_SOURCE_ID,
-      minzoom: layerTier.minZoom,
-      maxzoom: layerTier.maxZoom,
+      minzoom: minZoom,
+      maxzoom: maxZoom,
       filter: populationRankFilter,
       paint: {
         'circle-color': '#35a6c8',
@@ -76,14 +95,14 @@ export function initializeWeatherPointLayers(map: WeatherPointLayerMap): void {
           4,
         ],
       },
-    });
+    };
 
-    map.addLayer({
-      id: layerTier.labelLayerId,
+    const labelLayer: WeatherPointLabelLayerSpecification = {
+      id: labelLayerId,
       type: 'symbol',
       source: WEATHER_POINTS_SOURCE_ID,
-      minzoom: layerTier.minZoom,
-      maxzoom: layerTier.maxZoom,
+      minzoom: minZoom,
+      maxzoom: maxZoom,
       filter: populationRankFilter,
       layout: {
         'symbol-sort-key': ['get', 'populationRank'],
@@ -99,6 +118,11 @@ export function initializeWeatherPointLayers(map: WeatherPointLayerMap): void {
         'text-halo-color': '#ffffff',
         'text-halo-width': 8,
       },
-    });
-  });
+    };
+
+    map.addLayer(circleLayer);
+    map.addLayer(labelLayer);
+  };
+
+  WEATHER_POINT_LAYER_TIERS.forEach(addWeatherPointLayerTier);
 }

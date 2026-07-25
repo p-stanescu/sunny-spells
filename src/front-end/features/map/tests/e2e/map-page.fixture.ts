@@ -2,16 +2,28 @@ import type { NationalPark } from '../../../../../back-end/application/geo-locat
 import type {
   GeoLocationWeatherData,
   WeatherDataNationalPark,
+  WeatherDataPoint,
 } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { nationalParks } from '../../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 
 const STARTING_TEMPERATURE = 10;
 
-const weatherNationalParks = Object.fromEntries(
-  Object.entries(nationalParks).map(([parkKey, park], parkIndex) => {
-    return [parkKey, addWeatherToNationalPark(park, parkIndex)];
-  }),
+const nationalParkEntries = Object.entries(nationalParks);
+
+const weatherNationalParkEntries = nationalParkEntries.map(
+  ([parkKey, park], parkIndex): [string, WeatherDataNationalPark] => {
+    const weatherNationalPark = addWeatherToNationalPark(park, parkIndex);
+
+    const weatherNationalParkEntry: [string, WeatherDataNationalPark] = [
+      parkKey,
+      weatherNationalPark,
+    ];
+
+    return weatherNationalParkEntry;
+  },
 );
+
+const weatherNationalParks = Object.fromEntries(weatherNationalParkEntries);
 
 export const mapWeatherData = {
   generatedAt: '2026-07-25T12:00:00.000Z',
@@ -27,16 +39,29 @@ function addWeatherToNationalPark(
   park: NationalPark,
   parkIndex: number,
 ): WeatherDataNationalPark {
-  return {
-    ...park,
-    points: park.points.map((point, pointIndex) => ({
-      ...point,
-      weather: {
-        temperature: {
-          value: STARTING_TEMPERATURE + parkIndex + pointIndex / 10,
-          unit: 'celsius',
+  const weatherPoints = park.points.map(
+    (point, pointIndex): WeatherDataPoint => {
+      const temperatureValue =
+        STARTING_TEMPERATURE + parkIndex + pointIndex / 10;
+
+      const weatherPoint: WeatherDataPoint = {
+        ...point,
+        weather: {
+          temperature: {
+            value: temperatureValue,
+            unit: 'celsius',
+          },
         },
-      },
-    })),
+      };
+
+      return weatherPoint;
+    },
+  );
+
+  const weatherNationalPark: WeatherDataNationalPark = {
+    ...park,
+    points: weatherPoints,
   };
+
+  return weatherNationalPark;
 }

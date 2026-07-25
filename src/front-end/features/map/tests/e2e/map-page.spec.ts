@@ -327,17 +327,39 @@ function compareFeaturesById(
   left: Record<string, unknown>,
   right: Record<string, unknown>,
 ): number {
-  return String(left.id).localeCompare(String(right.id));
+  const leftId = String(left.id);
+
+  const rightId = String(right.id);
+
+  const comparison = leftId.localeCompare(rightId);
+
+  return comparison;
 }
 
 function getRenderedWeatherLayerIds(
   mapState: Awaited<ReturnType<typeof readMapState>>,
 ): string[] {
-  return [
-    ...new Set(
-      mapState.renderedWeatherFeatures
-        .map(({ layer }) => layer?.id)
-        .filter((layerId): layerId is string => layerId !== undefined),
-    ),
-  ].sort();
+  const { renderedWeatherFeatures } = mapState;
+
+  const possibleLayerIds = renderedWeatherFeatures.map(({ layer }) => {
+    const layerId = layer?.id;
+
+    return layerId;
+  });
+
+  const isDefinedLayerId = (layerId: string | undefined): layerId is string => {
+    const layerIdIsDefined = layerId !== undefined;
+
+    return layerIdIsDefined;
+  };
+
+  const definedLayerIds = possibleLayerIds.filter(isDefinedLayerId);
+
+  const uniqueLayerIds = new Set(definedLayerIds);
+
+  const renderedLayerIds = [...uniqueLayerIds];
+
+  const sortedRenderedLayerIds = renderedLayerIds.sort();
+
+  return sortedRenderedLayerIds;
 }

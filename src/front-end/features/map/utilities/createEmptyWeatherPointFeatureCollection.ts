@@ -1,8 +1,10 @@
 import type { WeatherPointFeatureCollection } from '../types/mapGeoJsonTypes.ts';
 
 export function createEmptyWeatherPointFeatureCollection(): WeatherPointFeatureCollection {
-  return {
+  const emptyWeatherPointFeatureCollection: WeatherPointFeatureCollection = {
     type: 'FeatureCollection',
     features: [],
   };
+
+  return emptyWeatherPointFeatureCollection;
 }

@@ -9,19 +9,27 @@ export function createUseMapPageViewModel({
   useWeatherDataCache,
   useMapViewModel,
 }: MapPageViewModelDependencies): () => MapPageViewModel {
-  return function useMapPageViewModel(): MapPageViewModel {
+  const useMapPageViewModel = (): MapPageViewModel => {
     const mapContainerRef = useRef<HTMLDivElement>(null);
 
-    const { data: weatherData } = useWeatherDataCache();
+    const weatherDataCacheResult = useWeatherDataCache();
 
-    useMapViewModel({
+    const { data: weatherData } = weatherDataCacheResult;
+
+    const mapViewModelParameters = {
       mapContainerRef,
       weatherData,
-    });
+    };
 
-    return {
+    useMapViewModel(mapViewModelParameters);
+
+    const mapPageViewModel: MapPageViewModel = {
       mapContainerRef,
       mapAriaLabel: 'Interactive map of UK national parks',
     };
+
+    return mapPageViewModel;
   };
+
+  return useMapPageViewModel;
 }

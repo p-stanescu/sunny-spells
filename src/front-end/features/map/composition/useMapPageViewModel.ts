@@ -5,7 +5,11 @@ import { createUseMapViewModel } from '../view-models/createUseMapViewModel.ts';
 
 const useMapViewModel = createUseMapViewModel(mapLibreMapViewModelDependencies);
 
-export const useMapPageViewModel = createUseMapPageViewModel({
+const mapPageViewModelDependencies = {
   useMapViewModel,
   useWeatherDataCache,
-});
+};
+
+export const useMapPageViewModel = createUseMapPageViewModel(
+  mapPageViewModelDependencies,
+);

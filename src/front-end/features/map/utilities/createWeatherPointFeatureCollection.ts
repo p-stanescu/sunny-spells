@@ -1,31 +1,56 @@
 import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { WeatherPointFeatureCollection } from '../types/mapGeoJsonTypes.ts';
+import type {
+  WeatherPointFeature,
+  WeatherPointFeatureCollection,
+} from '../types/mapGeoJsonTypes.ts';
 
 export function createWeatherPointFeatureCollection(
   weatherData: GeoLocationWeatherData,
 ): WeatherPointFeatureCollection {
-  return {
-    type: 'FeatureCollection',
-    features: Object.values(weatherData.nationalParks).flatMap((park) =>
-      park.points.map((point) => {
-        const temperature = Math.round(point.weather.temperature.value);
+  const { nationalParks } = weatherData;
 
-        return {
-          type: 'Feature',
-          properties: {
-            id: point.id,
-            name: point.name,
-            parkName: park.name,
-            populationRank: point.populationRank,
-            temperature,
-            temperatureLabel: `${temperature}°C`,
-          },
-          geometry: {
-            type: 'Point',
-            coordinates: [point.coordinate.lon, point.coordinate.lat],
-          },
-        };
-      }),
-    ),
+  const nationalParkList = Object.values(nationalParks);
+
+  const weatherPointFeatures = nationalParkList.flatMap((park) => {
+    const { name: parkName, points } = park;
+
+    const parkWeatherPointFeatures = points.map((point) => {
+      const { coordinate, id, name, populationRank, weather } = point;
+
+      const measuredTemperature = weather.temperature.value;
+
+      const roundedTemperature = Math.round(measuredTemperature);
+
+      const temperatureLabel = `${roundedTemperature}°C`;
+
+      const coordinates: [number, number] = [coordinate.lon, coordinate.lat];
+
+      const weatherPointFeature: WeatherPointFeature = {
+        type: 'Feature',
+        properties: {
+          id,
+          name,
+          parkName,
+          populationRank,
+          temperature: roundedTemperature,
+          temperatureLabel,
+        },
+        geometry: {
+          type: 'Point',
+          coordinates,
+        },
+      };
+
+      return weatherPointFeature;
+    });
+
+    return parkWeatherPointFeatures;
+  });
+
+  const weatherPointFeatureCollection: WeatherPointFeatureCollection = {
+    type: 'FeatureCollection',
+    features: weatherPointFeatures,
   };
+
+  return weatherPointFeatureCollection;
 }

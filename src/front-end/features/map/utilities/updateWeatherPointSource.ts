@@ -11,7 +11,9 @@ export function updateWeatherPointSource({
   const weatherPointFeatureCollection =
     createWeatherPointFeatureCollection(weatherData);
 
-  if (!source) {
+  const weatherPointSourceIsUnavailable = source === undefined;
+
+  if (weatherPointSourceIsUnavailable) {
     return;
   }
 

@@ -15,16 +15,36 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
 
   const prototypeEvaluation = await devtoolsSession.send('Runtime.evaluate', {
     expression: `(async () => {
-      const moduleUrl = performance
-        .getEntriesByType('resource')
-        .map(({ name }) => name)
-        .find((url) => url.includes('/node_modules/.vite/deps/maplibre-gl.js'));
+      const resourceEntries = performance.getEntriesByType('resource');
+
+      const resourceUrls = resourceEntries.map((resourceEntry) => {
+        const { name: resourceUrl } = resourceEntry;
+
+        return resourceUrl;
+      });
+
+      const isMapLibreModuleUrl = (resourceUrl) => {
+        const mapLibreModulePath =
+          '/node_modules/.vite/deps/maplibre-gl.js';
+        const matchesMapLibreModule = resourceUrl.includes(
+          mapLibreModulePath,
+        );
+
+        return matchesMapLibreModule;
+      };
+
+      const moduleUrl = resourceUrls.find(isMapLibreModuleUrl);
 
       if (!moduleUrl) {
         throw new Error('Could not locate the loaded MapLibre module');
       }
 
-      return (await import(moduleUrl)).default.Map.prototype;
+      const mapLibreModule = await import(moduleUrl);
+      const mapLibreDefaultExport = mapLibreModule.default;
+      const mapConstructor = mapLibreDefaultExport.Map;
+      const mapPrototype = mapConstructor.prototype;
+
+      return mapPrototype;
     })()`,
     awaitPromise: true,
   });
@@ -48,21 +68,51 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
   const captureResult = await devtoolsSession.send('Runtime.callFunctionOn', {
     objectId: mapObjectsId,
     functionDeclaration: `function () {
-      globalThis.__mapPageE2EMap = this.find(
-        (candidate) =>
-          candidate &&
-          typeof candidate.getContainer === 'function' &&
-          candidate.getContainer().isConnected,
-      );
+      const isConnectedMap = (candidate) => {
+        const candidateExists = Boolean(candidate);
 
-      return {
-        captured: Boolean(globalThis.__mapPageE2EMap),
-        candidates: this.map((candidate) => ({
-          constructorName: candidate?.constructor?.name,
-          hasGetContainer: typeof candidate?.getContainer === 'function',
-          connected: candidate?.getContainer?.().isConnected,
-        })),
+        if (!candidateExists) {
+          return false;
+        }
+
+        const hasGetContainer =
+          typeof candidate.getContainer === 'function';
+
+        if (!hasGetContainer) {
+          return false;
+        }
+
+        const container = candidate.getContainer();
+        const containerIsConnected = container.isConnected;
+
+        return containerIsConnected;
       };
+
+      const connectedMap = this.find(isConnectedMap);
+
+      globalThis.__mapPageE2EMap = connectedMap;
+
+      const candidates = this.map((candidate) => {
+        const constructorName = candidate?.constructor?.name;
+        const hasGetContainer =
+          typeof candidate?.getContainer === 'function';
+        const connected = candidate?.getContainer?.().isConnected;
+
+        const candidateDetails = {
+          constructorName,
+          hasGetContainer,
+          connected,
+        };
+
+        return candidateDetails;
+      });
+
+      const captureDetails = {
+        captured: Boolean(globalThis.__mapPageE2EMap),
+        candidates,
+      };
+
+      return captureDetails;
     }`,
     returnByValue: true,
   });
@@ -75,98 +125,195 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
     throw new Error('Could not read the MapLibre capture result');
   }
 
-  expect(
-    captureDetails.captured,
-    JSON.stringify(captureDetails.candidates),
-  ).toBe(true);
+  const { candidates, captured } = captureDetails;
+
+  const candidateDetails = JSON.stringify(candidates);
+
+  expect(captured, candidateDetails).toBe(true);
 }
 
 export async function waitForMapToFinishRendering(page: Page): Promise<void> {
-  await page.waitForFunction(() => {
+  const mapHasFinishedRendering = (): boolean => {
     const map = globalThis.__mapPageE2EMap;
 
-    return (
-      map?.isStyleLoaded() === true &&
-      map.areTilesLoaded() &&
-      map.getSource('national-park-boundaries') !== undefined &&
-      map.getSource('weather-points') !== undefined
-    );
-  });
+    if (map === undefined) {
+      return false;
+    }
 
-  await page.waitForTimeout(250);
+    const mapStyleIsLoaded = map.isStyleLoaded();
+
+    const mapTilesAreLoaded = map.areTilesLoaded();
+
+    const boundarySource = map.getSource('national-park-boundaries');
+
+    const weatherPointSource = map.getSource('weather-points');
+
+    const boundarySourceIsAvailable = boundarySource !== undefined;
+
+    const weatherPointSourceIsAvailable = weatherPointSource !== undefined;
+
+    const mapIsReady =
+      mapStyleIsLoaded &&
+      mapTilesAreLoaded &&
+      boundarySourceIsAvailable &&
+      weatherPointSourceIsAvailable;
+
+    return mapIsReady;
+  };
+
+  await page.waitForFunction(mapHasFinishedRendering);
+
+  const renderSettlingDuration = 250;
+
+  await page.waitForTimeout(renderSettlingDuration);
 }
 
 export async function waitForMapZoom(
   page: Page,
   expectedZoom: number,
 ): Promise<void> {
-  await page.waitForFunction((zoom) => {
+  const mapHasReachedExpectedZoom = (zoom: number): boolean => {
     const map = globalThis.__mapPageE2EMap;
 
-    return (
-      map !== undefined &&
-      Math.abs(map.getZoom() - zoom) < 0.00001 &&
-      map.areTilesLoaded() === true
-    );
-  }, expectedZoom);
+    if (map === undefined) {
+      return false;
+    }
 
-  await page.waitForTimeout(250);
+    const actualZoom = map.getZoom();
+
+    const zoomDifference = Math.abs(actualZoom - zoom);
+
+    const zoomMatches = zoomDifference < 0.00001;
+
+    const mapTilesAreLoaded = map.areTilesLoaded();
+
+    const mapIsReadyAtExpectedZoom = zoomMatches && mapTilesAreLoaded;
+
+    return mapIsReadyAtExpectedZoom;
+  };
+
+  await page.waitForFunction(mapHasReachedExpectedZoom, expectedZoom);
+
+  const renderSettlingDuration = 250;
+
+  await page.waitForTimeout(renderSettlingDuration);
 }
 
 export async function readMapState(page: Page): Promise<MapState> {
-  return page.evaluate(() => {
+  const readMapStateFromBrowser = (): MapState => {
     const map = globalThis.__mapPageE2EMap;
 
-    if (!map) {
+    if (map === undefined) {
       throw new Error('The MapLibre instance has not been captured');
     }
 
     const style = map.getStyle();
 
-    const weatherLayerIds = style.layers
-      .filter(({ id }) => id.startsWith('weather-points-'))
-      .map(({ id }) => id);
+    const { layers, sources } = style;
 
-    const cityLayerIds = ['label_city', 'label_city_capital'].filter(
-      (layerId) => style.layers.some(({ id }) => id === layerId),
-    );
+    const weatherLayers = layers.filter(({ id }) => {
+      const isWeatherLayer = id.startsWith('weather-points-');
 
-    return {
+      return isWeatherLayer;
+    });
+
+    const weatherLayerIds = weatherLayers.map(({ id }) => id);
+
+    const configuredCityLayerIds = ['label_city', 'label_city_capital'];
+
+    const cityLayerIds = configuredCityLayerIds.filter((layerId) => {
+      const cityLayerExists = layers.some(({ id }) => {
+        const layerIdMatches = id === layerId;
+
+        return layerIdMatches;
+      });
+
+      return cityLayerExists;
+    });
+
+    const boundarySource = map.getSource('national-park-boundaries');
+
+    const serializedBoundarySource = boundarySource.serialize();
+
+    const boundaryFeatures = serializedBoundarySource.data.features;
+
+    const weatherPointSource = map.getSource('weather-points');
+
+    const serializedWeatherPointSource = weatherPointSource.serialize();
+
+    const weatherFeatures = serializedWeatherPointSource.data.features;
+
+    const boundaryLayerIds = [
+      'national-park-boundaries-fill',
+      'national-park-boundaries-outline',
+    ];
+
+    const boundaryFeatureQuery = {
+      layers: boundaryLayerIds,
+    };
+
+    const weatherFeatureQuery = {
+      layers: weatherLayerIds,
+    };
+
+    const cityFeatureQuery = {
+      layers: cityLayerIds,
+    };
+
+    const renderedBoundaryFeatures =
+      map.queryRenderedFeatures(boundaryFeatureQuery);
+
+    const renderedWeatherFeatures =
+      map.queryRenderedFeatures(weatherFeatureQuery);
+
+    const renderedCityFeatures = map.queryRenderedFeatures(cityFeatureQuery);
+
+    const mapState: MapState = {
       center: map.getCenter(),
       zoom: map.getZoom(),
       bearing: map.getBearing(),
       pitch: map.getPitch(),
       styleLoaded: map.isStyleLoaded(),
       tilesLoaded: map.areTilesLoaded(),
-      sources: style.sources,
-      layers: style.layers,
-      boundaryFeatures: map.getSource('national-park-boundaries').serialize()
-        .data.features,
-      weatherFeatures: map.getSource('weather-points').serialize().data
-        .features,
-      renderedBoundaryFeatures: map.queryRenderedFeatures({
-        layers: [
-          'national-park-boundaries-fill',
-          'national-park-boundaries-outline',
-        ],
-      }),
-      renderedWeatherFeatures: map.queryRenderedFeatures({
-        layers: weatherLayerIds,
-      }),
-      renderedCityFeatures: map.queryRenderedFeatures({
-        layers: cityLayerIds,
-      }),
+      sources,
+      layers,
+      boundaryFeatures,
+      weatherFeatures,
+      renderedBoundaryFeatures,
+      renderedWeatherFeatures,
+      renderedCityFeatures,
     };
-  });
+
+    return mapState;
+  };
+
+  const mapState = await page.evaluate(readMapStateFromBrowser);
+
+  return mapState;
 }
 
 function isCaptureDetails(value: unknown): value is MapCaptureDetails {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'captured' in value &&
-    typeof value.captured === 'boolean' &&
-    'candidates' in value &&
-    Array.isArray(value.candidates)
-  );
+  const valueIsObject = typeof value === 'object';
+
+  const valueIsNotNull = value !== null;
+
+  if (!valueIsObject || !valueIsNotNull) {
+    return false;
+  }
+
+  const hasCapturedProperty = 'captured' in value;
+
+  const hasCandidatesProperty = 'candidates' in value;
+
+  if (!hasCapturedProperty || !hasCandidatesProperty) {
+    return false;
+  }
+
+  const capturedIsBoolean = typeof value.captured === 'boolean';
+
+  const candidatesIsArray = Array.isArray(value.candidates);
+
+  const captureDetailsAreValid = capturedIsBoolean && candidatesIsArray;
+
+  return captureDetailsAreValid;
 }

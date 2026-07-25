@@ -2,7 +2,9 @@ import * as styles from './mapPage.css.ts';
 import { useMapPageViewModel } from './composition/useMapPageViewModel.ts';
 
 export function MapPage() {
-  const { mapAriaLabel, mapContainerRef } = useMapPageViewModel();
+  const mapPageViewModel = useMapPageViewModel();
+
+  const { mapAriaLabel, mapContainerRef } = mapPageViewModel;
 
   return (
     <main className={styles.page}>

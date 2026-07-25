@@ -11,7 +11,9 @@ export function updateNationalParkBoundarySource({
   const boundaryFeatureCollection =
     createNationalParkBoundaryFeatureCollection(weatherData);
 
-  if (!source) {
+  const boundarySourceIsUnavailable = source === undefined;
+
+  if (boundarySourceIsUnavailable) {
     return;
   }
 
