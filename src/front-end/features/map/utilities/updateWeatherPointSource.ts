@@ -1,20 +1,13 @@
-import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import {
-  createWeatherPointFeatureCollection,
-  type WeatherPointFeatureCollection,
-} from './createWeatherPointFeatureCollection.ts';
-
-type WeatherPointSource = {
-  setData(data: WeatherPointFeatureCollection): unknown;
-};
+import type {
+  UpdateMapSourceParameters,
+  WeatherPointFeatureCollection,
+} from '../types/mapGeoJsonTypes.ts';
+import { createWeatherPointFeatureCollection } from './createWeatherPointFeatureCollection.ts';
 
 export function updateWeatherPointSource({
   source,
   weatherData,
-}: {
-  source: WeatherPointSource | undefined;
-  weatherData: GeoLocationWeatherData;
-}): void {
+}: UpdateMapSourceParameters<WeatherPointFeatureCollection>): void {
   const weatherPointFeatureCollection =
     createWeatherPointFeatureCollection(weatherData);
 

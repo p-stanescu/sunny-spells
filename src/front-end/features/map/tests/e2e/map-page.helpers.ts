@@ -1,73 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 
-type MapLayer = {
-  id: string;
-  type: string;
-  minzoom?: number;
-  maxzoom?: number;
-  filter?: unknown;
-  layout?: Record<string, unknown>;
-  paint?: Record<string, unknown>;
-};
-
-type MapFeature = {
-  properties: Record<string, unknown>;
-  geometry?: unknown;
-  layer?: {
-    id: string;
-  };
-};
-
-type GeoJsonSource = {
-  serialize(): {
-    data: {
-      features: MapFeature[];
-    };
-  };
-};
-
-type MapPageE2EMap = {
-  getCenter(): { lng: number; lat: number };
-  getZoom(): number;
-  getBearing(): number;
-  getPitch(): number;
-  isStyleLoaded(): boolean;
-  areTilesLoaded(): boolean;
-  getSource(sourceId: string): GeoJsonSource;
-  getStyle(): {
-    sources: Record<string, unknown>;
-    layers: MapLayer[];
-  };
-  queryRenderedFeatures(options: { layers: string[] }): MapFeature[];
-};
-
-type CaptureDetails = {
-  captured: boolean;
-  candidates: unknown[];
-};
+import type {
+  MapCaptureDetails,
+  MapPageE2EMap,
+  MapState,
+} from '../../types/mapE2ETypes.ts';
 
 declare global {
   var __mapPageE2EMap: MapPageE2EMap | undefined;
 }
-
-export type MapState = {
-  center: {
-    lng: number;
-    lat: number;
-  };
-  zoom: number;
-  bearing: number;
-  pitch: number;
-  styleLoaded: boolean;
-  tilesLoaded: boolean;
-  sources: Record<string, unknown>;
-  layers: MapLayer[];
-  boundaryFeatures: MapFeature[];
-  weatherFeatures: MapFeature[];
-  renderedBoundaryFeatures: MapFeature[];
-  renderedWeatherFeatures: MapFeature[];
-  renderedCityFeatures: MapFeature[];
-};
 
 export async function captureMapLibreInstance(page: Page): Promise<void> {
   const devtoolsSession = await page.context().newCDPSession(page);
@@ -219,7 +160,7 @@ export async function readMapState(page: Page): Promise<MapState> {
   });
 }
 
-function isCaptureDetails(value: unknown): value is CaptureDetails {
+function isCaptureDetails(value: unknown): value is MapCaptureDetails {
   return (
     typeof value === 'object' &&
     value !== null &&

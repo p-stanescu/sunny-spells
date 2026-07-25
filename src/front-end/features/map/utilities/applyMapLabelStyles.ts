@@ -1,19 +1,4 @@
-type MapLabelStyle = {
-  minZoom?: number;
-  maxZoom?: number;
-  textSize?: unknown;
-  iconSize?: unknown;
-};
-
-type MapLabelStyler = {
-  getLayer(layerId: string): unknown;
-  setLayoutProperty(
-    layerId: string,
-    propertyName: string,
-    value: unknown,
-  ): unknown;
-  setLayerZoomRange(layerId: string, minZoom: number, maxZoom: number): unknown;
-};
+import type { MapLabelStyle, MapLabelStyler } from '../types/mapLayerTypes.ts';
 
 const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
   label_other: {

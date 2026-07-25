@@ -1,16 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import type { WeatherPointLayerTier } from '../../types/mapLayerTypes.ts';
 import { initializeWeatherPointLayers } from '../../utilities/initializeWeatherPointLayers.ts';
 
-type ExpectedTier = Readonly<{
-  circleLayerId: string;
-  labelLayerId: string;
-  maxPopulationRank: number;
-  minZoom: number;
-  maxZoom: number;
-}>;
-
-const EXPECTED_TIERS: ReadonlyArray<ExpectedTier> = [
+const EXPECTED_TIERS: ReadonlyArray<WeatherPointLayerTier> = [
   {
     circleLayerId: 'weather-points-broad-circle',
     labelLayerId: 'weather-points-broad-label',

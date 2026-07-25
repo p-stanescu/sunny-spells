@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import type { WeatherPointLayerTier } from '../../types/mapLayerTypes.ts';
 import { mapWeatherCacheResponse, mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,
@@ -13,15 +14,7 @@ const EXPECTED_CENTER = {
   lat: 55.2,
 };
 
-type WeatherLayerTier = Readonly<{
-  circleLayerId: string;
-  labelLayerId: string;
-  maxPopulationRank: number;
-  minZoom: number;
-  maxZoom: number;
-}>;
-
-const WEATHER_LAYER_TIERS: ReadonlyArray<WeatherLayerTier> = [
+const WEATHER_LAYER_TIERS: ReadonlyArray<WeatherPointLayerTier> = [
   {
     circleLayerId: 'weather-points-broad-circle',
     labelLayerId: 'weather-points-broad-label',

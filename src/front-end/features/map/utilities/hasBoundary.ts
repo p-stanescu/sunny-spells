@@ -1,11 +1,5 @@
 import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-
-export type NationalParkWithBoundary =
-  GeoLocationWeatherData['nationalParks'][string] & {
-    boundary: NonNullable<
-      GeoLocationWeatherData['nationalParks'][string]['boundary']
-    >;
-  };
+import type { NationalParkWithBoundary } from '../types/mapGeoJsonTypes.ts';
 
 export function hasBoundary(
   park: GeoLocationWeatherData['nationalParks'][string],

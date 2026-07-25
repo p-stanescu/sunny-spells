@@ -1,4 +1,4 @@
-import type { NationalParkBoundaryFeatureCollection } from './createNationalParkBoundaryFeatureCollection.ts';
+import type { NationalParkBoundaryFeatureCollection } from '../types/mapGeoJsonTypes.ts';
 
 export function createEmptyNationalParkBoundaryFeatureCollection(): NationalParkBoundaryFeatureCollection {
   return {

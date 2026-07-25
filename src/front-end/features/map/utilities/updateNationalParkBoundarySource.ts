@@ -1,20 +1,13 @@
-import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import {
-  createNationalParkBoundaryFeatureCollection,
-  type NationalParkBoundaryFeatureCollection,
-} from './createNationalParkBoundaryFeatureCollection.ts';
-
-type NationalParkBoundarySource = {
-  setData(data: NationalParkBoundaryFeatureCollection): unknown;
-};
+import type {
+  NationalParkBoundaryFeatureCollection,
+  UpdateMapSourceParameters,
+} from '../types/mapGeoJsonTypes.ts';
+import { createNationalParkBoundaryFeatureCollection } from './createNationalParkBoundaryFeatureCollection.ts';
 
 export function updateNationalParkBoundarySource({
   source,
   weatherData,
-}: {
-  source: NationalParkBoundarySource | undefined;
-  weatherData: GeoLocationWeatherData;
-}): void {
+}: UpdateMapSourceParameters<NationalParkBoundaryFeatureCollection>): void {
   const boundaryFeatureCollection =
     createNationalParkBoundaryFeatureCollection(weatherData);
 

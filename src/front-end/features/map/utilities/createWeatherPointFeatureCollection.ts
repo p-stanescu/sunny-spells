@@ -1,23 +1,5 @@
 import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-
-export type WeatherPointFeatureCollection = Readonly<{
-  type: 'FeatureCollection';
-  features: ReadonlyArray<{
-    type: 'Feature';
-    properties: {
-      id: string;
-      name: string;
-      parkName: string;
-      populationRank: number;
-      temperature: number;
-      temperatureLabel: string;
-    };
-    geometry: {
-      type: 'Point';
-      coordinates: [number, number];
-    };
-  }>;
-}>;
+import type { WeatherPointFeatureCollection } from '../types/mapGeoJsonTypes.ts';
 
 export function createWeatherPointFeatureCollection(
   weatherData: GeoLocationWeatherData,

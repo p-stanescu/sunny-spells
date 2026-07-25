@@ -1,79 +1,11 @@
+import type {
+  PopulationRankFilter,
+  WeatherPointLayerMap,
+  WeatherPointLayerTier,
+} from '../types/mapLayerTypes.ts';
 import { createEmptyWeatherPointFeatureCollection } from './createEmptyWeatherPointFeatureCollection.ts';
 
 const WEATHER_POINTS_SOURCE_ID = 'weather-points';
-
-type WeatherPointSourceSpecification = {
-  type: 'geojson';
-  data: ReturnType<typeof createEmptyWeatherPointFeatureCollection>;
-};
-
-type PopulationRankFilter = ['<=', ['get', 'populationRank'], number];
-
-type ZoomValueExpression = [
-  'interpolate',
-  ['linear'],
-  ['zoom'],
-  number,
-  number,
-  number,
-  number,
-];
-
-type WeatherPointCircleLayerSpecification = {
-  id: string;
-  type: 'circle';
-  source: string;
-  minzoom: number;
-  maxzoom: number;
-  filter: PopulationRankFilter;
-  paint: {
-    'circle-color': string;
-    'circle-radius': ZoomValueExpression;
-    'circle-stroke-color': string;
-    'circle-stroke-width': ZoomValueExpression;
-  };
-};
-
-type WeatherPointLabelLayerSpecification = {
-  id: string;
-  type: 'symbol';
-  source: string;
-  minzoom: number;
-  maxzoom: number;
-  filter: PopulationRankFilter;
-  layout: {
-    'symbol-sort-key': ['get', 'populationRank'];
-    'text-allow-overlap': boolean;
-    'text-field': ['get', 'temperatureLabel'];
-    'text-ignore-placement': boolean;
-    'text-offset': [number, number];
-    'text-size': ZoomValueExpression;
-  };
-  paint: {
-    'text-color': string;
-    'text-halo-blur': number;
-    'text-halo-color': string;
-    'text-halo-width': number;
-  };
-};
-
-type WeatherPointLayerMap = {
-  getSource(sourceId: string): unknown;
-  addSource(sourceId: string, source: WeatherPointSourceSpecification): unknown;
-  addLayer(
-    layer:
-      | WeatherPointCircleLayerSpecification
-      | WeatherPointLabelLayerSpecification,
-  ): unknown;
-};
-
-type WeatherPointLayerTier = Readonly<{
-  circleLayerId: string;
-  labelLayerId: string;
-  maxPopulationRank: number;
-  minZoom: number;
-  maxZoom: number;
-}>;
 
 const WEATHER_POINT_LAYER_TIERS: ReadonlyArray<WeatherPointLayerTier> = [
   {
