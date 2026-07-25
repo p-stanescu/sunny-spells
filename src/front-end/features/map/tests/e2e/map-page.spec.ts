@@ -82,8 +82,13 @@ test('opens the map route in the intended UK overview', async ({ page }) => {
 
   expect(containerBounds).not.toBeNull();
   expect(canvasBounds).toEqual(containerBounds);
-  expect(containerBounds?.width).toBe(1280);
-  expect(containerBounds?.height).toBe(756);
+
+  if (containerBounds === null) {
+    throw new Error('The map container has no rendered bounds');
+  }
+
+  expect(containerBounds.width).toBe(1280);
+  expect(containerBounds.height).toBe(756);
   expect(mapState.center.lng).toBeCloseTo(EXPECTED_CENTER.lng, 5);
   expect(mapState.center.lat).toBeCloseTo(EXPECTED_CENTER.lat, 5);
   expect(mapState.zoom).toBeCloseTo(6, 5);
@@ -122,13 +127,25 @@ test('renders only the North York Moors boundary with its intended polygon styli
     type: 'geojson',
   });
   expect(mapState.boundaryFeatures).toHaveLength(1);
-  expect(mapState.boundaryFeatures[0]?.properties).toMatchObject({
+
+  const boundaryFeature = mapState.boundaryFeatures[0];
+
+  if (boundaryFeature === undefined) {
+    throw new Error('The North York Moors boundary feature is unavailable');
+  }
+
+  expect(boundaryFeature.properties).toMatchObject({
     id: 'north-york-moors',
     name: 'North York Moors',
   });
-  expect(mapState.boundaryFeatures[0]?.geometry).toEqual(
-    mapWeatherData.nationalParks.northYorkMoors?.boundary,
-  );
+
+  const northYorkMoors = mapWeatherData.nationalParks.northYorkMoors;
+
+  if (northYorkMoors === undefined) {
+    throw new Error('The North York Moors weather fixture is unavailable');
+  }
+
+  expect(boundaryFeature.geometry).toEqual(northYorkMoors.boundary);
   expect(mapState.renderedBoundaryFeatures.length).toBeGreaterThan(0);
   expect(fillLayer).toMatchObject({
     type: 'fill',
@@ -342,7 +359,11 @@ function getRenderedWeatherLayerIds(
   const { renderedWeatherFeatures } = mapState;
 
   const possibleLayerIds = renderedWeatherFeatures.map(({ layer }) => {
-    const layerId = layer?.id;
+    let layerId: string | undefined;
+
+    if (layer !== undefined) {
+      layerId = layer.id;
+    }
 
     return layerId;
   });

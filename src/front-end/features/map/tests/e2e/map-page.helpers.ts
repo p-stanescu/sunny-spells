@@ -93,10 +93,28 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
       globalThis.__mapPageE2EMap = connectedMap;
 
       const candidates = this.map((candidate) => {
-        const constructorName = candidate?.constructor?.name;
-        const hasGetContainer =
-          typeof candidate?.getContainer === 'function';
-        const connected = candidate?.getContainer?.().isConnected;
+        let constructorName;
+        let hasGetContainer = false;
+        let connected;
+
+        const candidateExists = candidate !== undefined;
+
+        if (candidateExists) {
+          const constructorExists = candidate.constructor !== undefined;
+
+          if (constructorExists) {
+            constructorName = candidate.constructor.name;
+          }
+
+          hasGetContainer =
+            typeof candidate.getContainer === 'function';
+
+          if (hasGetContainer) {
+            const container = candidate.getContainer();
+
+            connected = container.isConnected;
+          }
+        }
 
         const candidateDetails = {
           constructorName,
@@ -152,13 +170,23 @@ export async function waitForMapToFinishRendering(page: Page): Promise<void> {
 
     const weatherPointSourceIsAvailable = weatherPointSource !== undefined;
 
-    const mapIsReady =
-      mapStyleIsLoaded &&
-      mapTilesAreLoaded &&
-      boundarySourceIsAvailable &&
-      weatherPointSourceIsAvailable;
+    if (!mapStyleIsLoaded) {
+      return false;
+    }
 
-    return mapIsReady;
+    if (!mapTilesAreLoaded) {
+      return false;
+    }
+
+    if (!boundarySourceIsAvailable) {
+      return false;
+    }
+
+    if (!weatherPointSourceIsAvailable) {
+      return false;
+    }
+
+    return true;
   };
 
   await page.waitForFunction(mapHasFinishedRendering);
@@ -187,9 +215,15 @@ export async function waitForMapZoom(
 
     const mapTilesAreLoaded = map.areTilesLoaded();
 
-    const mapIsReadyAtExpectedZoom = zoomMatches && mapTilesAreLoaded;
+    if (!zoomMatches) {
+      return false;
+    }
 
-    return mapIsReadyAtExpectedZoom;
+    if (!mapTilesAreLoaded) {
+      return false;
+    }
+
+    return true;
   };
 
   await page.waitForFunction(mapHasReachedExpectedZoom, expectedZoom);
@@ -297,7 +331,11 @@ function isCaptureDetails(value: unknown): value is MapCaptureDetails {
 
   const valueIsNotNull = value !== null;
 
-  if (!valueIsObject || !valueIsNotNull) {
+  if (!valueIsObject) {
+    return false;
+  }
+
+  if (!valueIsNotNull) {
     return false;
   }
 
@@ -305,7 +343,11 @@ function isCaptureDetails(value: unknown): value is MapCaptureDetails {
 
   const hasCandidatesProperty = 'candidates' in value;
 
-  if (!hasCapturedProperty || !hasCandidatesProperty) {
+  if (!hasCapturedProperty) {
+    return false;
+  }
+
+  if (!hasCandidatesProperty) {
     return false;
   }
 
@@ -313,7 +355,13 @@ function isCaptureDetails(value: unknown): value is MapCaptureDetails {
 
   const candidatesIsArray = Array.isArray(value.candidates);
 
-  const captureDetailsAreValid = capturedIsBoolean && candidatesIsArray;
+  if (!capturedIsBoolean) {
+    return false;
+  }
 
-  return captureDetailsAreValid;
+  if (!candidatesIsArray) {
+    return false;
+  }
+
+  return true;
 }

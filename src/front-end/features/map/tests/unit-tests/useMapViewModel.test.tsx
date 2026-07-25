@@ -86,7 +86,13 @@ describe('useMapViewModel', () => {
     expect(dependencies.addNavigationControl).toHaveBeenCalledWith(map);
 
     act(() => {
-      readLoadListener()?.();
+      const loadListener = readLoadListener();
+
+      if (loadListener === undefined) {
+        throw new Error('The map load listener was not registered');
+      }
+
+      loadListener();
     });
 
     expect(dependencies.applyMapLabelStyles).toHaveBeenCalledWith(map);
@@ -144,7 +150,13 @@ describe('useMapViewModel', () => {
     expect(dependencies.updateWeatherPointSource).not.toHaveBeenCalled();
 
     act(() => {
-      readOnceLoadListener()?.();
+      const onceLoadListener = readOnceLoadListener();
+
+      if (onceLoadListener === undefined) {
+        throw new Error('The one-time map load listener was not registered');
+      }
+
+      onceLoadListener();
     });
 
     expect(dependencies.updateNationalParkBoundarySource).toHaveBeenCalledWith(

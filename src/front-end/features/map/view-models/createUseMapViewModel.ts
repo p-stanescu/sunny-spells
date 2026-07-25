@@ -35,7 +35,11 @@ export function createUseMapViewModel<MapInstance>(
 
       const mapHasAlreadyBeenCreated = mapRef.current !== null;
 
-      if (mapContainerIsUnavailable || mapHasAlreadyBeenCreated) {
+      if (mapContainerIsUnavailable) {
+        return;
+      }
+
+      if (mapHasAlreadyBeenCreated) {
         return;
       }
 
@@ -68,7 +72,11 @@ export function createUseMapViewModel<MapInstance>(
 
       const weatherDataIsUnavailable = weatherData === undefined;
 
-      if (mapIsUnavailable || weatherDataIsUnavailable) {
+      if (mapIsUnavailable) {
+        return;
+      }
+
+      if (weatherDataIsUnavailable) {
         return;
       }
 
