@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WeatherDataPoint } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { createWeatherPointFeature } from '../../utilities/createWeatherPointFeature.ts';
+import { createWeatherPointFeature } from '../../weather-point-presentation/utilities/createWeatherPointFeature.ts';
 
 const weatherPoint: WeatherDataPoint = {
   id: 'fylingdales',

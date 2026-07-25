@@ -1,5 +1,5 @@
-import type { WeatherDataNationalPark } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { WeatherPointFeature } from '../types/mapGeoJsonTypes.ts';
+import type { WeatherDataNationalPark } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { WeatherPointFeature } from '../types/weatherPointGeoJsonTypes.ts';
 import { createWeatherPointFeature } from './createWeatherPointFeature.ts';
 
 export function createWeatherPointFeaturesForPark(

@@ -1,7 +1,6 @@
 import type {
   GeoJsonSourceSpecification,
   NationalParkBoundaryFeatureCollection,
-  WeatherPointFeatureCollection,
 } from './mapGeoJsonTypes.ts';
 
 type MapLayerSpecification<LayerType extends string> = {
@@ -9,12 +8,6 @@ type MapLayerSpecification<LayerType extends string> = {
   type: LayerType;
   source: string;
 };
-
-type ZoomRangedMapLayerSpecification<LayerType extends string> =
-  MapLayerSpecification<LayerType> & {
-    minzoom: number;
-    maxzoom: number;
-  };
 
 type MapLayerInitializer<FeatureCollection, LayerSpecification> = {
   getSource(sourceId: string): unknown;
@@ -57,8 +50,6 @@ export type ZoomValueExpression = [
   number,
 ];
 
-export type PopulationRankFilter = ['<=', ['get', 'populationRank'], number];
-
 export type NationalParkBoundaryFillLayerSpecification =
   MapLayerSpecification<'fill'> & {
     paint: {
@@ -85,46 +76,3 @@ export type NationalParkBoundaryLayerMap = MapLayerInitializer<
   | NationalParkBoundaryFillLayerSpecification
   | NationalParkBoundaryOutlineLayerSpecification
 >;
-
-export type WeatherPointCircleLayerSpecification =
-  ZoomRangedMapLayerSpecification<'circle'> & {
-    filter: PopulationRankFilter;
-    paint: {
-      'circle-color': string;
-      'circle-radius': ZoomValueExpression;
-      'circle-stroke-color': string;
-      'circle-stroke-width': ZoomValueExpression;
-    };
-  };
-
-export type WeatherPointLabelLayerSpecification =
-  ZoomRangedMapLayerSpecification<'symbol'> & {
-    filter: PopulationRankFilter;
-    layout: {
-      'symbol-sort-key': ['get', 'populationRank'];
-      'text-allow-overlap': boolean;
-      'text-field': ['get', 'temperatureLabel'];
-      'text-ignore-placement': boolean;
-      'text-offset': [number, number];
-      'text-size': ZoomValueExpression;
-    };
-    paint: {
-      'text-color': string;
-      'text-halo-blur': number;
-      'text-halo-color': string;
-      'text-halo-width': number;
-    };
-  };
-
-export type WeatherPointLayerMap = MapLayerInitializer<
-  WeatherPointFeatureCollection,
-  WeatherPointCircleLayerSpecification | WeatherPointLabelLayerSpecification
->;
-
-export type WeatherPointLayerTier = Readonly<{
-  circleLayerId: string;
-  labelLayerId: string;
-  maxPopulationRank: number;
-  minZoom: number;
-  maxZoom: number;
-}>;

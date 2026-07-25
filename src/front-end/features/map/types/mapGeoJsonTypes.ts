@@ -28,24 +28,6 @@ export type NationalParkBoundaryFeature = GeoJsonFeature<
 export type NationalParkBoundaryFeatureCollection =
   GeoJsonFeatureCollection<NationalParkBoundaryFeature>;
 
-export type WeatherPointFeature = GeoJsonFeature<
-  {
-    id: string;
-    name: string;
-    parkName: string;
-    populationRank: number;
-    temperature: number;
-    temperatureLabel: string;
-  },
-  {
-    type: 'Point';
-    coordinates: [number, number];
-  }
->;
-
-export type WeatherPointFeatureCollection =
-  GeoJsonFeatureCollection<WeatherPointFeature>;
-
 export type GeoJsonSourceSpecification<FeatureCollection> = {
   type: 'geojson';
   data: FeatureCollection;

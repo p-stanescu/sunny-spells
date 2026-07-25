@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import type { WeatherPointLayerTier } from '../../types/mapLayerTypes.ts';
+import type { WeatherPointLayerTier } from '../../weather-point-presentation/types/weatherPointPresentationTypes.ts';
 import { mapWeatherCacheResponse, mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,

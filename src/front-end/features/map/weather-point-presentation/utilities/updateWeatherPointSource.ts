@@ -1,13 +1,10 @@
-import type {
-  UpdateMapSourceParameters,
-  WeatherPointFeatureCollection,
-} from '../types/mapGeoJsonTypes.ts';
+import type { UpdateWeatherPointSourceParameters } from '../types/weatherPointGeoJsonTypes.ts';
 import { createWeatherPointFeatureCollection } from './createWeatherPointFeatureCollection.ts';
 
 export function updateWeatherPointSource({
   source,
   weatherData,
-}: UpdateMapSourceParameters<WeatherPointFeatureCollection>): void {
+}: UpdateWeatherPointSourceParameters): void {
   const weatherPointFeatureCollection =
     createWeatherPointFeatureCollection(weatherData);
 

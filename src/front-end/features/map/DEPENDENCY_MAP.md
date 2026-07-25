@@ -46,9 +46,13 @@ flowchart LR
     HasBoundary["hasBoundary()"]
   end
 
-  subgraph weatherUtilities["Weather-point utilities"]
+  subgraph weatherPresentation["Weather-point presentation component"]
+    WeatherLayerConfiguration["weatherPointLayerConfiguration"]
+    WeatherPresentationTypes["weather-point presentation<br/>and GeoJSON types"]
     InitializeWeatherLayers["initializeWeatherPointLayers()"]
     EmptyWeatherCollection["createEmptyWeatherPointFeatureCollection()"]
+    CreateWeatherCircleLayer["createWeatherPointCircleLayer()"]
+    CreateWeatherLabelLayer["createWeatherPointLabelLayer()"]
     UpdateWeatherSource["updateWeatherPointSource()"]
     CreateWeatherCollection["createWeatherPointFeatureCollection()"]
     CreateParkWeatherFeatures["createWeatherPointFeaturesForPark()"]
@@ -85,9 +89,23 @@ flowchart LR
   CreateBoundaryCollection --> HasBoundary
 
   InitializeWeatherLayers --> EmptyWeatherCollection
+  InitializeWeatherLayers --> WeatherLayerConfiguration
+  InitializeWeatherLayers --> CreateWeatherCircleLayer
+  InitializeWeatherLayers --> CreateWeatherLabelLayer
+  CreateWeatherCircleLayer --> WeatherLayerConfiguration
+  CreateWeatherLabelLayer --> WeatherLayerConfiguration
   UpdateWeatherSource --> CreateWeatherCollection
   CreateWeatherCollection --> CreateParkWeatherFeatures
   CreateParkWeatherFeatures --> CreateWeatherFeature
+  WeatherLayerConfiguration -.-> WeatherPresentationTypes
+  InitializeWeatherLayers -.-> WeatherPresentationTypes
+  CreateWeatherCircleLayer -.-> WeatherPresentationTypes
+  CreateWeatherLabelLayer -.-> WeatherPresentationTypes
+  EmptyWeatherCollection -.-> WeatherPresentationTypes
+  UpdateWeatherSource -.-> WeatherPresentationTypes
+  CreateWeatherCollection -.-> WeatherPresentationTypes
+  CreateParkWeatherFeatures -.-> WeatherPresentationTypes
+  CreateWeatherFeature -.-> WeatherPresentationTypes
 ```
 
 The important dependency direction is that neither view model imports
@@ -142,6 +160,9 @@ flowchart TB
   end
 
   subgraph weatherPointFlow["Weather-point flow"]
+    InitializeWeather["initializeWeatherPointLayers()"]
+    LayerTierConfiguration["weather-point source ID<br/>and zoom-tier configuration"]
+    LayerBuilders["pure circle and<br/>label layer builders"]
     Parks["national parks"]
     Points["weather points"]
     Temperature["round temperature<br/>and format °C label"]
@@ -170,7 +191,10 @@ flowchart TB
   LabelRules -->|"MapLibre layout updates"| BaseMapLabels
 
   LoadEvent -->|"creates empty source and layers"| BoundaryLayers
-  LoadEvent -->|"creates empty source and layers"| WeatherLayers
+  LoadEvent --> InitializeWeather
+  InitializeWeather --> LayerTierConfiguration
+  LayerTierConfiguration --> LayerBuilders
+  LayerBuilders -->|"layer specifications"| WeatherLayers
 
   PageVM --> WeatherCache
   WeatherCache -->|"data"| WeatherData
@@ -204,20 +228,26 @@ flowchart TB
 
 ## Architectural reading
 
-| Area | Responsibility | Dependency rule |
-| --- | --- | --- |
-| `MapPage.tsx` | Renders the page and attaches the map container ref. | Depends only on the configured page view model and styles. |
-| `composition/` | Selects concrete hooks and infrastructure implementations. | It is the only place that binds the view models to the MapLibre adapter. |
-| `view-models/` | Coordinates React lifecycle, map lifecycle and weather synchronization. | Depends on React, shared types and injected ports; never on MapLibre. |
-| `adapters/` | Translates the generic map port to the MapLibre API. | Owns the direct `maplibre-gl` dependency. |
-| `utilities/` | Builds GeoJSON, defines map layers and applies label rules. | Depends on shared types and smaller utilities; never on React or MapLibre. |
-| `types/` | Defines the ports and the shared GeoJSON/layer shapes. | Contains no runtime behavior. |
+| Area                          | Responsibility                                                                                                | Dependency rule                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `MapPage.tsx`                 | Renders the page and attaches the map container ref.                                                          | Depends only on the configured page view model and styles.                  |
+| `composition/`                | Selects concrete hooks and infrastructure implementations.                                                    | It is the only place that binds the view models to the MapLibre adapter.    |
+| `view-models/`                | Coordinates React lifecycle, map lifecycle and weather synchronization.                                       | Depends on React, shared types and injected ports; never on MapLibre.       |
+| `adapters/`                   | Translates the generic map port to the MapLibre API.                                                          | Owns the direct `maplibre-gl` dependency.                                   |
+| `weather-point-presentation/` | Owns weather-point configuration, types, GeoJSON transformations, layer construction and source registration. | Forms one releasable/change unit and depends on neither React nor MapLibre. |
+| `utilities/`                  | Builds boundary GeoJSON, defines boundary layers and applies base-map label rules.                            | Depends on shared types and smaller utilities; never on React or MapLibre.  |
+| `types/`                      | Defines the stable view-model ports and shared boundary/label shapes.                                         | Contains no runtime behavior or weather-point-only contracts.               |
 
 The highest fan-out currently sits in `createUseMapViewModel()`. It coordinates
 map creation, load handling, presentation initialization and both weather update
 branches. The MapLibre adapter also has high fan-out, but that is expected at an
 integration boundary. Below those two points, the transformation chains are
 small, linear and independently testable.
+
+The weather-point presentation component applies REP, CCP and CRP by keeping
+the configuration, types and operations used together within one boundary.
+Changes to temperature feature construction or weather layer presentation do
+not require consumers to depend on boundary or base-map label types.
 
 No production dependency cycle is present. The apparent ref cycle in the runtime
 diagram is a React lifecycle: the page view model creates the ref, `MapPage`

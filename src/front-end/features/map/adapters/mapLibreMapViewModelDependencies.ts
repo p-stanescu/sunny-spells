@@ -2,11 +2,12 @@ import maplibregl from 'maplibre-gl';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { WEATHER_POINTS_SOURCE_ID } from '../weather-point-presentation/configuration/weatherPointLayerConfiguration.ts';
+import { initializeWeatherPointLayers } from '../weather-point-presentation/utilities/initializeWeatherPointLayers.ts';
+import { updateWeatherPointSource } from '../weather-point-presentation/utilities/updateWeatherPointSource.ts';
 import { applyMapLabelStyles } from '../utilities/applyMapLabelStyles.ts';
 import { initializeNationalParkBoundaryLayers } from '../utilities/initializeNationalParkBoundaryLayers.ts';
-import { initializeWeatherPointLayers } from '../utilities/initializeWeatherPointLayers.ts';
 import { updateNationalParkBoundarySource } from '../utilities/updateNationalParkBoundarySource.ts';
-import { updateWeatherPointSource } from '../utilities/updateWeatherPointSource.ts';
 import type { MapViewModelDependencies } from '../types/mapViewModelTypes.ts';
 
 function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
@@ -75,10 +76,9 @@ function updateMapWeatherPointSource(
   map: maplibregl.Map,
   weatherData: GeoLocationWeatherData,
 ): void {
-  const weatherPointSourceId = 'weather-points';
-
-  const weatherPointSource =
-    map.getSource<maplibregl.GeoJSONSource>(weatherPointSourceId);
+  const weatherPointSource = map.getSource<maplibregl.GeoJSONSource>(
+    WEATHER_POINTS_SOURCE_ID,
+  );
 
   const updateParameters = {
     source: weatherPointSource,

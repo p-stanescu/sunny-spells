@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createEmptyWeatherPointFeatureCollection } from '../../utilities/createEmptyWeatherPointFeatureCollection.ts';
+import { createEmptyWeatherPointFeatureCollection } from '../../weather-point-presentation/utilities/createEmptyWeatherPointFeatureCollection.ts';
 
 describe('createEmptyWeatherPointFeatureCollection', () => {
   it('creates an empty GeoJSON feature collection', () => {
