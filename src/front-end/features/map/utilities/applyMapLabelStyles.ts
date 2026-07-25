@@ -1,11 +1,18 @@
-import type maplibregl from 'maplibre-gl';
-import type { ExpressionSpecification } from 'maplibre-gl';
-
 type MapLabelStyle = {
   minZoom?: number;
   maxZoom?: number;
-  textSize?: ExpressionSpecification | number;
-  iconSize?: ExpressionSpecification | number;
+  textSize?: unknown;
+  iconSize?: unknown;
+};
+
+type MapLabelStyler = {
+  getLayer(layerId: string): unknown;
+  setLayoutProperty(
+    layerId: string,
+    propertyName: string,
+    value: unknown,
+  ): unknown;
+  setLayerZoomRange(layerId: string, minZoom: number, maxZoom: number): unknown;
 };
 
 const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
@@ -86,7 +93,7 @@ const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
   },
 };
 
-export function applyMapLabelStyles(map: maplibregl.Map): void {
+export function applyMapLabelStyles(map: MapLabelStyler): void {
   Object.entries(MAP_LABEL_STYLES).forEach(([layerId, labelStyle]) => {
     if (!map.getLayer(layerId)) {
       return;

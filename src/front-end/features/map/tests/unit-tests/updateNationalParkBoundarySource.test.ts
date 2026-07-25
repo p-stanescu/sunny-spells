@@ -1,10 +1,10 @@
-import type maplibregl from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { GeographicBoundary } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { updateNationalParkBoundarySource } from '../../utilities/updateNationalParkBoundarySource.ts';
 
-const boundary = {
+const boundary: GeographicBoundary = {
   type: 'Polygon',
   coordinates: [
     [
@@ -14,7 +14,7 @@ const boundary = {
       [-1.3, 54.3],
     ],
   ],
-} as const;
+};
 
 const weatherData: GeoLocationWeatherData = {
   generatedAt: '2026-07-25T12:00:00.000Z',
@@ -33,13 +33,13 @@ describe('updateNationalParkBoundarySource', () => {
   it('sets the transformed boundary data on the GeoJSON source', () => {
     const setData = vi.fn();
 
-    const map = {
-      getSource: vi.fn().mockReturnValue({
-        setData,
-      }),
-    } as unknown as maplibregl.Map;
+    const source = {
+      setData,
+    } satisfies Parameters<
+      typeof updateNationalParkBoundarySource
+    >[0]['source'];
 
-    updateNationalParkBoundarySource({ map, weatherData });
+    updateNationalParkBoundarySource({ source, weatherData });
 
     expect(setData).toHaveBeenCalledWith({
       type: 'FeatureCollection',
@@ -57,12 +57,8 @@ describe('updateNationalParkBoundarySource', () => {
   });
 
   it('does nothing when the boundary source is unavailable', () => {
-    const map = {
-      getSource: vi.fn().mockReturnValue(undefined),
-    } as unknown as maplibregl.Map;
-
     expect(() =>
-      updateNationalParkBoundarySource({ map, weatherData }),
+      updateNationalParkBoundarySource({ source: undefined, weatherData }),
     ).not.toThrow();
   });
 });

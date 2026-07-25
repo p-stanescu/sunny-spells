@@ -1,9 +1,16 @@
-import type maplibregl from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
 import { initializeWeatherPointLayers } from '../../utilities/initializeWeatherPointLayers.ts';
 
-const EXPECTED_TIERS = [
+type ExpectedTier = Readonly<{
+  circleLayerId: string;
+  labelLayerId: string;
+  maxPopulationRank: number;
+  minZoom: number;
+  maxZoom: number;
+}>;
+
+const EXPECTED_TIERS: ReadonlyArray<ExpectedTier> = [
   {
     circleLayerId: 'weather-points-broad-circle',
     labelLayerId: 'weather-points-broad-label',
@@ -32,7 +39,7 @@ const EXPECTED_TIERS = [
     minZoom: 8.5,
     maxZoom: 24,
   },
-] as const;
+];
 
 describe('initializeWeatherPointLayers', () => {
   it('adds the empty source and every circle and label tier', () => {
@@ -44,7 +51,7 @@ describe('initializeWeatherPointLayers', () => {
       getSource: vi.fn().mockReturnValue(undefined),
       addSource,
       addLayer,
-    } as unknown as maplibregl.Map;
+    } satisfies Parameters<typeof initializeWeatherPointLayers>[0];
 
     initializeWeatherPointLayers(map);
 
@@ -130,7 +137,7 @@ describe('initializeWeatherPointLayers', () => {
       getSource: vi.fn().mockReturnValue({}),
       addSource,
       addLayer,
-    } as unknown as maplibregl.Map;
+    } satisfies Parameters<typeof initializeWeatherPointLayers>[0];
 
     initializeWeatherPointLayers(map);
 

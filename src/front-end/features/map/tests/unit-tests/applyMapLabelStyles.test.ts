@@ -1,4 +1,3 @@
-import type maplibregl from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
 import { applyMapLabelStyles } from '../../utilities/applyMapLabelStyles.ts';
@@ -17,7 +16,7 @@ describe('applyMapLabelStyles', () => {
       ),
       setLayoutProperty,
       setLayerZoomRange,
-    } as unknown as maplibregl.Map;
+    } satisfies Parameters<typeof applyMapLabelStyles>[0];
 
     applyMapLabelStyles(map);
 
@@ -76,7 +75,7 @@ describe('applyMapLabelStyles', () => {
       getLayer: vi.fn().mockReturnValue(undefined),
       setLayoutProperty,
       setLayerZoomRange,
-    } as unknown as maplibregl.Map;
+    } satisfies Parameters<typeof applyMapLabelStyles>[0];
 
     applyMapLabelStyles(map);
 

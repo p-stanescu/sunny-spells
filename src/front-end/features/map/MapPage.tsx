@@ -62,15 +62,31 @@ export function MapPage() {
 
     if (map.isStyleLoaded()) {
       initializeNationalParkBoundaryLayers(map);
-      updateNationalParkBoundarySource({ map, weatherData });
+      updateNationalParkBoundarySource({
+        source: map.getSource<maplibregl.GeoJSONSource>(
+          'national-park-boundaries',
+        ),
+        weatherData,
+      });
       initializeWeatherPointLayers(map);
-      updateWeatherPointSource({ map, weatherData });
+      updateWeatherPointSource({
+        source: map.getSource<maplibregl.GeoJSONSource>('weather-points'),
+        weatherData,
+      });
     } else {
       map.once('load', () => {
         initializeNationalParkBoundaryLayers(map);
-        updateNationalParkBoundarySource({ map, weatherData });
+        updateNationalParkBoundarySource({
+          source: map.getSource<maplibregl.GeoJSONSource>(
+            'national-park-boundaries',
+          ),
+          weatherData,
+        });
         initializeWeatherPointLayers(map);
-        updateWeatherPointSource({ map, weatherData });
+        updateWeatherPointSource({
+          source: map.getSource<maplibregl.GeoJSONSource>('weather-points'),
+          weatherData,
+        });
       });
     }
   }, [weatherData]);

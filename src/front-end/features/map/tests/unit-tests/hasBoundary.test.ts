@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import type { GeographicBoundary } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { hasBoundary } from '../../utilities/hasBoundary.ts';
 
-const boundary = {
+const boundary: GeographicBoundary = {
   type: 'Polygon',
   coordinates: [
     [
@@ -13,7 +14,7 @@ const boundary = {
       [-1.3, 54.3],
     ],
   ],
-} as const;
+};
 
 describe('hasBoundary', () => {
   it('returns true when a national park has a boundary', () => {

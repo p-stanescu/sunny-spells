@@ -13,7 +13,15 @@ const EXPECTED_CENTER = {
   lat: 55.2,
 };
 
-const WEATHER_LAYER_TIERS = [
+type WeatherLayerTier = Readonly<{
+  circleLayerId: string;
+  labelLayerId: string;
+  maxPopulationRank: number;
+  minZoom: number;
+  maxZoom: number;
+}>;
+
+const WEATHER_LAYER_TIERS: ReadonlyArray<WeatherLayerTier> = [
   {
     circleLayerId: 'weather-points-broad-circle',
     labelLayerId: 'weather-points-broad-label',
@@ -42,7 +50,7 @@ const WEATHER_LAYER_TIERS = [
     minZoom: 8.5,
     maxZoom: 24,
   },
-] as const;
+];
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/dev/weather-cache', async (route) => {

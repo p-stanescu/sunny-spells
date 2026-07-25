@@ -26,6 +26,30 @@ type GeoJsonSource = {
   };
 };
 
+type MapPageE2EMap = {
+  getCenter(): { lng: number; lat: number };
+  getZoom(): number;
+  getBearing(): number;
+  getPitch(): number;
+  isStyleLoaded(): boolean;
+  areTilesLoaded(): boolean;
+  getSource(sourceId: string): GeoJsonSource;
+  getStyle(): {
+    sources: Record<string, unknown>;
+    layers: MapLayer[];
+  };
+  queryRenderedFeatures(options: { layers: string[] }): MapFeature[];
+};
+
+type CaptureDetails = {
+  captured: boolean;
+  candidates: unknown[];
+};
+
+declare global {
+  var __mapPageE2EMap: MapPageE2EMap | undefined;
+}
+
 export type MapState = {
   center: {
     lng: number;
@@ -104,10 +128,11 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
 
   await devtoolsSession.detach();
 
-  const captureDetails = captureResult.result.value as {
-    captured: boolean;
-    candidates: unknown[];
-  };
+  const captureDetails = captureResult.result.value;
+
+  if (!isCaptureDetails(captureDetails)) {
+    throw new Error('Could not read the MapLibre capture result');
+  }
 
   expect(
     captureDetails.captured,
@@ -117,15 +142,7 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
 
 export async function waitForMapToFinishRendering(page: Page): Promise<void> {
   await page.waitForFunction(() => {
-    const map = (
-      globalThis as typeof globalThis & {
-        __mapPageE2EMap?: {
-          getSource(id: string): unknown;
-          isStyleLoaded(): boolean;
-          areTilesLoaded(): boolean;
-        };
-      }
-    ).__mapPageE2EMap;
+    const map = globalThis.__mapPageE2EMap;
 
     return (
       map?.isStyleLoaded() === true &&
@@ -143,17 +160,12 @@ export async function waitForMapZoom(
   expectedZoom: number,
 ): Promise<void> {
   await page.waitForFunction((zoom) => {
-    const map = (
-      globalThis as typeof globalThis & {
-        __mapPageE2EMap: {
-          getZoom(): number;
-          areTilesLoaded(): boolean;
-        };
-      }
-    ).__mapPageE2EMap;
+    const map = globalThis.__mapPageE2EMap;
 
     return (
-      Math.abs(map.getZoom() - zoom) < 0.00001 && map.areTilesLoaded() === true
+      map !== undefined &&
+      Math.abs(map.getZoom() - zoom) < 0.00001 &&
+      map.areTilesLoaded() === true
     );
   }, expectedZoom);
 
@@ -162,24 +174,11 @@ export async function waitForMapZoom(
 
 export async function readMapState(page: Page): Promise<MapState> {
   return page.evaluate(() => {
-    const map = (
-      globalThis as typeof globalThis & {
-        __mapPageE2EMap: {
-          getCenter(): { lng: number; lat: number };
-          getZoom(): number;
-          getBearing(): number;
-          getPitch(): number;
-          isStyleLoaded(): boolean;
-          areTilesLoaded(): boolean;
-          getSource(sourceId: string): GeoJsonSource;
-          getStyle(): {
-            sources: Record<string, unknown>;
-            layers: MapLayer[];
-          };
-          queryRenderedFeatures(options: { layers: string[] }): MapFeature[];
-        };
-      }
-    ).__mapPageE2EMap;
+    const map = globalThis.__mapPageE2EMap;
+
+    if (!map) {
+      throw new Error('The MapLibre instance has not been captured');
+    }
 
     const style = map.getStyle();
 
@@ -218,4 +217,15 @@ export async function readMapState(page: Page): Promise<MapState> {
       }),
     };
   });
+}
+
+function isCaptureDetails(value: unknown): value is CaptureDetails {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'captured' in value &&
+    typeof value.captured === 'boolean' &&
+    'candidates' in value &&
+    Array.isArray(value.candidates)
+  );
 }

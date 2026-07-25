@@ -1,4 +1,3 @@
-import type maplibregl from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
 import { initializeNationalParkBoundaryLayers } from '../../utilities/initializeNationalParkBoundaryLayers.ts';
@@ -15,7 +14,7 @@ describe('initializeNationalParkBoundaryLayers', () => {
       getSource,
       addSource,
       addLayer,
-    } as unknown as maplibregl.Map;
+    } satisfies Parameters<typeof initializeNationalParkBoundaryLayers>[0];
 
     initializeNationalParkBoundaryLayers(map);
 
@@ -61,7 +60,7 @@ describe('initializeNationalParkBoundaryLayers', () => {
       getSource: vi.fn().mockReturnValue({}),
       addSource,
       addLayer,
-    } as unknown as maplibregl.Map;
+    } satisfies Parameters<typeof initializeNationalParkBoundaryLayers>[0];
 
     initializeNationalParkBoundaryLayers(map);
 

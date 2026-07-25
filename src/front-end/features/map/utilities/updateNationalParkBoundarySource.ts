@@ -1,23 +1,22 @@
-import type maplibregl from 'maplibre-gl';
-
 import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { createNationalParkBoundaryFeatureCollection } from './createNationalParkBoundaryFeatureCollection.ts';
+import {
+  createNationalParkBoundaryFeatureCollection,
+  type NationalParkBoundaryFeatureCollection,
+} from './createNationalParkBoundaryFeatureCollection.ts';
 
-const NATIONAL_PARK_BOUNDARIES_SOURCE_ID = 'national-park-boundaries';
+type NationalParkBoundarySource = {
+  setData(data: NationalParkBoundaryFeatureCollection): unknown;
+};
 
 export function updateNationalParkBoundarySource({
-  map,
+  source,
   weatherData,
 }: {
-  map: maplibregl.Map;
+  source: NationalParkBoundarySource | undefined;
   weatherData: GeoLocationWeatherData;
 }): void {
   const boundaryFeatureCollection =
     createNationalParkBoundaryFeatureCollection(weatherData);
-
-  const source = map.getSource(NATIONAL_PARK_BOUNDARIES_SOURCE_ID) as
-    | maplibregl.GeoJSONSource
-    | undefined;
 
   if (!source) {
     return;

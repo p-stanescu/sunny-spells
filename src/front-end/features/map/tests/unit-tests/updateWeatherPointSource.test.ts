@@ -1,4 +1,3 @@
-import type maplibregl from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
@@ -38,13 +37,11 @@ describe('updateWeatherPointSource', () => {
   it('sets the transformed weather-point data on the GeoJSON source', () => {
     const setData = vi.fn();
 
-    const map = {
-      getSource: vi.fn().mockReturnValue({
-        setData,
-      }),
-    } as unknown as maplibregl.Map;
+    const source = {
+      setData,
+    } satisfies Parameters<typeof updateWeatherPointSource>[0]['source'];
 
-    updateWeatherPointSource({ map, weatherData });
+    updateWeatherPointSource({ source, weatherData });
 
     expect(setData).toHaveBeenCalledWith({
       type: 'FeatureCollection',
@@ -69,10 +66,8 @@ describe('updateWeatherPointSource', () => {
   });
 
   it('does nothing when the weather-point source is unavailable', () => {
-    const map = {
-      getSource: vi.fn().mockReturnValue(undefined),
-    } as unknown as maplibregl.Map;
-
-    expect(() => updateWeatherPointSource({ map, weatherData })).not.toThrow();
+    expect(() =>
+      updateWeatherPointSource({ source: undefined, weatherData }),
+    ).not.toThrow();
   });
 });

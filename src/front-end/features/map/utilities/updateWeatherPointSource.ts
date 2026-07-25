@@ -1,23 +1,22 @@
-import type maplibregl from 'maplibre-gl';
-
 import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { createWeatherPointFeatureCollection } from './createWeatherPointFeatureCollection.ts';
+import {
+  createWeatherPointFeatureCollection,
+  type WeatherPointFeatureCollection,
+} from './createWeatherPointFeatureCollection.ts';
 
-const WEATHER_POINTS_SOURCE_ID = 'weather-points';
+type WeatherPointSource = {
+  setData(data: WeatherPointFeatureCollection): unknown;
+};
 
 export function updateWeatherPointSource({
-  map,
+  source,
   weatherData,
 }: {
-  map: maplibregl.Map;
+  source: WeatherPointSource | undefined;
   weatherData: GeoLocationWeatherData;
 }): void {
   const weatherPointFeatureCollection =
     createWeatherPointFeatureCollection(weatherData);
-
-  const source = map.getSource(WEATHER_POINTS_SOURCE_ID) as
-    | maplibregl.GeoJSONSource
-    | undefined;
 
   if (!source) {
     return;

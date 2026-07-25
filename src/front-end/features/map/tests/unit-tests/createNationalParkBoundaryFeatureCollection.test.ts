@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import type { GeographicBoundary } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { createNationalParkBoundaryFeatureCollection } from '../../utilities/createNationalParkBoundaryFeatureCollection.ts';
 
-const northYorkMoorsBoundary = {
+const northYorkMoorsBoundary: GeographicBoundary = {
   type: 'Polygon',
   coordinates: [
     [
@@ -13,7 +14,7 @@ const northYorkMoorsBoundary = {
       [-1.3, 54.3],
     ],
   ],
-} as const;
+};
 
 describe('createNationalParkBoundaryFeatureCollection', () => {
   it('creates a GeoJSON feature for the North York Moors boundary only', () => {
