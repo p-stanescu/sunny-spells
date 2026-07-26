@@ -5,11 +5,8 @@ import {
   type ReactElement,
 } from 'react';
 
-import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import {
-  MapView,
-  type MapViewProperties,
-} from '../presentation/MapView.tsx';
+import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { MapView, type MapViewProperties } from '../presentation/MapView.tsx';
 import type {
   MapContainerReference,
   MapViewModelParameters,
@@ -42,8 +39,7 @@ export function createMapContainer({
   const MapContainer = ({
     weatherData,
   }: MapContainerProperties): ReactElement => {
-    const mapContainerRef: MapContainerReference =
-      useRef<HTMLDivElement>(null);
+    const mapContainerRef: MapContainerReference = useRef<HTMLDivElement>(null);
 
     const mapViewModelParameters = {
       mapContainerRef,

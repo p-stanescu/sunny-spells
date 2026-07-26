@@ -1,13 +1,13 @@
 import maplibregl from 'maplibre-gl';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { WEATHER_POINTS_SOURCE_ID } from '../weather-point-presentation/configuration/weatherPointLayerConfiguration.ts';
-import { initializeWeatherPointLayers } from '../weather-point-presentation/utilities/initializeWeatherPointLayers.ts';
-import { updateWeatherPointSource } from '../weather-point-presentation/utilities/updateWeatherPointSource.ts';
-import { applyMapLabelStyles } from '../utilities/applyMapLabelStyles.ts';
-import { initializeNationalParkBoundaryLayers } from '../utilities/initializeNationalParkBoundaryLayers.ts';
-import { updateNationalParkBoundarySource } from '../utilities/updateNationalParkBoundarySource.ts';
+import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { WEATHER_POINTS_SOURCE_ID } from '../../weather-point-presentation/configuration/weatherPointLayerConfiguration.ts';
+import { initializeWeatherPointLayers } from '../../weather-point-presentation/utilities/initializeWeatherPointLayers.ts';
+import { updateWeatherPointSource } from '../../weather-point-presentation/utilities/updateWeatherPointSource.ts';
+import { applyMapLabelStyles } from '../../utilities/applyMapLabelStyles.ts';
+import { initializeNationalParkBoundaryLayers } from '../../utilities/initializeNationalParkBoundaryLayers.ts';
+import { updateNationalParkBoundarySource } from '../../utilities/updateNationalParkBoundarySource.ts';
 import type { MapViewModelDependencies } from '../types/mapViewModelTypes.ts';
 
 /**

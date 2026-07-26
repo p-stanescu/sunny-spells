@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { MapContainerProperties } from '../../containers/createMapContainer.ts';
 import { createMapPageContainer } from '../../containers/createMapPageContainer.ts';
+import type { MapContainerProperties } from '../../map-runtime/containers/createMapContainer.ts';
 
 vi.mock('../../containers/mapPageContainer.css.ts', () => ({
   page: 'page',

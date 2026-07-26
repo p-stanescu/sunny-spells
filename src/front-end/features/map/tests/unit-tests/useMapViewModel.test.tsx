@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { createUseMapViewModel } from '../../view-models/createUseMapViewModel.ts';
+import { createUseMapViewModel } from '../../map-runtime/view-models/createUseMapViewModel.ts';
 
 const weatherData: GeoLocationWeatherData = {
   generatedAt: '2026-07-25T12:00:00.000Z',

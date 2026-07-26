@@ -6,7 +6,7 @@ import {
 } from 'react';
 
 import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { MapContainerProperties } from './createMapContainer.ts';
+import type { MapContainerProperties } from '../map-runtime/containers/createMapContainer.ts';
 import * as styles from './mapPageContainer.css.ts';
 
 type WeatherDataCacheResult = {
@@ -42,10 +42,7 @@ export function createMapPageContainer({
       weatherData,
     };
 
-    const mapContainer = createElement(
-      MapContainer,
-      mapContainerProperties,
-    );
+    const mapContainer = createElement(MapContainer, mapContainerProperties);
 
     const mapPage = createElement(
       'main',

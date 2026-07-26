@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 
-import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
 export type MapContainerReference = RefObject<HTMLDivElement | null>;
 

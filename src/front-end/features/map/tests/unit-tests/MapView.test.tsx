@@ -2,9 +2,9 @@ import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MapView } from '../../presentation/MapView.tsx';
+import { MapView } from '../../map-runtime/presentation/MapView.tsx';
 
-vi.mock('../../presentation/mapView.css.ts', () => ({
+vi.mock('../../map-runtime/presentation/mapView.css.ts', () => ({
   map: 'map',
 }));
 

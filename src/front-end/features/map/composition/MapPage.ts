@@ -1,8 +1,8 @@
 import { useWeatherDataCache } from '../../home/nearby-parks/hooks/useWeatherDataCache.ts';
-import { mapLibreMapViewModelDependencies } from '../adapters/mapLibreMapViewModelDependencies.ts';
-import { createMapContainer } from '../containers/createMapContainer.ts';
 import { createMapPageContainer } from '../containers/createMapPageContainer.ts';
-import { createUseMapViewModel } from '../view-models/createUseMapViewModel.ts';
+import { mapLibreMapViewModelDependencies } from '../map-runtime/adapters/mapLibreMapViewModelDependencies.ts';
+import { createMapContainer } from '../map-runtime/containers/createMapContainer.ts';
+import { createUseMapViewModel } from '../map-runtime/view-models/createUseMapViewModel.ts';
 
 /**
  * Configured map view-model hook bound to the concrete MapLibre adapter.

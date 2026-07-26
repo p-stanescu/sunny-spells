@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-const viewModelSources = import.meta.glob('../../view-models/*.ts', {
-  eager: true,
-  import: 'default',
-  query: '?raw',
-});
+const viewModelSources = import.meta.glob(
+  '../../map-runtime/view-models/*.ts',
+  {
+    eager: true,
+    import: 'default',
+    query: '?raw',
+  },
+);
 
 describe('map view-model dependency boundaries', () => {
   it('keeps the view-model layer independent of MapLibre', () => {

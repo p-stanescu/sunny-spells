@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { createMapContainer } from '../../containers/createMapContainer.ts';
+import { createMapContainer } from '../../map-runtime/containers/createMapContainer.ts';
 
-vi.mock('../../presentation/mapView.css.ts', () => ({
+vi.mock('../../map-runtime/presentation/mapView.css.ts', () => ({
   map: 'map',
 }));
 
@@ -43,8 +43,7 @@ describe('MapContainer', () => {
 
     rerender(<MapContainer weatherData={weatherData} />);
 
-    const refreshedMapViewModelParameters =
-      useMapViewModel.mock.calls[1][0];
+    const refreshedMapViewModelParameters = useMapViewModel.mock.calls[1][0];
 
     expect(refreshedMapViewModelParameters.mapContainerRef).toBe(
       initialMapContainerRef,

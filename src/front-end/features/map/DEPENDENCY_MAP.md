@@ -12,25 +12,30 @@ arrow means "is constrained by a type or port". Tests are intentionally omitted.
 ```mermaid
 flowchart LR
   subgraph presentation["Presentation"]
-    MapPage["MapPage()"]
+    MapView["MapView()"]
+  end
+
+  subgraph containers["Containers"]
+    CreatePageContainer["createMapPageContainer()"]
+    MapPage["configured MapPage()"]
+    CreateMapContainer["createMapContainer()"]
+    MapContainer["configured MapContainer()"]
   end
 
   subgraph composition["Composition root"]
-    CompositionRoot["composition/useMapPageViewModel.ts"]
+    CompositionRoot["composition/MapPage.ts"]
   end
 
-  subgraph viewModels["View models"]
-    CreatePageViewModel["createUseMapPageViewModel()"]
-    PageViewModel["configured useMapPageViewModel()"]
+  subgraph mapRuntime["Map runtime"]
     CreateMapViewModel["createUseMapViewModel()"]
     MapViewModel["configured useMapViewModel()"]
     ViewModelPort["MapViewModelDependencies port"]
+    MapLibreAdapter["mapLibreMapViewModelDependencies"]
+    MapLibre[["maplibre-gl"]]
   end
 
   subgraph infrastructure["Infrastructure"]
     WeatherCache[["useWeatherDataCache()"]]
-    MapLibreAdapter["mapLibreMapViewModelDependencies"]
-    MapLibre[["maplibre-gl"]]
   end
 
   subgraph labelUtilities["Map-label utilities"]
@@ -59,18 +64,19 @@ flowchart LR
     CreateWeatherFeature["createWeatherPointFeature()"]
   end
 
-  MapPage -->|"calls"| PageViewModel
-  MapPage -->|"imports"| CompositionRoot
-
   CompositionRoot -->|"calls with adapter"| CreateMapViewModel
   CreateMapViewModel -->|"returns"| MapViewModel
-  CompositionRoot -->|"calls with both hooks"| CreatePageViewModel
-  CreatePageViewModel -->|"returns"| PageViewModel
-  CompositionRoot -->|"supplies"| WeatherCache
   CompositionRoot -->|"supplies"| MapLibreAdapter
+  CompositionRoot -->|"calls with map hook"| CreateMapContainer
+  CreateMapContainer -->|"returns"| MapContainer
+  CompositionRoot -->|"calls with weather hook and map container"| CreatePageContainer
+  CreatePageContainer -->|"returns"| MapPage
+  CompositionRoot -->|"supplies"| WeatherCache
 
-  PageViewModel -->|"calls"| WeatherCache
-  PageViewModel -->|"calls"| MapViewModel
+  MapPage -->|"calls"| WeatherCache
+  MapPage -->|"renders"| MapContainer
+  MapContainer -->|"calls"| MapViewModel
+  MapContainer -->|"renders"| MapView
   MapViewModel -->|"calls injected operations"| ViewModelPort
   CreateMapViewModel -.->|"accepts"| ViewModelPort
   MapLibreAdapter -.->|"implements"| ViewModelPort
@@ -108,10 +114,11 @@ flowchart LR
   CreateWeatherFeature -.-> WeatherPresentationTypes
 ```
 
-The important dependency direction is that neither view model imports
-`maplibre-gl`. The map view model only knows the
+The page and map models are not composed together. `MapPage` reads weather data
+and passes it to `MapContainer`; `MapContainer` alone invokes the map view model.
+The map view model only knows the
 `MapViewModelDependencies<MapInstance>` port. The composition root binds that
-port to the MapLibre adapter.
+port to the MapLibre adapter inside the `map-runtime/` component.
 
 ## Runtime data flow
 
@@ -123,8 +130,11 @@ being passed.
 flowchart TB
   subgraph pageLifecycle["Page and map lifecycle"]
     PageMount["MapPage mounts"]
-    PageVM["useMapPageViewModel()"]
+    WeatherCache["useWeatherDataCache()"]
+    WeatherData["GeoLocationWeatherData"]
+    MapContainer["MapContainer()"]
     ContainerRef["mapContainerRef"]
+    MapView["MapView()"]
     MapElement["map div"]
     MapVM["useMapViewModel()"]
     CreateMap["adapter createMap()"]
@@ -141,8 +151,6 @@ flowchart TB
   end
 
   subgraph weatherInput["Weather input"]
-    WeatherCache["useWeatherDataCache()"]
-    WeatherData["GeoLocationWeatherData"]
     StyleGate{"isStyleLoaded()"}
     WaitForLoad["onceMapLoad()"]
     UpdatePresentation["updateWeatherPresentation()"]
@@ -173,12 +181,17 @@ flowchart TB
     Temperatures["rendered temperature labels"]
   end
 
-  PageMount --> PageVM
-  PageVM -->|"creates"| ContainerRef
-  ContainerRef -->|"returned to"| PageMount
-  PageMount -->|"attaches ref"| MapElement
-  PageVM --> MapVM
+  PageMount --> WeatherCache
+  WeatherCache -->|"data"| WeatherData
+  PageMount --> MapContainer
+  WeatherData -->|"weatherData"| MapContainer
+  MapContainer -->|"creates"| ContainerRef
+  MapContainer --> MapView
+  ContainerRef -->|"property"| MapView
+  MapView -->|"attaches ref"| MapElement
+  MapContainer --> MapVM
   MapElement -->|"HTMLDivElement"| MapVM
+  WeatherData -->|"weatherData"| MapVM
   MapVM --> CreateMap
   CreateMap --> MapInstance
   MapInstance --> Navigation
@@ -196,9 +209,6 @@ flowchart TB
   LayerTierConfiguration --> LayerBuilders
   LayerBuilders -->|"layer specifications"| WeatherLayers
 
-  PageVM --> WeatherCache
-  WeatherCache -->|"data"| WeatherData
-  WeatherData -->|"weatherData"| MapVM
   MapInstance --> StyleGate
   MapVM --> StyleGate
   StyleGate -->|"loaded"| UpdatePresentation
@@ -228,17 +238,16 @@ flowchart TB
 
 ## Architectural reading
 
-| Area                          | Responsibility                                                                                                | Dependency rule                                                             |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `MapPage.tsx`                 | Renders the page and attaches the map container ref.                                                          | Depends only on the configured page view model and styles.                  |
-| `composition/`                | Selects concrete hooks and infrastructure implementations.                                                    | It is the only place that binds the view models to the MapLibre adapter.    |
-| `view-models/`                | Coordinates React lifecycle, map lifecycle and weather synchronization.                                       | Depends on React, shared types and injected ports; never on MapLibre.       |
-| `adapters/`                   | Translates the generic map port to the MapLibre API.                                                          | Owns the direct `maplibre-gl` dependency.                                   |
-| `weather-point-presentation/` | Owns weather-point configuration, types, GeoJSON transformations, layer construction and source registration. | Forms one releasable/change unit and depends on neither React nor MapLibre. |
-| `utilities/`                  | Builds boundary GeoJSON, defines boundary layers and applies base-map label rules.                            | Depends on shared types and smaller utilities; never on React or MapLibre.  |
-| `types/`                      | Defines the stable view-model ports and shared boundary/label shapes.                                         | Contains no runtime behavior or weather-point-only contracts.               |
+| Area                          | Responsibility                                                                                                | Dependency rule                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `composition/MapPage.ts`      | Selects the concrete weather hook, map runtime and container implementations.                                 | It is the only place that constructs both containers.                        |
+| `containers/`                 | Reads weather data and passes it to the map runtime container.                                                | Never invokes or constructs the map view model.                              |
+| `map-runtime/`                | Owns map creation, the map ref, MapLibre adaptation, lifecycle effects and the pure map view.                 | Exposes a map container that accepts weather data; depends on no page model. |
+| `weather-point-presentation/` | Owns weather-point configuration, types, GeoJSON transformations, layer construction and source registration. | Forms one releasable/change unit and depends on neither React nor MapLibre.  |
+| `utilities/`                  | Builds boundary GeoJSON, defines boundary layers and applies base-map label rules.                            | Depends on shared types and smaller utilities; never on React or MapLibre.   |
+| `types/`                      | Defines shared boundary and label shapes.                                                                     | Contains no runtime, map-view-model or weather-point-only contracts.         |
 
-The highest fan-out currently sits in `createUseMapViewModel()`. It coordinates
+The highest fan-out within `map-runtime/` sits in `createUseMapViewModel()`. It coordinates
 map creation, load handling, presentation initialization and both weather update
 branches. The MapLibre adapter also has high fan-out, but that is expected at an
 integration boundary. Below those two points, the transformation chains are
@@ -249,9 +258,9 @@ the configuration, types and operations used together within one boundary.
 Changes to temperature feature construction or weather layer presentation do
 not require consumers to depend on boundary or base-map label types.
 
-No production dependency cycle is present. The apparent ref cycle in the runtime
-diagram is a React lifecycle: the page view model creates the ref, `MapPage`
-attaches it to the element, and the map view model reads the attached element.
+No production dependency cycle is present. `MapContainer` creates the ref,
+`MapView` attaches it to the element, and the map view model reads the attached
+element without either model depending on the other.
 
 Update this document when a production import, injected dependency or map data
 pipeline changes.

@@ -13,10 +13,7 @@ export type MapViewProperties = {
  * @param properties - The accessible label and ref for the map container.
  * @returns A JSX map-container element without model or infrastructure logic.
  */
-export function MapView({
-  mapAriaLabel,
-  mapContainerRef,
-}: MapViewProperties) {
+export function MapView({ mapAriaLabel, mapContainerRef }: MapViewProperties) {
   return (
     <div
       ref={mapContainerRef}
