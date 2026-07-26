@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { synchronizeMapOverlays } from '../../map-runtime/overlay-lifecycle/utilities/synchronizeMapOverlays.ts';
+import { synchronizeMapDataLayers } from '../../map-runtime/data-layer-lifecycle/utilities/synchronizeMapDataLayers.ts';
 
 const weatherData: GeoLocationWeatherData = {
   generatedAt: '2026-07-25T12:00:00.000Z',
   nationalParks: {},
 };
 
-describe('synchronizeMapOverlays', () => {
-  it('initializes and updates the boundary and temperature overlays together', () => {
+describe('synchronizeMapDataLayers', () => {
+  it('initializes and updates the boundary and temperature data layers together', () => {
     const map = { id: 'map' };
 
     const initializeNationalParkBoundaryLayers = vi.fn();
@@ -20,7 +20,7 @@ describe('synchronizeMapOverlays', () => {
 
     const updateWeatherPointSource = vi.fn();
 
-    synchronizeMapOverlays(map, weatherData, {
+    synchronizeMapDataLayers(map, weatherData, {
       initializeNationalParkBoundaryLayers,
       initializeWeatherPointLayers,
       updateNationalParkBoundarySource,

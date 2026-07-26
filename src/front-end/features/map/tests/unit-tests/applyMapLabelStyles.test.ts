@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { applyMapLabelStyles } from '../../utilities/applyMapLabelStyles.ts';
+import { applyMapLabelStyles } from '../../base-map-presentation/map-labels/utilities/applyMapLabelStyles.ts';
 
 describe('applyMapLabelStyles', () => {
   it('applies text and icon styling only to layers present in the map style', () => {

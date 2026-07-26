@@ -1,4 +1,4 @@
-export type InspectedMapLayer = {
+type InspectedMapLayer = {
   id: string;
   type: string;
   minzoom?: number;
@@ -8,7 +8,7 @@ export type InspectedMapLayer = {
   paint?: Record<string, unknown>;
 };
 
-export type InspectedMapFeature = {
+type InspectedMapFeature = {
   properties: Record<string, unknown>;
   geometry?: unknown;
   layer?: {
@@ -16,7 +16,7 @@ export type InspectedMapFeature = {
   };
 };
 
-export type InspectedGeoJsonSource = {
+type InspectedGeoJsonSource = {
   serialize(): {
     data: {
       features: InspectedMapFeature[];

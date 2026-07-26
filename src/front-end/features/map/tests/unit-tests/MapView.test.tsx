@@ -12,12 +12,7 @@ describe('MapView', () => {
   it('renders the accessible map element and attaches the supplied ref', () => {
     const mapContainerRef = createRef<HTMLDivElement>();
 
-    render(
-      <MapView
-        mapAriaLabel="Interactive map of UK national parks"
-        mapContainerRef={mapContainerRef}
-      />,
-    );
+    render(<MapView mapContainerRef={mapContainerRef} />);
 
     const mapElement = screen.getByLabelText(
       'Interactive map of UK national parks',

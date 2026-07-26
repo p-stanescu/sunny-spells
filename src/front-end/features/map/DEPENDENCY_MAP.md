@@ -30,12 +30,14 @@ flowchart LR
     CreateMapViewModel["createUseMapViewModel()"]
     MapViewModel["configured useMapViewModel()"]
     ViewModelPort["MapViewModelDependencies port"]
-    CreateOverlayLifecycle["createUseMapOverlayLifecycle()"]
-    OverlayLifecycle["configured useMapOverlayLifecycle()"]
-    OverlayLifecyclePort["MapOverlayLifecycleDependencies port"]
-    InitializeMapOverlays["initializeMapOverlays()"]
-    SynchronizeMapOverlays["synchronizeMapOverlays()"]
-    MapLibreAdapter["mapLibreMapAdapter"]
+    CreateDataLayerLifecycle["createUseMapDataLayerLifecycle()"]
+    DataLayerLifecycle["configured useMapDataLayerLifecycle()"]
+    DataLayerLifecyclePort["MapDataLayerLifecycleDependencies port"]
+    InitializeMapDataLayers["initializeMapDataLayers()"]
+    SynchronizeMapDataLayers["synchronizeMapDataLayers()"]
+    MapLibreMapLifecycleAdapter["mapLibreMapLifecycleAdapter"]
+    MapLibreDataLayerLifecycleAdapter["mapLibreDataLayerLifecycleAdapter"]
+    MapLibreMapEvents["mapLibreMapEvents"]
     MapLibre[["maplibre-gl"]]
   end
 
@@ -43,7 +45,9 @@ flowchart LR
     WeatherCache[["useWeatherDataCache()"]]
   end
 
-  subgraph labelUtilities["Map-label utilities"]
+  subgraph baseMapLabelPresentation["Base-map label presentation"]
+    MapLabelConfiguration["mapLabelStyleConfiguration"]
+    MapLabelTypes["map-label types"]
     ApplyMapLabelStyles["applyMapLabelStyles()"]
     ResolveMapLabelZoomRange["resolveMapLabelZoomRange()"]
   end
@@ -73,11 +77,12 @@ flowchart LR
     end
   end
 
-  CompositionRoot -->|"calls with adapter"| CreateMapViewModel
+  CompositionRoot -->|"calls with map adapter"| CreateMapViewModel
   CreateMapViewModel -->|"returns"| MapViewModel
-  CompositionRoot -->|"calls with adapter"| CreateOverlayLifecycle
-  CreateOverlayLifecycle -->|"returns"| OverlayLifecycle
-  CompositionRoot -->|"supplies"| MapLibreAdapter
+  CompositionRoot -->|"calls with data-layer adapter"| CreateDataLayerLifecycle
+  CreateDataLayerLifecycle -->|"returns"| DataLayerLifecycle
+  CompositionRoot -->|"supplies"| MapLibreMapLifecycleAdapter
+  CompositionRoot -->|"supplies"| MapLibreDataLayerLifecycleAdapter
   CompositionRoot -->|"calls with independent hooks"| CreateMapContainer
   CreateMapContainer -->|"returns"| MapContainer
   CompositionRoot -->|"calls with weather hook and map container"| CreatePageContainer
@@ -87,28 +92,35 @@ flowchart LR
   MapPage -->|"calls"| WeatherCache
   MapPage -->|"renders"| MapContainer
   MapContainer -->|"calls"| MapViewModel
-  MapContainer -->|"calls"| OverlayLifecycle
+  MapContainer -->|"calls"| DataLayerLifecycle
   MapContainer -->|"renders"| MapView
   MapViewModel -->|"calls injected operations"| ViewModelPort
-  OverlayLifecycle -->|"calls"| InitializeMapOverlays
-  OverlayLifecycle -->|"calls"| SynchronizeMapOverlays
-  OverlayLifecycle -->|"calls injected event operations"| OverlayLifecyclePort
-  InitializeMapOverlays -->|"calls injected layer operations"| OverlayLifecyclePort
-  SynchronizeMapOverlays -->|"calls injected source operations"| OverlayLifecyclePort
+  DataLayerLifecycle -->|"calls"| InitializeMapDataLayers
+  DataLayerLifecycle -->|"calls"| SynchronizeMapDataLayers
+  DataLayerLifecycle -->|"calls grouped operations"| DataLayerLifecyclePort
+  InitializeMapDataLayers -->|"calls injected layer operations"| DataLayerLifecyclePort
+  SynchronizeMapDataLayers -->|"calls injected source operations"| DataLayerLifecyclePort
   CreateMapViewModel -.->|"accepts"| ViewModelPort
-  CreateOverlayLifecycle -.->|"accepts"| OverlayLifecyclePort
-  MapLibreAdapter -.->|"implements"| ViewModelPort
-  MapLibreAdapter -.->|"implements"| OverlayLifecyclePort
+  CreateDataLayerLifecycle -.->|"accepts"| DataLayerLifecyclePort
+  MapLibreMapLifecycleAdapter -.->|"implements"| ViewModelPort
+  MapLibreDataLayerLifecycleAdapter -.->|"implements"| DataLayerLifecyclePort
 
-  MapLibreAdapter -->|"wraps"| MapLibre
-  MapLibreAdapter --> ApplyMapLabelStyles
-  MapLibreAdapter --> BoundaryLayerConfiguration
-  MapLibreAdapter --> InitializeBoundaryLayers
-  MapLibreAdapter --> UpdateBoundarySource
-  MapLibreAdapter --> InitializeWeatherLayers
-  MapLibreAdapter --> UpdateWeatherSource
+  MapLibreMapLifecycleAdapter -->|"wraps"| MapLibre
+  MapLibreDataLayerLifecycleAdapter -->|"wraps"| MapLibre
+  MapLibreMapLifecycleAdapter --> MapLibreMapEvents
+  MapLibreDataLayerLifecycleAdapter --> MapLibreMapEvents
+  MapLibreMapLifecycleAdapter --> ApplyMapLabelStyles
+  MapLibreDataLayerLifecycleAdapter --> BoundaryLayerConfiguration
+  MapLibreDataLayerLifecycleAdapter --> InitializeBoundaryLayers
+  MapLibreDataLayerLifecycleAdapter --> UpdateBoundarySource
+  MapLibreDataLayerLifecycleAdapter --> InitializeWeatherLayers
+  MapLibreDataLayerLifecycleAdapter --> UpdateWeatherSource
 
+  ApplyMapLabelStyles --> MapLabelConfiguration
   ApplyMapLabelStyles --> ResolveMapLabelZoomRange
+  MapLabelConfiguration -.-> MapLabelTypes
+  ApplyMapLabelStyles -.-> MapLabelTypes
+  ResolveMapLabelZoomRange -.-> MapLabelTypes
 
   InitializeBoundaryLayers --> EmptyBoundaryCollection
   InitializeBoundaryLayers --> BoundaryLayerConfiguration
@@ -143,10 +155,11 @@ flowchart LR
 
 The page and map models are not composed together. `MapPage` reads weather data
 and passes it to `MapContainer`. The container calls the independent map and
-overlay hooks; neither hook calls the other. The map hook exposes its retained
-map reference, and the container passes that reference to the overlay hook.
-Both hooks know only their narrow dependency ports. The composition root binds
-those ports to the MapLibre adapter inside the `map-runtime/` component.
+data-layer hooks; neither hook calls the other. The map hook exposes its
+retained map reference, and the container passes that reference to the
+data-layer hook. Both hooks know only their narrow dependency ports. The
+composition root binds each port to its own MapLibre adapter inside the
+`map-runtime/` component.
 
 ## Runtime data flow
 
@@ -165,7 +178,7 @@ flowchart TB
     MapView["MapView()"]
     MapElement["map div"]
     MapVM["useMapViewModel()"]
-    OverlayLifecycle["useMapOverlayLifecycle()"]
+    DataLayerLifecycle["useMapDataLayerLifecycle()"]
     CreateMap["adapter createMap()"]
     MapReference["mapInstanceRef"]
     MapInstance["MapLibre map instance<br/>center [-3.2, 55.2], zoom 6"]
@@ -183,8 +196,8 @@ flowchart TB
   subgraph weatherInput["Weather input"]
     StyleGate{"isStyleLoaded()"}
     WaitForLoad["onceMapLoad()"]
-    InitializeOverlays["initializeMapOverlays()"]
-    SynchronizeOverlays["synchronizeMapOverlays()"]
+    InitializeDataLayers["initializeMapDataLayers()"]
+    SynchronizeDataLayers["synchronizeMapDataLayers()"]
   end
 
   subgraph boundaryFlow["North York Moors boundary flow"]
@@ -228,9 +241,9 @@ flowchart TB
   MapReference -->|"map instance"| MapInstance
   MapInstance --> Navigation
   MapInstance --> LoadEvent
-  MapContainer --> OverlayLifecycle
-  MapReference -->|"mapInstanceRef"| OverlayLifecycle
-  WeatherData -->|"weatherData"| OverlayLifecycle
+  MapContainer --> DataLayerLifecycle
+  MapReference -->|"mapInstanceRef"| DataLayerLifecycle
+  WeatherData -->|"weatherData"| DataLayerLifecycle
 
   LoadEvent --> ApplyLabels
   ApplyLabels --> ResolveZoom
@@ -238,20 +251,20 @@ flowchart TB
   ApplyLabels --> LabelRules
   LabelRules -->|"MapLibre layout updates"| BaseMapLabels
 
-  LoadEvent --> InitializeOverlays
-  InitializeOverlays -->|"creates empty source and layers"| BoundaryLayers
-  InitializeOverlays --> InitializeWeather
+  LoadEvent --> InitializeDataLayers
+  InitializeDataLayers -->|"creates empty source and layers"| BoundaryLayers
+  InitializeDataLayers --> InitializeWeather
   InitializeWeather --> LayerTierConfiguration
   LayerTierConfiguration --> LayerBuilders
   LayerBuilders -->|"layer specifications"| WeatherLayers
 
   MapInstance --> StyleGate
-  OverlayLifecycle --> StyleGate
-  StyleGate -->|"loaded"| SynchronizeOverlays
+  DataLayerLifecycle --> StyleGate
+  StyleGate -->|"loaded"| SynchronizeDataLayers
   StyleGate -->|"not loaded"| WaitForLoad
-  WaitForLoad --> SynchronizeOverlays
+  WaitForLoad --> SynchronizeDataLayers
 
-  SynchronizeOverlays --> ParkValues
+  SynchronizeDataLayers --> ParkValues
   WeatherData -->|"nationalParks"| ParkValues
   ParkValues --> NorthYorkMoorsFilter
   NorthYorkMoorsFilter --> BoundaryFilter
@@ -261,7 +274,7 @@ flowchart TB
   BoundarySource --> BoundaryLayers
   BoundaryLayers --> Polygon
 
-  SynchronizeOverlays --> Parks
+  SynchronizeDataLayers --> Parks
   WeatherData -->|"nationalParks"| Parks
   Parks -->|"points for each park"| Points
   Points --> Temperature
@@ -274,25 +287,25 @@ flowchart TB
 
 ## Architectural reading
 
-| Area                                              | Responsibility                                                                                                 | Dependency rule                                                                               |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `composition/MapPage.ts`                          | Selects the concrete weather hook, map runtime and container implementations.                                  | It is the only place that constructs both containers.                                         |
-| `containers/`                                     | Reads weather data and passes it to the map runtime container.                                                 | Never invokes or constructs the map view model.                                               |
-| `map-runtime/`                                    | Owns map creation, the map ref, MapLibre adaptation, lifecycle effects and the pure map view.                  | Exposes a map container that accepts weather data; depends on no page model.                  |
-| `map-runtime/overlay-lifecycle/`                  | Schedules boundary and temperature overlay initialization and source synchronization as one lifecycle concern. | Depends on narrow injected map operations; neither builds boundary data nor temperature data. |
-| `data-layer-presentation/`                        | Groups the independent application-specific presentations rendered over the base map.                          | Provides organization only; its child components do not depend on one another.                |
-| `data-layer-presentation/national-park-boundary/` | Owns polygon source and layer configuration, types, GeoJSON transformations, registration and source updates.  | Forms one cohesive component and depends on neither React, MapLibre nor temperature points.   |
-| `data-layer-presentation/weather-points/`         | Owns weather-point configuration, types, GeoJSON transformations, layer construction and source registration.  | Forms one releasable/change unit and depends on neither React, MapLibre nor boundary code.    |
-| `utilities/`                                      | Applies and resolves base-map label presentation rules.                                                        | Contains no boundary, temperature-point, React or MapLibre dependencies.                      |
-| `types/`                                          | Defines shared label and E2E inspection shapes.                                                                | Contains no boundary, runtime, map-view-model or weather-point-only contracts.                |
+| Area                                              | Responsibility                                                                                                | Dependency rule                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `composition/MapPage.ts`                          | Selects the concrete weather hook, lifecycle hooks, adapters and containers.                                  | It is the only production composition root for the complete map page.                           |
+| `containers/`                                     | Reads weather data and passes it to the map runtime container.                                                | Never invokes or constructs a map-runtime model.                                                |
+| `map-runtime/map-lifecycle/`                      | Owns MapLibre-independent map construction, cleanup, navigation and base-map label scheduling.                | Depends only on its narrow lifecycle port and React.                                            |
+| `map-runtime/data-layer-lifecycle/`               | Schedules boundary and temperature data-layer initialization and source synchronization.                      | Depends on grouped map-event and data-layer-operation ports; builds no presentation data.       |
+| `map-runtime/adapters/map-libre/`                 | Adapts MapLibre separately for map lifecycle and data-layer lifecycle, sharing only map-event primitives.     | Map lifecycle never imports data-layer presentation; data-layer lifecycle never imports labels. |
+| `base-map-presentation/map-labels/`               | Owns base-map label rules, label types and zoom-range resolution.                                             | Depends on neither React, MapLibre nor application data-layer presentation.                     |
+| `data-layer-presentation/`                        | Groups the independent application-specific presentations rendered over the base map.                         | Provides organization only; its child components do not depend on one another.                  |
+| `data-layer-presentation/national-park-boundary/` | Owns polygon source and layer configuration, types, GeoJSON transformations, registration and source updates. | Forms one cohesive component and depends on neither React, MapLibre nor temperature points.     |
+| `data-layer-presentation/weather-points/`         | Owns weather-point configuration, types, GeoJSON transformations, layer construction and source registration. | Forms one releasable/change unit and depends on neither React, MapLibre nor boundary code.      |
+| `tests/e2e/`                                      | Owns Playwright fixtures, helpers, inspection types, specifications and presentation snapshots.               | Test-only types do not leak into production components.                                         |
 
-Map lifecycle and overlay lifecycle now change independently.
+Map lifecycle and data-layer lifecycle change independently.
 `createUseMapViewModel()` coordinates only map construction, cleanup,
-navigation and base-map labels. `createUseMapOverlayLifecycle()` coordinates
-only the shared scheduling of boundary and temperature overlays. The MapLibre
-adapter retains the highest fan-out, which is expected at an integration
-boundary. Below it, the transformation chains are small, linear and
-independently testable.
+navigation and base-map labels. `createUseMapDataLayerLifecycle()` coordinates
+only the shared scheduling of boundary and temperature data layers. The two
+MapLibre adapters separate those change reasons and reuse only the MapLibre map
+event primitives they both require.
 
 The boundary and weather-point presentation components apply REP, CCP and CRP
 by keeping each feature's configuration, types and operations within its own
@@ -303,8 +316,8 @@ label types.
 
 No production dependency cycle is present. `MapContainer` creates the element
 ref, `MapView` attaches it to the element, and the map view model returns a
-separate map-instance ref. The container passes that value to the overlay model
-without either model depending on the other.
+separate map-instance ref. The container passes that value to the data-layer
+model without either model depending on the other.
 
 Update this document when a production import, injected dependency or map data
 pipeline changes.

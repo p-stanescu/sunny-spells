@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { createMapContainer } from '../../map-runtime/containers/createMapContainer.ts';
-import type { MapOverlayLifecycleParameters } from '../../map-runtime/overlay-lifecycle/types/mapOverlayLifecycleTypes.ts';
-import type { MapViewModelParameters } from '../../map-runtime/types/mapViewModelTypes.ts';
+import type { MapDataLayerLifecycleParameters } from '../../map-runtime/data-layer-lifecycle/types/mapDataLayerLifecycleTypes.ts';
+import type { MapViewModelParameters } from '../../map-runtime/map-lifecycle/types/mapViewModelTypes.ts';
 
 vi.mock('../../map-runtime/presentation/mapView.css.ts', () => ({
   map: 'map',
@@ -16,7 +16,7 @@ const weatherData: GeoLocationWeatherData = {
 };
 
 describe('MapContainer', () => {
-  it('connects the map model output and weather data to the overlay model', () => {
+  it('connects the map model output and weather data to the data-layer model', () => {
     const map = { id: 'map' };
 
     const mapInstanceRef = { current: map };
@@ -25,12 +25,12 @@ describe('MapContainer', () => {
       (parameters: MapViewModelParameters) => typeof mapInstanceRef
     >(() => mapInstanceRef);
 
-    const useMapOverlayLifecycle = vi.fn<
-      (parameters: MapOverlayLifecycleParameters<typeof map>) => void
+    const useMapDataLayerLifecycle = vi.fn<
+      (parameters: MapDataLayerLifecycleParameters<typeof map>) => void
     >(() => undefined);
 
     const MapContainer = createMapContainer({
-      useMapOverlayLifecycle,
+      useMapDataLayerLifecycle,
       useMapViewModel,
     });
 
@@ -42,11 +42,12 @@ describe('MapContainer', () => {
 
     const mapViewModelParameters = useMapViewModel.mock.calls[0][0];
 
-    const overlayLifecycleParameters = useMapOverlayLifecycle.mock.calls[0][0];
+    const dataLayerLifecycleParameters =
+      useMapDataLayerLifecycle.mock.calls[0][0];
 
     expect(mapViewModelParameters.mapContainerRef.current).toBe(mapElement);
-    expect(overlayLifecycleParameters.mapInstanceRef).toBe(mapInstanceRef);
-    expect(overlayLifecycleParameters.weatherData).toBe(weatherData);
+    expect(dataLayerLifecycleParameters.mapInstanceRef).toBe(mapInstanceRef);
+    expect(dataLayerLifecycleParameters.weatherData).toBe(weatherData);
   });
 
   it('preserves both refs while forwarding refreshed weather data', () => {
@@ -58,12 +59,12 @@ describe('MapContainer', () => {
       (parameters: MapViewModelParameters) => typeof mapInstanceRef
     >(() => mapInstanceRef);
 
-    const useMapOverlayLifecycle = vi.fn<
-      (parameters: MapOverlayLifecycleParameters<typeof map>) => void
+    const useMapDataLayerLifecycle = vi.fn<
+      (parameters: MapDataLayerLifecycleParameters<typeof map>) => void
     >(() => undefined);
 
     const MapContainer = createMapContainer({
-      useMapOverlayLifecycle,
+      useMapDataLayerLifecycle,
       useMapViewModel,
     });
 
@@ -76,15 +77,15 @@ describe('MapContainer', () => {
 
     const refreshedMapViewModelParameters = useMapViewModel.mock.calls[1][0];
 
-    const refreshedOverlayLifecycleParameters =
-      useMapOverlayLifecycle.mock.calls[1][0];
+    const refreshedDataLayerLifecycleParameters =
+      useMapDataLayerLifecycle.mock.calls[1][0];
 
     expect(refreshedMapViewModelParameters.mapContainerRef).toBe(
       initialMapContainerRef,
     );
-    expect(refreshedOverlayLifecycleParameters.mapInstanceRef).toBe(
+    expect(refreshedDataLayerLifecycleParameters.mapInstanceRef).toBe(
       mapInstanceRef,
     );
-    expect(refreshedOverlayLifecycleParameters.weatherData).toBe(weatherData);
+    expect(refreshedDataLayerLifecycleParameters.weatherData).toBe(weatherData);
   });
 });

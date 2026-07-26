@@ -4,7 +4,7 @@ import type {
   MapCaptureDetails,
   MapPageE2EMap,
   MapState,
-} from '../../types/mapE2ETypes.ts';
+} from './map-page.types.ts';
 
 declare global {
   var __mapPageE2EMap: MapPageE2EMap | undefined;

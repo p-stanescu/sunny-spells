@@ -1,9 +1,12 @@
-export type MapLabelStyle = {
+export type MapLabelZoomConfiguration = {
   minZoom?: number;
   maxZoom?: number;
-  textSize?: unknown;
-  iconSize?: unknown;
 };
+
+export interface MapLabelStyle extends MapLabelZoomConfiguration {
+  textSize: unknown;
+  iconSize?: unknown;
+}
 
 export type MapLabelZoomRange = {
   minimumZoom: number;

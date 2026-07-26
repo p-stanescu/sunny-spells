@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveMapLabelZoomRange } from '../../utilities/resolveMapLabelZoomRange.ts';
+import { resolveMapLabelZoomRange } from '../../base-map-presentation/map-labels/utilities/resolveMapLabelZoomRange.ts';
 
 describe('resolveMapLabelZoomRange', () => {
   it('uses the configured minimum and maximum zoom levels', () => {

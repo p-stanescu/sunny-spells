@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { initializeMapOverlays } from '../../map-runtime/overlay-lifecycle/utilities/initializeMapOverlays.ts';
+import { initializeMapDataLayers } from '../../map-runtime/data-layer-lifecycle/utilities/initializeMapDataLayers.ts';
 
-describe('initializeMapOverlays', () => {
-  it('initializes the boundary and temperature overlay layers on the same map', () => {
+describe('initializeMapDataLayers', () => {
+  it('initializes the boundary and temperature data layers on the same map', () => {
     const map = { id: 'map' };
 
     const initializeNationalParkBoundaryLayers = vi.fn();
 
     const initializeWeatherPointLayers = vi.fn();
 
-    initializeMapOverlays(map, {
+    initializeMapDataLayers(map, {
       initializeNationalParkBoundaryLayers,
       initializeWeatherPointLayers,
     });

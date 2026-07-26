@@ -6,13 +6,13 @@ import {
 } from 'react';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { MapOverlayLifecycleParameters } from '../overlay-lifecycle/types/mapOverlayLifecycleTypes.ts';
-import { MapView, type MapViewProperties } from '../presentation/MapView.tsx';
+import type { MapDataLayerLifecycleParameters } from '../data-layer-lifecycle/types/mapDataLayerLifecycleTypes.ts';
 import type {
   MapContainerReference,
   MapInstanceReference,
   MapViewModelParameters,
-} from '../types/mapViewModelTypes.ts';
+} from '../map-lifecycle/types/mapViewModelTypes.ts';
+import { MapView, type MapViewProperties } from '../presentation/MapView.tsx';
 
 export type MapContainerProperties = {
   weatherData: GeoLocationWeatherData | undefined;
@@ -22,20 +22,20 @@ type MapContainerDependencies<MapInstance> = {
   useMapViewModel(
     parameters: MapViewModelParameters,
   ): MapInstanceReference<MapInstance>;
-  useMapOverlayLifecycle(
-    parameters: MapOverlayLifecycleParameters<MapInstance>,
+  useMapDataLayerLifecycle(
+    parameters: MapDataLayerLifecycleParameters<MapInstance>,
   ): void;
 };
 
 /**
- * Creates the map container component from independent map and overlay
+ * Creates the map container component from independent map and data-layer
  * view-model hooks.
  *
- * @param dependencies - The map and overlay model hooks owned by this container.
+ * @param dependencies - The map and data-layer model hooks owned by this container.
  * @returns A `FunctionComponent<MapContainerProperties>` connecting model and view.
  */
 export function createMapContainer<MapInstance>({
-  useMapOverlayLifecycle,
+  useMapDataLayerLifecycle,
   useMapViewModel,
 }: MapContainerDependencies<MapInstance>): FunctionComponent<MapContainerProperties> {
   /**
@@ -56,15 +56,14 @@ export function createMapContainer<MapInstance>({
 
     const mapInstanceRef = useMapViewModel(mapViewModelParameters);
 
-    const mapOverlayLifecycleParameters = {
+    const mapDataLayerLifecycleParameters = {
       mapInstanceRef,
       weatherData,
     };
 
-    useMapOverlayLifecycle(mapOverlayLifecycleParameters);
+    useMapDataLayerLifecycle(mapDataLayerLifecycleParameters);
 
     const mapViewProperties: MapViewProperties = {
-      mapAriaLabel: 'Interactive map of UK national parks',
       mapContainerRef,
     };
 

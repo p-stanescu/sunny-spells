@@ -1,18 +1,18 @@
 import type {
-  MapLabelStyle,
+  MapLabelZoomConfiguration,
   MapLabelZoomRange,
 } from '../types/mapLabelTypes.ts';
 
 /**
  * Resolves a label style's optional zoom limits to the complete map zoom range.
  *
- * @param labelStyle - The `MapLabelStyle` whose minimum and maximum are read.
+ * @param configuration - The optional minimum and maximum map-label zoom levels.
  * @returns A `MapLabelZoomRange`, defaulting to zoom levels zero through 24.
  */
 export function resolveMapLabelZoomRange({
   maxZoom,
   minZoom,
-}: MapLabelStyle): MapLabelZoomRange {
+}: MapLabelZoomConfiguration): MapLabelZoomRange {
   const defaultMinimumZoom = 0;
 
   let minimumZoom = defaultMinimumZoom;

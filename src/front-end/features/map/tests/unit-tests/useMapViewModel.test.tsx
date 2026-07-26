@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createUseMapViewModel } from '../../map-runtime/view-models/createUseMapViewModel.ts';
+import { createUseMapViewModel } from '../../map-runtime/map-lifecycle/view-models/createUseMapViewModel.ts';
 
 function createMapViewModelTestContext() {
   const map = { id: 'map' };
