@@ -1,7 +1,7 @@
 import maplibregl from 'maplibre-gl';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { applyMapLabelStyles } from '../../../base-map-presentation/map-labels/utilities/applyMapLabelStyles.ts';
+import { applyMapLabelStyles } from '../../../map-labels/applyMapLabelStyles.ts';
 import { onMapLoad } from './mapLibreMapEvents.ts';
 
 /**

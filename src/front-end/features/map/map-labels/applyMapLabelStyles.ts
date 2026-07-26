@@ -1,5 +1,5 @@
-import type { MapLabelStyle, MapLabelStyler } from '../types/mapLabelTypes.ts';
-import { MAP_LABEL_STYLES } from '../configuration/mapLabelStyleConfiguration.ts';
+import type { MapLabelStyle, MapLabelStyler } from './mapLabelTypes.ts';
+import { MAP_LABEL_STYLES } from './mapLabelStyleConfiguration.ts';
 import { resolveMapLabelZoomRange } from './resolveMapLabelZoomRange.ts';
 
 /**

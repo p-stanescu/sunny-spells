@@ -1,10 +1,7 @@
 ```mermaid
 flowchart LR
-  createMapPageContainer["createMapPageContainer()"]
+  createMapPage["createMapPage()"]
   MapPage["MapPage()"]
-  createMapContainer["createMapContainer()"]
-  MapContainer["MapContainer()"]
-  MapView["MapView()"]
   createUseMapViewModel["createUseMapViewModel()"]
   useMapViewModel["useMapViewModel()"]
   initializeMap["initializeMap()"]
@@ -17,12 +14,9 @@ flowchart LR
   removeInitializedMap["removeInitializedMap()"]
   removeMap["removeMap()"]
 
-  createMapPageContainer --> MapPage
-  createMapContainer --> MapContainer
+  createMapPage --> MapPage
   createUseMapViewModel --> useMapViewModel
-  MapPage --> MapContainer
-  MapContainer --> MapView
-  MapContainer --> useMapViewModel
+  MapPage --> useMapViewModel
   useMapViewModel --> initializeMap
   initializeMap --> createMap
   initializeMap --> onMapLoad
@@ -33,8 +27,8 @@ flowchart LR
   applyMapLabelStyles --> resolveMapLabelZoomRange
   removeInitializedMap --> removeMap
 
-  MapContainer -. mapContainerRef .-> MapView
-  MapContainer -. mapContainerRef .-> useMapViewModel
+  useMapViewModel -. mapViewModel .-> MapPage
+  useMapViewModel -. mapContainerRef .-> initializeMap
   createMap -. map .-> onMapLoad
   createMap -. map .-> addNavigationControl
   createMap -. map .-> applyMapLabelStyles

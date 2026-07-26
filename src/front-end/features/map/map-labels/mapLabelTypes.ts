@@ -1,3 +1,4 @@
+/** Optional visibility limits for one map-label layer. */
 export type MapLabelZoomConfiguration = {
   minZoom?: number;
   maxZoom?: number;

@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type {
+  MapViewModel,
   MapViewModelDependencies,
-  MapViewModelParameters,
 } from '../types/mapViewModelTypes.ts';
 
 /**
@@ -14,7 +14,7 @@ import type {
  */
 export function createUseMapViewModel<MapInstance>(
   dependencies: MapViewModelDependencies<MapInstance>,
-): (parameters: MapViewModelParameters) => void {
+): () => MapViewModel {
   const {
     addNavigationControl,
     applyMapLabelStyles,
@@ -27,12 +27,11 @@ export function createUseMapViewModel<MapInstance>(
    * Coordinates map creation, cleanup, navigation, and base-map label styling
    * for one mounted map container.
    *
-   * @param parameters - The ref for the element that will contain the map.
-   * @returns `void`; the hook owns the initialized map internally.
+   * @returns The `MapViewModel` data required to render the map element.
    */
-  const useMapViewModel = ({
-    mapContainerRef,
-  }: MapViewModelParameters): void => {
+  const useMapViewModel = (): MapViewModel => {
+    const mapContainerRef = useRef<HTMLDivElement>(null);
+
     /**
      * Creates and configures one map after the container mounts.
      *
@@ -75,6 +74,12 @@ export function createUseMapViewModel<MapInstance>(
     };
 
     useEffect(initializeMap, [mapContainerRef]);
+
+    const mapViewModel = {
+      mapContainerRef,
+    };
+
+    return mapViewModel;
   };
 
   return useMapViewModel;

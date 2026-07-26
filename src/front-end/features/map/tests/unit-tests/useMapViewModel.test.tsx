@@ -1,4 +1,5 @@
-import { act, renderHook } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { act, render, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createUseMapViewModel } from '../../map-runtime/map-lifecycle/view-models/createUseMapViewModel.ts';
@@ -30,31 +31,38 @@ describe('useMapViewModel', () => {
     vi.restoreAllMocks();
   });
 
-  it('does not construct a map without a mounted container', () => {
+  it('does not construct a map when its returned container ref is not rendered', () => {
     const { dependencies, useMapViewModel } = createMapViewModelTestContext();
 
-    renderHook(() =>
-      useMapViewModel({
-        mapContainerRef: { current: null },
-      }),
-    );
+    const { result } = renderHook(useMapViewModel);
 
+    expect(result.current.mapContainerRef.current).toBeNull();
     expect(dependencies.createMap).not.toHaveBeenCalled();
   });
 
-  it('constructs and configures one map for the mounted container', () => {
+  it('constructs and configures one map for its rendered container', () => {
     const { dependencies, map, readLoadListener, useMapViewModel } =
       createMapViewModelTestContext();
 
-    const mapContainer = document.createElement('div');
+    /**
+     * Attaches the view-model's render data to a test-only map element.
+     *
+     * @returns A `ReactElement` using the map container reference.
+     */
+    const MapViewModelConsumer = (): ReactElement => {
+      const { mapContainerRef } = useMapViewModel();
 
-    const mapContainerRef = { current: mapContainer };
+      return <div ref={mapContainerRef} />;
+    };
 
-    const { rerender } = renderHook(() => useMapViewModel({ mapContainerRef }));
-    rerender();
+    const { rerender } = render(<MapViewModelConsumer />);
+
+    rerender(<MapViewModelConsumer />);
 
     expect(dependencies.createMap).toHaveBeenCalledOnce();
-    expect(dependencies.createMap).toHaveBeenCalledWith(mapContainer);
+    expect(dependencies.createMap).toHaveBeenCalledWith(
+      expect.any(HTMLDivElement),
+    );
     expect(dependencies.onMapLoad).toHaveBeenCalledWith(
       map,
       expect.any(Function),
@@ -74,52 +82,22 @@ describe('useMapViewModel', () => {
     expect(dependencies.applyMapLabelStyles).toHaveBeenCalledWith(map);
   });
 
-  it('replaces the map when the container reference changes', () => {
-    const { dependencies, map, useMapViewModel } =
-      createMapViewModelTestContext();
-
-    const initialMapContainerRef = {
-      current: document.createElement('div'),
-    };
-
-    const replacementMapContainerRef = {
-      current: document.createElement('div'),
-    };
-
-    const { rerender } = renderHook(
-      ({ mapContainerRef }) => useMapViewModel({ mapContainerRef }),
-      {
-        initialProps: {
-          mapContainerRef: initialMapContainerRef,
-        },
-      },
-    );
-
-    rerender({
-      mapContainerRef: replacementMapContainerRef,
-    });
-
-    expect(dependencies.removeMap).toHaveBeenCalledWith(map);
-    expect(dependencies.createMap).toHaveBeenCalledTimes(2);
-    expect(dependencies.createMap).toHaveBeenNthCalledWith(
-      1,
-      initialMapContainerRef.current,
-    );
-    expect(dependencies.createMap).toHaveBeenNthCalledWith(
-      2,
-      replacementMapContainerRef.current,
-    );
-  });
-
   it('removes the map when its consumer unmounts', () => {
     const { dependencies, map, useMapViewModel } =
       createMapViewModelTestContext();
 
-    const { unmount } = renderHook(() =>
-      useMapViewModel({
-        mapContainerRef: { current: document.createElement('div') },
-      }),
-    );
+    /**
+     * Attaches the view-model's render data to a test-only map element.
+     *
+     * @returns A `ReactElement` using the map container reference.
+     */
+    const MapViewModelConsumer = (): ReactElement => {
+      const { mapContainerRef } = useMapViewModel();
+
+      return <div ref={mapContainerRef} />;
+    };
+
+    const { unmount } = render(<MapViewModelConsumer />);
 
     unmount();
 

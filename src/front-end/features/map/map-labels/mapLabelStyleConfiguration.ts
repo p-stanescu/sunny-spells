@@ -1,4 +1,4 @@
-import type { MapLabelStyle } from '../types/mapLabelTypes.ts';
+import type { MapLabelStyle } from './mapLabelTypes.ts';
 
 /**
  * Defines the visibility and readable sizing rules for labels in the base map.
