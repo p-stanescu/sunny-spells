@@ -2,42 +2,64 @@ import { useEffect, useRef } from 'react';
 
 import type {
   MapViewModel,
-  MapViewModelDependencies,
+  MountMap,
+  UnmountMap,
 } from '../types/mapViewModelTypes.ts';
 
 /**
  * Coordinates map creation, cleanup, navigation, and label presentation using
- * the supplied MapLibre-independent lifecycle operations.
+ * supplied MapLibre-independent lifecycle operations.
  *
- * @param dependencies - The `MapViewModelDependencies` implementation to use.
+ * @param mountMap - The operation that mounts one map and returns its instance.
+ * @param unmountMap - The operation that unmounts a previously mounted map.
  * @returns The `MapViewModel` data required to render the map element.
  */
-export function useMapViewModel(
-  dependencies: MapViewModelDependencies,
+export function useMapViewModel<MapInstance>(
+  mountMap: MountMap<MapInstance>,
+  unmountMap: UnmountMap<MapInstance>,
 ): MapViewModel {
-  const { mountMap } = dependencies;
-
   const mapContainerRef = useRef<HTMLDivElement>(null);
+
+  const mountedMapRef = useRef<MapInstance | null>(null);
 
   /**
    * Mounts one map after its container element becomes available.
    *
-   * @returns A cleanup callback with return type `() => void`, or `undefined`
-   * when no map can be initialized.
+   * @returns `void`; the mounted instance is retained for later cleanup.
    */
-  const mountMapInContainer = (): (() => void) | undefined => {
+  const mountMapInContainer = (): void => {
     const mapContainer = mapContainerRef.current;
 
     if (mapContainer === null) {
       return;
     }
 
-    const unmountMap = mountMap(mapContainer);
+    const mountedMap = mountMap(mapContainer);
 
-    return unmountMap;
+    mountedMapRef.current = mountedMap;
   };
 
-  useEffect(mountMapInContainer, [mapContainerRef, mountMap]);
+  /**
+   * Unmounts and releases the retained map instance when one is available.
+   *
+   * @returns `void`; the retained map is removed and its reference is cleared.
+   */
+  const unmountMapInContainer = (): void => {
+    const mountedMap = mountedMapRef.current;
+
+    if (mountedMap === null) {
+      return;
+    }
+
+    unmountMap(mountedMap);
+    mountedMapRef.current = null;
+  };
+
+  useEffect(() => {
+    mountMapInContainer();
+
+    return unmountMapInContainer;
+  }, [mountMap, unmountMap]);
 
   return {
     mapContainerRef,

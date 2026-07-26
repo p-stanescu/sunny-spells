@@ -4,17 +4,6 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { applyMapLabelStyles } from '../../../map-labels/applyMapLabelStyles.ts';
 
 /**
- * Registers a listener that runs whenever MapLibre emits its load event.
- *
- * @param map - The MapLibre map that owns the load event.
- * @param listener - The callback to run when the event is emitted.
- * @returns `void`; the listener is registered on the map.
- */
-function onMapLoad(map: maplibregl.Map, listener: () => void): void {
-  map.on('load', listener);
-}
-
-/**
  * Creates the concrete MapLibre map using the feature's initial style, UK
  * center, and zoom level.
  *
@@ -55,22 +44,12 @@ function addNavigationControl(map: maplibregl.Map): void {
 }
 
 /**
- * Releases the resources held by a MapLibre map instance.
- *
- * @param map - The MapLibre map to remove.
- * @returns `void`; MapLibre performs the cleanup.
- */
-function removeMap(map: maplibregl.Map): void {
-  map.remove();
-}
-
-/**
- * Creates and configures one MapLibre map and returns its cleanup operation.
+ * Creates and configures one MapLibre map.
  *
  * @param mapContainer - The HTML element that will contain the map canvas.
- * @returns A callback that removes the initialized map.
+ * @returns The initialized and configured `maplibregl.Map` instance.
  */
-function mountMap(mapContainer: HTMLDivElement): () => void {
+export function mountMap(mapContainer: HTMLDivElement): maplibregl.Map {
   const map = createMap(mapContainer);
 
   /**
@@ -82,21 +61,18 @@ function mountMap(mapContainer: HTMLDivElement): () => void {
     applyMapLabelStyles(map);
   };
 
-  onMapLoad(map, initializeMapPresentation);
+  map.on('load', initializeMapPresentation);
   addNavigationControl(map);
 
-  /**
-   * Removes the map created by this mount operation.
-   *
-   * @returns `void`; the mounted map is released.
-   */
-  const unmountMap = (): void => {
-    removeMap(map);
-  };
-
-  return unmountMap;
+  return map;
 }
 
-export const mapLibreMapLifecycleAdapter = {
-  mountMap,
-};
+/**
+ * Unmounts a MapLibre map and releases its resources.
+ *
+ * @param map - The MapLibre map to remove.
+ * @returns `void`; MapLibre performs the cleanup.
+ */
+export function unmountMap(map: maplibregl.Map): void {
+  map.remove();
+}

@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { MapViewModel } from '../../map-runtime/map-lifecycle/types/mapViewModelTypes.ts';
 
-const { mapLibreMapLifecycleAdapter, useMapViewModel } = vi.hoisted(() => ({
-  mapLibreMapLifecycleAdapter: {},
+const { mountMap, unmountMap, useMapViewModel } = vi.hoisted(() => ({
+  mountMap: vi.fn(),
+  unmountMap: vi.fn(),
   useMapViewModel: vi.fn<(dependencies: unknown) => MapViewModel>(),
 }));
 
@@ -19,7 +20,8 @@ vi.mock(
 vi.mock(
   '../../map-runtime/adapters/map-libre/mapLibreMapLifecycleAdapter.ts',
   () => ({
-    mapLibreMapLifecycleAdapter,
+    mountMap,
+    unmountMap,
   }),
 );
 
@@ -51,7 +53,7 @@ describe('MapPage', () => {
     const mapPageContainsMapElement = mapPage.contains(mapElement);
 
     expect(useMapViewModel).toHaveBeenCalledOnce();
-    expect(useMapViewModel).toHaveBeenCalledWith(mapLibreMapLifecycleAdapter);
+    expect(useMapViewModel).toHaveBeenCalledWith(mountMap, unmountMap);
     expect(mapPageContainsMapElement).toBe(true);
     expect(mapElement).toBe(mapContainerRef.current);
     expect(mapPage.className).not.toBe('');

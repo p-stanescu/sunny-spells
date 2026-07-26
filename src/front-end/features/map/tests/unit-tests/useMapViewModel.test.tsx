@@ -5,14 +5,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useMapViewModel } from '../../map-runtime/map-lifecycle/view-models/useMapViewModel.ts';
 
 function setupMapViewModelTest() {
-  const unmountMap = vi.fn();
-
-  const dependencies = {
-    mountMap: vi.fn(() => unmountMap),
+  const map = {
+    id: 'map',
   };
 
+  const mountMap = vi.fn(() => map);
+
+  const unmountMap = vi.fn();
+
   return {
-    dependencies,
+    map,
+    mountMap,
     unmountMap,
   };
 }
@@ -23,16 +26,16 @@ describe('useMapViewModel', () => {
   });
 
   it('does not mount a map when its returned container ref is not rendered', () => {
-    const { dependencies } = setupMapViewModelTest();
+    const { mountMap, unmountMap } = setupMapViewModelTest();
 
-    const { result } = renderHook(() => useMapViewModel(dependencies));
+    const { result } = renderHook(() => useMapViewModel(mountMap, unmountMap));
 
     expect(result.current.mapContainerRef.current).toBeNull();
-    expect(dependencies.mountMap).not.toHaveBeenCalled();
+    expect(mountMap).not.toHaveBeenCalled();
   });
 
   it('mounts one map in its rendered container', () => {
-    const { dependencies } = setupMapViewModelTest();
+    const { mountMap, unmountMap } = setupMapViewModelTest();
 
     /**
      * Attaches the view-model's render data to a test-only map element.
@@ -40,7 +43,7 @@ describe('useMapViewModel', () => {
      * @returns A `ReactElement` using the map container reference.
      */
     const MapViewModelConsumer = (): ReactElement => {
-      const { mapContainerRef } = useMapViewModel(dependencies);
+      const { mapContainerRef } = useMapViewModel(mountMap, unmountMap);
 
       return <div ref={mapContainerRef} />;
     };
@@ -49,14 +52,12 @@ describe('useMapViewModel', () => {
 
     rerender(<MapViewModelConsumer />);
 
-    expect(dependencies.mountMap).toHaveBeenCalledOnce();
-    expect(dependencies.mountMap).toHaveBeenCalledWith(
-      expect.any(HTMLDivElement),
-    );
+    expect(mountMap).toHaveBeenCalledOnce();
+    expect(mountMap).toHaveBeenCalledWith(expect.any(HTMLDivElement));
   });
 
   it('runs the map cleanup when its consumer unmounts', () => {
-    const { dependencies, unmountMap } = setupMapViewModelTest();
+    const { map, mountMap, unmountMap } = setupMapViewModelTest();
 
     /**
      * Attaches the view-model's render data to a test-only map element.
@@ -64,7 +65,7 @@ describe('useMapViewModel', () => {
      * @returns A `ReactElement` using the map container reference.
      */
     const MapViewModelConsumer = (): ReactElement => {
-      const { mapContainerRef } = useMapViewModel(dependencies);
+      const { mapContainerRef } = useMapViewModel(mountMap, unmountMap);
 
       return <div ref={mapContainerRef} />;
     };
@@ -74,5 +75,6 @@ describe('useMapViewModel', () => {
     unmount();
 
     expect(unmountMap).toHaveBeenCalledOnce();
+    expect(unmountMap).toHaveBeenCalledWith(map);
   });
 });

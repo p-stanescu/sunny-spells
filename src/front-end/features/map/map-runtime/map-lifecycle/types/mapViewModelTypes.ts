@@ -6,6 +6,8 @@ export type MapViewModel = {
   mapContainerRef: MapContainerReference;
 };
 
-export type MapViewModelDependencies = {
-  mountMap(mapContainer: HTMLDivElement): () => void;
-};
+export type MountMap<MapInstance> = (
+  mapContainer: HTMLDivElement,
+) => MapInstance;
+
+export type UnmountMap<MapInstance> = (map: MapInstance) => void;

@@ -53,17 +53,20 @@ vi.mock('../../map-labels/applyMapLabelStyles.ts', () => ({
   applyMapLabelStyles,
 }));
 
-import { mapLibreMapLifecycleAdapter } from '../../map-runtime/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
+import {
+  mountMap,
+  unmountMap,
+} from '../../map-runtime/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
 
-describe('mapLibreMapLifecycleAdapter', () => {
+describe('mountMap', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
 
-  it('mounts, configures, and removes one MapLibre map', () => {
+  it('mounts and configures one MapLibre map', () => {
     const mapContainer = document.createElement('div');
 
-    const unmountMap = mapLibreMapLifecycleAdapter.mountMap(mapContainer);
+    mountMap(mapContainer);
 
     expect(mapLibreMocks.MapConstructor).toHaveBeenCalledWith({
       container: mapContainer,
@@ -92,8 +95,14 @@ describe('mapLibreMapLifecycleAdapter', () => {
     loadListener();
 
     expect(applyMapLabelStyles).toHaveBeenCalledWith(mapLibreMocks.map);
+  });
 
-    unmountMap();
+  it('unmounts one MapLibre map', () => {
+    const mapContainer = document.createElement('div');
+
+    const map = mountMap(mapContainer);
+
+    unmountMap(map);
 
     expect(mapLibreMocks.map.remove).toHaveBeenCalledOnce();
   });

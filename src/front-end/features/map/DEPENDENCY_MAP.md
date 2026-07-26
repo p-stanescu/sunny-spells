@@ -5,10 +5,10 @@ flowchart LR
   useRef["useRef()"]
   useEffect["useEffect()"]
   mountMapInContainer["mountMapInContainer()"]
+  mountedMapRef["mountedMapRef"]
   mountMap["mountMap()"]
   createMap["createMap()"]
   MapConstructor["Map()"]
-  onMapLoad["onMapLoad()"]
   mapOn["map.on()"]
   initializeMapPresentation["initializeMapPresentation()"]
   applyMapLabelStyles["applyMapLabelStyles()"]
@@ -23,8 +23,8 @@ flowchart LR
   addNavigationControl["addNavigationControl()"]
   NavigationControl["NavigationControl()"]
   addControl["map.addControl()"]
+  unmountMountedMap["unmountMountedMap()"]
   unmountMap["unmountMap()"]
-  removeMap["removeMap()"]
   mapRemove["map.remove()"]
 
   MapPage --> useMapViewModel
@@ -34,8 +34,7 @@ flowchart LR
   mountMapInContainer --> mountMap
   mountMap --> createMap
   createMap --> MapConstructor
-  mountMap --> onMapLoad
-  onMapLoad --> mapOn
+  mountMap --> mapOn
   mapOn -->|"loadEvent"| initializeMapPresentation
   initializeMapPresentation --> applyMapLabelStyles
   applyMapLabelStyles --> objectEntries
@@ -49,30 +48,32 @@ flowchart LR
   mountMap --> addNavigationControl
   addNavigationControl --> NavigationControl
   addNavigationControl --> addControl
-  useEffect --> unmountMap
-  unmountMap --> removeMap
-  removeMap --> mapRemove
+  useEffect --> unmountMountedMap
+  unmountMountedMap --> unmountMap
+  unmountMap --> mapRemove
 
-  mountMap -. mountMap .-> mapLibreMapLifecycleAdapter
-  mapLibreMapLifecycleAdapter -. dependencies .-> useMapViewModel
+  mountMap -. dependency .-> useMapViewModel
+  unmountMap -. dependency .-> useMapViewModel
 
   useRef -. mapContainerRef .-> useMapViewModel
+  useRef -. mountedMapRef .-> useMapViewModel
   useMapViewModel -. mapContainerRef .-> MapPage
   useRef -. mapContainerRef .-> mountMapInContainer
   MapPage -. HTMLDivElement .-> mountMapInContainer
 
   MapConstructor -. map .-> createMap
   createMap -. map .-> mountMap
-  mountMap -. map .-> onMapLoad
+  mountMap -. map .-> mapOn
   mountMap -. map .-> addNavigationControl
   mountMap -. map .-> initializeMapPresentation
-  mountMap -. map .-> unmountMap
-  mountMap -. unmountMap .-> mountMapInContainer
-  mountMapInContainer -. unmountMap .-> useEffect
+  mountMap -. mountedMap .-> mountMapInContainer
+  mountMapInContainer -. mountedMap .-> mountedMapRef
+  mountedMapRef -. mountedMap .-> unmountMountedMap
+  unmountMountedMap -. cleanup .-> useEffect
+  unmountMountedMap -. map .-> unmountMap
   initializeMapPresentation -. map .-> applyMapLabelStyles
 
-  initializeMapPresentation -. listener .-> onMapLoad
-  onMapLoad -. listener .-> mapOn
+  initializeMapPresentation -. listener .-> mapOn
 
   MAP_LABEL_STYLES -. labelStyles .-> objectEntries
   objectEntries -. configuredLayerStyles .-> forEach
