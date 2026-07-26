@@ -1,7 +1,7 @@
 import type {
   MapLabelStyle,
   MapLabelZoomRange,
-} from '../types/mapLayerTypes.ts';
+} from '../types/mapLabelTypes.ts';
 
 /**
  * Resolves a label style's optional zoom limits to the complete map zoom range.

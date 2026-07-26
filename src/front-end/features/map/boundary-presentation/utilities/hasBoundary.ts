@@ -1,5 +1,5 @@
-import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { NationalParkWithBoundary } from '../types/mapGeoJsonTypes.ts';
+import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { NationalParkWithBoundary } from '../types/nationalParkBoundaryGeoJsonTypes.ts';
 
 /**
  * Determines whether a national park contains boundary geometry and narrows

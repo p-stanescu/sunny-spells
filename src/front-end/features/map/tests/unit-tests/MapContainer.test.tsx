@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { createMapContainer } from '../../map-runtime/containers/createMapContainer.ts';
+import type { MapOverlayLifecycleParameters } from '../../map-runtime/overlay-lifecycle/types/mapOverlayLifecycleTypes.ts';
+import type { MapViewModelParameters } from '../../map-runtime/types/mapViewModelTypes.ts';
 
 vi.mock('../../map-runtime/presentation/mapView.css.ts', () => ({
   map: 'map',
@@ -14,10 +16,23 @@ const weatherData: GeoLocationWeatherData = {
 };
 
 describe('MapContainer', () => {
-  it('connects its mounted map element and weather data to the map view model', () => {
-    const useMapViewModel = vi.fn();
+  it('connects the map model output and weather data to the overlay model', () => {
+    const map = { id: 'map' };
 
-    const MapContainer = createMapContainer({ useMapViewModel });
+    const mapInstanceRef = { current: map };
+
+    const useMapViewModel = vi.fn<
+      (parameters: MapViewModelParameters) => typeof mapInstanceRef
+    >(() => mapInstanceRef);
+
+    const useMapOverlayLifecycle = vi.fn<
+      (parameters: MapOverlayLifecycleParameters<typeof map>) => void
+    >(() => undefined);
+
+    const MapContainer = createMapContainer({
+      useMapOverlayLifecycle,
+      useMapViewModel,
+    });
 
     render(<MapContainer weatherData={weatherData} />);
 
@@ -27,14 +42,30 @@ describe('MapContainer', () => {
 
     const mapViewModelParameters = useMapViewModel.mock.calls[0][0];
 
-    expect(mapViewModelParameters.weatherData).toBe(weatherData);
+    const overlayLifecycleParameters = useMapOverlayLifecycle.mock.calls[0][0];
+
     expect(mapViewModelParameters.mapContainerRef.current).toBe(mapElement);
+    expect(overlayLifecycleParameters.mapInstanceRef).toBe(mapInstanceRef);
+    expect(overlayLifecycleParameters.weatherData).toBe(weatherData);
   });
 
-  it('preserves the map ref while forwarding refreshed weather data', () => {
-    const useMapViewModel = vi.fn();
+  it('preserves both refs while forwarding refreshed weather data', () => {
+    const map = { id: 'map' };
 
-    const MapContainer = createMapContainer({ useMapViewModel });
+    const mapInstanceRef = { current: map };
+
+    const useMapViewModel = vi.fn<
+      (parameters: MapViewModelParameters) => typeof mapInstanceRef
+    >(() => mapInstanceRef);
+
+    const useMapOverlayLifecycle = vi.fn<
+      (parameters: MapOverlayLifecycleParameters<typeof map>) => void
+    >(() => undefined);
+
+    const MapContainer = createMapContainer({
+      useMapOverlayLifecycle,
+      useMapViewModel,
+    });
 
     const { rerender } = render(<MapContainer weatherData={undefined} />);
 
@@ -45,9 +76,15 @@ describe('MapContainer', () => {
 
     const refreshedMapViewModelParameters = useMapViewModel.mock.calls[1][0];
 
+    const refreshedOverlayLifecycleParameters =
+      useMapOverlayLifecycle.mock.calls[1][0];
+
     expect(refreshedMapViewModelParameters.mapContainerRef).toBe(
       initialMapContainerRef,
     );
-    expect(refreshedMapViewModelParameters.weatherData).toBe(weatherData);
+    expect(refreshedOverlayLifecycleParameters.mapInstanceRef).toBe(
+      mapInstanceRef,
+    );
+    expect(refreshedOverlayLifecycleParameters.weatherData).toBe(weatherData);
   });
 });

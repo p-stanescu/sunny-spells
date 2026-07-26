@@ -1,4 +1,4 @@
-import type { MapLabelStyle, MapLabelStyler } from '../types/mapLayerTypes.ts';
+import type { MapLabelStyle, MapLabelStyler } from '../types/mapLabelTypes.ts';
 import { resolveMapLabelZoomRange } from './resolveMapLabelZoomRange.ts';
 
 /**

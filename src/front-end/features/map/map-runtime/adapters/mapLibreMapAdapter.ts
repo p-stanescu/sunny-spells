@@ -2,13 +2,13 @@ import maplibregl from 'maplibre-gl';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { NATIONAL_PARK_BOUNDARY_SOURCE_ID } from '../../boundary-presentation/configuration/nationalParkBoundaryLayerConfiguration.ts';
+import { initializeNationalParkBoundaryLayers } from '../../boundary-presentation/utilities/initializeNationalParkBoundaryLayers.ts';
+import { updateNationalParkBoundarySource } from '../../boundary-presentation/utilities/updateNationalParkBoundarySource.ts';
 import { WEATHER_POINTS_SOURCE_ID } from '../../weather-point-presentation/configuration/weatherPointLayerConfiguration.ts';
 import { initializeWeatherPointLayers } from '../../weather-point-presentation/utilities/initializeWeatherPointLayers.ts';
 import { updateWeatherPointSource } from '../../weather-point-presentation/utilities/updateWeatherPointSource.ts';
 import { applyMapLabelStyles } from '../../utilities/applyMapLabelStyles.ts';
-import { initializeNationalParkBoundaryLayers } from '../../utilities/initializeNationalParkBoundaryLayers.ts';
-import { updateNationalParkBoundarySource } from '../../utilities/updateNationalParkBoundarySource.ts';
-import type { MapViewModelDependencies } from '../types/mapViewModelTypes.ts';
 
 /**
  * Creates the concrete MapLibre map using the feature's initial style, UK
@@ -106,10 +106,9 @@ function updateMapNationalParkBoundarySource(
   map: maplibregl.Map,
   weatherData: GeoLocationWeatherData,
 ): void {
-  const boundarySourceId = 'national-park-boundaries';
-
-  const boundarySource =
-    map.getSource<maplibregl.GeoJSONSource>(boundarySourceId);
+  const boundarySource = map.getSource<maplibregl.GeoJSONSource>(
+    NATIONAL_PARK_BOUNDARY_SOURCE_ID,
+  );
 
   const updateParameters = {
     source: boundarySource,
@@ -143,7 +142,7 @@ function updateMapWeatherPointSource(
   updateWeatherPointSource(updateParameters);
 }
 
-export const mapLibreMapAdapter: MapViewModelDependencies<maplibregl.Map> = {
+export const mapLibreMapAdapter = {
   createMap,
   onMapLoad,
   onceMapLoad,

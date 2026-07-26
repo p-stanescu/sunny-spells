@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { initializeNationalParkBoundaryLayers } from '../../utilities/initializeNationalParkBoundaryLayers.ts';
+import { initializeNationalParkBoundaryLayers } from '../../boundary-presentation/utilities/initializeNationalParkBoundaryLayers.ts';
 
 describe('initializeNationalParkBoundaryLayers', () => {
   it('adds the empty source, fill layer, and outline layer', () => {

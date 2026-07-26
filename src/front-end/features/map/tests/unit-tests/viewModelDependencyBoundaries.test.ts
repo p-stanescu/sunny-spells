@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 const viewModelSources = import.meta.glob(
-  '../../map-runtime/view-models/*.ts',
+  '../../map-runtime/**/view-models/*.ts',
   {
     eager: true,
     import: 'default',

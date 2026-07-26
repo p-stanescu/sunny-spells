@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { GeographicBoundary } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { createNationalParkBoundaryFeatureCollection } from '../../utilities/createNationalParkBoundaryFeatureCollection.ts';
+import { createNationalParkBoundaryFeatureCollection } from '../../boundary-presentation/utilities/createNationalParkBoundaryFeatureCollection.ts';
 
 const northYorkMoorsBoundary: GeographicBoundary = {
   type: 'Polygon',

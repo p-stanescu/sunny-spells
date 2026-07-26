@@ -1,4 +1,4 @@
-import type { NationalParkBoundaryFeatureCollection } from '../types/mapGeoJsonTypes.ts';
+import type { NationalParkBoundaryFeatureCollection } from '../types/nationalParkBoundaryGeoJsonTypes.ts';
 
 /**
  * Creates the empty GeoJSON value used before national-park boundary data is

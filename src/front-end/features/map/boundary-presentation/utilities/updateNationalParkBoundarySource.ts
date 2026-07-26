@@ -1,7 +1,4 @@
-import type {
-  NationalParkBoundaryFeatureCollection,
-  UpdateMapSourceParameters,
-} from '../types/mapGeoJsonTypes.ts';
+import type { UpdateNationalParkBoundarySourceParameters } from '../types/nationalParkBoundaryGeoJsonTypes.ts';
 import { createNationalParkBoundaryFeatureCollection } from './createNationalParkBoundaryFeatureCollection.ts';
 
 /**
@@ -14,7 +11,7 @@ import { createNationalParkBoundaryFeatureCollection } from './createNationalPar
 export function updateNationalParkBoundarySource({
   source,
   weatherData,
-}: UpdateMapSourceParameters<NationalParkBoundaryFeatureCollection>): void {
+}: UpdateNationalParkBoundarySourceParameters): void {
   const boundaryFeatureCollection =
     createNationalParkBoundaryFeatureCollection(weatherData);
 

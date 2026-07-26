@@ -1,9 +1,9 @@
-import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import type {
   NationalParkBoundaryFeature,
   NationalParkBoundaryFeatureCollection,
   NationalParkWithBoundary,
-} from '../types/mapGeoJsonTypes.ts';
+} from '../types/nationalParkBoundaryGeoJsonTypes.ts';
 import { hasBoundary } from './hasBoundary.ts';
 
 /**

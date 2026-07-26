@@ -6,9 +6,11 @@ import {
 } from 'react';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { MapOverlayLifecycleParameters } from '../overlay-lifecycle/types/mapOverlayLifecycleTypes.ts';
 import { MapView, type MapViewProperties } from '../presentation/MapView.tsx';
 import type {
   MapContainerReference,
+  MapInstanceReference,
   MapViewModelParameters,
 } from '../types/mapViewModelTypes.ts';
 
@@ -16,22 +18,29 @@ export type MapContainerProperties = {
   weatherData: GeoLocationWeatherData | undefined;
 };
 
-type MapContainerDependencies = {
-  useMapViewModel(parameters: MapViewModelParameters): void;
+type MapContainerDependencies<MapInstance> = {
+  useMapViewModel(
+    parameters: MapViewModelParameters,
+  ): MapInstanceReference<MapInstance>;
+  useMapOverlayLifecycle(
+    parameters: MapOverlayLifecycleParameters<MapInstance>,
+  ): void;
 };
 
 /**
- * Creates the map container component from an injected map view-model hook.
+ * Creates the map container component from independent map and overlay
+ * view-model hooks.
  *
- * @param dependencies - The map model hook owned by this container.
+ * @param dependencies - The map and overlay model hooks owned by this container.
  * @returns A `FunctionComponent<MapContainerProperties>` connecting model and view.
  */
-export function createMapContainer({
+export function createMapContainer<MapInstance>({
+  useMapOverlayLifecycle,
   useMapViewModel,
-}: MapContainerDependencies): FunctionComponent<MapContainerProperties> {
+}: MapContainerDependencies<MapInstance>): FunctionComponent<MapContainerProperties> {
   /**
-   * Owns the map element ref, supplies it and current weather data to the map
-   * model, and renders the presentation-only `MapView`.
+   * Owns the map element ref, composes the independent models through their
+   * references, and renders the presentation-only `MapView`.
    *
    * @param properties - The current optional national-park weather data.
    * @returns A `ReactElement` containing the configured `MapView`.
@@ -43,10 +52,16 @@ export function createMapContainer({
 
     const mapViewModelParameters = {
       mapContainerRef,
+    };
+
+    const mapInstanceRef = useMapViewModel(mapViewModelParameters);
+
+    const mapOverlayLifecycleParameters = {
+      mapInstanceRef,
       weatherData,
     };
 
-    useMapViewModel(mapViewModelParameters);
+    useMapOverlayLifecycle(mapOverlayLifecycleParameters);
 
     const mapViewProperties: MapViewProperties = {
       mapAriaLabel: 'Interactive map of UK national parks',
