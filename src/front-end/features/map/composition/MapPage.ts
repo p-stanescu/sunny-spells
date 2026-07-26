@@ -1,6 +1,6 @@
 import { useWeatherDataCache } from '../../home/nearby-parks/hooks/useWeatherDataCache.ts';
 import { createMapPageContainer } from '../containers/createMapPageContainer.ts';
-import { mapLibreMapViewModelDependencies } from '../map-runtime/adapters/mapLibreMapViewModelDependencies.ts';
+import { mapLibreMapAdapter } from '../map-runtime/adapters/mapLibreMapAdapter.ts';
 import { createMapContainer } from '../map-runtime/containers/createMapContainer.ts';
 import { createUseMapViewModel } from '../map-runtime/view-models/createUseMapViewModel.ts';
 
@@ -10,7 +10,7 @@ import { createUseMapViewModel } from '../map-runtime/view-models/createUseMapVi
  * @param parameters - The current map container ref and optional weather data.
  * @returns `void`; the hook coordinates map lifecycle and presentation effects.
  */
-const useMapViewModel = createUseMapViewModel(mapLibreMapViewModelDependencies);
+const useMapViewModel = createUseMapViewModel(mapLibreMapAdapter);
 
 /**
  * Configured map container that owns only the map view model.

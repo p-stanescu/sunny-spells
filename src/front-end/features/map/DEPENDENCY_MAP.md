@@ -30,7 +30,7 @@ flowchart LR
     CreateMapViewModel["createUseMapViewModel()"]
     MapViewModel["configured useMapViewModel()"]
     ViewModelPort["MapViewModelDependencies port"]
-    MapLibreAdapter["mapLibreMapViewModelDependencies"]
+    MapLibreAdapter["mapLibreMapAdapter"]
     MapLibre[["maplibre-gl"]]
   end
 

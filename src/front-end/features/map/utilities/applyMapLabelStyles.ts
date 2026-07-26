@@ -1,6 +1,14 @@
 import type { MapLabelStyle, MapLabelStyler } from '../types/mapLayerTypes.ts';
 import { resolveMapLabelZoomRange } from './resolveMapLabelZoomRange.ts';
 
+/**
+ * Defines the visibility and readable sizing rules for labels in the base map.
+ * Each interpolation expression contains zoom-level and pixel-size pairs.
+ * MapLibre changes the label size linearly between each pair, retains the first
+ * size below the first stop, and retains the final size above the last stop.
+ * The separate `minZoom` value prevents the layer from displaying below its
+ * intended minimum zoom level.
+ */
 const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
   label_other: {
     minZoom: 14,

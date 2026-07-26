@@ -143,17 +143,16 @@ function updateMapWeatherPointSource(
   updateWeatherPointSource(updateParameters);
 }
 
-export const mapLibreMapViewModelDependencies: MapViewModelDependencies<maplibregl.Map> =
-  {
-    createMap,
-    onMapLoad,
-    onceMapLoad,
-    addNavigationControl,
-    removeMap,
-    isStyleLoaded,
-    applyMapLabelStyles,
-    initializeNationalParkBoundaryLayers,
-    initializeWeatherPointLayers,
-    updateNationalParkBoundarySource: updateMapNationalParkBoundarySource,
-    updateWeatherPointSource: updateMapWeatherPointSource,
-  };
+export const mapLibreMapAdapter: MapViewModelDependencies<maplibregl.Map> = {
+  createMap,
+  onMapLoad,
+  onceMapLoad,
+  addNavigationControl,
+  removeMap,
+  isStyleLoaded,
+  applyMapLabelStyles,
+  initializeNationalParkBoundaryLayers,
+  initializeWeatherPointLayers,
+  updateNationalParkBoundarySource: updateMapNationalParkBoundarySource,
+  updateWeatherPointSource: updateMapWeatherPointSource,
+};
