@@ -4,6 +4,13 @@ import type {
   WeatherPointLayerTier,
 } from '../types/weatherPointPresentationTypes.ts';
 
+/**
+ * Builds the immutable temperature-label layer specification for one weather
+ * zoom tier.
+ *
+ * @param layerTier - The IDs, population threshold, and zoom range for the tier.
+ * @returns A `WeatherPointLabelLayerSpecification` ready for map registration.
+ */
 export function createWeatherPointLabelLayer(
   layerTier: WeatherPointLayerTier,
 ): WeatherPointLabelLayerSpecification {

@@ -79,9 +79,22 @@ const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
   },
 };
 
+/**
+ * Applies the configured text, icon, placement, and zoom rules to every
+ * matching label layer in the current map style.
+ *
+ * @param map - The `MapLabelStyler` port used to inspect and update map layers.
+ * @returns `void`; existing map layers are updated through the supplied port.
+ */
 export function applyMapLabelStyles(map: MapLabelStyler): void {
   const configuredLayerStyles = Object.entries(MAP_LABEL_STYLES);
 
+  /**
+   * Applies one configured label style when its target layer exists.
+   *
+   * @param configuredLayerStyle - A layer ID paired with its `MapLabelStyle`.
+   * @returns `void`; the matching layer is updated or left unchanged.
+   */
   const applyLabelStyle = ([layerId, labelStyle]: [
     string,
     MapLabelStyle,

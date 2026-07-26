@@ -11,6 +11,13 @@ import { createEmptyNationalParkBoundaryFeatureCollection } from './createEmptyN
 
 const NATIONAL_PARK_BOUNDARIES_SOURCE_ID = 'national-park-boundaries';
 
+/**
+ * Registers the empty national-park boundary source and its fill and outline
+ * layers when they have not already been added to the map.
+ *
+ * @param map - The `NationalParkBoundaryLayerMap` port used for registration.
+ * @returns `void`; the supplied map is mutated only when the source is absent.
+ */
 export function initializeNationalParkBoundaryLayers(
   map: NationalParkBoundaryLayerMap,
 ): void {

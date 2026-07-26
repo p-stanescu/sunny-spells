@@ -6,6 +6,14 @@ import type {
 } from '../types/mapGeoJsonTypes.ts';
 import { hasBoundary } from './hasBoundary.ts';
 
+/**
+ * Converts the North York Moors entry in weather data into the boundary
+ * GeoJSON consumed by the map.
+ *
+ * @param weatherData - The cached national-park weather and geographic data.
+ * @returns A `NationalParkBoundaryFeatureCollection` containing the North York
+ * Moors boundary when it is available.
+ */
 export function createNationalParkBoundaryFeatureCollection(
   weatherData: GeoLocationWeatherData,
 ): NationalParkBoundaryFeatureCollection {
@@ -13,6 +21,12 @@ export function createNationalParkBoundaryFeatureCollection(
 
   const nationalParkList = Object.values(nationalParks);
 
+  /**
+   * Identifies the only national park whose boundary is currently displayed.
+   *
+   * @param park - A national park from `GeoLocationWeatherData`.
+   * @returns A `boolean` indicating whether the park is the North York Moors.
+   */
   const isNorthYorkMoors = (
     park: GeoLocationWeatherData['nationalParks'][string],
   ): boolean => {
@@ -25,6 +39,12 @@ export function createNationalParkBoundaryFeatureCollection(
 
   const parksWithBoundaries = northYorkMoorsParks.filter(hasBoundary);
 
+  /**
+   * Projects one park with a boundary into a GeoJSON polygon feature.
+   *
+   * @param park - A `NationalParkWithBoundary` selected for display.
+   * @returns A `NationalParkBoundaryFeature` containing identity and geometry.
+   */
   const createBoundaryFeature = (
     park: NationalParkWithBoundary,
   ): NationalParkBoundaryFeature => {

@@ -4,6 +4,12 @@ import type {
   WeatherPointLayerTier,
 } from '../types/weatherPointPresentationTypes.ts';
 
+/**
+ * Builds the immutable circle-layer specification for one weather zoom tier.
+ *
+ * @param layerTier - The IDs, population threshold, and zoom range for the tier.
+ * @returns A `WeatherPointCircleLayerSpecification` ready for map registration.
+ */
 export function createWeatherPointCircleLayer(
   layerTier: WeatherPointLayerTier,
 ): WeatherPointCircleLayerSpecification {
