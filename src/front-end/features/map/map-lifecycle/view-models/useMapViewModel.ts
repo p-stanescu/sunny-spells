@@ -44,7 +44,7 @@ export function useMapViewModel<MapInstance>(
    *
    * @returns `void`; the retained map is removed and its reference is cleared.
    */
-  const unmountMapInContainer = (): void => {
+  const unmountMountedMap = (): void => {
     const mountedMap = mountedMapRef.current;
 
     if (mountedMap === null) {
@@ -58,7 +58,7 @@ export function useMapViewModel<MapInstance>(
   useEffect(() => {
     mountMapInContainer();
 
-    return unmountMapInContainer;
+    return unmountMountedMap;
   }, [mountMap, unmountMap]);
 
   return {

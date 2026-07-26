@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { MapViewModel } from '../../map-runtime/map-lifecycle/types/mapViewModelTypes.ts';
+import type { MapViewModel } from '../../map-lifecycle/types/mapViewModelTypes.ts';
 
 const { mountMap, unmountMap, useMapViewModel } = vi.hoisted(() => ({
   mountMap: vi.fn(),
@@ -10,15 +10,12 @@ const { mountMap, unmountMap, useMapViewModel } = vi.hoisted(() => ({
   useMapViewModel: vi.fn<(dependencies: unknown) => MapViewModel>(),
 }));
 
-vi.mock(
-  '../../map-runtime/map-lifecycle/view-models/useMapViewModel.ts',
-  () => ({
-    useMapViewModel,
-  }),
-);
+vi.mock('../../map-lifecycle/view-models/useMapViewModel.ts', () => ({
+  useMapViewModel,
+}));
 
 vi.mock(
-  '../../map-runtime/adapters/map-libre/mapLibreMapLifecycleAdapter.ts',
+  '../../map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts',
   () => ({
     mountMap,
     unmountMap,

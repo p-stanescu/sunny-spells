@@ -30,7 +30,13 @@ function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
  * @returns `void`; the supplied map is mutated.
  */
 function addNavigationControl(map: maplibregl.Map): void {
-  const navigationControl = new maplibregl.NavigationControl();
+  const navigationControlOptions = {
+    showCompass: false,
+  };
+
+  const navigationControl = new maplibregl.NavigationControl(
+    navigationControlOptions,
+  );
 
   const navigationControlPosition = 'bottom-right';
 

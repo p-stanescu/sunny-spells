@@ -3,8 +3,8 @@ import type { ReactElement } from 'react';
 import {
   mountMap,
   unmountMap,
-} from './map-runtime/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
-import { useMapViewModel } from './map-runtime/map-lifecycle/view-models/useMapViewModel.ts';
+} from './map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
+import { useMapViewModel } from './map-lifecycle/view-models/useMapViewModel.ts';
 import * as styles from './mapPage.css.ts';
 
 const MAP_ARIA_LABEL = 'Interactive map of UK national parks';

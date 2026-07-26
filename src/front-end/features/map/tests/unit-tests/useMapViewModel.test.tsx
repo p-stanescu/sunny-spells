@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { render, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useMapViewModel } from '../../map-runtime/map-lifecycle/view-models/useMapViewModel.ts';
+import { useMapViewModel } from '../../map-lifecycle/view-models/useMapViewModel.ts';
 
 function setupMapViewModelTest() {
   const map = {
