@@ -2,9 +2,9 @@ import type { ReactElement } from 'react';
 import { act, render, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createUseMapViewModel } from '../../map-runtime/map-lifecycle/view-models/createUseMapViewModel.ts';
+import { useMapViewModel } from '../../map-runtime/map-lifecycle/view-models/useMapViewModel.ts';
 
-function createMapViewModelTestContext() {
+function setupMapViewModelTest() {
   const map = { id: 'map' };
   let loadListener: (() => void) | undefined;
 
@@ -22,7 +22,6 @@ function createMapViewModelTestContext() {
     dependencies,
     map,
     readLoadListener: () => loadListener,
-    useMapViewModel: createUseMapViewModel(dependencies),
   };
 }
 
@@ -32,17 +31,16 @@ describe('useMapViewModel', () => {
   });
 
   it('does not construct a map when its returned container ref is not rendered', () => {
-    const { dependencies, useMapViewModel } = createMapViewModelTestContext();
+    const { dependencies } = setupMapViewModelTest();
 
-    const { result } = renderHook(useMapViewModel);
+    const { result } = renderHook(() => useMapViewModel(dependencies));
 
     expect(result.current.mapContainerRef.current).toBeNull();
     expect(dependencies.createMap).not.toHaveBeenCalled();
   });
 
   it('constructs and configures one map for its rendered container', () => {
-    const { dependencies, map, readLoadListener, useMapViewModel } =
-      createMapViewModelTestContext();
+    const { dependencies, map, readLoadListener } = setupMapViewModelTest();
 
     /**
      * Attaches the view-model's render data to a test-only map element.
@@ -50,7 +48,7 @@ describe('useMapViewModel', () => {
      * @returns A `ReactElement` using the map container reference.
      */
     const MapViewModelConsumer = (): ReactElement => {
-      const { mapContainerRef } = useMapViewModel();
+      const { mapContainerRef } = useMapViewModel(dependencies);
 
       return <div ref={mapContainerRef} />;
     };
@@ -83,8 +81,7 @@ describe('useMapViewModel', () => {
   });
 
   it('removes the map when its consumer unmounts', () => {
-    const { dependencies, map, useMapViewModel } =
-      createMapViewModelTestContext();
+    const { dependencies, map } = setupMapViewModelTest();
 
     /**
      * Attaches the view-model's render data to a test-only map element.
@@ -92,7 +89,7 @@ describe('useMapViewModel', () => {
      * @returns A `ReactElement` using the map container reference.
      */
     const MapViewModelConsumer = (): ReactElement => {
-      const { mapContainerRef } = useMapViewModel();
+      const { mapContainerRef } = useMapViewModel(dependencies);
 
       return <div ref={mapContainerRef} />;
     };

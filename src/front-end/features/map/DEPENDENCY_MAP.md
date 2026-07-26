@@ -1,8 +1,6 @@
 ```mermaid
 flowchart LR
-  createMapPage["createMapPage()"]
   MapPage["MapPage()"]
-  createUseMapViewModel["createUseMapViewModel()"]
   useMapViewModel["useMapViewModel()"]
   initializeMap["initializeMap()"]
   createMap["createMap()"]
@@ -14,8 +12,6 @@ flowchart LR
   removeInitializedMap["removeInitializedMap()"]
   removeMap["removeMap()"]
 
-  createMapPage --> MapPage
-  createUseMapViewModel --> useMapViewModel
   MapPage --> useMapViewModel
   useMapViewModel --> initializeMap
   initializeMap --> createMap

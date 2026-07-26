@@ -2,13 +2,33 @@ import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createMapPage } from '../../MapPage.tsx';
 import type { MapViewModel } from '../../map-runtime/map-lifecycle/types/mapViewModelTypes.ts';
+
+const { mapLibreMapLifecycleAdapter, useMapViewModel } = vi.hoisted(() => ({
+  mapLibreMapLifecycleAdapter: {},
+  useMapViewModel: vi.fn<(dependencies: unknown) => MapViewModel>(),
+}));
+
+vi.mock(
+  '../../map-runtime/map-lifecycle/view-models/useMapViewModel.ts',
+  () => ({
+    useMapViewModel,
+  }),
+);
+
+vi.mock(
+  '../../map-runtime/adapters/map-libre/mapLibreMapLifecycleAdapter.ts',
+  () => ({
+    mapLibreMapLifecycleAdapter,
+  }),
+);
 
 vi.mock('../../mapPage.css.ts', () => ({
   map: 'map',
   page: 'page',
 }));
+
+import { MapPage } from '../../MapPage.tsx';
 
 describe('MapPage', () => {
   it('renders the complete map presentation from its view-model data', () => {
@@ -18,11 +38,7 @@ describe('MapPage', () => {
       mapContainerRef,
     };
 
-    const useMapViewModel = vi.fn(() => mapViewModel);
-
-    const MapPage = createMapPage({
-      useMapViewModel,
-    });
+    useMapViewModel.mockReturnValue(mapViewModel);
 
     render(<MapPage />);
 
@@ -35,6 +51,7 @@ describe('MapPage', () => {
     const mapPageContainsMapElement = mapPage.contains(mapElement);
 
     expect(useMapViewModel).toHaveBeenCalledOnce();
+    expect(useMapViewModel).toHaveBeenCalledWith(mapLibreMapLifecycleAdapter);
     expect(mapPageContainsMapElement).toBe(true);
     expect(mapElement).toBe(mapContainerRef.current);
     expect(mapPage.className).not.toBe('');
