@@ -2,7 +2,17 @@ import maplibregl from 'maplibre-gl';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { applyMapLabelStyles } from '../../../map-labels/applyMapLabelStyles.ts';
-import { onMapLoad } from './mapLibreMapEvents.ts';
+
+/**
+ * Registers a listener that runs whenever MapLibre emits its load event.
+ *
+ * @param map - The MapLibre map that owns the load event.
+ * @param listener - The callback to run when the event is emitted.
+ * @returns `void`; the listener is registered on the map.
+ */
+function onMapLoad(map: maplibregl.Map, listener: () => void): void {
+  map.on('load', listener);
+}
 
 /**
  * Creates the concrete MapLibre map using the feature's initial style, UK

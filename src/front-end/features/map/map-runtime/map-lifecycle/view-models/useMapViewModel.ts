@@ -68,9 +68,7 @@ export function useMapViewModel<MapInstance>(
 
   useEffect(initializeMap, [mapContainerRef]);
 
-  const mapViewModel = {
+  return {
     mapContainerRef,
   };
-
-  return mapViewModel;
 }
