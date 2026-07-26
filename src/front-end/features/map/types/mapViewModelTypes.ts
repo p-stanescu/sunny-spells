@@ -28,17 +28,3 @@ export type MapViewModelDependencies<MapInstance> = {
     weatherData: GeoLocationWeatherData,
   ): void;
 };
-
-export type WeatherDataCacheResult = {
-  data: GeoLocationWeatherData | undefined;
-};
-
-export type MapPageViewModelDependencies = {
-  useWeatherDataCache(): WeatherDataCacheResult;
-  useMapViewModel(parameters: MapViewModelParameters): void;
-};
-
-export type MapPageViewModel = {
-  mapContainerRef: MapContainerReference;
-  mapAriaLabel: string;
-};
