@@ -1,0 +1,100 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const mapLibreMocks = vi.hoisted(() => {
+  let loadListener: (() => void) | undefined;
+
+  const map = {
+    addControl: vi.fn(),
+    on: vi.fn((_eventName: string, listener: () => void) => {
+      loadListener = listener;
+    }),
+    remove: vi.fn(),
+  };
+
+  const navigationControl = {
+    name: 'navigation-control',
+  };
+
+  const MapConstructor = vi.fn(function MapConstructor() {
+    return map;
+  });
+
+  const NavigationControl = vi.fn(function NavigationControl() {
+    return navigationControl;
+  });
+
+  const readLoadListener = (): (() => void) | undefined => {
+    const currentLoadListener = loadListener;
+
+    return currentLoadListener;
+  };
+
+  return {
+    map,
+    MapConstructor,
+    navigationControl,
+    NavigationControl,
+    readLoadListener,
+  };
+});
+
+const { applyMapLabelStyles } = vi.hoisted(() => ({
+  applyMapLabelStyles: vi.fn(),
+}));
+
+vi.mock('maplibre-gl', () => ({
+  default: {
+    Map: mapLibreMocks.MapConstructor,
+    NavigationControl: mapLibreMocks.NavigationControl,
+  },
+}));
+
+vi.mock('../../map-labels/applyMapLabelStyles.ts', () => ({
+  applyMapLabelStyles,
+}));
+
+import { mapLibreMapLifecycleAdapter } from '../../map-runtime/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
+
+describe('mapLibreMapLifecycleAdapter', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('mounts, configures, and removes one MapLibre map', () => {
+    const mapContainer = document.createElement('div');
+
+    const unmountMap = mapLibreMapLifecycleAdapter.mountMap(mapContainer);
+
+    expect(mapLibreMocks.MapConstructor).toHaveBeenCalledWith({
+      container: mapContainer,
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [-3.2, 55.2],
+      zoom: 6,
+    });
+    expect(mapLibreMocks.map.on).toHaveBeenCalledWith(
+      'load',
+      expect.any(Function),
+    );
+    expect(mapLibreMocks.NavigationControl).toHaveBeenCalledWith({
+      showCompass: false,
+    });
+    expect(mapLibreMocks.map.addControl).toHaveBeenCalledWith(
+      mapLibreMocks.navigationControl,
+      'bottom-right',
+    );
+
+    const loadListener = mapLibreMocks.readLoadListener();
+
+    if (loadListener === undefined) {
+      throw new Error('The map load listener was not registered');
+    }
+
+    loadListener();
+
+    expect(applyMapLabelStyles).toHaveBeenCalledWith(mapLibreMocks.map);
+
+    unmountMap();
+
+    expect(mapLibreMocks.map.remove).toHaveBeenCalledOnce();
+  });
+});

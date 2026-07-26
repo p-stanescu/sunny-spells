@@ -64,10 +64,39 @@ function removeMap(map: maplibregl.Map): void {
   map.remove();
 }
 
+/**
+ * Creates and configures one MapLibre map and returns its cleanup operation.
+ *
+ * @param mapContainer - The HTML element that will contain the map canvas.
+ * @returns A callback that removes the initialized map.
+ */
+function mountMap(mapContainer: HTMLDivElement): () => void {
+  const map = createMap(mapContainer);
+
+  /**
+   * Applies the map-label presentation after the MapLibre style loads.
+   *
+   * @returns `void`; the initialized map receives its label presentation.
+   */
+  const initializeMapPresentation = (): void => {
+    applyMapLabelStyles(map);
+  };
+
+  onMapLoad(map, initializeMapPresentation);
+  addNavigationControl(map);
+
+  /**
+   * Removes the map created by this mount operation.
+   *
+   * @returns `void`; the mounted map is released.
+   */
+  const unmountMap = (): void => {
+    removeMap(map);
+  };
+
+  return unmountMap;
+}
+
 export const mapLibreMapLifecycleAdapter = {
-  createMap,
-  onMapLoad,
-  addNavigationControl,
-  removeMap,
-  applyMapLabelStyles,
+  mountMap,
 };

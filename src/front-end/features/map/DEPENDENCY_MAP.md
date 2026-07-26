@@ -4,12 +4,13 @@ flowchart LR
   useMapViewModel["useMapViewModel()"]
   useRef["useRef()"]
   useEffect["useEffect()"]
-  initializeMap["initializeMap()"]
+  mountMapInContainer["mountMapInContainer()"]
+  mountMap["mountMap()"]
   createMap["createMap()"]
   MapConstructor["Map()"]
   onMapLoad["onMapLoad()"]
   mapOn["map.on()"]
-  initializeBaseMapPresentation["initializeBaseMapPresentation()"]
+  initializeMapPresentation["initializeMapPresentation()"]
   applyMapLabelStyles["applyMapLabelStyles()"]
   objectEntries["Object.entries()"]
   forEach["forEach()"]
@@ -22,20 +23,21 @@ flowchart LR
   addNavigationControl["addNavigationControl()"]
   NavigationControl["NavigationControl()"]
   addControl["map.addControl()"]
-  removeInitializedMap["removeInitializedMap()"]
+  unmountMap["unmountMap()"]
   removeMap["removeMap()"]
   mapRemove["map.remove()"]
 
   MapPage --> useMapViewModel
   useMapViewModel --> useRef
   useMapViewModel --> useEffect
-  useEffect --> initializeMap
-  initializeMap --> createMap
+  useEffect --> mountMapInContainer
+  mountMapInContainer --> mountMap
+  mountMap --> createMap
   createMap --> MapConstructor
-  initializeMap --> onMapLoad
+  mountMap --> onMapLoad
   onMapLoad --> mapOn
-  mapOn -->|"loadEvent"| initializeBaseMapPresentation
-  initializeBaseMapPresentation --> applyMapLabelStyles
+  mapOn -->|"loadEvent"| initializeMapPresentation
+  initializeMapPresentation --> applyMapLabelStyles
   applyMapLabelStyles --> objectEntries
   objectEntries --> forEach
   forEach --> applyLabelStyle
@@ -44,35 +46,32 @@ flowchart LR
   applyLabelStyle --> setLayoutProperty
   applyLabelStyle --> resolveMapLabelZoomRange
   applyLabelStyle --> setLayerZoomRange
-  initializeMap --> addNavigationControl
+  mountMap --> addNavigationControl
   addNavigationControl --> NavigationControl
   addNavigationControl --> addControl
-  useEffect --> removeInitializedMap
-  removeInitializedMap --> removeMap
+  useEffect --> unmountMap
+  unmountMap --> removeMap
   removeMap --> mapRemove
 
-  createMap -. createMap .-> mapLibreMapLifecycleAdapter
-  onMapLoad -. onMapLoad .-> mapLibreMapLifecycleAdapter
-  addNavigationControl -. addNavigationControl .-> mapLibreMapLifecycleAdapter
-  removeMap -. removeMap .-> mapLibreMapLifecycleAdapter
-  applyMapLabelStyles -. applyMapLabelStyles .-> mapLibreMapLifecycleAdapter
+  mountMap -. mountMap .-> mapLibreMapLifecycleAdapter
   mapLibreMapLifecycleAdapter -. dependencies .-> useMapViewModel
 
   useRef -. mapContainerRef .-> useMapViewModel
   useMapViewModel -. mapContainerRef .-> MapPage
-  useRef -. mapContainerRef .-> initializeMap
-  MapPage -. HTMLDivElement .-> initializeMap
+  useRef -. mapContainerRef .-> mountMapInContainer
+  MapPage -. HTMLDivElement .-> mountMapInContainer
 
   MapConstructor -. map .-> createMap
-  createMap -. map .-> initializeMap
-  initializeMap -. map .-> onMapLoad
-  initializeMap -. map .-> addNavigationControl
-  initializeMap -. map .-> initializeBaseMapPresentation
-  initializeMap -. map .-> removeInitializedMap
-  initializeMap -. removeInitializedMap .-> useEffect
-  initializeBaseMapPresentation -. map .-> applyMapLabelStyles
+  createMap -. map .-> mountMap
+  mountMap -. map .-> onMapLoad
+  mountMap -. map .-> addNavigationControl
+  mountMap -. map .-> initializeMapPresentation
+  mountMap -. map .-> unmountMap
+  mountMap -. unmountMap .-> mountMapInContainer
+  mountMapInContainer -. unmountMap .-> useEffect
+  initializeMapPresentation -. map .-> applyMapLabelStyles
 
-  initializeBaseMapPresentation -. listener .-> onMapLoad
+  initializeMapPresentation -. listener .-> onMapLoad
   onMapLoad -. listener .-> mapOn
 
   MAP_LABEL_STYLES -. labelStyles .-> objectEntries

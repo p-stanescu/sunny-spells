@@ -6,10 +6,6 @@ export type MapViewModel = {
   mapContainerRef: MapContainerReference;
 };
 
-export type MapViewModelDependencies<MapInstance> = {
-  createMap(mapContainer: HTMLDivElement): MapInstance;
-  onMapLoad(map: MapInstance, listener: () => void): void;
-  addNavigationControl(map: MapInstance): void;
-  removeMap(map: MapInstance): void;
-  applyMapLabelStyles(map: MapInstance): void;
+export type MapViewModelDependencies = {
+  mountMap(mapContainer: HTMLDivElement): () => void;
 };

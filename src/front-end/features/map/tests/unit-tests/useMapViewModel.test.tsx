@@ -1,27 +1,19 @@
 import type { ReactElement } from 'react';
-import { act, render, renderHook } from '@testing-library/react';
+import { render, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useMapViewModel } from '../../map-runtime/map-lifecycle/view-models/useMapViewModel.ts';
 
 function setupMapViewModelTest() {
-  const map = { id: 'map' };
-  let loadListener: (() => void) | undefined;
+  const unmountMap = vi.fn();
 
   const dependencies = {
-    createMap: vi.fn(() => map),
-    onMapLoad: vi.fn((_map: typeof map, listener: () => void) => {
-      loadListener = listener;
-    }),
-    addNavigationControl: vi.fn(),
-    removeMap: vi.fn(),
-    applyMapLabelStyles: vi.fn(),
+    mountMap: vi.fn(() => unmountMap),
   };
 
   return {
     dependencies,
-    map,
-    readLoadListener: () => loadListener,
+    unmountMap,
   };
 }
 
@@ -30,17 +22,17 @@ describe('useMapViewModel', () => {
     vi.restoreAllMocks();
   });
 
-  it('does not construct a map when its returned container ref is not rendered', () => {
+  it('does not mount a map when its returned container ref is not rendered', () => {
     const { dependencies } = setupMapViewModelTest();
 
     const { result } = renderHook(() => useMapViewModel(dependencies));
 
     expect(result.current.mapContainerRef.current).toBeNull();
-    expect(dependencies.createMap).not.toHaveBeenCalled();
+    expect(dependencies.mountMap).not.toHaveBeenCalled();
   });
 
-  it('constructs and configures one map for its rendered container', () => {
-    const { dependencies, map, readLoadListener } = setupMapViewModelTest();
+  it('mounts one map in its rendered container', () => {
+    const { dependencies } = setupMapViewModelTest();
 
     /**
      * Attaches the view-model's render data to a test-only map element.
@@ -57,31 +49,14 @@ describe('useMapViewModel', () => {
 
     rerender(<MapViewModelConsumer />);
 
-    expect(dependencies.createMap).toHaveBeenCalledOnce();
-    expect(dependencies.createMap).toHaveBeenCalledWith(
+    expect(dependencies.mountMap).toHaveBeenCalledOnce();
+    expect(dependencies.mountMap).toHaveBeenCalledWith(
       expect.any(HTMLDivElement),
     );
-    expect(dependencies.onMapLoad).toHaveBeenCalledWith(
-      map,
-      expect.any(Function),
-    );
-    expect(dependencies.addNavigationControl).toHaveBeenCalledWith(map);
-
-    act(() => {
-      const loadListener = readLoadListener();
-
-      if (loadListener === undefined) {
-        throw new Error('The map load listener was not registered');
-      }
-
-      loadListener();
-    });
-
-    expect(dependencies.applyMapLabelStyles).toHaveBeenCalledWith(map);
   });
 
-  it('removes the map when its consumer unmounts', () => {
-    const { dependencies, map } = setupMapViewModelTest();
+  it('runs the map cleanup when its consumer unmounts', () => {
+    const { dependencies, unmountMap } = setupMapViewModelTest();
 
     /**
      * Attaches the view-model's render data to a test-only map element.
@@ -98,7 +73,6 @@ describe('useMapViewModel', () => {
 
     unmount();
 
-    expect(dependencies.removeMap).toHaveBeenCalledOnce();
-    expect(dependencies.removeMap).toHaveBeenCalledWith(map);
+    expect(unmountMap).toHaveBeenCalledOnce();
   });
 });

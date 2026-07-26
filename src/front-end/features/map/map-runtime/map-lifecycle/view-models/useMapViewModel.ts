@@ -12,61 +12,32 @@ import type {
  * @param dependencies - The `MapViewModelDependencies` implementation to use.
  * @returns The `MapViewModel` data required to render the map element.
  */
-export function useMapViewModel<MapInstance>(
-  dependencies: MapViewModelDependencies<MapInstance>,
+export function useMapViewModel(
+  dependencies: MapViewModelDependencies,
 ): MapViewModel {
-  const {
-    addNavigationControl,
-    applyMapLabelStyles,
-    createMap,
-    onMapLoad,
-    removeMap,
-  } = dependencies;
+  const { mountMap } = dependencies;
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
   /**
-   * Creates and configures one map after the container mounts.
+   * Mounts one map after its container element becomes available.
    *
    * @returns A cleanup callback with return type `() => void`, or `undefined`
    * when no map can be initialized.
    */
-  const initializeMap = (): (() => void) | undefined => {
+  const mountMapInContainer = (): (() => void) | undefined => {
     const mapContainer = mapContainerRef.current;
 
-    const mapContainerIsUnavailable = mapContainer === null;
-
-    if (mapContainerIsUnavailable) {
+    if (mapContainer === null) {
       return;
     }
 
-    const map = createMap(mapContainer);
+    const unmountMap = mountMap(mapContainer);
 
-    /**
-     * Applies the base-map label rules after the map style loads.
-     *
-     * @returns `void`; base-map label presentation is initialized.
-     */
-    const initializeBaseMapPresentation = (): void => {
-      applyMapLabelStyles(map);
-    };
-
-    onMapLoad(map, initializeBaseMapPresentation);
-    addNavigationControl(map);
-
-    /**
-     * Removes the initialized map.
-     *
-     * @returns `void`; the initialized map is released.
-     */
-    const removeInitializedMap = (): void => {
-      removeMap(map);
-    };
-
-    return removeInitializedMap;
+    return unmountMap;
   };
 
-  useEffect(initializeMap, [mapContainerRef]);
+  useEffect(mountMapInContainer, [mapContainerRef, mountMap]);
 
   return {
     mapContainerRef,
