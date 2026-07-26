@@ -5,63 +5,39 @@ import {
   type ReactElement,
 } from 'react';
 
-import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { MapDataLayerLifecycleParameters } from '../data-layer-lifecycle/types/mapDataLayerLifecycleTypes.ts';
 import type {
   MapContainerReference,
-  MapInstanceReference,
   MapViewModelParameters,
 } from '../map-lifecycle/types/mapViewModelTypes.ts';
 import { MapView, type MapViewProperties } from '../presentation/MapView.tsx';
 
-export type MapContainerProperties = {
-  weatherData: GeoLocationWeatherData | undefined;
-};
-
-type MapContainerDependencies<MapInstance> = {
-  useMapViewModel(
-    parameters: MapViewModelParameters,
-  ): MapInstanceReference<MapInstance>;
-  useMapDataLayerLifecycle(
-    parameters: MapDataLayerLifecycleParameters<MapInstance>,
-  ): void;
+type MapContainerDependencies = {
+  useMapViewModel(parameters: MapViewModelParameters): void;
 };
 
 /**
- * Creates the map container component from independent map and data-layer
- * view-model hooks.
+ * Creates the map container component from its map lifecycle view-model hook.
  *
- * @param dependencies - The map and data-layer model hooks owned by this container.
- * @returns A `FunctionComponent<MapContainerProperties>` connecting model and view.
+ * @param dependencies - The map lifecycle model hook owned by this container.
+ * @returns A `FunctionComponent` connecting the map model and view.
  */
-export function createMapContainer<MapInstance>({
-  useMapDataLayerLifecycle,
+export function createMapContainer({
   useMapViewModel,
-}: MapContainerDependencies<MapInstance>): FunctionComponent<MapContainerProperties> {
+}: MapContainerDependencies): FunctionComponent {
   /**
-   * Owns the map element ref, composes the independent models through their
-   * references, and renders the presentation-only `MapView`.
+   * Owns the map element ref, invokes the map model, and renders the
+   * presentation-only `MapView`.
    *
-   * @param properties - The current optional national-park weather data.
    * @returns A `ReactElement` containing the configured `MapView`.
    */
-  const MapContainer = ({
-    weatherData,
-  }: MapContainerProperties): ReactElement => {
+  const MapContainer = (): ReactElement => {
     const mapContainerRef: MapContainerReference = useRef<HTMLDivElement>(null);
 
     const mapViewModelParameters = {
       mapContainerRef,
     };
 
-    const mapInstanceRef = useMapViewModel(mapViewModelParameters);
-
-    const mapDataLayerLifecycleParameters = {
-      mapInstanceRef,
-      weatherData,
-    };
-
-    useMapDataLayerLifecycle(mapDataLayerLifecycleParameters);
+    useMapViewModel(mapViewModelParameters);
 
     const mapViewProperties: MapViewProperties = {
       mapContainerRef,

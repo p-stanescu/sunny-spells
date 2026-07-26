@@ -5,44 +5,28 @@ import {
   type ReactElement,
 } from 'react';
 
-import type { GeoLocationWeatherData } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { MapContainerProperties } from '../map-runtime/containers/createMapContainer.ts';
 import * as styles from './mapPageContainer.css.ts';
 
-type WeatherDataCacheResult = {
-  data: GeoLocationWeatherData | undefined;
-};
-
 type MapPageContainerDependencies = {
-  MapContainer: ComponentType<MapContainerProperties>;
-  useWeatherDataCache(): WeatherDataCacheResult;
+  MapContainer: ComponentType;
 };
 
 /**
- * Creates the page container from independent weather-data and map-container
- * dependencies.
+ * Creates the page container from its map-container dependency.
  *
- * @param dependencies - The weather hook and child map container to compose.
+ * @param dependencies - The child map container to place in the page layout.
  * @returns A page container component with return type `ReactElement`.
  */
 export function createMapPageContainer({
   MapContainer,
-  useWeatherDataCache,
 }: MapPageContainerDependencies): FunctionComponent {
   /**
-   * Reads current weather data and passes it into the map container without
-   * owning or invoking the map model.
+   * Renders the map container within the map page layout.
    *
    * @returns A `ReactElement` containing the map page and its child container.
    */
   const MapPageContainer = (): ReactElement => {
-    const { data: weatherData } = useWeatherDataCache();
-
-    const mapContainerProperties: MapContainerProperties = {
-      weatherData,
-    };
-
-    const mapContainer = createElement(MapContainer, mapContainerProperties);
+    const mapContainer = createElement(MapContainer);
 
     const mapPage = createElement(
       'main',

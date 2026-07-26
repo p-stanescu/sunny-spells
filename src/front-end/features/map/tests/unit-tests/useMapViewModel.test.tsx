@@ -50,9 +50,7 @@ describe('useMapViewModel', () => {
 
     const mapContainerRef = { current: mapContainer };
 
-    const { rerender, result } = renderHook(() =>
-      useMapViewModel({ mapContainerRef }),
-    );
+    const { rerender } = renderHook(() => useMapViewModel({ mapContainerRef }));
     rerender();
 
     expect(dependencies.createMap).toHaveBeenCalledOnce();
@@ -62,7 +60,6 @@ describe('useMapViewModel', () => {
       expect.any(Function),
     );
     expect(dependencies.addNavigationControl).toHaveBeenCalledWith(map);
-    expect(result.current.current).toBe(map);
 
     act(() => {
       const loadListener = readLoadListener();

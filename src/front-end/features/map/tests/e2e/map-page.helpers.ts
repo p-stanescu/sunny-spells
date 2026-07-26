@@ -162,27 +162,11 @@ export async function waitForMapToFinishRendering(page: Page): Promise<void> {
 
     const mapTilesAreLoaded = map.areTilesLoaded();
 
-    const boundarySource = map.getSource('national-park-boundaries');
-
-    const weatherPointSource = map.getSource('weather-points');
-
-    const boundarySourceIsAvailable = boundarySource !== undefined;
-
-    const weatherPointSourceIsAvailable = weatherPointSource !== undefined;
-
     if (!mapStyleIsLoaded) {
       return false;
     }
 
     if (!mapTilesAreLoaded) {
-      return false;
-    }
-
-    if (!boundarySourceIsAvailable) {
-      return false;
-    }
-
-    if (!weatherPointSourceIsAvailable) {
       return false;
     }
 
@@ -243,15 +227,7 @@ export async function readMapState(page: Page): Promise<MapState> {
 
     const style = map.getStyle();
 
-    const { layers, sources } = style;
-
-    const weatherLayers = layers.filter(({ id }) => {
-      const isWeatherLayer = id.startsWith('weather-points-');
-
-      return isWeatherLayer;
-    });
-
-    const weatherLayerIds = weatherLayers.map(({ id }) => id);
+    const { layers } = style;
 
     const configuredCityLayerIds = ['label_city', 'label_city_capital'];
 
@@ -265,42 +241,29 @@ export async function readMapState(page: Page): Promise<MapState> {
       return cityLayerExists;
     });
 
-    const boundarySource = map.getSource('national-park-boundaries');
+    const configuredTownLayerIds = ['label_town'];
 
-    const serializedBoundarySource = boundarySource.serialize();
+    const townLayerIds = configuredTownLayerIds.filter((layerId) => {
+      const townLayerExists = layers.some(({ id }) => {
+        const layerIdMatches = id === layerId;
 
-    const boundaryFeatures = serializedBoundarySource.data.features;
+        return layerIdMatches;
+      });
 
-    const weatherPointSource = map.getSource('weather-points');
-
-    const serializedWeatherPointSource = weatherPointSource.serialize();
-
-    const weatherFeatures = serializedWeatherPointSource.data.features;
-
-    const boundaryLayerIds = [
-      'national-park-boundaries-fill',
-      'national-park-boundaries-outline',
-    ];
-
-    const boundaryFeatureQuery = {
-      layers: boundaryLayerIds,
-    };
-
-    const weatherFeatureQuery = {
-      layers: weatherLayerIds,
-    };
+      return townLayerExists;
+    });
 
     const cityFeatureQuery = {
       layers: cityLayerIds,
     };
 
-    const renderedBoundaryFeatures =
-      map.queryRenderedFeatures(boundaryFeatureQuery);
-
-    const renderedWeatherFeatures =
-      map.queryRenderedFeatures(weatherFeatureQuery);
+    const townFeatureQuery = {
+      layers: townLayerIds,
+    };
 
     const renderedCityFeatures = map.queryRenderedFeatures(cityFeatureQuery);
+
+    const renderedTownFeatures = map.queryRenderedFeatures(townFeatureQuery);
 
     const mapState: MapState = {
       center: map.getCenter(),
@@ -309,13 +272,9 @@ export async function readMapState(page: Page): Promise<MapState> {
       pitch: map.getPitch(),
       styleLoaded: map.isStyleLoaded(),
       tilesLoaded: map.areTilesLoaded(),
-      sources,
       layers,
-      boundaryFeatures,
-      weatherFeatures,
-      renderedBoundaryFeatures,
-      renderedWeatherFeatures,
       renderedCityFeatures,
+      renderedTownFeatures,
     };
 
     return mapState;

@@ -1,7 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import type {
-  MapInstanceReference,
   MapViewModelDependencies,
   MapViewModelParameters,
 } from '../types/mapViewModelTypes.ts';
@@ -11,11 +10,11 @@ import type {
  * presentation operations.
  *
  * @param dependencies - The `MapViewModelDependencies` implementation to use.
- * @returns A hook that owns and exposes one retained map-instance reference.
+ * @returns A hook that owns the lifecycle of one map instance.
  */
 export function createUseMapViewModel<MapInstance>(
   dependencies: MapViewModelDependencies<MapInstance>,
-): (parameters: MapViewModelParameters) => MapInstanceReference<MapInstance> {
+): (parameters: MapViewModelParameters) => void {
   const {
     addNavigationControl,
     applyMapLabelStyles,
@@ -29,13 +28,11 @@ export function createUseMapViewModel<MapInstance>(
    * for one mounted map container.
    *
    * @param parameters - The ref for the element that will contain the map.
-   * @returns The stable reference containing the current map instance.
+   * @returns `void`; the hook owns the initialized map internally.
    */
   const useMapViewModel = ({
     mapContainerRef,
-  }: MapViewModelParameters): MapInstanceReference<MapInstance> => {
-    const mapInstanceRef = useRef<MapInstance | null>(null);
-
+  }: MapViewModelParameters): void => {
     /**
      * Creates and configures one map after the container mounts.
      *
@@ -64,24 +61,20 @@ export function createUseMapViewModel<MapInstance>(
 
       onMapLoad(map, initializeBaseMapPresentation);
       addNavigationControl(map);
-      mapInstanceRef.current = map;
 
       /**
-       * Removes the initialized map and clears the retained map reference.
+       * Removes the initialized map.
        *
        * @returns `void`; the initialized map is released.
        */
       const removeInitializedMap = (): void => {
         removeMap(map);
-        mapInstanceRef.current = null;
       };
 
       return removeInitializedMap;
     };
 
     useEffect(initializeMap, [mapContainerRef]);
-
-    return mapInstanceRef;
   };
 
   return useMapViewModel;

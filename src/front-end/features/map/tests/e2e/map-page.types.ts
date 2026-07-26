@@ -3,25 +3,12 @@ type InspectedMapLayer = {
   type: string;
   minzoom?: number;
   maxzoom?: number;
-  filter?: unknown;
   layout?: Record<string, unknown>;
   paint?: Record<string, unknown>;
 };
 
 type InspectedMapFeature = {
   properties: Record<string, unknown>;
-  geometry?: unknown;
-  layer?: {
-    id: string;
-  };
-};
-
-type InspectedGeoJsonSource = {
-  serialize(): {
-    data: {
-      features: InspectedMapFeature[];
-    };
-  };
 };
 
 export type MapPageE2EMap = {
@@ -31,9 +18,7 @@ export type MapPageE2EMap = {
   getPitch(): number;
   isStyleLoaded(): boolean;
   areTilesLoaded(): boolean;
-  getSource(sourceId: string): InspectedGeoJsonSource;
   getStyle(): {
-    sources: Record<string, unknown>;
     layers: InspectedMapLayer[];
   };
   queryRenderedFeatures(options: { layers: string[] }): InspectedMapFeature[];
@@ -54,11 +39,7 @@ export type MapState = {
   pitch: number;
   styleLoaded: boolean;
   tilesLoaded: boolean;
-  sources: Record<string, unknown>;
   layers: InspectedMapLayer[];
-  boundaryFeatures: InspectedMapFeature[];
-  weatherFeatures: InspectedMapFeature[];
-  renderedBoundaryFeatures: InspectedMapFeature[];
-  renderedWeatherFeatures: InspectedMapFeature[];
   renderedCityFeatures: InspectedMapFeature[];
+  renderedTownFeatures: InspectedMapFeature[];
 };

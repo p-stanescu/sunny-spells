@@ -2,8 +2,6 @@ import type { RefObject } from 'react';
 
 export type MapContainerReference = RefObject<HTMLDivElement | null>;
 
-export type MapInstanceReference<MapInstance> = RefObject<MapInstance | null>;
-
 export type MapViewModelParameters = {
   mapContainerRef: MapContainerReference;
 };
