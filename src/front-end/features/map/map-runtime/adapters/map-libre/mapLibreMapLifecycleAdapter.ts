@@ -30,13 +30,7 @@ function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
  * @returns `void`; the supplied map is mutated.
  */
 function addNavigationControl(map: maplibregl.Map): void {
-  const navigationControlOptions = {
-    showCompass: false,
-  };
-
-  const navigationControl = new maplibregl.NavigationControl(
-    navigationControlOptions,
-  );
+  const navigationControl = new maplibregl.NavigationControl();
 
   const navigationControlPosition = 'bottom-right';
 
@@ -44,7 +38,7 @@ function addNavigationControl(map: maplibregl.Map): void {
 }
 
 /**
- * Creates and configures one MapLibre map.
+ * Creates and configures a MapLibre map.
  *
  * @param mapContainer - The HTML element that will contain the map canvas.
  * @returns The initialized and configured `maplibregl.Map` instance.
