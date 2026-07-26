@@ -48,27 +48,29 @@ flowchart LR
     ResolveMapLabelZoomRange["resolveMapLabelZoomRange()"]
   end
 
-  subgraph boundaryPresentation["Boundary presentation component"]
-    BoundaryLayerConfiguration["nationalParkBoundaryLayerConfiguration"]
-    BoundaryPresentationTypes["boundary presentation<br/>and GeoJSON types"]
-    InitializeBoundaryLayers["initializeNationalParkBoundaryLayers()"]
-    EmptyBoundaryCollection["createEmptyNationalParkBoundaryFeatureCollection()"]
-    UpdateBoundarySource["updateNationalParkBoundarySource()"]
-    CreateBoundaryCollection["createNationalParkBoundaryFeatureCollection()"]
-    HasBoundary["hasBoundary()"]
-  end
+  subgraph dataLayerPresentation["Data-layer presentation"]
+    subgraph boundaryPresentation["National-park boundary component"]
+      BoundaryLayerConfiguration["nationalParkBoundaryLayerConfiguration"]
+      BoundaryPresentationTypes["boundary presentation<br/>and GeoJSON types"]
+      InitializeBoundaryLayers["initializeNationalParkBoundaryLayers()"]
+      EmptyBoundaryCollection["createEmptyNationalParkBoundaryFeatureCollection()"]
+      UpdateBoundarySource["updateNationalParkBoundarySource()"]
+      CreateBoundaryCollection["createNationalParkBoundaryFeatureCollection()"]
+      HasBoundary["hasBoundary()"]
+    end
 
-  subgraph weatherPresentation["Weather-point presentation component"]
-    WeatherLayerConfiguration["weatherPointLayerConfiguration"]
-    WeatherPresentationTypes["weather-point presentation<br/>and GeoJSON types"]
-    InitializeWeatherLayers["initializeWeatherPointLayers()"]
-    EmptyWeatherCollection["createEmptyWeatherPointFeatureCollection()"]
-    CreateWeatherCircleLayer["createWeatherPointCircleLayer()"]
-    CreateWeatherLabelLayer["createWeatherPointLabelLayer()"]
-    UpdateWeatherSource["updateWeatherPointSource()"]
-    CreateWeatherCollection["createWeatherPointFeatureCollection()"]
-    CreateParkWeatherFeatures["createWeatherPointFeaturesForPark()"]
-    CreateWeatherFeature["createWeatherPointFeature()"]
+    subgraph weatherPresentation["Weather-point component"]
+      WeatherLayerConfiguration["weatherPointLayerConfiguration"]
+      WeatherPresentationTypes["weather-point presentation<br/>and GeoJSON types"]
+      InitializeWeatherLayers["initializeWeatherPointLayers()"]
+      EmptyWeatherCollection["createEmptyWeatherPointFeatureCollection()"]
+      CreateWeatherCircleLayer["createWeatherPointCircleLayer()"]
+      CreateWeatherLabelLayer["createWeatherPointLabelLayer()"]
+      UpdateWeatherSource["updateWeatherPointSource()"]
+      CreateWeatherCollection["createWeatherPointFeatureCollection()"]
+      CreateParkWeatherFeatures["createWeatherPointFeaturesForPark()"]
+      CreateWeatherFeature["createWeatherPointFeature()"]
+    end
   end
 
   CompositionRoot -->|"calls with adapter"| CreateMapViewModel
@@ -272,16 +274,17 @@ flowchart TB
 
 ## Architectural reading
 
-| Area                             | Responsibility                                                                                                 | Dependency rule                                                                               |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `composition/MapPage.ts`         | Selects the concrete weather hook, map runtime and container implementations.                                  | It is the only place that constructs both containers.                                         |
-| `containers/`                    | Reads weather data and passes it to the map runtime container.                                                 | Never invokes or constructs the map view model.                                               |
-| `map-runtime/`                   | Owns map creation, the map ref, MapLibre adaptation, lifecycle effects and the pure map view.                  | Exposes a map container that accepts weather data; depends on no page model.                  |
-| `map-runtime/overlay-lifecycle/` | Schedules boundary and temperature overlay initialization and source synchronization as one lifecycle concern. | Depends on narrow injected map operations; neither builds boundary data nor temperature data. |
-| `boundary-presentation/`         | Owns polygon source and layer configuration, types, GeoJSON transformations, registration and source updates.  | Forms one cohesive component and depends on neither React, MapLibre nor temperature points.   |
-| `weather-point-presentation/`    | Owns weather-point configuration, types, GeoJSON transformations, layer construction and source registration.  | Forms one releasable/change unit and depends on neither React nor MapLibre.                   |
-| `utilities/`                     | Applies and resolves base-map label presentation rules.                                                        | Contains no boundary, temperature-point, React or MapLibre dependencies.                      |
-| `types/`                         | Defines shared label and E2E inspection shapes.                                                                | Contains no boundary, runtime, map-view-model or weather-point-only contracts.                |
+| Area                                              | Responsibility                                                                                                 | Dependency rule                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `composition/MapPage.ts`                          | Selects the concrete weather hook, map runtime and container implementations.                                  | It is the only place that constructs both containers.                                         |
+| `containers/`                                     | Reads weather data and passes it to the map runtime container.                                                 | Never invokes or constructs the map view model.                                               |
+| `map-runtime/`                                    | Owns map creation, the map ref, MapLibre adaptation, lifecycle effects and the pure map view.                  | Exposes a map container that accepts weather data; depends on no page model.                  |
+| `map-runtime/overlay-lifecycle/`                  | Schedules boundary and temperature overlay initialization and source synchronization as one lifecycle concern. | Depends on narrow injected map operations; neither builds boundary data nor temperature data. |
+| `data-layer-presentation/`                        | Groups the independent application-specific presentations rendered over the base map.                          | Provides organization only; its child components do not depend on one another.                |
+| `data-layer-presentation/national-park-boundary/` | Owns polygon source and layer configuration, types, GeoJSON transformations, registration and source updates.  | Forms one cohesive component and depends on neither React, MapLibre nor temperature points.   |
+| `data-layer-presentation/weather-points/`         | Owns weather-point configuration, types, GeoJSON transformations, layer construction and source registration.  | Forms one releasable/change unit and depends on neither React, MapLibre nor boundary code.    |
+| `utilities/`                                      | Applies and resolves base-map label presentation rules.                                                        | Contains no boundary, temperature-point, React or MapLibre dependencies.                      |
+| `types/`                                          | Defines shared label and E2E inspection shapes.                                                                | Contains no boundary, runtime, map-view-model or weather-point-only contracts.                |
 
 Map lifecycle and overlay lifecycle now change independently.
 `createUseMapViewModel()` coordinates only map construction, cleanup,

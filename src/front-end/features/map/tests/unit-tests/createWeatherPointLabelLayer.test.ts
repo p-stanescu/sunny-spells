@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { WeatherPointLayerTier } from '../../weather-point-presentation/types/weatherPointPresentationTypes.ts';
-import { createWeatherPointLabelLayer } from '../../weather-point-presentation/utilities/createWeatherPointLabelLayer.ts';
+import type { WeatherPointLayerTier } from '../../data-layer-presentation/weather-points/types/weatherPointPresentationTypes.ts';
+import { createWeatherPointLabelLayer } from '../../data-layer-presentation/weather-points/utilities/createWeatherPointLabelLayer.ts';
 
 describe('createWeatherPointLabelLayer', () => {
   it('creates a temperature label layer specification for the supplied tier', () => {

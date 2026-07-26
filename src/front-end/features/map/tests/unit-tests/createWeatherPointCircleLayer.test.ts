@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { WeatherPointLayerTier } from '../../weather-point-presentation/types/weatherPointPresentationTypes.ts';
-import { createWeatherPointCircleLayer } from '../../weather-point-presentation/utilities/createWeatherPointCircleLayer.ts';
+import type { WeatherPointLayerTier } from '../../data-layer-presentation/weather-points/types/weatherPointPresentationTypes.ts';
+import { createWeatherPointCircleLayer } from '../../data-layer-presentation/weather-points/utilities/createWeatherPointCircleLayer.ts';
 
 describe('createWeatherPointCircleLayer', () => {
   it('creates a circle layer specification for the supplied tier', () => {

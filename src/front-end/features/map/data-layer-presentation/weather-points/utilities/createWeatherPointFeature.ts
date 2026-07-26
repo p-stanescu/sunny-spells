@@ -1,4 +1,4 @@
-import type { WeatherDataPoint } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { WeatherDataPoint } from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import type { WeatherPointFeature } from '../types/weatherPointGeoJsonTypes.ts';
 
 /**

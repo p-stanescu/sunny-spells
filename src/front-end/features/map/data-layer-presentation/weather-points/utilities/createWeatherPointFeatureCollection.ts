@@ -1,4 +1,4 @@
-import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { GeoLocationWeatherData } from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import type { WeatherPointFeatureCollection } from '../types/weatherPointGeoJsonTypes.ts';
 import { createWeatherPointFeaturesForPark } from './createWeatherPointFeaturesForPark.ts';
 

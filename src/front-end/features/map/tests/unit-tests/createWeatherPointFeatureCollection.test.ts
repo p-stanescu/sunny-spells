@@ -4,7 +4,7 @@ import type {
   GeoLocationWeatherData,
   WeatherDataPoint,
 } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { createWeatherPointFeatureCollection } from '../../weather-point-presentation/utilities/createWeatherPointFeatureCollection.ts';
+import { createWeatherPointFeatureCollection } from '../../data-layer-presentation/weather-points/utilities/createWeatherPointFeatureCollection.ts';
 
 describe('createWeatherPointFeatureCollection', () => {
   it('creates GeoJSON points with longitude-first coordinates and rounded temperatures', () => {

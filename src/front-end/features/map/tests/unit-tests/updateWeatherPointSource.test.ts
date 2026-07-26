@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { updateWeatherPointSource } from '../../weather-point-presentation/utilities/updateWeatherPointSource.ts';
+import { updateWeatherPointSource } from '../../data-layer-presentation/weather-points/utilities/updateWeatherPointSource.ts';
 
 const weatherData: GeoLocationWeatherData = {
   generatedAt: '2026-07-25T12:00:00.000Z',

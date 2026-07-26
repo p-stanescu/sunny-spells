@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { GeographicBoundary } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { hasBoundary } from '../../boundary-presentation/utilities/hasBoundary.ts';
+import { hasBoundary } from '../../data-layer-presentation/national-park-boundary/utilities/hasBoundary.ts';
 
 const boundary: GeographicBoundary = {
   type: 'Polygon',

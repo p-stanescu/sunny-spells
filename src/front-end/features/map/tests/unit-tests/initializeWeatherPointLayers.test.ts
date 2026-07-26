@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { WeatherPointLayerTier } from '../../weather-point-presentation/types/weatherPointPresentationTypes.ts';
-import { initializeWeatherPointLayers } from '../../weather-point-presentation/utilities/initializeWeatherPointLayers.ts';
+import type { WeatherPointLayerTier } from '../../data-layer-presentation/weather-points/types/weatherPointPresentationTypes.ts';
+import { initializeWeatherPointLayers } from '../../data-layer-presentation/weather-points/utilities/initializeWeatherPointLayers.ts';
 
 const EXPECTED_TIERS: ReadonlyArray<WeatherPointLayerTier> = [
   {

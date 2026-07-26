@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WeatherDataNationalPark } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { createWeatherPointFeaturesForPark } from '../../weather-point-presentation/utilities/createWeatherPointFeaturesForPark.ts';
+import { createWeatherPointFeaturesForPark } from '../../data-layer-presentation/weather-points/utilities/createWeatherPointFeaturesForPark.ts';
 
 const nationalPark: WeatherDataNationalPark = {
   id: 'north-york-moors',

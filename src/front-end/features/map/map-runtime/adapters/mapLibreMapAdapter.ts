@@ -2,12 +2,12 @@ import maplibregl from 'maplibre-gl';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { NATIONAL_PARK_BOUNDARY_SOURCE_ID } from '../../boundary-presentation/configuration/nationalParkBoundaryLayerConfiguration.ts';
-import { initializeNationalParkBoundaryLayers } from '../../boundary-presentation/utilities/initializeNationalParkBoundaryLayers.ts';
-import { updateNationalParkBoundarySource } from '../../boundary-presentation/utilities/updateNationalParkBoundarySource.ts';
-import { WEATHER_POINTS_SOURCE_ID } from '../../weather-point-presentation/configuration/weatherPointLayerConfiguration.ts';
-import { initializeWeatherPointLayers } from '../../weather-point-presentation/utilities/initializeWeatherPointLayers.ts';
-import { updateWeatherPointSource } from '../../weather-point-presentation/utilities/updateWeatherPointSource.ts';
+import { NATIONAL_PARK_BOUNDARY_SOURCE_ID } from '../../data-layer-presentation/national-park-boundary/configuration/nationalParkBoundaryLayerConfiguration.ts';
+import { initializeNationalParkBoundaryLayers } from '../../data-layer-presentation/national-park-boundary/utilities/initializeNationalParkBoundaryLayers.ts';
+import { updateNationalParkBoundarySource } from '../../data-layer-presentation/national-park-boundary/utilities/updateNationalParkBoundarySource.ts';
+import { WEATHER_POINTS_SOURCE_ID } from '../../data-layer-presentation/weather-points/configuration/weatherPointLayerConfiguration.ts';
+import { initializeWeatherPointLayers } from '../../data-layer-presentation/weather-points/utilities/initializeWeatherPointLayers.ts';
+import { updateWeatherPointSource } from '../../data-layer-presentation/weather-points/utilities/updateWeatherPointSource.ts';
 import { applyMapLabelStyles } from '../../utilities/applyMapLabelStyles.ts';
 
 /**

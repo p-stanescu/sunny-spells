@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 const boundaryPresentationSources = import.meta.glob(
-  '../../boundary-presentation/**/*.ts',
+  '../../data-layer-presentation/national-park-boundary/**/*.ts',
   {
     eager: true,
     import: 'default',
@@ -17,7 +17,7 @@ describe('boundary presentation dependency boundaries', () => {
         expect(source, fileName).not.toContain("from 'react'");
         expect(source, fileName).not.toContain('maplibre-gl');
         expect(source, fileName).not.toContain('map-runtime');
-        expect(source, fileName).not.toContain('weather-point-presentation');
+        expect(source, fileName).not.toContain('weather-points');
       },
     );
   });
