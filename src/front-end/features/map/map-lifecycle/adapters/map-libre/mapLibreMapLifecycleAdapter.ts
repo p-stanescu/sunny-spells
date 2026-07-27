@@ -2,6 +2,7 @@ import maplibregl from 'maplibre-gl';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { applyMapLabelStyles } from '../../../map-labels/applyMapLabelStyles.ts';
+import type { NotifyMapLoaded } from '../../types/mapViewModelTypes.ts';
 
 /**
  * Creates the concrete MapLibre map using the feature's initial style, UK
@@ -47,9 +48,13 @@ function addNavigationControl(map: maplibregl.Map): void {
  * Creates and configures a MapLibre map.
  *
  * @param mapContainer - The HTML element that will contain the map canvas.
+ * @param notifyMapLoaded - The callback notified after the map style loads.
  * @returns The initialized and configured `maplibregl.Map` instance.
  */
-export function mountMap(mapContainer: HTMLDivElement): maplibregl.Map {
+export function mountMap(
+  mapContainer: HTMLDivElement,
+  notifyMapLoaded: NotifyMapLoaded<maplibregl.Map>,
+): maplibregl.Map {
   const map = createMap(mapContainer);
 
   /**
@@ -59,6 +64,7 @@ export function mountMap(mapContainer: HTMLDivElement): maplibregl.Map {
    */
   const initializeMapPresentation = (): void => {
     applyMapLabelStyles(map);
+    notifyMapLoaded(map);
   };
 
   map.on('load', initializeMapPresentation);

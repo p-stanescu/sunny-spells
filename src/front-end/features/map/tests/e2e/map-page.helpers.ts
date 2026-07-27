@@ -162,11 +162,19 @@ export async function waitForMapToFinishRendering(page: Page): Promise<void> {
 
     const mapTilesAreLoaded = map.areTilesLoaded();
 
+    const boundarySource = map.getSource('national-park-boundaries');
+
+    const boundarySourceIsAvailable = boundarySource !== undefined;
+
     if (!mapStyleIsLoaded) {
       return false;
     }
 
     if (!mapTilesAreLoaded) {
+      return false;
+    }
+
+    if (!boundarySourceIsAvailable) {
       return false;
     }
 
@@ -227,7 +235,7 @@ export async function readMapState(page: Page): Promise<MapState> {
 
     const style = map.getStyle();
 
-    const { layers } = style;
+    const { layers, sources } = style;
 
     const configuredCityLayerIds = ['label_city', 'label_city_capital'];
 
@@ -253,6 +261,21 @@ export async function readMapState(page: Page): Promise<MapState> {
       return townLayerExists;
     });
 
+    const boundarySource = map.getSource('national-park-boundaries');
+
+    if (boundarySource === undefined) {
+      throw new Error('The national-park boundary source is unavailable');
+    }
+
+    const serializedBoundarySource = boundarySource.serialize();
+
+    const boundaryFeatures = serializedBoundarySource.data.features;
+
+    const boundaryLayerIds = [
+      'national-park-boundaries-fill',
+      'national-park-boundaries-outline',
+    ];
+
     const cityFeatureQuery = {
       layers: cityLayerIds,
     };
@@ -261,9 +284,16 @@ export async function readMapState(page: Page): Promise<MapState> {
       layers: townLayerIds,
     };
 
+    const boundaryFeatureQuery = {
+      layers: boundaryLayerIds,
+    };
+
     const renderedCityFeatures = map.queryRenderedFeatures(cityFeatureQuery);
 
     const renderedTownFeatures = map.queryRenderedFeatures(townFeatureQuery);
+
+    const renderedBoundaryFeatures =
+      map.queryRenderedFeatures(boundaryFeatureQuery);
 
     const mapState: MapState = {
       center: map.getCenter(),
@@ -272,7 +302,10 @@ export async function readMapState(page: Page): Promise<MapState> {
       pitch: map.getPitch(),
       styleLoaded: map.isStyleLoaded(),
       tilesLoaded: map.areTilesLoaded(),
+      sources,
       layers,
+      boundaryFeatures,
+      renderedBoundaryFeatures,
       renderedCityFeatures,
       renderedTownFeatures,
     };

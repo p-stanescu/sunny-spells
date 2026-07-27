@@ -66,7 +66,9 @@ describe('mountMap', () => {
   it('mounts and configures one MapLibre map', () => {
     const mapContainer = document.createElement('div');
 
-    mountMap(mapContainer);
+    const notifyMapLoaded = vi.fn();
+
+    mountMap(mapContainer, notifyMapLoaded);
 
     expect(mapLibreMocks.MapConstructor).toHaveBeenCalledWith({
       container: mapContainer,
@@ -92,15 +94,18 @@ describe('mountMap', () => {
       throw new Error('The map load listener was not registered');
     }
 
+    expect(notifyMapLoaded).not.toHaveBeenCalled();
+
     loadListener();
 
     expect(applyMapLabelStyles).toHaveBeenCalledWith(mapLibreMocks.map);
+    expect(notifyMapLoaded).toHaveBeenCalledWith(mapLibreMocks.map);
   });
 
   it('unmounts one MapLibre map', () => {
     const mapContainer = document.createElement('div');
 
-    const map = mountMap(mapContainer);
+    const map = mountMap(mapContainer, vi.fn());
 
     unmountMap(map);
 

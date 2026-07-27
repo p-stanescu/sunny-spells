@@ -9,7 +9,16 @@ function setupMapViewModelTest() {
     id: 'map',
   };
 
-  const mountMap = vi.fn(() => map);
+  const mountMap = vi.fn(
+    (
+      _mapContainer: HTMLDivElement,
+      notifyMapLoaded: (loadedMap: typeof map) => void,
+    ) => {
+      notifyMapLoaded(map);
+
+      return map;
+    },
+  );
 
   const unmountMap = vi.fn();
 
@@ -31,6 +40,7 @@ describe('useMapViewModel', () => {
     const { result } = renderHook(() => useMapViewModel(mountMap, unmountMap));
 
     expect(result.current.mapContainerRef.current).toBeNull();
+    expect(result.current.loadedMap).toBeNull();
     expect(mountMap).not.toHaveBeenCalled();
   });
 
@@ -43,9 +53,16 @@ describe('useMapViewModel', () => {
      * @returns A `ReactElement` using the map container reference.
      */
     const MapViewModelConsumer = (): ReactElement => {
-      const { mapContainerRef } = useMapViewModel(mountMap, unmountMap);
+      const { loadedMap, mapContainerRef } = useMapViewModel(
+        mountMap,
+        unmountMap,
+      );
 
-      return <div ref={mapContainerRef} />;
+      const mapHasLoaded = loadedMap !== null;
+
+      return (
+        <div ref={mapContainerRef} data-map-has-loaded={String(mapHasLoaded)} />
+      );
     };
 
     const { rerender } = render(<MapViewModelConsumer />);
@@ -53,7 +70,13 @@ describe('useMapViewModel', () => {
     rerender(<MapViewModelConsumer />);
 
     expect(mountMap).toHaveBeenCalledOnce();
-    expect(mountMap).toHaveBeenCalledWith(expect.any(HTMLDivElement));
+    expect(mountMap).toHaveBeenCalledWith(
+      expect.any(HTMLDivElement),
+      expect.any(Function),
+    );
+    expect(
+      document.querySelector('[data-map-has-loaded="true"]'),
+    ).not.toBeNull();
   });
 
   it('runs the map cleanup when its consumer unmounts', () => {

@@ -9,6 +9,15 @@ type InspectedMapLayer = {
 
 type InspectedMapFeature = {
   properties: Record<string, unknown>;
+  geometry?: unknown;
+};
+
+type InspectedGeoJsonSource = {
+  serialize(): {
+    data: {
+      features: InspectedMapFeature[];
+    };
+  };
 };
 
 export type MapPageE2EMap = {
@@ -18,7 +27,9 @@ export type MapPageE2EMap = {
   getPitch(): number;
   isStyleLoaded(): boolean;
   areTilesLoaded(): boolean;
+  getSource(sourceId: string): InspectedGeoJsonSource | undefined;
   getStyle(): {
+    sources: Record<string, unknown>;
     layers: InspectedMapLayer[];
   };
   queryRenderedFeatures(options: { layers: string[] }): InspectedMapFeature[];
@@ -39,7 +50,10 @@ export type MapState = {
   pitch: number;
   styleLoaded: boolean;
   tilesLoaded: boolean;
+  sources: Record<string, unknown>;
   layers: InspectedMapLayer[];
+  boundaryFeatures: InspectedMapFeature[];
+  renderedBoundaryFeatures: InspectedMapFeature[];
   renderedCityFeatures: InspectedMapFeature[];
   renderedTownFeatures: InspectedMapFeature[];
 };

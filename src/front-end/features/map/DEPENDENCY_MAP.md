@@ -3,9 +3,10 @@ flowchart LR
   MapPage["MapPage()"]
   useMapViewModel["useMapViewModel()"]
   useRef["useRef()"]
-  useEffect["useEffect()"]
+  useState["useState()"]
+  useEffectMap["useEffect()"]
   mountMapInContainer["mountMapInContainer()"]
-  mountedMapRef["mountedMapRef"]
+  unmountMountedMap["unmountMountedMap()"]
   mountMap["mountMap()"]
   createMap["createMap()"]
   MapConstructor["Map()"]
@@ -13,71 +14,87 @@ flowchart LR
   initializeMapPresentation["initializeMapPresentation()"]
   applyMapLabelStyles["applyMapLabelStyles()"]
   objectEntries["Object.entries()"]
-  forEach["forEach()"]
-  applyLabelStyle["applyLabelStyle()"]
+  configureMapLabelLayer["configureMapLabelLayer()"]
   getLayer["map.getLayer()"]
-  Boolean["Boolean()"]
   setLayoutProperty["map.setLayoutProperty()"]
   resolveMapLabelZoomRange["resolveMapLabelZoomRange()"]
   setLayerZoomRange["map.setLayerZoomRange()"]
   addNavigationControl["addNavigationControl()"]
   NavigationControl["NavigationControl()"]
   addControl["map.addControl()"]
-  unmountMountedMap["unmountMountedMap()"]
   unmountMap["unmountMap()"]
   mapRemove["map.remove()"]
+  useNorthYorkMoorsBoundary["useNorthYorkMoorsBoundary()"]
+  useQuery["useQuery()"]
+  getNorthYorkMoorsBoundary["getNorthYorkMoorsBoundary()"]
+  fetch["fetch()"]
+  responseJson["response.json()"]
+  safeParse["safeParse()"]
+  objectValues["Object.values()"]
+  useDisplayNationalParkBoundary["useDisplayNationalParkBoundary()"]
+  useEffectBoundary["useEffect()"]
+  applyNationalParkBoundary["applyNationalParkBoundary()"]
+  getSource["map.getSource()"]
+  createNationalParkBoundaryFeatureCollection["createNationalParkBoundaryFeatureCollection()"]
+  addSource["map.addSource()"]
+  addLayer["map.addLayer()"]
 
   MapPage --> useMapViewModel
   useMapViewModel --> useRef
-  useMapViewModel --> useEffect
-  useEffect --> mountMapInContainer
+  useMapViewModel --> useState
+  useMapViewModel --> useEffectMap
+  useEffectMap --> mountMapInContainer
   mountMapInContainer --> mountMap
   mountMap --> createMap
   createMap --> MapConstructor
   mountMap --> mapOn
-  mapOn -->|"loadEvent"| initializeMapPresentation
+  mapOn --> initializeMapPresentation
   initializeMapPresentation --> applyMapLabelStyles
   applyMapLabelStyles --> objectEntries
-  objectEntries --> forEach
-  forEach --> applyLabelStyle
-  applyLabelStyle --> getLayer
-  applyLabelStyle --> Boolean
-  applyLabelStyle --> setLayoutProperty
-  applyLabelStyle --> resolveMapLabelZoomRange
-  applyLabelStyle --> setLayerZoomRange
+  applyMapLabelStyles --> configureMapLabelLayer
+  configureMapLabelLayer --> getLayer
+  configureMapLabelLayer --> setLayoutProperty
+  configureMapLabelLayer --> resolveMapLabelZoomRange
+  configureMapLabelLayer --> setLayerZoomRange
   mountMap --> addNavigationControl
   addNavigationControl --> NavigationControl
   addNavigationControl --> addControl
-  useEffect --> unmountMountedMap
+  useEffectMap --> unmountMountedMap
   unmountMountedMap --> unmountMap
   unmountMap --> mapRemove
 
-  mountMap -. dependency .-> useMapViewModel
-  unmountMap -. dependency .-> useMapViewModel
+  MapPage --> useNorthYorkMoorsBoundary
+  useNorthYorkMoorsBoundary --> useQuery
+  useQuery --> getNorthYorkMoorsBoundary
+  getNorthYorkMoorsBoundary --> fetch
+  getNorthYorkMoorsBoundary --> responseJson
+  getNorthYorkMoorsBoundary --> safeParse
+  getNorthYorkMoorsBoundary --> objectValues
+  MapPage --> useDisplayNationalParkBoundary
+  useDisplayNationalParkBoundary --> useEffectBoundary
+  useEffectBoundary --> applyNationalParkBoundary
+  applyNationalParkBoundary --> getSource
+  applyNationalParkBoundary --> createNationalParkBoundaryFeatureCollection
+  applyNationalParkBoundary --> addSource
+  applyNationalParkBoundary --> addLayer
 
-  useRef -. mapContainerRef .-> useMapViewModel
-  useRef -. mountedMapRef .-> useMapViewModel
+  mountMap -. map .-> mountMapInContainer
+  mountMapInContainer -. mountedMap .-> unmountMountedMap
+  initializeMapPresentation -. loadedMap .-> useState
+  useState -. loadedMap .-> useMapViewModel
+  useMapViewModel -. loadedMap .-> MapPage
   useMapViewModel -. mapContainerRef .-> MapPage
-  useRef -. mapContainerRef .-> mountMapInContainer
-  MapPage -. HTMLDivElement .-> mountMapInContainer
-
-  MapConstructor -. map .-> createMap
-  createMap -. map .-> mountMap
-  mountMap -. map .-> mapOn
-  mountMap -. map .-> addNavigationControl
-  mountMap -. map .-> initializeMapPresentation
-  mountMap -. mountedMap .-> mountMapInContainer
-  mountMapInContainer -. mountedMap .-> mountedMapRef
-  mountedMapRef -. mountedMap .-> unmountMountedMap
-  unmountMountedMap -. cleanup .-> useEffect
-  unmountMountedMap -. map .-> unmountMap
-  initializeMapPresentation -. map .-> applyMapLabelStyles
-
-  initializeMapPresentation -. listener .-> mapOn
-
-  MAP_LABEL_STYLES -. labelStyles .-> objectEntries
-  objectEntries -. configuredLayerStyles .-> forEach
-  forEach -. configuredLayerStyle .-> applyLabelStyle
-  applyLabelStyle -. labelStyle .-> resolveMapLabelZoomRange
-  resolveMapLabelZoomRange -. mapLabelZoomRange .-> applyLabelStyle
+  MapPage -. mapIsReady .-> useNorthYorkMoorsBoundary
+  fetch -. response .-> responseJson
+  responseJson -. responseData .-> safeParse
+  safeParse -. nationalParks .-> objectValues
+  objectValues -. nationalParkBoundary .-> getNorthYorkMoorsBoundary
+  getNorthYorkMoorsBoundary -. nationalParkBoundary .-> useQuery
+  useQuery -. nationalParkBoundary .-> useNorthYorkMoorsBoundary
+  useNorthYorkMoorsBoundary -. nationalParkBoundary .-> MapPage
+  MapPage -. loadedMap .-> useDisplayNationalParkBoundary
+  MapPage -. nationalParkBoundary .-> useDisplayNationalParkBoundary
+  useDisplayNationalParkBoundary -. loadedMap .-> applyNationalParkBoundary
+  useDisplayNationalParkBoundary -. nationalParkBoundary .-> applyNationalParkBoundary
+  createNationalParkBoundaryFeatureCollection -. featureCollection .-> addSource
 ```

@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 import {
+  mapBoundaryCacheResponse,
+  mapBoundaryData,
+} from './map-page.fixture.ts';
+import {
   captureMapLibreInstance,
   readMapState,
   waitForMapToFinishRendering,
@@ -13,6 +17,14 @@ const EXPECTED_CENTER = {
 };
 
 test.beforeEach(async ({ page }) => {
+  await page.route('**/dev/weather-cache', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(mapBoundaryCacheResponse),
+    });
+  });
+
   await page.goto('/map');
 
   await expect(
@@ -21,6 +33,65 @@ test.beforeEach(async ({ page }) => {
 
   await captureMapLibreInstance(page);
   await waitForMapToFinishRendering(page);
+});
+
+test('renders only the North York Moors boundary with its intended polygon styling', async ({
+  page,
+}) => {
+  const mapState = await readMapState(page);
+
+  await expect(
+    page.getByText('Loading national park boundaries…', {
+      exact: true,
+    }),
+  ).toBeHidden();
+
+  const boundarySource = mapState.sources['national-park-boundaries'];
+
+  const fillLayer = mapState.layers.find(
+    ({ id }) => id === 'national-park-boundaries-fill',
+  );
+
+  const outlineLayer = mapState.layers.find(
+    ({ id }) => id === 'national-park-boundaries-outline',
+  );
+
+  expect(boundarySource).toMatchObject({
+    type: 'geojson',
+  });
+  expect(mapState.boundaryFeatures).toHaveLength(1);
+
+  const boundaryFeature = mapState.boundaryFeatures[0];
+
+  if (boundaryFeature === undefined) {
+    throw new Error('The North York Moors boundary feature is unavailable');
+  }
+
+  expect(boundaryFeature.properties).toEqual({
+    id: 'north-york-moors',
+    name: 'North York Moors',
+  });
+  expect(boundaryFeature.geometry).toEqual(mapBoundaryData.boundary);
+  expect(mapState.renderedBoundaryFeatures.length).toBeGreaterThan(0);
+  expect(fillLayer).toMatchObject({
+    type: 'fill',
+    paint: {
+      'fill-color': '#6f8f63',
+      'fill-opacity': 0.18,
+    },
+  });
+  expect(outlineLayer).toMatchObject({
+    type: 'line',
+    layout: {
+      'line-cap': 'round',
+      'line-join': 'round',
+    },
+    paint: {
+      'line-color': '#1f5f2a',
+      'line-opacity': 1,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
+    },
+  });
 });
 
 test('opens the map route in the intended UK overview', async ({ page }) => {

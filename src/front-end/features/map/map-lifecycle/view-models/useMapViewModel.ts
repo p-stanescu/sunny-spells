@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type {
   MapViewModel,
@@ -17,10 +17,12 @@ import type {
 export function useMapViewModel<MapInstance>(
   mountMap: MountMap<MapInstance>,
   unmountMap: UnmountMap<MapInstance>,
-): MapViewModel {
+): MapViewModel<MapInstance> {
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
   const mountedMapRef = useRef<MapInstance | null>(null);
+
+  const [loadedMap, setLoadedMap] = useState<MapInstance | null>(null);
 
   /**
    * Mounts one map after its container element becomes available.
@@ -34,7 +36,7 @@ export function useMapViewModel<MapInstance>(
       return;
     }
 
-    const mountedMap = mountMap(mapContainer);
+    const mountedMap = mountMap(mapContainer, setLoadedMap);
 
     mountedMapRef.current = mountedMap;
   };
@@ -62,6 +64,7 @@ export function useMapViewModel<MapInstance>(
   }, [mountMap, unmountMap]);
 
   return {
+    loadedMap,
     mapContainerRef,
   };
 }
