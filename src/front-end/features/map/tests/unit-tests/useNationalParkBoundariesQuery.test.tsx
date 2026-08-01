@@ -14,7 +14,7 @@ vi.mock('../../national-park-boundary/getNationalParkBoundaries.ts', () => ({
   getNationalParkBoundaries,
 }));
 
-import { useNationalParkBoundaries } from '../../national-park-boundary/useNationalParkBoundaries.ts';
+import { useNationalParkBoundariesQuery } from '../../national-park-boundary/useNationalParkBoundariesQuery.ts';
 
 const nationalParkBoundary: NationalParkBoundary = {
   id: 'north-york-moors',
@@ -54,7 +54,7 @@ function createWrapper() {
   };
 }
 
-describe('useNationalParkBoundaries', () => {
+describe('useNationalParkBoundariesQuery', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -62,7 +62,7 @@ describe('useNationalParkBoundaries', () => {
   it('loads boundaries when rendered', async () => {
     getNationalParkBoundaries.mockResolvedValue(nationalParkBoundaries);
 
-    const { result } = renderHook(() => useNationalParkBoundaries(), {
+    const { result } = renderHook(() => useNationalParkBoundariesQuery(), {
       wrapper: createWrapper(),
     });
 
@@ -81,7 +81,7 @@ describe('useNationalParkBoundaries', () => {
 
     getNationalParkBoundaries.mockRejectedValue(requestError);
 
-    const { result } = renderHook(() => useNationalParkBoundaries(), {
+    const { result } = renderHook(() => useNationalParkBoundariesQuery(), {
       wrapper: createWrapper(),
     });
 

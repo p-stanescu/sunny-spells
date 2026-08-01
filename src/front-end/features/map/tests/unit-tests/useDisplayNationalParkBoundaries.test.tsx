@@ -1,7 +1,16 @@
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { NationalParkBoundary } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
+
+const { applyNationalParkBoundaries } = vi.hoisted(() => ({
+  applyNationalParkBoundaries: vi.fn(),
+}));
+
+vi.mock('../../national-park-boundary/applyNationalParkBoundaries.ts', () => ({
+  applyNationalParkBoundaries,
+}));
+
 import { useDisplayNationalParkBoundaries } from '../../national-park-boundary/useDisplayNationalParkBoundaries.ts';
 
 const nationalParkBoundary: NationalParkBoundary = {
@@ -15,74 +24,46 @@ const nationalParkBoundary: NationalParkBoundary = {
 
 const nationalParkBoundaries = [nationalParkBoundary];
 
-describe('useDisplayNationalParkBoundaries', () => {
-  it('does not display boundaries without a loaded map', () => {
-    const displayNationalParkBoundaries = vi.fn();
+const initializedMap = {
+  getSource: vi.fn(),
+  addSource: vi.fn(),
+  addLayer: vi.fn(),
+};
 
+describe('useDisplayNationalParkBoundaries', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('does not display boundaries without an initialized map', () => {
     renderHook(() =>
-      useDisplayNationalParkBoundaries(
-        null,
-        nationalParkBoundaries,
-        displayNationalParkBoundaries,
-      ),
+      useDisplayNationalParkBoundaries(null, nationalParkBoundaries),
     );
 
-    expect(displayNationalParkBoundaries).not.toHaveBeenCalled();
+    expect(applyNationalParkBoundaries).not.toHaveBeenCalled();
   });
 
   it('does not display boundaries while their data is unavailable', () => {
-    const displayNationalParkBoundaries = vi.fn();
-
-    const initializedMap = {
-      id: 'map',
-    };
-
     renderHook(() =>
-      useDisplayNationalParkBoundaries(
-        initializedMap,
-        undefined,
-        displayNationalParkBoundaries,
-      ),
+      useDisplayNationalParkBoundaries(initializedMap, undefined),
     );
 
-    expect(displayNationalParkBoundaries).not.toHaveBeenCalled();
+    expect(applyNationalParkBoundaries).not.toHaveBeenCalled();
   });
 
   it('does not display an empty boundary collection', () => {
-    const displayNationalParkBoundaries = vi.fn();
+    renderHook(() => useDisplayNationalParkBoundaries(initializedMap, []));
 
-    const initializedMap = {
-      id: 'map',
-    };
-
-    renderHook(() =>
-      useDisplayNationalParkBoundaries(
-        initializedMap,
-        [],
-        displayNationalParkBoundaries,
-      ),
-    );
-
-    expect(displayNationalParkBoundaries).not.toHaveBeenCalled();
+    expect(applyNationalParkBoundaries).not.toHaveBeenCalled();
   });
 
   it('displays boundaries after the map and boundary data are ready', () => {
-    const displayNationalParkBoundaries = vi.fn();
-
-    const initializedMap = {
-      id: 'map',
-    };
-
     renderHook(() =>
-      useDisplayNationalParkBoundaries(
-        initializedMap,
-        nationalParkBoundaries,
-        displayNationalParkBoundaries,
-      ),
+      useDisplayNationalParkBoundaries(initializedMap, nationalParkBoundaries),
     );
 
-    expect(displayNationalParkBoundaries).toHaveBeenCalledOnce();
-    expect(displayNationalParkBoundaries).toHaveBeenCalledWith(
+    expect(applyNationalParkBoundaries).toHaveBeenCalledOnce();
+    expect(applyNationalParkBoundaries).toHaveBeenCalledWith(
       initializedMap,
       nationalParkBoundaries,
     );

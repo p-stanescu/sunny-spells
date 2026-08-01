@@ -10,7 +10,10 @@ const TEMPERATURE_STALE_TIME_IN_MILLISECONDS = 15 * 60 * 1000;
  *
  * @returns The React Query result containing current temperature data.
  */
-export function useTemperatureData(): UseQueryResult<TemperatureData, Error> {
+export function useTemperatureDataQuery(): UseQueryResult<
+  TemperatureData,
+  Error
+> {
   const temperatureQuery = useQuery({
     queryKey: ['map-temperature-data'],
     queryFn: getTemperatureData,

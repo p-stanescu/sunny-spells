@@ -11,21 +11,21 @@ const temperatureData: TemperatureData = {
 
 describe('useDisplayTemperaturePoints', () => {
   it('does not display temperatures without a loaded map', () => {
-    const displayTemperaturePoints = vi.fn();
+    const applyTemperaturePoints = vi.fn();
 
     renderHook(() =>
       useDisplayTemperaturePoints(
         null,
         temperatureData,
-        displayTemperaturePoints,
+        applyTemperaturePoints,
       ),
     );
 
-    expect(displayTemperaturePoints).not.toHaveBeenCalled();
+    expect(applyTemperaturePoints).not.toHaveBeenCalled();
   });
 
   it('does not display temperatures while their data is unavailable', () => {
-    const displayTemperaturePoints = vi.fn();
+    const applyTemperaturePoints = vi.fn();
 
     const initializedMap = {
       id: 'map',
@@ -35,15 +35,15 @@ describe('useDisplayTemperaturePoints', () => {
       useDisplayTemperaturePoints(
         initializedMap,
         undefined,
-        displayTemperaturePoints,
+        applyTemperaturePoints,
       ),
     );
 
-    expect(displayTemperaturePoints).not.toHaveBeenCalled();
+    expect(applyTemperaturePoints).not.toHaveBeenCalled();
   });
 
   it('displays temperatures after the map and data are ready', () => {
-    const displayTemperaturePoints = vi.fn();
+    const applyTemperaturePoints = vi.fn();
 
     const initializedMap = {
       id: 'map',
@@ -53,12 +53,12 @@ describe('useDisplayTemperaturePoints', () => {
       useDisplayTemperaturePoints(
         initializedMap,
         temperatureData,
-        displayTemperaturePoints,
+        applyTemperaturePoints,
       ),
     );
 
-    expect(displayTemperaturePoints).toHaveBeenCalledOnce();
-    expect(displayTemperaturePoints).toHaveBeenCalledWith(
+    expect(applyTemperaturePoints).toHaveBeenCalledOnce();
+    expect(applyTemperaturePoints).toHaveBeenCalledWith(
       initializedMap,
       temperatureData,
     );

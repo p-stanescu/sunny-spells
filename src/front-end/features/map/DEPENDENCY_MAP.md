@@ -24,7 +24,7 @@ flowchart LR
   addControl["map.addControl()"]
   unmountMap["unmountMap()"]
   mapRemove["map.remove()"]
-  useNationalParkBoundaries["useNationalParkBoundaries()"]
+  useNationalParkBoundariesQuery["useNationalParkBoundariesQuery()"]
   useQuery["useQuery()"]
   getNationalParkBoundaries["getNationalParkBoundaries()"]
   fetch["fetch()"]
@@ -39,7 +39,7 @@ flowchart LR
   createNationalParkBoundaryFeatureCollection["createNationalParkBoundaryFeatureCollection()"]
   addSource["map.addSource()"]
   addLayer["map.addLayer()"]
-  useTemperatureData["useTemperatureData()"]
+  useTemperatureDataQuery["useTemperatureDataQuery()"]
   getTemperatureData["getTemperatureData()"]
   useDisplayTemperaturePoints["useDisplayTemperaturePoints()"]
   useEffectTemperature["useEffect()"]
@@ -78,8 +78,8 @@ flowchart LR
   unmountMountedMap --> unmountMap
   unmountMap --> mapRemove
 
-  MapPage --> useNationalParkBoundaries
-  useNationalParkBoundaries --> useQuery
+  MapPage --> useNationalParkBoundariesQuery
+  useNationalParkBoundariesQuery --> useQuery
   useQuery --> getNationalParkBoundaries
   getNationalParkBoundaries --> fetch
   getNationalParkBoundaries --> responseJson
@@ -93,8 +93,8 @@ flowchart LR
   applyNationalParkBoundaries --> createNationalParkBoundaryFeatureCollection
   applyNationalParkBoundaries --> addSource
   applyNationalParkBoundaries --> addLayer
-  MapPage --> useTemperatureData
-  useTemperatureData --> useQuery
+  MapPage --> useTemperatureDataQuery
+  useTemperatureDataQuery --> useQuery
   useQuery --> getTemperatureData
   getTemperatureData --> fetch
   getTemperatureData --> responseJson
@@ -129,17 +129,17 @@ flowchart LR
   objectValues -. nationalParkList .-> selectNationalParkBoundaries
   selectNationalParkBoundaries -. nationalParkBoundaries .-> getNationalParkBoundaries
   getNationalParkBoundaries -. nationalParkBoundaries .-> useQuery
-  useQuery -. nationalParkBoundaries .-> useNationalParkBoundaries
-  useNationalParkBoundaries -. nationalParkBoundaries .-> MapPage
+  useQuery -. nationalParkBoundaries .-> useNationalParkBoundariesQuery
+  useNationalParkBoundariesQuery -. nationalParkBoundaries .-> MapPage
   MapPage -. initializedMap .-> useDisplayNationalParkBoundaries
   MapPage -. nationalParkBoundaries .-> useDisplayNationalParkBoundaries
   useDisplayNationalParkBoundaries -. initializedMap .-> applyNationalParkBoundaries
   useDisplayNationalParkBoundaries -. nationalParkBoundaries .-> applyNationalParkBoundaries
   createNationalParkBoundaryFeatureCollection -. featureCollection .-> addSource
-  useNationalParkBoundaries -. boundaryRequestState .-> MapPage
+  useNationalParkBoundariesQuery -. boundaryRequestState .-> MapPage
   getTemperatureData -. temperatureData .-> useQuery
-  useQuery -. temperatureData .-> useTemperatureData
-  useTemperatureData -. temperatureData .-> MapPage
+  useQuery -. temperatureData .-> useTemperatureDataQuery
+  useTemperatureDataQuery -. temperatureData .-> MapPage
   MapPage -. initializedMap .-> useDisplayTemperaturePoints
   MapPage -. temperatureData .-> useDisplayTemperaturePoints
   useDisplayTemperaturePoints -. initializedMap .-> applyTemperaturePoints

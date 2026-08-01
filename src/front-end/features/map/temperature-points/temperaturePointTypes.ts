@@ -120,7 +120,7 @@ export type TemperaturePointMapOperations = {
   ): unknown;
 };
 
-export type DisplayTemperaturePoints<MapInstance> = (
+export type ApplyTemperaturePoints<MapInstance> = (
   map: MapInstance,
   temperatureData: TemperatureData,
 ) => void;

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 import type {
-  DisplayTemperaturePoints,
+  ApplyTemperaturePoints,
   TemperatureData,
 } from './temperaturePointTypes.ts';
 
@@ -11,13 +11,14 @@ import type {
  * @param initializedMap - The initialized map, or `null`.
  * @param temperatureData - Current temperature data, or `undefined` while
  * loading.
- * @param displayTemperaturePoints - The injected map presentation operation.
+ * @param applyTemperaturePoints - The operation that applies the temperature
+ * source and layers to the initialized map.
  * @returns `void`; React applies presentation when the inputs become ready.
  */
 export function useDisplayTemperaturePoints<MapInstance>(
   initializedMap: MapInstance | null,
   temperatureData: TemperatureData | undefined,
-  displayTemperaturePoints: DisplayTemperaturePoints<MapInstance>,
+  applyTemperaturePoints: ApplyTemperaturePoints<MapInstance>,
 ): void {
   useEffect(() => {
     if (initializedMap === null) {
@@ -28,6 +29,6 @@ export function useDisplayTemperaturePoints<MapInstance>(
       return;
     }
 
-    displayTemperaturePoints(initializedMap, temperatureData);
-  }, [displayTemperaturePoints, initializedMap, temperatureData]);
+    applyTemperaturePoints(initializedMap, temperatureData);
+  }, [applyTemperaturePoints, initializedMap, temperatureData]);
 }

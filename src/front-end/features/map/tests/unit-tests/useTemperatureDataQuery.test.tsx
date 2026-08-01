@@ -14,7 +14,7 @@ vi.mock('../../temperature-points/getTemperatureData.ts', () => ({
   getTemperatureData,
 }));
 
-import { useTemperatureData } from '../../temperature-points/useTemperatureData.ts';
+import { useTemperatureDataQuery } from '../../temperature-points/useTemperatureDataQuery.ts';
 
 const temperatureData: TemperatureData = {
   generatedAt: '2026-08-01T12:00:00.000Z',
@@ -50,7 +50,7 @@ function createWrapper(): (properties: PropsWithChildren) => ReactElement {
   return Wrapper;
 }
 
-describe('useTemperatureData', () => {
+describe('useTemperatureDataQuery', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -58,7 +58,7 @@ describe('useTemperatureData', () => {
   it('loads temperatures when rendered', async () => {
     getTemperatureData.mockResolvedValue(temperatureData);
 
-    const { result } = renderHook(() => useTemperatureData(), {
+    const { result } = renderHook(() => useTemperatureDataQuery(), {
       wrapper: createWrapper(),
     });
 
@@ -77,7 +77,7 @@ describe('useTemperatureData', () => {
 
     getTemperatureData.mockRejectedValue(requestError);
 
-    const { result } = renderHook(() => useTemperatureData(), {
+    const { result } = renderHook(() => useTemperatureDataQuery(), {
       wrapper: createWrapper(),
     });
 

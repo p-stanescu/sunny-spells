@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 
+import { applyNationalParkBoundaries } from './applyNationalParkBoundaries.ts';
 import type {
-  DisplayNationalParkBoundaries,
   NationalParkBoundaries,
+  NationalParkBoundaryMapOperations,
 } from './nationalParkBoundaryTypes.ts';
 
 /**
@@ -12,28 +13,19 @@ import type {
  * @param initializedMap - The initialized map, or `null`.
  * @param nationalParkBoundaries - Loaded boundary data or `undefined` while
  * loading.
- * @param displayNationalParkBoundaries - The injected map presentation
- * operation.
  * @returns `void`; React runs the presentation effect when its inputs change.
  */
-export function useDisplayNationalParkBoundaries<MapInstance>(
-  initializedMap: MapInstance | null,
+export function useDisplayNationalParkBoundaries(
+  initializedMap: NationalParkBoundaryMapOperations | null,
   nationalParkBoundaries: NationalParkBoundaries | undefined,
-  displayNationalParkBoundaries: DisplayNationalParkBoundaries<MapInstance>,
 ): void {
   useEffect(() => {
-    if (initializedMap === null) {
-      return;
-    }
+    if (initializedMap === null) return;
 
-    if (nationalParkBoundaries === undefined) {
-      return;
-    }
+    if (nationalParkBoundaries === undefined) return;
 
-    if (nationalParkBoundaries.length === 0) {
-      return;
-    }
+    if (nationalParkBoundaries.length === 0) return;
 
-    displayNationalParkBoundaries(initializedMap, nationalParkBoundaries);
-  }, [displayNationalParkBoundaries, initializedMap, nationalParkBoundaries]);
+    applyNationalParkBoundaries(initializedMap, nationalParkBoundaries);
+  }, [initializedMap, nationalParkBoundaries]);
 }

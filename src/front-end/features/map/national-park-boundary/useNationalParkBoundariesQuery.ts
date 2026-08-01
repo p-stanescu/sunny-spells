@@ -10,7 +10,7 @@ const BOUNDARY_STALE_TIME_IN_MILLISECONDS = 15 * 60 * 1000;
  *
  * @returns The React Query result for the national-park boundary collection.
  */
-export function useNationalParkBoundaries(): UseQueryResult<
+export function useNationalParkBoundariesQuery(): UseQueryResult<
   NationalParkBoundaries,
   Error
 > {

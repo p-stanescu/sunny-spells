@@ -78,11 +78,6 @@ export type NationalParkBoundaryOutlineLayer =
     };
   };
 
-export type DisplayNationalParkBoundaries<MapInstance> = (
-  map: MapInstance,
-  nationalParkBoundaries: NationalParkBoundaries,
-) => void;
-
 export type NationalParkBoundaryMapOperations = {
   getSource(sourceId: string): unknown;
   addSource(
