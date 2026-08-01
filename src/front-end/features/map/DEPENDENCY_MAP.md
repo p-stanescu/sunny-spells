@@ -119,11 +119,10 @@ flowchart LR
 
   mountMap -. map .-> mountMapInContainer
   mountMapInContainer -. mountedMap .-> unmountMountedMap
-  initializeMapPresentation -. loadedMap .-> useState
-  useState -. loadedMap .-> useMapViewModel
-  useMapViewModel -. loadedMap .-> MapPage
+  initializeMapPresentation -. initializedMap .-> useState
+  useState -. initializedMap .-> useMapViewModel
+  useMapViewModel -. initializedMap .-> MapPage
   useMapViewModel -. mapContainerRef .-> MapPage
-  MapPage -. mapIsReady .-> useNationalParkBoundaries
   fetch -. response .-> responseJson
   responseJson -. responseData .-> safeParse
   safeParse -. nationalParks .-> selectNationalParkBoundaries
@@ -132,19 +131,18 @@ flowchart LR
   getNationalParkBoundaries -. nationalParkBoundaries .-> useQuery
   useQuery -. nationalParkBoundaries .-> useNationalParkBoundaries
   useNationalParkBoundaries -. nationalParkBoundaries .-> MapPage
-  MapPage -. loadedMap .-> useDisplayNationalParkBoundaries
+  MapPage -. initializedMap .-> useDisplayNationalParkBoundaries
   MapPage -. nationalParkBoundaries .-> useDisplayNationalParkBoundaries
-  useDisplayNationalParkBoundaries -. loadedMap .-> applyNationalParkBoundaries
+  useDisplayNationalParkBoundaries -. initializedMap .-> applyNationalParkBoundaries
   useDisplayNationalParkBoundaries -. nationalParkBoundaries .-> applyNationalParkBoundaries
   createNationalParkBoundaryFeatureCollection -. featureCollection .-> addSource
   useNationalParkBoundaries -. boundaryRequestState .-> MapPage
-  MapPage -. mapIsReady .-> useTemperatureData
   getTemperatureData -. temperatureData .-> useQuery
   useQuery -. temperatureData .-> useTemperatureData
   useTemperatureData -. temperatureData .-> MapPage
-  MapPage -. loadedMap .-> useDisplayTemperaturePoints
+  MapPage -. initializedMap .-> useDisplayTemperaturePoints
   MapPage -. temperatureData .-> useDisplayTemperaturePoints
-  useDisplayTemperaturePoints -. loadedMap .-> applyTemperaturePoints
+  useDisplayTemperaturePoints -. initializedMap .-> applyTemperaturePoints
   useDisplayTemperaturePoints -. temperatureData .-> applyTemperaturePoints
   createTemperaturePointFeature -. temperaturePointFeature .-> createTemperaturePointFeaturesForPark
   createTemperaturePointFeaturesForPark -. temperaturePointFeatures .-> createTemperaturePointFeatureCollection

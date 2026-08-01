@@ -12,9 +12,9 @@ function setupMapViewModelTest() {
   const mountMap = vi.fn(
     (
       _mapContainer: HTMLDivElement,
-      notifyMapLoaded: (loadedMap: typeof map) => void,
+      notifyMapInitialized: (initializedMap: typeof map) => void,
     ) => {
-      notifyMapLoaded(map);
+      notifyMapInitialized(map);
 
       return map;
     },
@@ -34,40 +34,44 @@ describe('useMapViewModel', () => {
     vi.restoreAllMocks();
   });
 
-  it('does not mount a map when its returned container ref is not rendered', () => {
+  it('does not mount a map when no div attaches the container ref', () => {
     const { mountMap, unmountMap } = setupMapViewModelTest();
 
     const { result } = renderHook(() => useMapViewModel(mountMap, unmountMap));
 
     expect(result.current.mapContainerRef.current).toBeNull();
-    expect(result.current.loadedMap).toBeNull();
+    expect(result.current.initializedMap).toBeNull();
     expect(mountMap).not.toHaveBeenCalled();
   });
 
-  it('mounts one map in its rendered container', () => {
+  it('passes the attached container div to mountMap and stores the initialized map', () => {
     const { mountMap, unmountMap } = setupMapViewModelTest();
 
     /**
-     * Attaches the view-model's render data to a test-only map element.
+     * Imitates MapPage by attaching mapContainerRef to a rendered div and
+     * exposing whether the initialization callback updated state.
      *
      * @returns A `ReactElement` using the map container reference.
      */
-    const MapViewModelConsumer = (): ReactElement => {
-      const { loadedMap, mapContainerRef } = useMapViewModel(
+    const TestMapPage = (): ReactElement => {
+      const { initializedMap, mapContainerRef } = useMapViewModel(
         mountMap,
         unmountMap,
       );
 
-      const mapHasLoaded = loadedMap !== null;
+      const mapIsInitialized = initializedMap !== null;
 
       return (
-        <div ref={mapContainerRef} data-map-has-loaded={String(mapHasLoaded)} />
+        <div
+          ref={mapContainerRef}
+          data-map-is-initialized={String(mapIsInitialized)}
+        />
       );
     };
 
-    const { rerender } = render(<MapViewModelConsumer />);
+    const { rerender } = render(<TestMapPage />);
 
-    rerender(<MapViewModelConsumer />);
+    rerender(<TestMapPage />);
 
     expect(mountMap).toHaveBeenCalledOnce();
     expect(mountMap).toHaveBeenCalledWith(
@@ -75,25 +79,25 @@ describe('useMapViewModel', () => {
       expect.any(Function),
     );
     expect(
-      document.querySelector('[data-map-has-loaded="true"]'),
+      document.querySelector('[data-map-is-initialized="true"]'),
     ).not.toBeNull();
   });
 
-  it('runs the map cleanup when its consumer unmounts', () => {
+  it('releases the mounted map when the component owning its div unmounts', () => {
     const { map, mountMap, unmountMap } = setupMapViewModelTest();
 
     /**
-     * Attaches the view-model's render data to a test-only map element.
+     * Imitates MapPage by attaching mapContainerRef to a rendered div.
      *
      * @returns A `ReactElement` using the map container reference.
      */
-    const MapViewModelConsumer = (): ReactElement => {
+    const TestMapPage = (): ReactElement => {
       const { mapContainerRef } = useMapViewModel(mountMap, unmountMap);
 
       return <div ref={mapContainerRef} />;
     };
 
-    const { unmount } = render(<MapViewModelConsumer />);
+    const { unmount } = render(<TestMapPage />);
 
     unmount();
 

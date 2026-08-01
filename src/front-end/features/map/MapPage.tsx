@@ -21,11 +21,14 @@ const MAP_ARIA_LABEL = 'Interactive map of UK national parks';
  * @returns A `ReactElement` containing the page and managed map element.
  */
 export function MapPage(): ReactElement {
-  const { loadedMap, mapContainerRef } = useMapViewModel(mountMap, unmountMap);
+  const { initializedMap, mapContainerRef } = useMapViewModel(
+    mountMap,
+    unmountMap,
+  );
 
-  const mapHasLoaded = loadedMap !== null;
+  const mapIsInitialized = initializedMap !== null;
 
-  const boundaryQuery = useNationalParkBoundaries(mapHasLoaded);
+  const boundaryQuery = useNationalParkBoundaries();
 
   const {
     data: nationalParkBoundaries,
@@ -34,24 +37,24 @@ export function MapPage(): ReactElement {
   } = boundaryQuery;
 
   useDisplayNationalParkBoundaries(
-    loadedMap,
+    initializedMap,
     nationalParkBoundaries,
     applyNationalParkBoundaries,
   );
 
-  const temperatureQuery = useTemperatureData(mapHasLoaded);
+  const temperatureQuery = useTemperatureData();
 
   const { data: temperatureData } = temperatureQuery;
 
   useDisplayTemperaturePoints(
-    loadedMap,
+    initializedMap,
     temperatureData,
     applyTemperaturePoints,
   );
 
   let boundaryIsLoading = false;
 
-  if (mapHasLoaded) {
+  if (mapIsInitialized) {
     boundaryIsLoading = boundaryIsPending;
   }
 

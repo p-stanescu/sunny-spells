@@ -18,53 +18,59 @@ export function useMapViewModel<MapInstance>(
   mountMap: MountMap<MapInstance>,
   unmountMap: UnmountMap<MapInstance>,
 ): MapViewModel<MapInstance> {
+  // MapPage attaches this ref to its map <div>. MapLibre is an imperative
+  // JavaScript library rather than a React component, so React only creates
+  // the container. MapLibre then creates and updates its own canvas, controls,
+  // and other DOM elements inside that container.
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
-  const mountedMapRef = useRef<MapInstance | null>(null);
+  // setInitializedMap is passed into mountMap below as a callback. mountMap
+  // calls it with the MapLibre instance after the map finishes loading. This
+  // stores that initialized map in state and rerenders MapPage.
+  const [initializedMap, setInitializedMap] = useState<MapInstance | null>(
+    null,
+  );
 
-  const [loadedMap, setLoadedMap] = useState<MapInstance | null>(null);
-
-  /**
-   * Mounts one map after its container element becomes available.
-   *
-   * @returns `void`; the mounted instance is retained for later cleanup.
-   */
-  const mountMapInContainer = (): void => {
+  // mountMap and unmountMap are dependencies because this effect calls them.
+  // MapPage passes stable imported functions, so the effect normally mounts
+  // once and only reruns if those lifecycle operations are replaced.
+  useEffect(() => {
+    // React assigns the rendered map <div> to current before this effect runs.
     const mapContainer = mapContainerRef.current;
 
+    // There is nowhere to render the map if MapPage did not attach the ref to
+    // its map <div>.
     if (mapContainer === null) {
       return;
     }
 
-    const mountedMap = mountMap(mapContainer, setLoadedMap);
+    // Passes the container <div> to mountMap. MapLibre creates a map instance
+    // and appends its canvas and internal DOM elements inside that container.
+    // mountedMap is the actual JavaScript map instance returned by mountMap.
+    // The instance controls the visible map through methods such as addLayer
+    // and remove, but it is not the container <div> or the rendered canvas.
+    // It stays in this closure so the same map can be removed later.
+    const mountedMap: MapInstance = mountMap(mapContainer, setInitializedMap);
 
-    mountedMapRef.current = mountedMap;
-  };
-
-  /**
-   * Unmounts and releases the retained map instance when one is available.
-   *
-   * @returns `void`; the retained map is removed and its reference is cleared.
-   */
-  const unmountMountedMap = (): void => {
-    const mountedMap = mountedMapRef.current;
-
-    if (mountedMap === null) {
-      return;
-    }
-
-    unmountMap(mountedMap);
-    mountedMapRef.current = null;
-  };
-
-  useEffect(() => {
-    mountMapInContainer();
-
-    return unmountMountedMap;
+    // This cleanup runs when the user navigates away and MapPage unmounts, or
+    // before the effect reruns because mountMap or unmountMap was replaced. It
+    // passes the exact mounted map instance to unmountMap, releasing MapLibre's
+    // WebGL context, event listeners, controls, and generated DOM. Without this
+    // cleanup, the browser could keep those unused resources after the visible
+    // map is gone. Repeated visits or effect reruns would accumulate them,
+    // causing a resource leak. Those retained objects can also prevent memory
+    // from being reclaimed, creating a memory leak that increases browser and
+    // GPU usage, slows the page, and can eventually exhaust available
+    // resources or crash the tab. Another effect run could also create a
+    // duplicate map while the previous instance is still retained.
+    return (): void => {
+      unmountMap(mountedMap);
+      setInitializedMap(null);
+    };
   }, [mountMap, unmountMap]);
 
   return {
-    loadedMap,
+    initializedMap,
     mapContainerRef,
   };
 }

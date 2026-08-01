@@ -33,13 +33,13 @@ describe('useDisplayNationalParkBoundaries', () => {
   it('does not display boundaries while their data is unavailable', () => {
     const displayNationalParkBoundaries = vi.fn();
 
-    const loadedMap = {
+    const initializedMap = {
       id: 'map',
     };
 
     renderHook(() =>
       useDisplayNationalParkBoundaries(
-        loadedMap,
+        initializedMap,
         undefined,
         displayNationalParkBoundaries,
       ),
@@ -51,13 +51,13 @@ describe('useDisplayNationalParkBoundaries', () => {
   it('does not display an empty boundary collection', () => {
     const displayNationalParkBoundaries = vi.fn();
 
-    const loadedMap = {
+    const initializedMap = {
       id: 'map',
     };
 
     renderHook(() =>
       useDisplayNationalParkBoundaries(
-        loadedMap,
+        initializedMap,
         [],
         displayNationalParkBoundaries,
       ),
@@ -69,13 +69,13 @@ describe('useDisplayNationalParkBoundaries', () => {
   it('displays boundaries after the map and boundary data are ready', () => {
     const displayNationalParkBoundaries = vi.fn();
 
-    const loadedMap = {
+    const initializedMap = {
       id: 'map',
     };
 
     renderHook(() =>
       useDisplayNationalParkBoundaries(
-        loadedMap,
+        initializedMap,
         nationalParkBoundaries,
         displayNationalParkBoundaries,
       ),
@@ -83,7 +83,7 @@ describe('useDisplayNationalParkBoundaries', () => {
 
     expect(displayNationalParkBoundaries).toHaveBeenCalledOnce();
     expect(displayNationalParkBoundaries).toHaveBeenCalledWith(
-      loadedMap,
+      initializedMap,
       nationalParkBoundaries,
     );
   });

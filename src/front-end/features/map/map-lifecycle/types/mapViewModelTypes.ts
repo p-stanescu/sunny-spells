@@ -3,15 +3,15 @@ import type { RefObject } from 'react';
 export type MapContainerReference = RefObject<HTMLDivElement | null>;
 
 export type MapViewModel<MapInstance> = {
-  loadedMap: MapInstance | null;
+  initializedMap: MapInstance | null;
   mapContainerRef: MapContainerReference;
 };
 
-export type NotifyMapLoaded<MapInstance> = (map: MapInstance) => void;
+export type NotifyMapInitialized<MapInstance> = (map: MapInstance) => void;
 
 export type MountMap<MapInstance> = (
   mapContainer: HTMLDivElement,
-  notifyMapLoaded: NotifyMapLoaded<MapInstance>,
+  notifyMapInitialized: NotifyMapInitialized<MapInstance>,
 ) => MapInstance;
 
 export type UnmountMap<MapInstance> = (map: MapInstance) => void;

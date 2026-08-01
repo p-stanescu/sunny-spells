@@ -59,19 +59,10 @@ describe('useNationalParkBoundaries', () => {
     vi.clearAllMocks();
   });
 
-  it('does not request boundaries before the map is ready', () => {
-    const { result } = renderHook(() => useNationalParkBoundaries(false), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.fetchStatus).toBe('idle');
-    expect(getNationalParkBoundaries).not.toHaveBeenCalled();
-  });
-
-  it('loads boundaries after the map is ready', async () => {
+  it('loads boundaries when rendered', async () => {
     getNationalParkBoundaries.mockResolvedValue(nationalParkBoundaries);
 
-    const { result } = renderHook(() => useNationalParkBoundaries(true), {
+    const { result } = renderHook(() => useNationalParkBoundaries(), {
       wrapper: createWrapper(),
     });
 
@@ -90,7 +81,7 @@ describe('useNationalParkBoundaries', () => {
 
     getNationalParkBoundaries.mockRejectedValue(requestError);
 
-    const { result } = renderHook(() => useNationalParkBoundaries(true), {
+    const { result } = renderHook(() => useNationalParkBoundaries(), {
       wrapper: createWrapper(),
     });
 

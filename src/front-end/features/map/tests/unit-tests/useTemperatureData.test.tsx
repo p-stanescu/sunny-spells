@@ -55,19 +55,10 @@ describe('useTemperatureData', () => {
     vi.clearAllMocks();
   });
 
-  it('does not request temperatures before the base map loads', () => {
-    const { result } = renderHook(() => useTemperatureData(false), {
-      wrapper: createWrapper(),
-    });
-
-    expect(result.current.fetchStatus).toBe('idle');
-    expect(getTemperatureData).not.toHaveBeenCalled();
-  });
-
-  it('loads temperatures after the base map loads', async () => {
+  it('loads temperatures when rendered', async () => {
     getTemperatureData.mockResolvedValue(temperatureData);
 
-    const { result } = renderHook(() => useTemperatureData(true), {
+    const { result } = renderHook(() => useTemperatureData(), {
       wrapper: createWrapper(),
     });
 
@@ -86,7 +77,7 @@ describe('useTemperatureData', () => {
 
     getTemperatureData.mockRejectedValue(requestError);
 
-    const { result } = renderHook(() => useTemperatureData(true), {
+    const { result } = renderHook(() => useTemperatureData(), {
       wrapper: createWrapper(),
     });
 

@@ -27,13 +27,13 @@ describe('useDisplayTemperaturePoints', () => {
   it('does not display temperatures while their data is unavailable', () => {
     const displayTemperaturePoints = vi.fn();
 
-    const loadedMap = {
+    const initializedMap = {
       id: 'map',
     };
 
     renderHook(() =>
       useDisplayTemperaturePoints(
-        loadedMap,
+        initializedMap,
         undefined,
         displayTemperaturePoints,
       ),
@@ -45,13 +45,13 @@ describe('useDisplayTemperaturePoints', () => {
   it('displays temperatures after the map and data are ready', () => {
     const displayTemperaturePoints = vi.fn();
 
-    const loadedMap = {
+    const initializedMap = {
       id: 'map',
     };
 
     renderHook(() =>
       useDisplayTemperaturePoints(
-        loadedMap,
+        initializedMap,
         temperatureData,
         displayTemperaturePoints,
       ),
@@ -59,7 +59,7 @@ describe('useDisplayTemperaturePoints', () => {
 
     expect(displayTemperaturePoints).toHaveBeenCalledOnce();
     expect(displayTemperaturePoints).toHaveBeenCalledWith(
-      loadedMap,
+      initializedMap,
       temperatureData,
     );
   });
