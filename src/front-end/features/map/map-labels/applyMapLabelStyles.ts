@@ -1,6 +1,6 @@
 import { configureMapLabelLayer } from './configureMapLabelLayer.ts';
 import { MAP_LABEL_STYLES } from './mapLabelStyleConfiguration.ts';
-import type { MapLabelStyler } from './mapLabelTypes.ts';
+import type { MapInstance } from './mapLabelTypes.ts';
 
 /**
  * Applies the configured text, icon, placement, and zoom rules to every
@@ -12,13 +12,13 @@ import type { MapLabelStyler } from './mapLabelTypes.ts';
  * points of interest. This function only configures layers that already exist;
  * it does not create map layers or provide their source data.
  *
- * @param map - The `MapLabelStyler` port used to inspect and update map layers.
+ * @param map - The same map instance constructed by the lifecycle adapter.
  * @returns `void`; existing map layers are updated through the supplied port.
  */
-export function applyMapLabelStyles(map: MapLabelStyler): void {
-  const configuredLayerStyles = Object.entries(MAP_LABEL_STYLES);
+export function applyMapLabelStyles(map: MapInstance): void {
+  const mapLayerStyles = Object.entries(MAP_LABEL_STYLES);
 
-  for (const [layerId, labelStyle] of configuredLayerStyles) {
+  for (const [layerId, labelStyle] of mapLayerStyles) {
     configureMapLabelLayer(map, layerId, labelStyle);
   }
 }

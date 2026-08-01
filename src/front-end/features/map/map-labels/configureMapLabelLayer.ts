@@ -1,17 +1,17 @@
-import type { MapLabelStyle, MapLabelStyler } from './mapLabelTypes.ts';
+import type { MapInstance, MapLabelStyle } from './mapLabelTypes.ts';
 import { resolveMapLabelZoomRange } from './resolveMapLabelZoomRange.ts';
 
 /**
  * Configures one existing map-label layer with its text, icon, placement, and
  * zoom rules.
  *
- * @param map - The `MapLabelStyler` port used to inspect and update map layers.
+ * @param map - The same map instance constructed by the lifecycle adapter.
  * @param layerId - The identifier of the existing map layer to configure.
  * @param labelStyle - The label presentation rules to apply to the layer.
  * @returns `void`; the matching layer is updated or left unchanged.
  */
 export function configureMapLabelLayer(
-  map: MapLabelStyler,
+  map: MapInstance,
   layerId: string,
   labelStyle: MapLabelStyle,
 ): void {

@@ -5,10 +5,10 @@ import {
   unmountMap,
 } from './map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
 import { useMapViewModel } from './map-lifecycle/view-models/useMapViewModel.ts';
+import * as styles from './mapPage.css.ts';
 import { applyNationalParkBoundaries } from './national-park-boundary/applyNationalParkBoundaries.ts';
 import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
 import { useNationalParkBoundaries } from './national-park-boundary/useNationalParkBoundaries.ts';
-import * as styles from './mapPage.css.ts';
 import { applyTemperaturePoints } from './temperature-points/applyTemperaturePoints.ts';
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
 import { useTemperatureData } from './temperature-points/useTemperatureData.ts';
@@ -21,12 +21,14 @@ const MAP_ARIA_LABEL = 'Interactive map of UK national parks';
  * @returns A `ReactElement` containing the page and managed map element.
  */
 export function MapPage(): ReactElement {
+  /*
+   Connects MapLibre to the React-owned map div, exposes the map after it
+   initializes, and removes its resources when this page unmounts.
+   */
   const { initializedMap, mapContainerRef } = useMapViewModel(
     mountMap,
     unmountMap,
   );
-
-  const mapIsInitialized = initializedMap !== null;
 
   const boundaryQuery = useNationalParkBoundaries();
 
@@ -54,7 +56,7 @@ export function MapPage(): ReactElement {
 
   let boundaryIsLoading = false;
 
-  if (mapIsInitialized) {
+  if (initializedMap !== null) {
     boundaryIsLoading = boundaryIsPending;
   }
 

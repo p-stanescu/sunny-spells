@@ -14,7 +14,13 @@ export type MapLabelZoomRange = {
   maximumZoom: number;
 };
 
-export type MapLabelStyler = {
+/**
+ * The map instance used by label styling.
+ *
+ * This structural type lists only the map methods this concern calls. It does
+ * not create, copy, or wrap the runtime map instance.
+ */
+export type MapInstance = {
   getLayer(layerId: string): unknown;
   setLayoutProperty(
     layerId: string,

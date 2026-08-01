@@ -11,7 +11,7 @@ flowchart LR
   createMap["createMap()"]
   MapConstructor["Map()"]
   mapOn["map.on()"]
-  initializeMapPresentation["initializeMapPresentation()"]
+  mapLoadListener["load event callback"]
   applyMapLabelStyles["applyMapLabelStyles()"]
   objectEntries["Object.entries()"]
   configureMapLabelLayer["configureMapLabelLayer()"]
@@ -63,8 +63,8 @@ flowchart LR
   mountMap --> createMap
   createMap --> MapConstructor
   mountMap --> mapOn
-  mapOn --> initializeMapPresentation
-  initializeMapPresentation --> applyMapLabelStyles
+  mapOn --> mapLoadListener
+  mapLoadListener --> applyMapLabelStyles
   applyMapLabelStyles --> objectEntries
   applyMapLabelStyles --> configureMapLabelLayer
   configureMapLabelLayer --> getLayer
@@ -119,7 +119,7 @@ flowchart LR
 
   mountMap -. map .-> mountMapInContainer
   mountMapInContainer -. mountedMap .-> unmountMountedMap
-  initializeMapPresentation -. initializedMap .-> useState
+  mapLoadListener -. initializedMap .-> useState
   useState -. initializedMap .-> useMapViewModel
   useMapViewModel -. initializedMap .-> MapPage
   useMapViewModel -. mapContainerRef .-> MapPage

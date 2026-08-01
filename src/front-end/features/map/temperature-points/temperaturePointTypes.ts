@@ -109,7 +109,7 @@ export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
   };
 };
 
-export type TemperaturePointMap = {
+export type TemperaturePointMapOperations = {
   getSource(sourceId: string): unknown;
   addSource(
     sourceId: string,

@@ -6,7 +6,7 @@ import {
 } from './nationalParkBoundaryLayerConfiguration.ts';
 import type {
   NationalParkBoundaries,
-  NationalParkBoundaryMap,
+  NationalParkBoundaryMapOperations,
   NationalParkBoundarySourceSpecification,
 } from './nationalParkBoundaryTypes.ts';
 
@@ -14,12 +14,13 @@ import type {
  * Applies the national-park boundary source, translucent fill, and solid
  * outline to a loaded map when they are not already present.
  *
- * @param map - The dependency-inverted map operations used by the boundary.
+ * @param map - The single map instance, typed only with the source and layer
+ * operations required by national-park boundaries.
  * @param nationalParkBoundaries - Every park identity and polygon geometry.
  * @returns `void`; the source and layers are added once.
  */
 export function applyNationalParkBoundaries(
-  map: NationalParkBoundaryMap,
+  map: NationalParkBoundaryMapOperations,
   nationalParkBoundaries: NationalParkBoundaries,
 ): void {
   const existingBoundarySource = map.getSource(

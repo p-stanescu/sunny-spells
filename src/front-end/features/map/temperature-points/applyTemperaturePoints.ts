@@ -9,7 +9,7 @@ import {
 } from './temperaturePointLayerConfiguration.ts';
 import type {
   TemperatureData,
-  TemperaturePointMap,
+  TemperaturePointMapOperations,
   TemperaturePointSource,
   TemperaturePointSourceSpecification,
 } from './temperaturePointTypes.ts';
@@ -47,15 +47,17 @@ function isTemperaturePointSource(
 /**
  * Adds actual temperature data and every configured point and label layer.
  *
- * The map dependency is a narrow port rather than a MapLibre type. No source
- * or layers are added when the data contains no temperature points.
+ * The supplied map is the existing instance typed with only this concern's
+ * required operations. No source or layers are added when the data contains no
+ * temperature points.
  *
- * @param map - The dependency-inverted map operations used by this concern.
+ * @param map - The single map instance, typed only with the source and layer
+ * operations required by temperature points.
  * @param temperatureData - Current temperature readings grouped by park.
  * @returns `void`; the source and presentation layers are added once.
  */
 export function applyTemperaturePoints(
-  map: TemperaturePointMap,
+  map: TemperaturePointMapOperations,
   temperatureData: TemperatureData,
 ): void {
   const temperaturePointFeatureCollection =

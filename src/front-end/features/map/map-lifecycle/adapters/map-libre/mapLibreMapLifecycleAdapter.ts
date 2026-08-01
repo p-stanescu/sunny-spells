@@ -2,14 +2,16 @@ import maplibregl from 'maplibre-gl';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { applyMapLabelStyles } from '../../../map-labels/applyMapLabelStyles.ts';
-import type { NotifyMapInitialized } from '../../types/mapViewModelTypes.ts';
+import type { SetInitializedMap } from '../../types/mapViewModelTypes.ts';
 
 /**
- * Creates the concrete MapLibre map using the feature's initial style, UK
- * center, and zoom level.
+ * Constructs the single `maplibregl.Map` instance controlled by this adapter.
+ * The constructor receives the React-owned container div and the initial map
+ * configuration, then starts loading the style asynchronously.
  *
- * @param mapContainer - The HTML element that will contain the map canvas.
- * @returns The initialized `maplibregl.Map` instance.
+ * @param mapContainer - The div where MapLibre appends its canvas and internal
+ * DOM elements.
+ * @returns The newly constructed map instance; its style may still be loading.
  */
 function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
   const mapOptions: maplibregl.MapOptions = {
@@ -25,10 +27,11 @@ function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
 }
 
 /**
- * Adds the zoom-only navigation control to the bottom-right of the map.
+ * Creates a navigation control with zoom buttons but no compass and asks the
+ * supplied map instance to attach that control at the bottom-right.
  *
- * @param map - The MapLibre map that receives the navigation control.
- * @returns `void`; the supplied map is mutated.
+ * @param map - The actual MapLibre map instance that receives the control.
+ * @returns `void`; MapLibre attaches the control to its container.
  */
 function addNavigationControl(map: maplibregl.Map): void {
   const navigationControlOptions = {
@@ -45,39 +48,47 @@ function addNavigationControl(map: maplibregl.Map): void {
 }
 
 /**
- * Creates and configures a MapLibre map.
+ * Mounts and configures one MapLibre map. It asks `createMap` to construct the
+ * only map instance, registers the work that requires its style to load, and
+ * adds the navigation control that can be attached immediately.
  *
- * @param mapContainer - The HTML element that will contain the map canvas.
- * @param notifyMapInitialized - The callback notified after map initialization.
- * @returns The initialized and configured `maplibregl.Map` instance.
+ * @param mapContainer - The React-owned div where MapLibre renders the map.
+ * @param setInitializedMap - The React state setter called with the map after
+ * its style loads and its label presentation is applied.
+ * @returns The same map instance constructed by `createMap`; its style may
+ * still be loading when this function returns.
  */
 export function mountMap(
   mapContainer: HTMLDivElement,
-  notifyMapInitialized: NotifyMapInitialized<maplibregl.Map>,
+  setInitializedMap: SetInitializedMap<maplibregl.Map>,
 ): maplibregl.Map {
   const map = createMap(mapContainer);
 
-  /**
-   * Applies the map-label presentation after the MapLibre style loads.
-   *
-   * @returns `void`; the initialized map receives its label presentation.
+  /*
+   * Label styling reads and changes style layers, so it must wait for the
+   * MapLibre style to load. The map is stored in React state only after that
+   * work finishes, marking this instance as initialized for MapPage.
    */
-  const initializeMapPresentation = (): void => {
+  map.on('load', (): void => {
     applyMapLabelStyles(map);
-    notifyMapInitialized(map);
-  };
+    setInitializedMap(map);
+  });
 
-  map.on('load', initializeMapPresentation);
+  /*
+   * Navigation controls use MapLibre's container DOM rather than its loaded
+   * style, so this control can be attached without waiting for the load event.
+   */
   addNavigationControl(map);
 
   return map;
 }
 
 /**
- * Unmounts a MapLibre map and releases its resources.
+ * Removes the supplied MapLibre map instance and releases the WebGL context,
+ * event listeners, controls, and generated DOM that it owns.
  *
- * @param map - The MapLibre map to remove.
- * @returns `void`; MapLibre performs the cleanup.
+ * @param map - The exact map instance previously returned by `mountMap`.
+ * @returns `void`; `map.remove()` performs MapLibre's resource cleanup.
  */
 export function unmountMap(map: maplibregl.Map): void {
   map.remove();

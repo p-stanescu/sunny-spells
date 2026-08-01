@@ -7,11 +7,11 @@ export type MapViewModel<MapInstance> = {
   mapContainerRef: MapContainerReference;
 };
 
-export type NotifyMapInitialized<MapInstance> = (map: MapInstance) => void;
+export type SetInitializedMap<MapInstance> = (map: MapInstance) => void;
 
 export type MountMap<MapInstance> = (
   mapContainer: HTMLDivElement,
-  notifyMapInitialized: NotifyMapInitialized<MapInstance>,
+  setInitializedMap: SetInitializedMap<MapInstance>,
 ) => MapInstance;
 
 export type UnmountMap<MapInstance> = (map: MapInstance) => void;

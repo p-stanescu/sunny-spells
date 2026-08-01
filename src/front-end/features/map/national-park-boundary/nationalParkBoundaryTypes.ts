@@ -83,7 +83,7 @@ export type DisplayNationalParkBoundaries<MapInstance> = (
   nationalParkBoundaries: NationalParkBoundaries,
 ) => void;
 
-export type NationalParkBoundaryMap = {
+export type NationalParkBoundaryMapOperations = {
   getSource(sourceId: string): unknown;
   addSource(
     sourceId: string,

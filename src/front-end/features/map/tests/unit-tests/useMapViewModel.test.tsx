@@ -12,9 +12,9 @@ function setupMapViewModelTest() {
   const mountMap = vi.fn(
     (
       _mapContainer: HTMLDivElement,
-      notifyMapInitialized: (initializedMap: typeof map) => void,
+      setInitializedMap: (initializedMap: typeof map) => void,
     ) => {
-      notifyMapInitialized(map);
+      setInitializedMap(map);
 
       return map;
     },
