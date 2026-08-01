@@ -7,12 +7,13 @@ import type {
 } from '../types/mapViewModelTypes.ts';
 
 /**
- * Coordinates map creation, cleanup, navigation, and label presentation using
- * supplied MapLibre-independent lifecycle operations.
+ * Coordinates the map container, initialization state, creation, and cleanup
+ * using supplied MapLibre-independent lifecycle operations.
  *
  * @param mountMap - The operation that mounts one map and returns its instance.
  * @param unmountMap - The operation that unmounts a previously mounted map.
- * @returns The `MapViewModel` data required to render the map element.
+ * @returns The container ref that MapPage attaches to its map div and the
+ * initialized map instance, or `null` while the map is not ready.
  */
 export function useMapViewModel<MapInstance>(
   mountMap: MountMap<MapInstance>,
@@ -31,9 +32,6 @@ export function useMapViewModel<MapInstance>(
     null,
   );
 
-  // mountMap and unmountMap are dependencies because this effect calls them.
-  // MapPage passes stable imported functions, so the effect normally mounts
-  // once and only reruns if those lifecycle operations are replaced.
   useEffect(() => {
     // React assigns the rendered map <div> to current before this effect runs.
     const mapContainer = mapContainerRef.current;
@@ -67,6 +65,9 @@ export function useMapViewModel<MapInstance>(
       unmountMap(mountedMap);
       setInitializedMap(null);
     };
+    // mountMap and unmountMap are dependencies because this effect calls them.
+    // MapPage passes stable imported functions, so the effect normally mounts
+    // once and only reruns if those lifecycle operations are replaced.
   }, [mountMap, unmountMap]);
 
   return {
