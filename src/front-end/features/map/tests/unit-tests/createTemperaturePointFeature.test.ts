@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createTemperaturePointFeature } from '../../temperature-points/createTemperaturePointFeature.ts';
+import { createTemperaturePointFeature } from '../../temperature-points/createTemperaturePointFeatureCollection.ts';
 import type { TemperatureDataPoint } from '../../temperature-points/temperaturePointTypes.ts';
 
 const temperatureDataPoint: TemperatureDataPoint = {

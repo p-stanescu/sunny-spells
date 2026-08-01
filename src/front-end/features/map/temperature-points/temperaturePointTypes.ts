@@ -62,13 +62,15 @@ export type TemperaturePointLayerTier = {
   maxZoom: number;
 };
 
+export type PopulationRankFilter = ['<=', ['get', 'populationRank'], number];
+
 type TemperaturePointLayer<LayerType extends string> = {
   id: string;
   type: LayerType;
   source: string;
   minzoom: number;
   maxzoom: number;
-  filter: ['<=', ['get', 'populationRank'], number];
+  filter: PopulationRankFilter;
 };
 
 type ZoomValueExpression = [

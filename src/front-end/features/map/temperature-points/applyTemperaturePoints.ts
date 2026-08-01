@@ -1,6 +1,8 @@
-import { createTemperaturePointCircleLayer } from './createTemperaturePointCircleLayer.ts';
 import { createTemperaturePointFeatureCollection } from './createTemperaturePointFeatureCollection.ts';
-import { createTemperaturePointLabelLayer } from './createTemperaturePointLabelLayer.ts';
+import {
+  createTemperaturePointCircleLayer,
+  createTemperaturePointLabelLayer,
+} from './createTemperaturePointLayers.ts';
 import {
   TEMPERATURE_POINT_LAYER_TIERS,
   TEMPERATURE_POINTS_SOURCE_ID,

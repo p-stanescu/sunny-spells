@@ -5,7 +5,7 @@ const mapLibreIndependentSources = import.meta.glob(
     '../../map-labels/*.ts',
     '../../map-lifecycle/**/view-models/*.ts',
     '../../national-park-boundary/*.ts',
-    '../../temperature-points/*.ts',
+    '../../temperature-points/**/*.ts',
   ],
   {
     eager: true,

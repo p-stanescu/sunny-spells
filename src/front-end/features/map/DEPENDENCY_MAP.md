@@ -51,6 +51,7 @@ flowchart LR
   MathRound["Math.round()"]
   createTemperaturePointCircleLayer["createTemperaturePointCircleLayer()"]
   createTemperaturePointLabelLayer["createTemperaturePointLabelLayer()"]
+  createPopulationRankFilter["createPopulationRankFilter()"]
 
   MapPage --> useMapViewModel
   useMapViewModel --> useRef
@@ -111,6 +112,8 @@ flowchart LR
   createTemperaturePointFeatureCollection --> createTemperaturePointFeaturesForPark
   createTemperaturePointFeaturesForPark --> createTemperaturePointFeature
   createTemperaturePointFeature --> MathRound
+  createTemperaturePointCircleLayer --> createPopulationRankFilter
+  createTemperaturePointLabelLayer --> createPopulationRankFilter
 
   mountMap -. map .-> mountMapInContainer
   mountMapInContainer -. mountedMap .-> unmountMountedMap

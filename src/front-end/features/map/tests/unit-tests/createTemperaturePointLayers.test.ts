@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { createTemperaturePointCircleLayer } from '../../temperature-points/createTemperaturePointCircleLayer.ts';
-import { createTemperaturePointLabelLayer } from '../../temperature-points/createTemperaturePointLabelLayer.ts';
+import {
+  createTemperaturePointCircleLayer,
+  createTemperaturePointLabelLayer,
+} from '../../temperature-points/createTemperaturePointLayers.ts';
 import type { TemperaturePointLayerTier } from '../../temperature-points/temperaturePointTypes.ts';
 
 const layerTier: TemperaturePointLayerTier = {
