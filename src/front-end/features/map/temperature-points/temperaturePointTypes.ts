@@ -24,6 +24,8 @@ export type TemperatureData = {
   nationalParks: Record<string, TemperatureDataNationalPark>;
 };
 
+export type GetTemperatureData = () => Promise<TemperatureData>;
+
 export type TemperaturePointFeature = {
   type: 'Feature';
   properties: {
@@ -119,8 +121,3 @@ export type TemperaturePointMapOperations = {
     layer: TemperaturePointCircleLayer | TemperaturePointLabelLayer,
   ): unknown;
 };
-
-export type ApplyTemperaturePoints<MapInstance> = (
-  map: MapInstance,
-  temperatureData: TemperatureData,
-) => void;

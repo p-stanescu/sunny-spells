@@ -66,7 +66,7 @@ describe('getNationalParkBoundaries', () => {
     vi.restoreAllMocks();
   });
 
-  it('returns every available national-park boundary from the weather cache', async () => {
+  it('returns available boundaries as a GeoJSON feature collection', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       createWeatherCacheResponse({
         lakeDistrict,
@@ -80,7 +80,27 @@ describe('getNationalParkBoundaries', () => {
 
     const result = await getNationalParkBoundaries();
 
-    expect(result).toEqual([lakeDistrict, northYorkMoors]);
+    expect(result).toEqual({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {
+            id: lakeDistrict.id,
+            name: lakeDistrict.name,
+          },
+          geometry: lakeDistrict.boundary,
+        },
+        {
+          type: 'Feature',
+          properties: {
+            id: northYorkMoors.id,
+            name: northYorkMoors.name,
+          },
+          geometry: northYorkMoors.boundary,
+        },
+      ],
+    });
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledWith('/dev/weather-cache');
   });
@@ -97,7 +117,10 @@ describe('getNationalParkBoundaries', () => {
 
     const result = await getNationalParkBoundaries();
 
-    expect(result).toEqual([]);
+    expect(result).toEqual({
+      type: 'FeatureCollection',
+      features: [],
+    });
   });
 
   it('throws when the backend request is unsuccessful', async () => {

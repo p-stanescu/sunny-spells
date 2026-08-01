@@ -1,25 +1,31 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { applyNationalParkBoundaries } from '../../national-park-boundary/applyNationalParkBoundaries.ts';
-import type { NationalParkBoundary } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
+import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 
-const nationalParkBoundary: NationalParkBoundary = {
-  id: 'north-york-moors',
-  name: 'North York Moors',
-  boundary: {
-    type: 'Polygon',
-    coordinates: [
-      [
-        [-1.3, 54.3],
-        [-0.4, 54.3],
-        [-0.4, 53.9],
-        [-1.3, 54.3],
-      ],
-    ],
-  },
+const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: {
+        id: 'north-york-moors',
+        name: 'North York Moors',
+      },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [-1.3, 54.3],
+            [-0.4, 54.3],
+            [-0.4, 53.9],
+            [-1.3, 54.3],
+          ],
+        ],
+      },
+    },
+  ],
 };
-
-const nationalParkBoundaries = [nationalParkBoundary];
 
 describe('applyNationalParkBoundaries', () => {
   it('adds all boundaries, a translucent fill, and a solid outline', () => {
@@ -29,26 +35,12 @@ describe('applyNationalParkBoundaries', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof applyNationalParkBoundaries>[0];
 
-    applyNationalParkBoundaries(map, nationalParkBoundaries);
-
-    const featureCollection = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: {
-            id: 'north-york-moors',
-            name: 'North York Moors',
-          },
-          geometry: nationalParkBoundary.boundary,
-        },
-      ],
-    };
+    applyNationalParkBoundaries(map, boundaryFeatureCollection);
 
     expect(map.getSource).toHaveBeenCalledWith('national-park-boundaries');
     expect(map.addSource).toHaveBeenCalledWith('national-park-boundaries', {
       type: 'geojson',
-      data: featureCollection,
+      data: boundaryFeatureCollection,
     });
     expect(map.addLayer).toHaveBeenNthCalledWith(1, {
       id: 'national-park-boundaries-fill',
@@ -82,7 +74,7 @@ describe('applyNationalParkBoundaries', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof applyNationalParkBoundaries>[0];
 
-    applyNationalParkBoundaries(map, nationalParkBoundaries);
+    applyNationalParkBoundaries(map, boundaryFeatureCollection);
 
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();

@@ -1,12 +1,11 @@
-import { createNationalParkBoundaryFeatureCollection } from './createNationalParkBoundaryFeatureCollection.ts';
 import {
   NATIONAL_PARK_BOUNDARY_FILL_LAYER,
   NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER,
   NATIONAL_PARK_BOUNDARY_SOURCE_ID,
 } from './nationalParkBoundaryLayerConfiguration.ts';
 import type {
-  NationalParkBoundaries,
-  NationalParkBoundaryMapOperations,
+  MapInstance,
+  NationalParkBoundaryFeatureCollection,
   NationalParkBoundarySourceSpecification,
 } from './nationalParkBoundaryTypes.ts';
 
@@ -16,12 +15,13 @@ import type {
  *
  * @param map - The single map instance, typed only with the source and layer
  * operations required by national-park boundaries.
- * @param nationalParkBoundaries - Every park identity and polygon geometry.
+ * @param boundaryFeatureCollection - Validated GeoJSON ready for the map
+ * source.
  * @returns `void`; the source and layers are added once.
  */
 export function applyNationalParkBoundaries(
-  map: NationalParkBoundaryMapOperations,
-  nationalParkBoundaries: NationalParkBoundaries,
+  map: MapInstance,
+  boundaryFeatureCollection: NationalParkBoundaryFeatureCollection,
 ): void {
   const existingBoundarySource = map.getSource(
     NATIONAL_PARK_BOUNDARY_SOURCE_ID,
@@ -32,10 +32,6 @@ export function applyNationalParkBoundaries(
   if (boundarySourceExists) {
     return;
   }
-
-  const boundaryFeatureCollection = createNationalParkBoundaryFeatureCollection(
-    nationalParkBoundaries,
-  );
 
   const boundarySourceSpecification: NationalParkBoundarySourceSpecification = {
     type: 'geojson',

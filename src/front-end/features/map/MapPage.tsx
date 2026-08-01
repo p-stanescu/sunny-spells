@@ -6,11 +6,10 @@ import {
 } from './map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
 import { useMapViewModel } from './map-lifecycle/view-models/useMapViewModel.ts';
 import * as styles from './mapPage.css.ts';
+import { getNationalParkBoundaries } from './national-park-boundary/getNationalParkBoundaries.ts';
 import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
-import { useNationalParkBoundariesQuery } from './national-park-boundary/useNationalParkBoundariesQuery.ts';
-import { applyTemperaturePoints } from './temperature-points/applyTemperaturePoints.ts';
+import { getTemperatureData } from './temperature-points/getTemperatureData.ts';
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
-import { useTemperatureDataQuery } from './temperature-points/useTemperatureDataQuery.ts';
 
 const MAP_ARIA_LABEL = 'Interactive map of UK national parks';
 
@@ -29,27 +28,10 @@ export function MapPage(): ReactElement {
     unmountMap,
   );
 
-  const {
-    data: nationalParkBoundaries,
-    isError: boundaryIsError,
-    isPending: boundaryIsPending,
-  } = useNationalParkBoundariesQuery();
+  const { isError: boundaryIsError, isLoading: boundaryIsLoading } =
+    useDisplayNationalParkBoundaries(initializedMap, getNationalParkBoundaries);
 
-  useDisplayNationalParkBoundaries(initializedMap, nationalParkBoundaries);
-
-  const { data: temperatureData } = useTemperatureDataQuery();
-
-  useDisplayTemperaturePoints(
-    initializedMap,
-    temperatureData,
-    applyTemperaturePoints,
-  );
-
-  let boundaryIsLoading = false;
-
-  if (initializedMap !== null) {
-    boundaryIsLoading = boundaryIsPending;
-  }
+  useDisplayTemperaturePoints(initializedMap, getTemperatureData);
 
   const boundaryLoadingIsHidden = !boundaryIsLoading;
 

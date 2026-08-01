@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import type {
-  NationalParkBoundaries,
-  NationalParkBoundary,
+  NationalParkBoundaryFeature,
+  NationalParkBoundaryFeatureCollection,
 } from './nationalParkBoundaryTypes.ts';
 
 const geoJsonPositionSchema = z.tuple([z.number(), z.number()]);
@@ -39,17 +39,17 @@ const weatherCacheResponseSchema = z.object({
 });
 
 /**
- * Selects every park that contains displayable boundary geometry.
+ * Converts validated parks with boundary geometry into display-ready GeoJSON.
  *
  * @param nationalParks - The validated parks returned by the weather cache.
- * @returns Park identities and geometries for every available boundary.
+ * @returns A feature collection containing every available park boundary.
  */
-function selectNationalParkBoundaries(
+function createBoundaryFeatureCollection(
   nationalParks: Record<string, z.infer<typeof nationalParkSchema>>,
-): NationalParkBoundaries {
+): NationalParkBoundaryFeatureCollection {
   const nationalParkList = Object.values(nationalParks);
 
-  const nationalParkBoundaries: NationalParkBoundary[] = [];
+  const boundaryFeatures: NationalParkBoundaryFeature[] = [];
 
   for (const nationalPark of nationalParkList) {
     const { boundary, id, name } = nationalPark;
@@ -58,26 +58,34 @@ function selectNationalParkBoundaries(
       continue;
     }
 
-    const nationalParkBoundary: NationalParkBoundary = {
-      id,
-      name,
-      boundary,
+    const boundaryFeature: NationalParkBoundaryFeature = {
+      type: 'Feature',
+      properties: {
+        id,
+        name,
+      },
+      geometry: boundary,
     };
 
-    nationalParkBoundaries.push(nationalParkBoundary);
+    boundaryFeatures.push(boundaryFeature);
   }
 
-  return nationalParkBoundaries;
+  const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
+    type: 'FeatureCollection',
+    features: boundaryFeatures,
+  };
+
+  return boundaryFeatureCollection;
 }
 
 /**
  * Retrieves and validates every available national-park boundary from the
  * backend weather cache.
  *
- * @returns All available national-park identities and polygon geometries.
+ * @returns A validated GeoJSON feature collection ready for the map source.
  * @throws An `Error` when the request fails or its response is invalid.
  */
-export async function getNationalParkBoundaries(): Promise<NationalParkBoundaries> {
+export async function getNationalParkBoundaries(): Promise<NationalParkBoundaryFeatureCollection> {
   const response = await fetch('/dev/weather-cache');
 
   if (!response.ok) {
@@ -96,7 +104,8 @@ export async function getNationalParkBoundaries(): Promise<NationalParkBoundarie
 
   const { nationalParks } = validationResult.data.data;
 
-  const nationalParkBoundaries = selectNationalParkBoundaries(nationalParks);
+  const boundaryFeatureCollection =
+    createBoundaryFeatureCollection(nationalParks);
 
-  return nationalParkBoundaries;
+  return boundaryFeatureCollection;
 }

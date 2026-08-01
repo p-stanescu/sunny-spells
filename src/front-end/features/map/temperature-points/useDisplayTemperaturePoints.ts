@@ -1,25 +1,36 @@
 import { useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
+import { applyTemperaturePoints } from './applyTemperaturePoints.ts';
 import type {
-  ApplyTemperaturePoints,
-  TemperatureData,
+  GetTemperatureData,
+  TemperaturePointMapOperations,
 } from './temperaturePointTypes.ts';
 
+const TEMPERATURE_STALE_TIME_IN_MILLISECONDS = 15 * 60 * 1000;
+
 /**
- * Displays temperature points after both their data and loaded map exist.
+ * Retrieves temperature data and applies its points after the initialized map
+ * and query data are both available.
  *
  * @param initializedMap - The initialized map, or `null`.
- * @param temperatureData - Current temperature data, or `undefined` while
- * loading.
- * @param applyTemperaturePoints - The operation that applies the temperature
- * source and layers to the initialized map.
+ * @param getTemperatureData - The query function that retrieves and validates
+ * current temperature data.
  * @returns `void`; React applies presentation when the inputs become ready.
  */
-export function useDisplayTemperaturePoints<MapInstance>(
-  initializedMap: MapInstance | null,
-  temperatureData: TemperatureData | undefined,
-  applyTemperaturePoints: ApplyTemperaturePoints<MapInstance>,
+export function useDisplayTemperaturePoints(
+  initializedMap: TemperaturePointMapOperations | null,
+  getTemperatureData: GetTemperatureData,
 ): void {
+  const temperatureQuery = useQuery({
+    queryKey: ['map-temperature-data'],
+    queryFn: getTemperatureData,
+    retry: false,
+    staleTime: TEMPERATURE_STALE_TIME_IN_MILLISECONDS,
+  });
+
+  const { data: temperatureData } = temperatureQuery;
+
   useEffect(() => {
     if (initializedMap === null) {
       return;
@@ -30,5 +41,5 @@ export function useDisplayTemperaturePoints<MapInstance>(
     }
 
     applyTemperaturePoints(initializedMap, temperatureData);
-  }, [applyTemperaturePoints, initializedMap, temperatureData]);
+  }, [initializedMap, temperatureData]);
 }

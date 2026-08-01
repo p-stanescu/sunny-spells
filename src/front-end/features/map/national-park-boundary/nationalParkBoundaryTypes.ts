@@ -16,13 +16,13 @@ export type NationalParkBoundaryGeometry =
       coordinates: GeoJsonMultiPolygonCoordinates;
     };
 
-export type NationalParkBoundary = {
-  id: string;
-  name: string;
-  boundary: NationalParkBoundaryGeometry;
-};
+export type GetNationalParkBoundaries =
+  () => Promise<NationalParkBoundaryFeatureCollection>;
 
-export type NationalParkBoundaries = NationalParkBoundary[];
+export type NationalParkBoundaryLayerState = {
+  isError: boolean;
+  isLoading: boolean;
+};
 
 export type NationalParkBoundaryFeature = {
   type: 'Feature';
@@ -78,7 +78,13 @@ export type NationalParkBoundaryOutlineLayer =
     };
   };
 
-export type NationalParkBoundaryMapOperations = {
+/**
+ * The map instance used to display national-park boundaries.
+ *
+ * This structural type lists only the map methods this concern calls. It does
+ * not create, copy, or wrap the runtime map instance.
+ */
+export type MapInstance = {
   getSource(sourceId: string): unknown;
   addSource(
     sourceId: string,

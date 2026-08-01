@@ -1,31 +1,51 @@
+import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { applyNationalParkBoundaries } from './applyNationalParkBoundaries.ts';
 import type {
-  NationalParkBoundaries,
-  NationalParkBoundaryMapOperations,
+  GetNationalParkBoundaries,
+  MapInstance,
+  NationalParkBoundaryLayerState,
 } from './nationalParkBoundaryTypes.ts';
 
+const BOUNDARY_STALE_TIME_IN_MILLISECONDS = 15 * 60 * 1000;
+
 /**
- * Displays national-park boundaries after both their data and the loaded map
- * are available.
+ * Retrieves national-park boundaries and applies them after the initialized
+ * map and query data are both available.
  *
  * @param initializedMap - The initialized map, or `null`.
- * @param nationalParkBoundaries - Loaded boundary data or `undefined` while
- * loading.
- * @returns `void`; React runs the presentation effect when its inputs change.
+ * @param getNationalParkBoundaries - The query function that retrieves and
+ * validates boundary data.
+ * @returns Loading and error state needed by MapPage.
  */
 export function useDisplayNationalParkBoundaries(
-  initializedMap: NationalParkBoundaryMapOperations | null,
-  nationalParkBoundaries: NationalParkBoundaries | undefined,
-): void {
+  initializedMap: MapInstance | null,
+  getNationalParkBoundaries: GetNationalParkBoundaries,
+): NationalParkBoundaryLayerState {
+  const {
+    data: boundaryFeatureCollection,
+    isError,
+    isLoading,
+  } = useQuery({
+    queryKey: ['national-park-boundaries'],
+    queryFn: getNationalParkBoundaries,
+    retry: false,
+    staleTime: BOUNDARY_STALE_TIME_IN_MILLISECONDS,
+  });
+
   useEffect(() => {
     if (initializedMap === null) return;
 
-    if (nationalParkBoundaries === undefined) return;
+    if (boundaryFeatureCollection === undefined) return;
 
-    if (nationalParkBoundaries.length === 0) return;
+    if (boundaryFeatureCollection.features.length === 0) return;
 
-    applyNationalParkBoundaries(initializedMap, nationalParkBoundaries);
-  }, [initializedMap, nationalParkBoundaries]);
+    applyNationalParkBoundaries(initializedMap, boundaryFeatureCollection);
+  }, [boundaryFeatureCollection, initializedMap]);
+
+  return {
+    isError,
+    isLoading,
+  };
 }
