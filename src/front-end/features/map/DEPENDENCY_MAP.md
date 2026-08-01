@@ -138,7 +138,7 @@ flowchart LR
   useDisplayNationalParkBoundaries -. nationalParkBoundaries .-> applyNationalParkBoundaries
   createNationalParkBoundaryFeatureCollection -. featureCollection .-> addSource
   useNationalParkBoundaries -. boundaryRequestState .-> MapPage
-  MapPage -. boundaryRequestHasSettled .-> useTemperatureData
+  MapPage -. mapIsReady .-> useTemperatureData
   getTemperatureData -. temperatureData .-> useQuery
   useQuery -. temperatureData .-> useTemperatureData
   useTemperatureData -. temperatureData .-> MapPage

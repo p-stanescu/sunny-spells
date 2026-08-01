@@ -55,7 +55,7 @@ describe('useTemperatureData', () => {
     vi.clearAllMocks();
   });
 
-  it('does not request temperatures before the boundary request settles', () => {
+  it('does not request temperatures before the base map loads', () => {
     const { result } = renderHook(() => useTemperatureData(false), {
       wrapper: createWrapper(),
     });
@@ -64,7 +64,7 @@ describe('useTemperatureData', () => {
     expect(getTemperatureData).not.toHaveBeenCalled();
   });
 
-  it('loads temperatures after the boundary request settles', async () => {
+  it('loads temperatures after the base map loads', async () => {
     getTemperatureData.mockResolvedValue(temperatureData);
 
     const { result } = renderHook(() => useTemperatureData(true), {

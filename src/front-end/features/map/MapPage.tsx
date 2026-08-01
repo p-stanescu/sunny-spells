@@ -31,7 +31,6 @@ export function MapPage(): ReactElement {
     data: nationalParkBoundaries,
     isError: boundaryIsError,
     isPending: boundaryIsPending,
-    isSuccess: boundaryIsSuccess,
   } = boundaryQuery;
 
   useDisplayNationalParkBoundaries(
@@ -40,13 +39,7 @@ export function MapPage(): ReactElement {
     applyNationalParkBoundaries,
   );
 
-  let boundaryRequestHasSettled = boundaryIsSuccess;
-
-  if (boundaryIsError) {
-    boundaryRequestHasSettled = true;
-  }
-
-  const temperatureQuery = useTemperatureData(boundaryRequestHasSettled);
+  const temperatureQuery = useTemperatureData(mapHasLoaded);
 
   const { data: temperatureData } = temperatureQuery;
 

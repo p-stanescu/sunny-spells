@@ -46,8 +46,7 @@ const {
       ) => MapViewModel<LoadedMap>
     >(),
   useNationalParkBoundaries: vi.fn<(mapIsReady: boolean) => BoundaryQuery>(),
-  useTemperatureData:
-    vi.fn<(boundaryRequestHasSettled: boolean) => TemperatureQuery>(),
+  useTemperatureData: vi.fn<(mapIsReady: boolean) => TemperatureQuery>(),
 }));
 
 vi.mock('../../map-lifecycle/view-models/useMapViewModel.ts', () => ({
@@ -193,6 +192,7 @@ describe('MapPage', () => {
 
     expect(loadingStatus.textContent).toBe('Loading national park boundaries…');
     expect(loadingStatus.hasAttribute('hidden')).toBe(false);
+    expect(useTemperatureData).toHaveBeenCalledWith(true);
   });
 
   it('does not show boundary loading progress before the base map loads', () => {
