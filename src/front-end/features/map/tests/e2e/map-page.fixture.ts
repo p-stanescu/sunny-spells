@@ -1,22 +1,74 @@
-import { northYorkMoors } from '../../../../../back-end/application/geo-location-data/national-parks/northYorkMoors.ts';
+import type { NationalPark } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type {
+  GeoLocationWeatherData,
+  WeatherDataNationalPark,
+  WeatherDataPoint,
+} from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { nationalParks } from '../../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 
-const { boundary, id, name } = northYorkMoors;
+const STARTING_TEMPERATURE = 10;
 
-if (boundary === undefined) {
-  throw new Error('The North York Moors boundary fixture is unavailable');
-}
+const nationalParkEntries = Object.entries(nationalParks);
 
-export const mapBoundaryData = {
-  id,
-  name,
-  boundary,
-};
+const weatherNationalParkEntries = nationalParkEntries.map(
+  ([parkKey, park], parkIndex): [string, WeatherDataNationalPark] => {
+    const weatherNationalPark = addWeatherToNationalPark(park, parkIndex);
 
-export const mapBoundaryCacheResponse = {
-  cacheHit: true,
-  data: {
-    nationalParks: {
-      northYorkMoors: mapBoundaryData,
-    },
+    const weatherNationalParkEntry: [string, WeatherDataNationalPark] = [
+      parkKey,
+      weatherNationalPark,
+    ];
+
+    return weatherNationalParkEntry;
   },
+);
+
+const weatherNationalParks = Object.fromEntries(weatherNationalParkEntries);
+
+export const mapWeatherData = {
+  generatedAt: '2026-08-01T12:00:00.000Z',
+  nationalParks: weatherNationalParks,
+} satisfies GeoLocationWeatherData;
+
+export const mapWeatherCacheResponse = {
+  cacheHit: true,
+  data: mapWeatherData,
 };
+
+/**
+ * Adds deterministic weather readings to every authored point in one park.
+ *
+ * @param park - The authored national park and its geographic points.
+ * @param parkIndex - The park position used to create distinct readings.
+ * @returns The supplied park with deterministic temperature data.
+ */
+function addWeatherToNationalPark(
+  park: NationalPark,
+  parkIndex: number,
+): WeatherDataNationalPark {
+  const weatherPoints = park.points.map(
+    (point, pointIndex): WeatherDataPoint => {
+      const temperatureValue =
+        STARTING_TEMPERATURE + parkIndex + pointIndex / 10;
+
+      const weatherPoint: WeatherDataPoint = {
+        ...point,
+        weather: {
+          temperature: {
+            value: temperatureValue,
+            unit: 'celsius',
+          },
+        },
+      };
+
+      return weatherPoint;
+    },
+  );
+
+  const weatherNationalPark: WeatherDataNationalPark = {
+    ...park,
+    points: weatherPoints,
+  };
+
+  return weatherNationalPark;
+}

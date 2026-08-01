@@ -38,6 +38,19 @@ flowchart LR
   createNationalParkBoundaryFeatureCollection["createNationalParkBoundaryFeatureCollection()"]
   addSource["map.addSource()"]
   addLayer["map.addLayer()"]
+  useTemperatureData["useTemperatureData()"]
+  getTemperatureData["getTemperatureData()"]
+  useDisplayTemperaturePoints["useDisplayTemperaturePoints()"]
+  useEffectTemperature["useEffect()"]
+  applyTemperaturePoints["applyTemperaturePoints()"]
+  isTemperaturePointSource["isTemperaturePointSource()"]
+  setData["source.setData()"]
+  createTemperaturePointFeatureCollection["createTemperaturePointFeatureCollection()"]
+  createTemperaturePointFeaturesForPark["createTemperaturePointFeaturesForPark()"]
+  createTemperaturePointFeature["createTemperaturePointFeature()"]
+  MathRound["Math.round()"]
+  createTemperaturePointCircleLayer["createTemperaturePointCircleLayer()"]
+  createTemperaturePointLabelLayer["createTemperaturePointLabelLayer()"]
 
   MapPage --> useMapViewModel
   useMapViewModel --> useRef
@@ -77,6 +90,27 @@ flowchart LR
   applyNationalParkBoundary --> createNationalParkBoundaryFeatureCollection
   applyNationalParkBoundary --> addSource
   applyNationalParkBoundary --> addLayer
+  MapPage --> useTemperatureData
+  useTemperatureData --> useQuery
+  useQuery --> getTemperatureData
+  getTemperatureData --> fetch
+  getTemperatureData --> responseJson
+  getTemperatureData --> safeParse
+  MapPage --> useDisplayTemperaturePoints
+  useDisplayTemperaturePoints --> useEffectTemperature
+  useEffectTemperature --> applyTemperaturePoints
+  applyTemperaturePoints --> createTemperaturePointFeatureCollection
+  applyTemperaturePoints --> getSource
+  applyTemperaturePoints --> isTemperaturePointSource
+  applyTemperaturePoints --> setData
+  applyTemperaturePoints --> createTemperaturePointCircleLayer
+  applyTemperaturePoints --> createTemperaturePointLabelLayer
+  applyTemperaturePoints --> addSource
+  applyTemperaturePoints --> addLayer
+  createTemperaturePointFeatureCollection --> objectValues
+  createTemperaturePointFeatureCollection --> createTemperaturePointFeaturesForPark
+  createTemperaturePointFeaturesForPark --> createTemperaturePointFeature
+  createTemperaturePointFeature --> MathRound
 
   mountMap -. map .-> mountMapInContainer
   mountMapInContainer -. mountedMap .-> unmountMountedMap
@@ -97,4 +131,17 @@ flowchart LR
   useDisplayNationalParkBoundary -. loadedMap .-> applyNationalParkBoundary
   useDisplayNationalParkBoundary -. nationalParkBoundary .-> applyNationalParkBoundary
   createNationalParkBoundaryFeatureCollection -. featureCollection .-> addSource
+  useNorthYorkMoorsBoundary -. boundaryRequestState .-> MapPage
+  MapPage -. boundaryRequestHasSettled .-> useTemperatureData
+  getTemperatureData -. temperatureData .-> useQuery
+  useQuery -. temperatureData .-> useTemperatureData
+  useTemperatureData -. temperatureData .-> MapPage
+  MapPage -. loadedMap .-> useDisplayTemperaturePoints
+  MapPage -. temperatureData .-> useDisplayTemperaturePoints
+  useDisplayTemperaturePoints -. loadedMap .-> applyTemperaturePoints
+  useDisplayTemperaturePoints -. temperatureData .-> applyTemperaturePoints
+  createTemperaturePointFeature -. temperaturePointFeature .-> createTemperaturePointFeaturesForPark
+  createTemperaturePointFeaturesForPark -. temperaturePointFeatures .-> createTemperaturePointFeatureCollection
+  createTemperaturePointFeatureCollection -. featureCollection .-> addSource
+  createTemperaturePointFeatureCollection -. featureCollection .-> setData
 ```

@@ -3,6 +3,7 @@ type InspectedMapLayer = {
   type: string;
   minzoom?: number;
   maxzoom?: number;
+  filter?: unknown;
   layout?: Record<string, unknown>;
   paint?: Record<string, unknown>;
 };
@@ -10,6 +11,9 @@ type InspectedMapLayer = {
 type InspectedMapFeature = {
   properties: Record<string, unknown>;
   geometry?: unknown;
+  layer?: {
+    id: string;
+  };
 };
 
 type InspectedGeoJsonSource = {
@@ -53,7 +57,9 @@ export type MapState = {
   sources: Record<string, unknown>;
   layers: InspectedMapLayer[];
   boundaryFeatures: InspectedMapFeature[];
+  temperatureFeatures: InspectedMapFeature[];
   renderedBoundaryFeatures: InspectedMapFeature[];
+  renderedTemperatureFeatures: InspectedMapFeature[];
   renderedCityFeatures: InspectedMapFeature[];
   renderedTownFeatures: InspectedMapFeature[];
 };

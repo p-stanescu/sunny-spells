@@ -9,6 +9,9 @@ import { applyNationalParkBoundary } from './national-park-boundary/applyNationa
 import { useDisplayNationalParkBoundary } from './national-park-boundary/useDisplayNationalParkBoundary.ts';
 import { useNorthYorkMoorsBoundary } from './national-park-boundary/useNorthYorkMoorsBoundary.ts';
 import * as styles from './mapPage.css.ts';
+import { applyTemperaturePoints } from './temperature-points/applyTemperaturePoints.ts';
+import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
+import { useTemperatureData } from './temperature-points/useTemperatureData.ts';
 
 const MAP_ARIA_LABEL = 'Interactive map of UK national parks';
 
@@ -24,7 +27,12 @@ export function MapPage(): ReactElement {
 
   const boundaryQuery = useNorthYorkMoorsBoundary(mapHasLoaded);
 
-  const { data: nationalParkBoundary, isError, isPending } = boundaryQuery;
+  const {
+    data: nationalParkBoundary,
+    isError: boundaryIsError,
+    isPending: boundaryIsPending,
+    isSuccess: boundaryIsSuccess,
+  } = boundaryQuery;
 
   useDisplayNationalParkBoundary(
     loadedMap,
@@ -32,15 +40,31 @@ export function MapPage(): ReactElement {
     applyNationalParkBoundary,
   );
 
+  let boundaryRequestHasSettled = boundaryIsSuccess;
+
+  if (boundaryIsError) {
+    boundaryRequestHasSettled = true;
+  }
+
+  const temperatureQuery = useTemperatureData(boundaryRequestHasSettled);
+
+  const { data: temperatureData } = temperatureQuery;
+
+  useDisplayTemperaturePoints(
+    loadedMap,
+    temperatureData,
+    applyTemperaturePoints,
+  );
+
   let boundaryIsLoading = false;
 
   if (mapHasLoaded) {
-    boundaryIsLoading = isPending;
+    boundaryIsLoading = boundaryIsPending;
   }
 
   const boundaryLoadingIsHidden = !boundaryIsLoading;
 
-  const boundaryErrorIsHidden = !isError;
+  const boundaryErrorIsHidden = !boundaryIsError;
 
   return (
     <main className={styles.page}>

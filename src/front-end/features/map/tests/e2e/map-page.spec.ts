@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import {
-  mapBoundaryCacheResponse,
-  mapBoundaryData,
-} from './map-page.fixture.ts';
+import { mapWeatherCacheResponse, mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,
   readMapState,
@@ -16,12 +13,43 @@ const EXPECTED_CENTER = {
   lat: 55.2,
 };
 
+const TEMPERATURE_LAYER_TIERS = [
+  {
+    circleLayerId: 'weather-points-broad-circle',
+    labelLayerId: 'weather-points-broad-label',
+    maxPopulationRank: 0,
+    minZoom: 0,
+    maxZoom: 6,
+  },
+  {
+    circleLayerId: 'weather-points-regional-circle',
+    labelLayerId: 'weather-points-regional-label',
+    maxPopulationRank: 1,
+    minZoom: 6,
+    maxZoom: 7,
+  },
+  {
+    circleLayerId: 'weather-points-park-circle',
+    labelLayerId: 'weather-points-park-label',
+    maxPopulationRank: 3,
+    minZoom: 7,
+    maxZoom: 8.5,
+  },
+  {
+    circleLayerId: 'weather-points-local-circle',
+    labelLayerId: 'weather-points-local-label',
+    maxPopulationRank: 99,
+    minZoom: 8.5,
+    maxZoom: 24,
+  },
+];
+
 test.beforeEach(async ({ page }) => {
   await page.route('**/dev/weather-cache', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(mapBoundaryCacheResponse),
+      body: JSON.stringify(mapWeatherCacheResponse),
     });
   });
 
@@ -71,7 +99,13 @@ test('renders only the North York Moors boundary with its intended polygon styli
     id: 'north-york-moors',
     name: 'North York Moors',
   });
-  expect(boundaryFeature.geometry).toEqual(mapBoundaryData.boundary);
+  const northYorkMoors = mapWeatherData.nationalParks.northYorkMoors;
+
+  if (northYorkMoors === undefined) {
+    throw new Error('The North York Moors weather fixture is unavailable');
+  }
+
+  expect(boundaryFeature.geometry).toEqual(northYorkMoors.boundary);
   expect(mapState.renderedBoundaryFeatures.length).toBeGreaterThan(0);
   expect(fillLayer).toMatchObject({
     type: 'fill',
@@ -92,6 +126,145 @@ test('renders only the North York Moors boundary with its intended polygon styli
       'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
     },
   });
+});
+
+test('renders every temperature point with the correctly rounded label', async ({
+  page,
+}) => {
+  const mapState = await readMapState(page);
+
+  const expectedTemperaturePointGroups = Object.values(
+    mapWeatherData.nationalParks,
+  ).map((park) => {
+    const parkTemperaturePoints = park.points.map((point) => {
+      const temperature = Math.round(point.weather.temperature.value);
+
+      const expectedTemperaturePoint = {
+        id: point.id,
+        name: point.name,
+        parkName: park.name,
+        populationRank: point.populationRank,
+        temperature,
+        temperatureLabel: `${temperature}°C`,
+      };
+
+      return expectedTemperaturePoint;
+    });
+
+    return parkTemperaturePoints;
+  });
+
+  const expectedTemperaturePoints = expectedTemperaturePointGroups.flat();
+
+  const actualTemperaturePoints = mapState.temperatureFeatures
+    .map(({ properties }) => properties)
+    .sort(compareFeaturesById);
+
+  expect(actualTemperaturePoints).toEqual(
+    expectedTemperaturePoints.sort(compareFeaturesById),
+  );
+});
+
+test('uses readable, collision-aware temperature labels at every zoom tier', async ({
+  page,
+}) => {
+  const mapState = await readMapState(page);
+
+  for (const expectedTier of TEMPERATURE_LAYER_TIERS) {
+    const circleLayer = mapState.layers.find(
+      ({ id }) => id === expectedTier.circleLayerId,
+    );
+
+    const labelLayer = mapState.layers.find(
+      ({ id }) => id === expectedTier.labelLayerId,
+    );
+
+    const expectedFilter = [
+      '<=',
+      ['get', 'populationRank'],
+      expectedTier.maxPopulationRank,
+    ];
+
+    expect(circleLayer).toMatchObject({
+      type: 'circle',
+      minzoom: expectedTier.minZoom,
+      maxzoom: expectedTier.maxZoom,
+      filter: expectedFilter,
+      paint: {
+        'circle-color': '#35a6c8',
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 10, 11],
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          5,
+          3,
+          10,
+          4,
+        ],
+      },
+    });
+    expect(labelLayer).toMatchObject({
+      type: 'symbol',
+      minzoom: expectedTier.minZoom,
+      maxzoom: expectedTier.maxZoom,
+      filter: expectedFilter,
+      layout: {
+        'symbol-sort-key': ['get', 'populationRank'],
+        'text-allow-overlap': false,
+        'text-field': ['get', 'temperatureLabel'],
+        'text-ignore-placement': false,
+        'text-offset': [0.9, 0],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 24, 10, 30],
+      },
+      paint: {
+        'text-color': '#1f352d',
+        'text-halo-blur': 2,
+        'text-halo-color': '#ffffff',
+        'text-halo-width': 8,
+      },
+    });
+  }
+
+  expect(mapState.renderedTemperatureFeatures.length).toBeGreaterThan(0);
+
+  for (const renderedTemperatureFeature of mapState.renderedTemperatureFeatures) {
+    const { temperatureLabel } = renderedTemperatureFeature.properties;
+
+    expect(temperatureLabel).toMatch(/^-?\d+°C$/);
+  }
+});
+
+test('reveals progressively more temperature detail while zooming in', async ({
+  page,
+}) => {
+  const zoomInButton = page
+    .getByLabel('Interactive map of UK national parks')
+    .getByRole('button', { name: 'Zoom in' });
+
+  expect(getRenderedTemperatureLayerIds(await readMapState(page))).toEqual([
+    'weather-points-regional-circle',
+    'weather-points-regional-label',
+  ]);
+
+  await zoomInButton.click();
+  await waitForMapZoom(page, 7);
+
+  expect(getRenderedTemperatureLayerIds(await readMapState(page))).toEqual([
+    'weather-points-park-circle',
+    'weather-points-park-label',
+  ]);
+
+  await zoomInButton.click();
+  await waitForMapZoom(page, 8);
+  await zoomInButton.click();
+  await waitForMapZoom(page, 9);
+
+  expect(getRenderedTemperatureLayerIds(await readMapState(page))).toEqual([
+    'weather-points-local-circle',
+    'weather-points-local-label',
+  ]);
 });
 
 test('opens the map route in the intended UK overview', async ({ page }) => {
@@ -213,4 +386,68 @@ function expectFeaturesToHaveNames(
     expect(properties.name).toEqual(expect.any(String));
     expect(properties.name).not.toBe('');
   });
+}
+
+/**
+ * Orders temperature feature properties by their stable identifier.
+ *
+ * @param left - The left feature properties.
+ * @param right - The right feature properties.
+ * @returns The locale comparison of the two identifiers.
+ */
+function compareFeaturesById(
+  left: Record<string, unknown>,
+  right: Record<string, unknown>,
+): number {
+  const leftId = String(left.id);
+
+  const rightId = String(right.id);
+
+  const comparison = leftId.localeCompare(rightId);
+
+  return comparison;
+}
+
+/**
+ * Finds the unique temperature layer IDs represented in rendered features.
+ *
+ * @param mapState - The inspected current map state.
+ * @returns Sorted IDs for the currently rendered temperature layers.
+ */
+function getRenderedTemperatureLayerIds(
+  mapState: Awaited<ReturnType<typeof readMapState>>,
+): string[] {
+  const { renderedTemperatureFeatures } = mapState;
+
+  const possibleLayerIds = renderedTemperatureFeatures.map(({ layer }) => {
+    let layerId: string | undefined;
+
+    if (layer !== undefined) {
+      layerId = layer.id;
+    }
+
+    return layerId;
+  });
+
+  /**
+   * Determines whether an inspected layer identifier is available.
+   *
+   * @param layerId - The optional inspected layer identifier.
+   * @returns Whether the identifier is defined.
+   */
+  const isDefinedLayerId = (layerId: string | undefined): layerId is string => {
+    const layerIdIsDefined = layerId !== undefined;
+
+    return layerIdIsDefined;
+  };
+
+  const definedLayerIds = possibleLayerIds.filter(isDefinedLayerId);
+
+  const uniqueLayerIds = new Set(definedLayerIds);
+
+  const renderedLayerIds = Array.from(uniqueLayerIds);
+
+  const sortedRenderedLayerIds = renderedLayerIds.sort();
+
+  return sortedRenderedLayerIds;
 }

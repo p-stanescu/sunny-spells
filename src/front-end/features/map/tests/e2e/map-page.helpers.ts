@@ -166,6 +166,10 @@ export async function waitForMapToFinishRendering(page: Page): Promise<void> {
 
     const boundarySourceIsAvailable = boundarySource !== undefined;
 
+    const temperatureSource = map.getSource('weather-points');
+
+    const temperatureSourceIsAvailable = temperatureSource !== undefined;
+
     if (!mapStyleIsLoaded) {
       return false;
     }
@@ -175,6 +179,10 @@ export async function waitForMapToFinishRendering(page: Page): Promise<void> {
     }
 
     if (!boundarySourceIsAvailable) {
+      return false;
+    }
+
+    if (!temperatureSourceIsAvailable) {
       return false;
     }
 
@@ -237,6 +245,32 @@ export async function readMapState(page: Page): Promise<MapState> {
 
     const { layers, sources } = style;
 
+    /**
+     * Reads the serialized features from one required GeoJSON source.
+     *
+     * @param inspectedMap - The available MapLibre map instance.
+     * @param sourceId - The required map source identifier.
+     * @param unavailableMessage - The error used when the source is absent.
+     * @returns The features currently stored in the source.
+     */
+    function readSourceFeatures(
+      inspectedMap: MapPageE2EMap,
+      sourceId: string,
+      unavailableMessage: string,
+    ): MapState['boundaryFeatures'] {
+      const source = inspectedMap.getSource(sourceId);
+
+      if (source === undefined) {
+        throw new Error(unavailableMessage);
+      }
+
+      const serializedSource = source.serialize();
+
+      const sourceFeatures = serializedSource.data.features;
+
+      return sourceFeatures;
+    }
+
     const configuredCityLayerIds = ['label_city', 'label_city_capital'];
 
     const cityLayerIds = configuredCityLayerIds.filter((layerId) => {
@@ -261,15 +295,25 @@ export async function readMapState(page: Page): Promise<MapState> {
       return townLayerExists;
     });
 
-    const boundarySource = map.getSource('national-park-boundaries');
+    const boundaryFeatures = readSourceFeatures(
+      map,
+      'national-park-boundaries',
+      'The national-park boundary source is unavailable',
+    );
 
-    if (boundarySource === undefined) {
-      throw new Error('The national-park boundary source is unavailable');
-    }
+    const temperatureFeatures = readSourceFeatures(
+      map,
+      'weather-points',
+      'The temperature-point source is unavailable',
+    );
 
-    const serializedBoundarySource = boundarySource.serialize();
+    const temperatureLayers = layers.filter(({ id }) => {
+      const isTemperatureLayer = id.startsWith('weather-points-');
 
-    const boundaryFeatures = serializedBoundarySource.data.features;
+      return isTemperatureLayer;
+    });
+
+    const temperatureLayerIds = temperatureLayers.map(({ id }) => id);
 
     const boundaryLayerIds = [
       'national-park-boundaries-fill',
@@ -288,12 +332,20 @@ export async function readMapState(page: Page): Promise<MapState> {
       layers: boundaryLayerIds,
     };
 
+    const temperatureFeatureQuery = {
+      layers: temperatureLayerIds,
+    };
+
     const renderedCityFeatures = map.queryRenderedFeatures(cityFeatureQuery);
 
     const renderedTownFeatures = map.queryRenderedFeatures(townFeatureQuery);
 
     const renderedBoundaryFeatures =
       map.queryRenderedFeatures(boundaryFeatureQuery);
+
+    const renderedTemperatureFeatures = map.queryRenderedFeatures(
+      temperatureFeatureQuery,
+    );
 
     const mapState: MapState = {
       center: map.getCenter(),
@@ -305,7 +357,9 @@ export async function readMapState(page: Page): Promise<MapState> {
       sources,
       layers,
       boundaryFeatures,
+      temperatureFeatures,
       renderedBoundaryFeatures,
+      renderedTemperatureFeatures,
       renderedCityFeatures,
       renderedTownFeatures,
     };
