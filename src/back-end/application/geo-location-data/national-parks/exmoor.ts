@@ -1,9 +1,12 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
+import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
+
 export const exmoor = {
   id: 'exmoor',
   name: 'Exmoor',
   designation: 'national-park',
+  boundary: nationalParkBoundaries.exmoor,
   points: [
     {
       id: 'liscombe',

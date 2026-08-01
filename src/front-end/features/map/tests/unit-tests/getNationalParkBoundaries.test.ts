@@ -1,27 +1,47 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getNorthYorkMoorsBoundary } from '../../national-park-boundary/getNorthYorkMoorsBoundary.ts';
-
-const northYorkMoorsBoundary = {
-  type: 'MultiPolygon',
-  coordinates: [
-    [
-      [
-        [-0.9, 54.5],
-        [-0.4, 54.4],
-        [-0.5, 54],
-        [-0.9, 54.5],
-      ],
-    ],
-  ],
-};
+import { getNationalParkBoundaries } from '../../national-park-boundary/getNationalParkBoundaries.ts';
 
 const northYorkMoors = {
   id: 'north-york-moors',
   name: 'North York Moors',
-  boundary: northYorkMoorsBoundary,
+  boundary: {
+    type: 'MultiPolygon',
+    coordinates: [
+      [
+        [
+          [-0.9, 54.5],
+          [-0.4, 54.4],
+          [-0.5, 54],
+          [-0.9, 54.5],
+        ],
+      ],
+    ],
+  },
 };
 
+const lakeDistrict = {
+  id: 'lake-district',
+  name: 'Lake District',
+  boundary: {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [-3.5, 54.7],
+        [-2.7, 54.7],
+        [-2.7, 54.2],
+        [-3.5, 54.7],
+      ],
+    ],
+  },
+};
+
+/**
+ * Creates a weather-cache response containing the supplied parks.
+ *
+ * @param nationalParks - The national parks returned by the test response.
+ * @returns A successful JSON response matching the backend envelope.
+ */
 function createWeatherCacheResponse(
   nationalParks: Record<string, unknown>,
 ): Response {
@@ -41,57 +61,43 @@ function createWeatherCacheResponse(
   });
 }
 
-describe('getNorthYorkMoorsBoundary', () => {
+describe('getNationalParkBoundaries', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('returns the North York Moors boundary from the weather cache', async () => {
+  it('returns every available national-park boundary from the weather cache', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       createWeatherCacheResponse({
-        lakeDistrict: {
-          id: 'lake-district',
-          name: 'Lake District',
-        },
+        lakeDistrict,
         northYorkMoors,
+        parkWithoutBoundary: {
+          id: 'park-without-boundary',
+          name: 'Park without boundary',
+        },
       }),
     );
 
-    const result = await getNorthYorkMoorsBoundary();
+    const result = await getNationalParkBoundaries();
 
-    expect(result).toEqual(northYorkMoors);
+    expect(result).toEqual([lakeDistrict, northYorkMoors]);
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledWith('/dev/weather-cache');
   });
 
-  it('returns null when the North York Moors boundary is unavailable', async () => {
+  it('returns an empty collection when no boundaries are available', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       createWeatherCacheResponse({
-        northYorkMoors: {
-          id: 'north-york-moors',
-          name: 'North York Moors',
+        parkWithoutBoundary: {
+          id: 'park-without-boundary',
+          name: 'Park without boundary',
         },
       }),
     );
 
-    const result = await getNorthYorkMoorsBoundary();
+    const result = await getNationalParkBoundaries();
 
-    expect(result).toBeNull();
-  });
-
-  it('returns null when the North York Moors park is unavailable', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      createWeatherCacheResponse({
-        lakeDistrict: {
-          id: 'lake-district',
-          name: 'Lake District',
-        },
-      }),
-    );
-
-    const result = await getNorthYorkMoorsBoundary();
-
-    expect(result).toBeNull();
+    expect(result).toEqual([]);
   });
 
   it('throws when the backend request is unsuccessful', async () => {
@@ -101,7 +107,7 @@ describe('getNorthYorkMoorsBoundary', () => {
       }),
     );
 
-    const request = getNorthYorkMoorsBoundary();
+    const request = getNationalParkBoundaries();
 
     await expect(request).rejects.toEqual(
       new Error('National park boundary request failed with status 500'),
@@ -122,7 +128,7 @@ describe('getNorthYorkMoorsBoundary', () => {
       }),
     );
 
-    const request = getNorthYorkMoorsBoundary();
+    const request = getNationalParkBoundaries();
 
     await expect(request).rejects.toEqual(
       new Error('National park boundary response was invalid'),
@@ -134,7 +140,7 @@ describe('getNorthYorkMoorsBoundary', () => {
 
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(networkError);
 
-    const request = getNorthYorkMoorsBoundary();
+    const request = getNationalParkBoundaries();
 
     await expect(request).rejects.toBe(networkError);
   });

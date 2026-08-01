@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { applyNationalParkBoundary } from '../../national-park-boundary/applyNationalParkBoundary.ts';
+import { applyNationalParkBoundaries } from '../../national-park-boundary/applyNationalParkBoundaries.ts';
 import type { NationalParkBoundary } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 
 const nationalParkBoundary: NationalParkBoundary = {
@@ -19,15 +19,17 @@ const nationalParkBoundary: NationalParkBoundary = {
   },
 };
 
-describe('applyNationalParkBoundary', () => {
-  it('adds the actual boundary source, translucent fill, and solid outline', () => {
+const nationalParkBoundaries = [nationalParkBoundary];
+
+describe('applyNationalParkBoundaries', () => {
+  it('adds all boundaries, a translucent fill, and a solid outline', () => {
     const map = {
       getSource: vi.fn().mockReturnValue(undefined),
       addSource: vi.fn(),
       addLayer: vi.fn(),
-    } satisfies Parameters<typeof applyNationalParkBoundary>[0];
+    } satisfies Parameters<typeof applyNationalParkBoundaries>[0];
 
-    applyNationalParkBoundary(map, nationalParkBoundary);
+    applyNationalParkBoundaries(map, nationalParkBoundaries);
 
     const featureCollection = {
       type: 'FeatureCollection',
@@ -78,9 +80,9 @@ describe('applyNationalParkBoundary', () => {
       getSource: vi.fn().mockReturnValue({}),
       addSource: vi.fn(),
       addLayer: vi.fn(),
-    } satisfies Parameters<typeof applyNationalParkBoundary>[0];
+    } satisfies Parameters<typeof applyNationalParkBoundaries>[0];
 
-    applyNationalParkBoundary(map, nationalParkBoundary);
+    applyNationalParkBoundaries(map, nationalParkBoundaries);
 
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();

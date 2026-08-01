@@ -11,7 +11,7 @@ export const NATIONAL_PARK_BOUNDARY_SOURCE_ID = 'national-park-boundaries';
 
 /**
  * A translucent green fill keeps the underlying map details visible through
- * the North York Moors polygon.
+ * the national-park polygons.
  */
 export const NATIONAL_PARK_BOUNDARY_FILL_LAYER: NationalParkBoundaryFillLayer =
   {

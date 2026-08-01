@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { mapWeatherCacheResponse, mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,
+  moveMapToBoundaryCoordinate,
   readMapState,
   waitForMapToFinishRendering,
   waitForMapZoom,
@@ -63,7 +64,7 @@ test.beforeEach(async ({ page }) => {
   await waitForMapToFinishRendering(page);
 });
 
-test('renders only the North York Moors boundary with its intended polygon styling', async ({
+test('renders every official national-park boundary with the intended polygon styling', async ({
   page,
 }) => {
   const mapState = await readMapState(page);
@@ -87,25 +88,41 @@ test('renders only the North York Moors boundary with its intended polygon styli
   expect(boundarySource).toMatchObject({
     type: 'geojson',
   });
-  expect(mapState.boundaryFeatures).toHaveLength(1);
+  const expectedBoundaryFeatures = Object.values(
+    mapWeatherData.nationalParks,
+  ).map((nationalPark) => {
+    const { boundary, id, name } = nationalPark;
 
-  const boundaryFeature = mapState.boundaryFeatures[0];
+    if (boundary === undefined) {
+      throw new Error(`The ${name} boundary fixture is unavailable`);
+    }
 
-  if (boundaryFeature === undefined) {
-    throw new Error('The North York Moors boundary feature is unavailable');
-  }
+    const expectedBoundaryFeature = {
+      id,
+      name,
+      geometry: boundary,
+    };
 
-  expect(boundaryFeature.properties).toEqual({
-    id: 'north-york-moors',
-    name: 'North York Moors',
+    return expectedBoundaryFeature;
   });
-  const northYorkMoors = mapWeatherData.nationalParks.northYorkMoors;
 
-  if (northYorkMoors === undefined) {
-    throw new Error('The North York Moors weather fixture is unavailable');
-  }
+  const actualBoundaryFeatures = mapState.boundaryFeatures.map(
+    ({ geometry, properties }) => {
+      const actualBoundaryFeature = {
+        id: String(properties.id),
+        name: String(properties.name),
+        geometry,
+      };
 
-  expect(boundaryFeature.geometry).toEqual(northYorkMoors.boundary);
+      return actualBoundaryFeature;
+    },
+  );
+
+  expect(expectedBoundaryFeatures).toHaveLength(15);
+  expect(actualBoundaryFeatures).toHaveLength(15);
+  expect(actualBoundaryFeatures.sort(compareFeaturesById)).toEqual(
+    expectedBoundaryFeatures.sort(compareFeaturesById),
+  );
   expect(mapState.renderedBoundaryFeatures.length).toBeGreaterThan(0);
   expect(fillLayer).toMatchObject({
     type: 'fill',
@@ -126,6 +143,26 @@ test('renders only the North York Moors boundary with its intended polygon styli
       'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
     },
   });
+
+  for (const nationalPark of Object.values(mapWeatherData.nationalParks)) {
+    const representativePoint = nationalPark.points[0];
+
+    if (representativePoint === undefined) {
+      throw new Error(`${nationalPark.name} has no representative point`);
+    }
+
+    const { lat, lon } = representativePoint.coordinate;
+
+    await moveMapToBoundaryCoordinate(page, lon, lat);
+
+    const focusedMapState = await readMapState(page);
+
+    const renderedBoundaryIds = focusedMapState.renderedBoundaryFeatures.map(
+      ({ properties }) => properties.id,
+    );
+
+    expect(renderedBoundaryIds).toContain(nationalPark.id);
+  }
 });
 
 test('renders every temperature point with the correctly rounded label', async ({

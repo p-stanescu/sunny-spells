@@ -5,9 +5,9 @@ import {
   unmountMap,
 } from './map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
 import { useMapViewModel } from './map-lifecycle/view-models/useMapViewModel.ts';
-import { applyNationalParkBoundary } from './national-park-boundary/applyNationalParkBoundary.ts';
-import { useDisplayNationalParkBoundary } from './national-park-boundary/useDisplayNationalParkBoundary.ts';
-import { useNorthYorkMoorsBoundary } from './national-park-boundary/useNorthYorkMoorsBoundary.ts';
+import { applyNationalParkBoundaries } from './national-park-boundary/applyNationalParkBoundaries.ts';
+import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
+import { useNationalParkBoundaries } from './national-park-boundary/useNationalParkBoundaries.ts';
 import * as styles from './mapPage.css.ts';
 import { applyTemperaturePoints } from './temperature-points/applyTemperaturePoints.ts';
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
@@ -25,19 +25,19 @@ export function MapPage(): ReactElement {
 
   const mapHasLoaded = loadedMap !== null;
 
-  const boundaryQuery = useNorthYorkMoorsBoundary(mapHasLoaded);
+  const boundaryQuery = useNationalParkBoundaries(mapHasLoaded);
 
   const {
-    data: nationalParkBoundary,
+    data: nationalParkBoundaries,
     isError: boundaryIsError,
     isPending: boundaryIsPending,
     isSuccess: boundaryIsSuccess,
   } = boundaryQuery;
 
-  useDisplayNationalParkBoundary(
+  useDisplayNationalParkBoundaries(
     loadedMap,
-    nationalParkBoundary,
-    applyNationalParkBoundary,
+    nationalParkBoundaries,
+    applyNationalParkBoundaries,
   );
 
   let boundaryRequestHasSettled = boundaryIsSuccess;

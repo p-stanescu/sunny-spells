@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
-import type { NationalParkBoundary } from './nationalParkBoundaryTypes.ts';
+import type {
+  NationalParkBoundaries,
+  NationalParkBoundary,
+} from './nationalParkBoundaryTypes.ts';
 
 const geoJsonPositionSchema = z.tuple([z.number(), z.number()]);
 
@@ -35,17 +38,46 @@ const weatherCacheResponseSchema = z.object({
   }),
 });
 
-const NORTH_YORK_MOORS_ID = 'north-york-moors';
+/**
+ * Selects every park that contains displayable boundary geometry.
+ *
+ * @param nationalParks - The validated parks returned by the weather cache.
+ * @returns Park identities and geometries for every available boundary.
+ */
+function selectNationalParkBoundaries(
+  nationalParks: Record<string, z.infer<typeof nationalParkSchema>>,
+): NationalParkBoundaries {
+  const nationalParkList = Object.values(nationalParks);
+
+  const nationalParkBoundaries: NationalParkBoundary[] = [];
+
+  for (const nationalPark of nationalParkList) {
+    const { boundary, id, name } = nationalPark;
+
+    if (boundary === undefined) {
+      continue;
+    }
+
+    const nationalParkBoundary: NationalParkBoundary = {
+      id,
+      name,
+      boundary,
+    };
+
+    nationalParkBoundaries.push(nationalParkBoundary);
+  }
+
+  return nationalParkBoundaries;
+}
 
 /**
- * Retrieves and validates the North York Moors boundary from the backend
- * weather cache.
+ * Retrieves and validates every available national-park boundary from the
+ * backend weather cache.
  *
- * @returns The available `NationalParkBoundary`, or `null` when the cache does
- * not contain the North York Moors boundary.
+ * @returns All available national-park identities and polygon geometries.
  * @throws An `Error` when the request fails or its response is invalid.
  */
-export async function getNorthYorkMoorsBoundary(): Promise<NationalParkBoundary | null> {
+export async function getNationalParkBoundaries(): Promise<NationalParkBoundaries> {
   const response = await fetch('/dev/weather-cache');
 
   if (!response.ok) {
@@ -64,29 +96,7 @@ export async function getNorthYorkMoorsBoundary(): Promise<NationalParkBoundary 
 
   const { nationalParks } = validationResult.data.data;
 
-  const nationalParkList = Object.values(nationalParks);
+  const nationalParkBoundaries = selectNationalParkBoundaries(nationalParks);
 
-  let northYorkMoorsBoundary: NationalParkBoundary | null = null;
-
-  for (const nationalPark of nationalParkList) {
-    const isNorthYorkMoors = nationalPark.id === NORTH_YORK_MOORS_ID;
-
-    if (!isNorthYorkMoors) {
-      continue;
-    }
-
-    const { boundary } = nationalPark;
-
-    if (boundary === undefined) {
-      continue;
-    }
-
-    northYorkMoorsBoundary = {
-      id: nationalPark.id,
-      name: nationalPark.name,
-      boundary,
-    };
-  }
-
-  return northYorkMoorsBoundary;
+  return nationalParkBoundaries;
 }

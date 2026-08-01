@@ -24,16 +24,17 @@ flowchart LR
   addControl["map.addControl()"]
   unmountMap["unmountMap()"]
   mapRemove["map.remove()"]
-  useNorthYorkMoorsBoundary["useNorthYorkMoorsBoundary()"]
+  useNationalParkBoundaries["useNationalParkBoundaries()"]
   useQuery["useQuery()"]
-  getNorthYorkMoorsBoundary["getNorthYorkMoorsBoundary()"]
+  getNationalParkBoundaries["getNationalParkBoundaries()"]
   fetch["fetch()"]
   responseJson["response.json()"]
   safeParse["safeParse()"]
   objectValues["Object.values()"]
-  useDisplayNationalParkBoundary["useDisplayNationalParkBoundary()"]
+  selectNationalParkBoundaries["selectNationalParkBoundaries()"]
+  useDisplayNationalParkBoundaries["useDisplayNationalParkBoundaries()"]
   useEffectBoundary["useEffect()"]
-  applyNationalParkBoundary["applyNationalParkBoundary()"]
+  applyNationalParkBoundaries["applyNationalParkBoundaries()"]
   getSource["map.getSource()"]
   createNationalParkBoundaryFeatureCollection["createNationalParkBoundaryFeatureCollection()"]
   addSource["map.addSource()"]
@@ -77,20 +78,21 @@ flowchart LR
   unmountMountedMap --> unmountMap
   unmountMap --> mapRemove
 
-  MapPage --> useNorthYorkMoorsBoundary
-  useNorthYorkMoorsBoundary --> useQuery
-  useQuery --> getNorthYorkMoorsBoundary
-  getNorthYorkMoorsBoundary --> fetch
-  getNorthYorkMoorsBoundary --> responseJson
-  getNorthYorkMoorsBoundary --> safeParse
-  getNorthYorkMoorsBoundary --> objectValues
-  MapPage --> useDisplayNationalParkBoundary
-  useDisplayNationalParkBoundary --> useEffectBoundary
-  useEffectBoundary --> applyNationalParkBoundary
-  applyNationalParkBoundary --> getSource
-  applyNationalParkBoundary --> createNationalParkBoundaryFeatureCollection
-  applyNationalParkBoundary --> addSource
-  applyNationalParkBoundary --> addLayer
+  MapPage --> useNationalParkBoundaries
+  useNationalParkBoundaries --> useQuery
+  useQuery --> getNationalParkBoundaries
+  getNationalParkBoundaries --> fetch
+  getNationalParkBoundaries --> responseJson
+  getNationalParkBoundaries --> safeParse
+  getNationalParkBoundaries --> selectNationalParkBoundaries
+  selectNationalParkBoundaries --> objectValues
+  MapPage --> useDisplayNationalParkBoundaries
+  useDisplayNationalParkBoundaries --> useEffectBoundary
+  useEffectBoundary --> applyNationalParkBoundaries
+  applyNationalParkBoundaries --> getSource
+  applyNationalParkBoundaries --> createNationalParkBoundaryFeatureCollection
+  applyNationalParkBoundaries --> addSource
+  applyNationalParkBoundaries --> addLayer
   MapPage --> useTemperatureData
   useTemperatureData --> useQuery
   useQuery --> getTemperatureData
@@ -121,20 +123,21 @@ flowchart LR
   useState -. loadedMap .-> useMapViewModel
   useMapViewModel -. loadedMap .-> MapPage
   useMapViewModel -. mapContainerRef .-> MapPage
-  MapPage -. mapIsReady .-> useNorthYorkMoorsBoundary
+  MapPage -. mapIsReady .-> useNationalParkBoundaries
   fetch -. response .-> responseJson
   responseJson -. responseData .-> safeParse
-  safeParse -. nationalParks .-> objectValues
-  objectValues -. nationalParkBoundary .-> getNorthYorkMoorsBoundary
-  getNorthYorkMoorsBoundary -. nationalParkBoundary .-> useQuery
-  useQuery -. nationalParkBoundary .-> useNorthYorkMoorsBoundary
-  useNorthYorkMoorsBoundary -. nationalParkBoundary .-> MapPage
-  MapPage -. loadedMap .-> useDisplayNationalParkBoundary
-  MapPage -. nationalParkBoundary .-> useDisplayNationalParkBoundary
-  useDisplayNationalParkBoundary -. loadedMap .-> applyNationalParkBoundary
-  useDisplayNationalParkBoundary -. nationalParkBoundary .-> applyNationalParkBoundary
+  safeParse -. nationalParks .-> selectNationalParkBoundaries
+  objectValues -. nationalParkList .-> selectNationalParkBoundaries
+  selectNationalParkBoundaries -. nationalParkBoundaries .-> getNationalParkBoundaries
+  getNationalParkBoundaries -. nationalParkBoundaries .-> useQuery
+  useQuery -. nationalParkBoundaries .-> useNationalParkBoundaries
+  useNationalParkBoundaries -. nationalParkBoundaries .-> MapPage
+  MapPage -. loadedMap .-> useDisplayNationalParkBoundaries
+  MapPage -. nationalParkBoundaries .-> useDisplayNationalParkBoundaries
+  useDisplayNationalParkBoundaries -. loadedMap .-> applyNationalParkBoundaries
+  useDisplayNationalParkBoundaries -. nationalParkBoundaries .-> applyNationalParkBoundaries
   createNationalParkBoundaryFeatureCollection -. featureCollection .-> addSource
-  useNorthYorkMoorsBoundary -. boundaryRequestState .-> MapPage
+  useNationalParkBoundaries -. boundaryRequestState .-> MapPage
   MapPage -. boundaryRequestHasSettled .-> useTemperatureData
   getTemperatureData -. temperatureData .-> useQuery
   useQuery -. temperatureData .-> useTemperatureData

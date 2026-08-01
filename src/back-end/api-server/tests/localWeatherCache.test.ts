@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { putJsonToLocalFile } from '../../object-storage/localDevCacheStorage/putJsonToLocalFile.ts';
 import { server } from '../server.ts';
 
 const fsMocks = vi.hoisted(() => ({
   access: vi.fn(),
   readFile: vi.fn(),
-  writeFile: vi.fn(),
   mkdir: vi.fn(),
+  writeFile: vi.fn(),
 }));
 
 vi.mock('node:fs/promises', () => ({
@@ -23,186 +24,87 @@ vi.mock(
   }),
 );
 
-const LOCAL_WEATHER_DATA_CACHE_FILE_PATH =
-  'src/back-end/api-server/localWeatherDataCache/weatherDataCache.json';
+const firstGeneratedWeatherData: GeoLocationWeatherData = {
+  generatedAt: '2026-06-21T11:25:21.636Z',
+  nationalParks: {},
+};
+
+const secondGeneratedWeatherData: GeoLocationWeatherData = {
+  generatedAt: '2026-06-21T11:26:21.636Z',
+  nationalParks: {},
+};
 
 describe('GET /dev/weather-cache', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  it('should return cached weather data when the local weather cache file exists', async () => {
-    const cachedWeatherData: GeoLocationWeatherData = {
-      generatedAt: '2026-06-21T11:25:21.636Z',
-      nationalParks: {
-        northYorkMoors: {
-          id: 'north-york-moors',
-          name: 'North York Moors',
-          designation: 'national-park',
-          boundary: {
-            type: 'Polygon',
-            coordinates: [
-              [
-                [-1.1, 54.2],
-                [-0.7, 54.2],
-                [-0.7, 54.5],
-                [-1.1, 54.5],
-                [-1.1, 54.2],
-              ],
-            ],
-          },
-          points: [],
-        },
-      },
-    };
-
-    vi.mocked(fsMocks.access).mockResolvedValue(undefined);
-    vi.mocked(fsMocks.readFile).mockResolvedValue(
-      JSON.stringify(cachedWeatherData),
-    );
-
-    const response = await server.request('/dev/weather-cache');
-
-    expect(response.status).toBe(200);
-
-    expect(await response.json()).toStrictEqual({
-      cacheHit: true,
-      data: cachedWeatherData,
-    });
-
-    expect(fsMocks.access).toHaveBeenCalledWith(
-      LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
-    );
-
-    expect(fsMocks.readFile).toHaveBeenCalledWith(
-      LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
-      'utf-8',
-    );
-
-    expect(createWeatherDataCache).not.toHaveBeenCalled();
-  });
-
-  it('should regenerate cached weather data when the local weather cache has no national park boundaries', async () => {
-    const staleCachedWeatherData: GeoLocationWeatherData = {
-      generatedAt: '2026-06-21T11:25:21.636Z',
-      nationalParks: {
-        northYorkMoors: {
-          id: 'north-york-moors',
-          name: 'North York Moors',
-          designation: 'national-park',
-          points: [],
-        },
-      },
-    };
-
-    const regeneratedWeatherData: GeoLocationWeatherData = {
-      generatedAt: '2026-06-21T12:25:21.636Z',
-      nationalParks: {
-        northYorkMoors: {
-          id: 'north-york-moors',
-          name: 'North York Moors',
-          designation: 'national-park',
-          boundary: {
-            type: 'Polygon',
-            coordinates: [
-              [
-                [-1.1, 54.2],
-                [-0.7, 54.2],
-                [-0.7, 54.5],
-                [-1.1, 54.5],
-                [-1.1, 54.2],
-              ],
-            ],
-          },
-          points: [],
-        },
-      },
-    };
-
-    vi.mocked(fsMocks.access).mockResolvedValue(undefined);
-    vi.mocked(fsMocks.readFile).mockResolvedValue(
-      JSON.stringify(staleCachedWeatherData),
-    );
-    vi.mocked(createWeatherDataCache).mockResolvedValue({
-      ok: true,
-      value: regeneratedWeatherData,
-    });
-
-    const response = await server.request('/dev/weather-cache');
-
-    expect(response.status).toBe(200);
-
-    expect(await response.json()).toStrictEqual({
-      cacheHit: false,
-      data: regeneratedWeatherData,
-    });
-
-    expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
-  });
-
-  it('should create and return weather data when the local weather cache file does not exist', async () => {
-    const generatedWeatherData: GeoLocationWeatherData = {
-      generatedAt: '2026-06-21T11:25:21.636Z',
-      nationalParks: {
-        northYorkMoors: {
-          id: 'north-york-moors',
-          name: 'North York Moors',
-          designation: 'national-park',
-          points: [],
-        },
-      },
-    };
-
     vi.mocked(fsMocks.access).mockRejectedValue(
-      new Error('File does not exist'),
+      new Error('Existing files must not be read'),
     );
+  });
 
+  it('generates, writes, and returns fresh weather data without reading a local file', async () => {
     vi.mocked(createWeatherDataCache).mockResolvedValue({
       ok: true,
-      value: generatedWeatherData,
+      value: firstGeneratedWeatherData,
     });
 
     const response = await server.request('/dev/weather-cache');
 
     expect(response.status).toBe(200);
-
+    expect(response.headers.get('cache-control')).toBe('no-store');
     expect(await response.json()).toStrictEqual({
       cacheHit: false,
-      data: generatedWeatherData,
+      data: firstGeneratedWeatherData,
     });
-
-    expect(fsMocks.readFile).not.toHaveBeenCalled();
-
-    expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
-
+    expect(createWeatherDataCache).toHaveBeenCalledOnce();
     expect(createWeatherDataCache).toHaveBeenCalledWith({
-      putToStorage: expect.any(Function),
+      putToStorage: putJsonToLocalFile,
       bucket: null,
       key: 'weatherDataCache.json',
     });
+    expect(fsMocks.access).not.toHaveBeenCalled();
+    expect(fsMocks.readFile).not.toHaveBeenCalled();
   });
 
-  it('should return a 500 response when creating the local weather cache fails', async () => {
-    vi.mocked(fsMocks.access).mockRejectedValue(
-      new Error('File does not exist'),
-    );
+  it('generates and writes new weather data for every consecutive request', async () => {
+    vi.mocked(createWeatherDataCache)
+      .mockResolvedValueOnce({
+        ok: true,
+        value: firstGeneratedWeatherData,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        value: secondGeneratedWeatherData,
+      });
 
+    const firstResponse = await server.request('/dev/weather-cache');
+
+    const secondResponse = await server.request('/dev/weather-cache');
+
+    expect(await firstResponse.json()).toStrictEqual({
+      cacheHit: false,
+      data: firstGeneratedWeatherData,
+    });
+    expect(await secondResponse.json()).toStrictEqual({
+      cacheHit: false,
+      data: secondGeneratedWeatherData,
+    });
+    expect(createWeatherDataCache).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns a 500 response when generating the local weather file fails', async () => {
     vi.mocked(createWeatherDataCache).mockResolvedValue({
       ok: false,
-      error: new Error('Failed to create weather cache'),
+      error: new Error('Failed to generate weather data'),
     });
 
     const response = await server.request('/dev/weather-cache');
 
     expect(response.status).toBe(500);
-
     expect(await response.json()).toStrictEqual({
       ok: false,
       error: 'Local weather data cache could not be created',
     });
-
-    expect(fsMocks.readFile).not.toHaveBeenCalled();
-
-    expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
+    expect(createWeatherDataCache).toHaveBeenCalledOnce();
   });
 });

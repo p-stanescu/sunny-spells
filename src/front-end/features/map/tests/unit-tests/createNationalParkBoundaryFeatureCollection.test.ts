@@ -19,10 +19,22 @@ const nationalParkBoundary: NationalParkBoundary = {
   },
 };
 
+const lakeDistrictBoundary: NationalParkBoundary = {
+  id: 'lake-district',
+  name: 'Lake District',
+  boundary: {
+    type: 'MultiPolygon',
+    coordinates: [],
+  },
+};
+
 describe('createNationalParkBoundaryFeatureCollection', () => {
-  it('creates one GeoJSON feature containing the park identity and geometry', () => {
-    const featureCollection =
-      createNationalParkBoundaryFeatureCollection(nationalParkBoundary);
+  it('creates one GeoJSON feature for each park identity and geometry', () => {
+    const nationalParkBoundaries = [nationalParkBoundary, lakeDistrictBoundary];
+
+    const featureCollection = createNationalParkBoundaryFeatureCollection(
+      nationalParkBoundaries,
+    );
 
     expect(featureCollection).toEqual({
       type: 'FeatureCollection',
@@ -35,7 +47,24 @@ describe('createNationalParkBoundaryFeatureCollection', () => {
           },
           geometry: nationalParkBoundary.boundary,
         },
+        {
+          type: 'Feature',
+          properties: {
+            id: 'lake-district',
+            name: 'Lake District',
+          },
+          geometry: lakeDistrictBoundary.boundary,
+        },
       ],
+    });
+  });
+
+  it('creates an empty feature collection when there are no boundaries', () => {
+    const featureCollection = createNationalParkBoundaryFeatureCollection([]);
+
+    expect(featureCollection).toEqual({
+      type: 'FeatureCollection',
+      features: [],
     });
   });
 });

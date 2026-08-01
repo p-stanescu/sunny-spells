@@ -36,6 +36,10 @@ export type MapPageE2EMap = {
     sources: Record<string, unknown>;
     layers: InspectedMapLayer[];
   };
+  jumpTo(options: {
+    center: [longitude: number, latitude: number];
+    zoom: number;
+  }): void;
   queryRenderedFeatures(options: { layers: string[] }): InspectedMapFeature[];
 };
 

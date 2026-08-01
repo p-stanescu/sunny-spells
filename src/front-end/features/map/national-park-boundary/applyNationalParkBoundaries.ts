@@ -5,22 +5,22 @@ import {
   NATIONAL_PARK_BOUNDARY_SOURCE_ID,
 } from './nationalParkBoundaryLayerConfiguration.ts';
 import type {
-  NationalParkBoundary,
+  NationalParkBoundaries,
   NationalParkBoundaryMap,
   NationalParkBoundarySourceSpecification,
 } from './nationalParkBoundaryTypes.ts';
 
 /**
- * Applies one national-park boundary source, translucent fill, and solid
+ * Applies the national-park boundary source, translucent fill, and solid
  * outline to a loaded map when they are not already present.
  *
  * @param map - The dependency-inverted map operations used by the boundary.
- * @param nationalParkBoundary - The park identity and polygon geometry.
+ * @param nationalParkBoundaries - Every park identity and polygon geometry.
  * @returns `void`; the source and layers are added once.
  */
-export function applyNationalParkBoundary(
+export function applyNationalParkBoundaries(
   map: NationalParkBoundaryMap,
-  nationalParkBoundary: NationalParkBoundary,
+  nationalParkBoundaries: NationalParkBoundaries,
 ): void {
   const existingBoundarySource = map.getSource(
     NATIONAL_PARK_BOUNDARY_SOURCE_ID,
@@ -32,8 +32,9 @@ export function applyNationalParkBoundary(
     return;
   }
 
-  const boundaryFeatureCollection =
-    createNationalParkBoundaryFeatureCollection(nationalParkBoundary);
+  const boundaryFeatureCollection = createNationalParkBoundaryFeatureCollection(
+    nationalParkBoundaries,
+  );
 
   const boundarySourceSpecification: NationalParkBoundarySourceSpecification = {
     type: 'geojson',

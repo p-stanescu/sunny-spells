@@ -1,9 +1,12 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
+import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
+
 export const peakDistrict = {
   id: 'peak-district',
   name: 'Peak District',
   designation: 'national-park',
+  boundary: nationalParkBoundaries.peakDistrict,
   points: [
     {
       id: 'buxton',

@@ -22,6 +22,8 @@ export type NationalParkBoundary = {
   boundary: NationalParkBoundaryGeometry;
 };
 
+export type NationalParkBoundaries = NationalParkBoundary[];
+
 export type NationalParkBoundaryFeature = {
   type: 'Feature';
   properties: {
@@ -76,9 +78,9 @@ export type NationalParkBoundaryOutlineLayer =
     };
   };
 
-export type DisplayNationalParkBoundary<MapInstance> = (
+export type DisplayNationalParkBoundaries<MapInstance> = (
   map: MapInstance,
-  nationalParkBoundary: NationalParkBoundary,
+  nationalParkBoundaries: NationalParkBoundaries,
 ) => void;
 
 export type NationalParkBoundaryMap = {

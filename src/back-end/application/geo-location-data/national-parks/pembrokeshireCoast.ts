@@ -1,9 +1,12 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
+import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
+
 export const pembrokeshireCoast = {
   id: 'pembrokeshire-coast',
   name: 'Pembrokeshire Coast',
   designation: 'national-park',
+  boundary: nationalParkBoundaries.pembrokeshireCoast,
   points: [
     {
       id: 'whitesands',

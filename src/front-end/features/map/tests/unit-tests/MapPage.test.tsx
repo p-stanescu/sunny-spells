@@ -11,7 +11,7 @@ type LoadedMap = {
 };
 
 type BoundaryQuery = {
-  data: NationalParkBoundary | null | undefined;
+  data: NationalParkBoundary[] | undefined;
   isError: boolean;
   isPending: boolean;
   isSuccess: boolean;
@@ -22,21 +22,21 @@ type TemperatureQuery = {
 };
 
 const {
-  applyNationalParkBoundary,
+  applyNationalParkBoundaries,
   applyTemperaturePoints,
   mountMap,
   unmountMap,
-  useDisplayNationalParkBoundary,
+  useDisplayNationalParkBoundaries,
   useDisplayTemperaturePoints,
   useMapViewModel,
-  useNorthYorkMoorsBoundary,
+  useNationalParkBoundaries,
   useTemperatureData,
 } = vi.hoisted(() => ({
-  applyNationalParkBoundary: vi.fn(),
+  applyNationalParkBoundaries: vi.fn(),
   applyTemperaturePoints: vi.fn(),
   mountMap: vi.fn(),
   unmountMap: vi.fn(),
-  useDisplayNationalParkBoundary: vi.fn(),
+  useDisplayNationalParkBoundaries: vi.fn(),
   useDisplayTemperaturePoints: vi.fn(),
   useMapViewModel:
     vi.fn<
@@ -45,7 +45,7 @@ const {
         unmountMapDependency: unknown,
       ) => MapViewModel<LoadedMap>
     >(),
-  useNorthYorkMoorsBoundary: vi.fn<(mapIsReady: boolean) => BoundaryQuery>(),
+  useNationalParkBoundaries: vi.fn<(mapIsReady: boolean) => BoundaryQuery>(),
   useTemperatureData:
     vi.fn<(boundaryRequestHasSettled: boolean) => TemperatureQuery>(),
 }));
@@ -62,19 +62,19 @@ vi.mock(
   }),
 );
 
-vi.mock('../../national-park-boundary/applyNationalParkBoundary.ts', () => ({
-  applyNationalParkBoundary,
+vi.mock('../../national-park-boundary/applyNationalParkBoundaries.ts', () => ({
+  applyNationalParkBoundaries,
 }));
 
 vi.mock(
-  '../../national-park-boundary/useDisplayNationalParkBoundary.ts',
+  '../../national-park-boundary/useDisplayNationalParkBoundaries.ts',
   () => ({
-    useDisplayNationalParkBoundary,
+    useDisplayNationalParkBoundaries,
   }),
 );
 
-vi.mock('../../national-park-boundary/useNorthYorkMoorsBoundary.ts', () => ({
-  useNorthYorkMoorsBoundary,
+vi.mock('../../national-park-boundary/useNationalParkBoundaries.ts', () => ({
+  useNationalParkBoundaries,
 }));
 
 vi.mock('../../temperature-points/applyTemperaturePoints.ts', () => ({
@@ -119,6 +119,8 @@ describe('MapPage', () => {
     },
   };
 
+  const nationalParkBoundaries = [nationalParkBoundary];
+
   const mapContainerRef = createRef<HTMLDivElement>();
 
   const temperatureData: TemperatureData = {
@@ -135,8 +137,8 @@ describe('MapPage', () => {
     };
 
     useMapViewModel.mockReturnValue(mapViewModel);
-    useNorthYorkMoorsBoundary.mockReturnValue({
-      data: nationalParkBoundary,
+    useNationalParkBoundaries.mockReturnValue({
+      data: nationalParkBoundaries,
       isError: false,
       isPending: false,
       isSuccess: true,
@@ -159,11 +161,11 @@ describe('MapPage', () => {
 
     expect(useMapViewModel).toHaveBeenCalledOnce();
     expect(useMapViewModel).toHaveBeenCalledWith(mountMap, unmountMap);
-    expect(useNorthYorkMoorsBoundary).toHaveBeenCalledWith(true);
-    expect(useDisplayNationalParkBoundary).toHaveBeenCalledWith(
+    expect(useNationalParkBoundaries).toHaveBeenCalledWith(true);
+    expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       loadedMap,
-      nationalParkBoundary,
-      applyNationalParkBoundary,
+      nationalParkBoundaries,
+      applyNationalParkBoundaries,
     );
     expect(useTemperatureData).toHaveBeenCalledWith(true);
     expect(useDisplayTemperaturePoints).toHaveBeenCalledWith(
@@ -178,7 +180,7 @@ describe('MapPage', () => {
   });
 
   it('shows boundary loading progress after the base map loads', () => {
-    useNorthYorkMoorsBoundary.mockReturnValue({
+    useNationalParkBoundaries.mockReturnValue({
       data: undefined,
       isError: false,
       isPending: true,
@@ -199,7 +201,7 @@ describe('MapPage', () => {
       mapContainerRef,
     });
 
-    useNorthYorkMoorsBoundary.mockReturnValue({
+    useNationalParkBoundaries.mockReturnValue({
       data: undefined,
       isError: false,
       isPending: true,
@@ -208,13 +210,13 @@ describe('MapPage', () => {
 
     render(<MapPage />);
 
-    expect(useNorthYorkMoorsBoundary).toHaveBeenCalledWith(false);
+    expect(useNationalParkBoundaries).toHaveBeenCalledWith(false);
     expect(useTemperatureData).toHaveBeenCalledWith(false);
     expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('reports a boundary request failure without removing the map', () => {
-    useNorthYorkMoorsBoundary.mockReturnValue({
+    useNationalParkBoundaries.mockReturnValue({
       data: undefined,
       isError: true,
       isPending: false,

@@ -103,6 +103,16 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       expect(parsedFileContents).toStrictEqual(weatherDataCache.value);
 
+      const nationalParkList = Object.values(
+        weatherDataCache.value.nationalParks,
+      );
+
+      const nationalParksWithBoundaries = nationalParkList.filter(
+        (nationalPark) => nationalPark.boundary !== undefined,
+      );
+
+      expect(nationalParksWithBoundaries).toHaveLength(15);
+
       expect(parsedFileContents.nationalParks.northYorkMoors.points[0]).toEqual(
         {
           id: 'fylingdales',
@@ -129,6 +139,67 @@ describe('putJsonToLocalFile integration test cases', () => {
           filePath: LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
         },
       );
+    });
+
+    it('should overwrite the existing file with newly generated weather data', async () => {
+      const firstTemperatureValues = currentTemperatureValues;
+
+      const secondTemperatureValues = currentTemperatureValues.map(
+        (temperature) => temperature + 1,
+      );
+
+      const fylingdalesCoordinateIndex = weatherCoordinates.findIndex(
+        (coordinate) =>
+          coordinate.lat === 54.35857 && coordinate.lon === -0.66999,
+      );
+
+      const secondFylingdalesTemperatureValue =
+        secondTemperatureValues[fylingdalesCoordinateIndex];
+
+      vi.mocked(getCurrentTemperaturesForCoordinates)
+        .mockResolvedValueOnce({
+          ok: true,
+          value: firstTemperatureValues,
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          value: secondTemperatureValues,
+        });
+
+      vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
+
+      const firstResult = await createWeatherDataCache({
+        putToStorage: putJsonToLocalFile,
+        bucket: null,
+        key: 'weatherDataCache.json',
+      });
+
+      assert(firstResult.ok === true);
+
+      vi.setSystemTime(new Date('2026-06-14T12:01:00.000Z'));
+
+      const secondResult = await createWeatherDataCache({
+        putToStorage: putJsonToLocalFile,
+        bucket: null,
+        key: 'weatherDataCache.json',
+      });
+
+      assert(secondResult.ok === true);
+
+      const fileContents = await readFile(
+        LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+        'utf-8',
+      );
+
+      const parsedFileContents = JSON.parse(fileContents);
+
+      expect(parsedFileContents).toStrictEqual(secondResult.value);
+      expect(parsedFileContents).not.toStrictEqual(firstResult.value);
+      expect(parsedFileContents.generatedAt).toBe('2026-06-14T12:01:00.000Z');
+      expect(
+        parsedFileContents.nationalParks.northYorkMoors.points[0].weather
+          .temperature.value,
+      ).toBe(secondFylingdalesTemperatureValue);
     });
   });
 

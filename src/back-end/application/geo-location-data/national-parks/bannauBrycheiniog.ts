@@ -1,9 +1,12 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
+import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
+
 export const bannauBrycheiniog = {
   id: 'bannau-brycheiniog',
   name: 'Bannau Brycheiniog',
   designation: 'national-park',
+  boundary: nationalParkBoundaries.bannauBrycheiniog,
   points: [
     {
       id: 'libanus',

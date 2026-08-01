@@ -1,9 +1,12 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
+import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
+
 export const yorkshireDales = {
   id: 'yorkshire-dales',
   name: 'Yorkshire Dales',
   designation: 'national-park',
+  boundary: nationalParkBoundaries.yorkshireDales,
   points: [
     {
       id: 'bainbridge',

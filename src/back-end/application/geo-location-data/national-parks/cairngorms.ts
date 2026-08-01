@@ -1,9 +1,12 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
+import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
+
 export const cairngorms = {
   id: 'cairngorms',
   name: 'Cairngorms',
   designation: 'national-park',
+  boundary: nationalParkBoundaries.cairngorms,
   points: [
     {
       id: 'cairngorm-summit',

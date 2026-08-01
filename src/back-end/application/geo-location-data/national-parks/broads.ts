@@ -1,9 +1,12 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
+import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
+
 export const broads = {
   id: 'broads',
   name: 'The Broads',
   designation: 'national-park',
+  boundary: nationalParkBoundaries.broads,
   points: [
     {
       id: 'neatishead',

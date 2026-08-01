@@ -1,32 +1,38 @@
 import type {
-  NationalParkBoundary,
+  NationalParkBoundaries,
   NationalParkBoundaryFeature,
   NationalParkBoundaryFeatureCollection,
 } from './nationalParkBoundaryTypes.ts';
 
 /**
- * Converts one national-park boundary into the GeoJSON consumed by the map.
+ * Converts national-park boundaries into the GeoJSON consumed by the map.
  *
- * @param nationalParkBoundary - The park identity and polygon geometry.
- * @returns A feature collection containing exactly one national-park feature.
+ * @param nationalParkBoundaries - Every park identity and polygon geometry.
+ * @returns A feature collection containing one feature for each park.
  */
 export function createNationalParkBoundaryFeatureCollection(
-  nationalParkBoundary: NationalParkBoundary,
+  nationalParkBoundaries: NationalParkBoundaries,
 ): NationalParkBoundaryFeatureCollection {
-  const { boundary, id, name } = nationalParkBoundary;
+  const boundaryFeatures: NationalParkBoundaryFeature[] = [];
 
-  const boundaryFeature: NationalParkBoundaryFeature = {
-    type: 'Feature',
-    properties: {
-      id,
-      name,
-    },
-    geometry: boundary,
-  };
+  for (const nationalParkBoundary of nationalParkBoundaries) {
+    const { boundary, id, name } = nationalParkBoundary;
+
+    const boundaryFeature: NationalParkBoundaryFeature = {
+      type: 'Feature',
+      properties: {
+        id,
+        name,
+      },
+      geometry: boundary,
+    };
+
+    boundaryFeatures.push(boundaryFeature);
+  }
 
   const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
     type: 'FeatureCollection',
-    features: [boundaryFeature],
+    features: boundaryFeatures,
   };
 
   return boundaryFeatureCollection;

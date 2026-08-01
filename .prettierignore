@@ -18,4 +18,5 @@ lefthook.yml
 gitleaks.toml
 
 util-scripts/**
+src/back-end/application/geo-location-data/source-boundaries/*.geojson
 src/front-end/routeTree.gen.ts

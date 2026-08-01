@@ -233,6 +233,49 @@ export async function waitForMapZoom(
   await page.waitForTimeout(renderSettlingDuration);
 }
 
+/**
+ * Moves the captured map to a park coordinate so its boundary can be inspected
+ * in the rendered viewport.
+ *
+ * @param page - The Playwright page containing the captured map.
+ * @param longitude - The longitude at the center of the inspected view.
+ * @param latitude - The latitude at the center of the inspected view.
+ * @returns `void` after MapLibre has painted the new view.
+ */
+export async function moveMapToBoundaryCoordinate(
+  page: Page,
+  longitude: number,
+  latitude: number,
+): Promise<void> {
+  const moveMap = ({
+    inspectedLatitude,
+    inspectedLongitude,
+  }: {
+    inspectedLatitude: number;
+    inspectedLongitude: number;
+  }): void => {
+    const map = globalThis.__mapPageE2EMap;
+
+    if (map === undefined) {
+      throw new Error('The MapLibre instance has not been captured');
+    }
+
+    map.jumpTo({
+      center: [inspectedLongitude, inspectedLatitude],
+      zoom: 8,
+    });
+  };
+
+  await page.evaluate(moveMap, {
+    inspectedLatitude: latitude,
+    inspectedLongitude: longitude,
+  });
+
+  const renderSettlingDuration = 100;
+
+  await page.waitForTimeout(renderSettlingDuration);
+}
+
 export async function readMapState(page: Page): Promise<MapState> {
   const readMapStateFromBrowser = (): MapState => {
     const map = globalThis.__mapPageE2EMap;

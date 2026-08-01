@@ -6,15 +6,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { NationalParkBoundary } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 
-const { getNorthYorkMoorsBoundary } = vi.hoisted(() => ({
-  getNorthYorkMoorsBoundary: vi.fn(),
+const { getNationalParkBoundaries } = vi.hoisted(() => ({
+  getNationalParkBoundaries: vi.fn(),
 }));
 
-vi.mock('../../national-park-boundary/getNorthYorkMoorsBoundary.ts', () => ({
-  getNorthYorkMoorsBoundary,
+vi.mock('../../national-park-boundary/getNationalParkBoundaries.ts', () => ({
+  getNationalParkBoundaries,
 }));
 
-import { useNorthYorkMoorsBoundary } from '../../national-park-boundary/useNorthYorkMoorsBoundary.ts';
+import { useNationalParkBoundaries } from '../../national-park-boundary/useNationalParkBoundaries.ts';
 
 const nationalParkBoundary: NationalParkBoundary = {
   id: 'north-york-moors',
@@ -24,6 +24,8 @@ const nationalParkBoundary: NationalParkBoundary = {
     coordinates: [],
   },
 };
+
+const nationalParkBoundaries = [nationalParkBoundary];
 
 /**
  * Creates an isolated React Query provider for one hook test.
@@ -52,24 +54,24 @@ function createWrapper() {
   };
 }
 
-describe('useNorthYorkMoorsBoundary', () => {
+describe('useNationalParkBoundaries', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
 
-  it('does not request the boundary before the map is ready', () => {
-    const { result } = renderHook(() => useNorthYorkMoorsBoundary(false), {
+  it('does not request boundaries before the map is ready', () => {
+    const { result } = renderHook(() => useNationalParkBoundaries(false), {
       wrapper: createWrapper(),
     });
 
     expect(result.current.fetchStatus).toBe('idle');
-    expect(getNorthYorkMoorsBoundary).not.toHaveBeenCalled();
+    expect(getNationalParkBoundaries).not.toHaveBeenCalled();
   });
 
-  it('loads the boundary after the map is ready', async () => {
-    getNorthYorkMoorsBoundary.mockResolvedValue(nationalParkBoundary);
+  it('loads boundaries after the map is ready', async () => {
+    getNationalParkBoundaries.mockResolvedValue(nationalParkBoundaries);
 
-    const { result } = renderHook(() => useNorthYorkMoorsBoundary(true), {
+    const { result } = renderHook(() => useNationalParkBoundaries(true), {
       wrapper: createWrapper(),
     });
 
@@ -79,16 +81,16 @@ describe('useNorthYorkMoorsBoundary', () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(result.current.data).toEqual(nationalParkBoundary);
-    expect(getNorthYorkMoorsBoundary).toHaveBeenCalledOnce();
+    expect(result.current.data).toEqual(nationalParkBoundaries);
+    expect(getNationalParkBoundaries).toHaveBeenCalledOnce();
   });
 
   it('exposes a boundary loading failure without retrying', async () => {
     const requestError = new Error('Boundary request failed');
 
-    getNorthYorkMoorsBoundary.mockRejectedValue(requestError);
+    getNationalParkBoundaries.mockRejectedValue(requestError);
 
-    const { result } = renderHook(() => useNorthYorkMoorsBoundary(true), {
+    const { result } = renderHook(() => useNationalParkBoundaries(true), {
       wrapper: createWrapper(),
     });
 
@@ -97,6 +99,6 @@ describe('useNorthYorkMoorsBoundary', () => {
     });
 
     expect(result.current.error).toBe(requestError);
-    expect(getNorthYorkMoorsBoundary).toHaveBeenCalledOnce();
+    expect(getNationalParkBoundaries).toHaveBeenCalledOnce();
   });
 });
