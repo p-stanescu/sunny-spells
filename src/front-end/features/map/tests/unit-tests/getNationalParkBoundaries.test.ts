@@ -66,60 +66,47 @@ describe('getNationalParkBoundaries', () => {
     vi.restoreAllMocks();
   });
 
-  it('returns available boundaries as a GeoJSON feature collection', async () => {
+  it('returns the validated national parks from the backend', async () => {
+    const parkWithoutBoundary = {
+      id: 'park-without-boundary',
+      name: 'Park without boundary',
+    };
+
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       createWeatherCacheResponse({
         lakeDistrict,
         northYorkMoors,
-        parkWithoutBoundary: {
-          id: 'park-without-boundary',
-          name: 'Park without boundary',
-        },
+        parkWithoutBoundary,
       }),
     );
 
     const result = await getNationalParkBoundaries();
 
     expect(result).toEqual({
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: {
-            id: lakeDistrict.id,
-            name: lakeDistrict.name,
-          },
-          geometry: lakeDistrict.boundary,
-        },
-        {
-          type: 'Feature',
-          properties: {
-            id: northYorkMoors.id,
-            name: northYorkMoors.name,
-          },
-          geometry: northYorkMoors.boundary,
-        },
-      ],
+      lakeDistrict,
+      northYorkMoors,
+      parkWithoutBoundary,
     });
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledWith('/dev/weather-cache');
   });
 
-  it('returns an empty collection when no boundaries are available', async () => {
+  it('returns parks that do not have boundaries', async () => {
+    const parkWithoutBoundary = {
+      id: 'park-without-boundary',
+      name: 'Park without boundary',
+    };
+
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       createWeatherCacheResponse({
-        parkWithoutBoundary: {
-          id: 'park-without-boundary',
-          name: 'Park without boundary',
-        },
+        parkWithoutBoundary,
       }),
     );
 
     const result = await getNationalParkBoundaries();
 
     expect(result).toEqual({
-      type: 'FeatureCollection',
-      features: [],
+      parkWithoutBoundary,
     });
   });
 

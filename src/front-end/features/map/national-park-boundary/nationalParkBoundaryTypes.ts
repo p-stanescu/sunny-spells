@@ -16,8 +16,15 @@ export type NationalParkBoundaryGeometry =
       coordinates: GeoJsonMultiPolygonCoordinates;
     };
 
-export type GetNationalParkBoundaries =
-  () => Promise<NationalParkBoundaryFeatureCollection>;
+export type NationalPark = {
+  id: string;
+  name: string;
+  boundary?: NationalParkBoundaryGeometry | undefined;
+};
+
+export type NationalParks = Record<string, NationalPark>;
+
+export type GetNationalParkBoundaries = () => Promise<NationalParks>;
 
 export type NationalParkBoundaryLayerState = {
   isError: boolean;
@@ -33,14 +40,14 @@ export type NationalParkBoundaryFeature = {
   geometry: NationalParkBoundaryGeometry;
 };
 
-export type NationalParkBoundaryFeatureCollection = {
+export type NationalParkBoundaryData = {
   type: 'FeatureCollection';
   features: NationalParkBoundaryFeature[];
 };
 
-export type NationalParkBoundarySourceSpecification = {
+export type NationalParkBoundaries = {
   type: 'geojson';
-  data: NationalParkBoundaryFeatureCollection;
+  data: NationalParkBoundaryData;
 };
 
 type NationalParkBoundaryLayer<LayerType extends string> = {
@@ -88,7 +95,7 @@ export type MapInstance = {
   getSource(sourceId: string): unknown;
   addSource(
     sourceId: string,
-    source: NationalParkBoundarySourceSpecification,
+    nationalParkBoundaries: NationalParkBoundaries,
   ): unknown;
   addLayer(
     layer: NationalParkBoundaryFillLayer | NationalParkBoundaryOutlineLayer,

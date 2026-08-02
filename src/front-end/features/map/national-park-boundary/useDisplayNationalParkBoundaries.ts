@@ -5,10 +5,48 @@ import { applyNationalParkBoundaries } from './applyNationalParkBoundaries.ts';
 import type {
   GetNationalParkBoundaries,
   MapInstance,
+  NationalParkBoundaryData,
+  NationalParkBoundaryFeature,
   NationalParkBoundaryLayerState,
+  NationalParks,
 } from './nationalParkBoundaryTypes.ts';
 
 const BOUNDARY_STALE_TIME_IN_MILLISECONDS = 15 * 60 * 1000;
+
+/**
+ * Converts national parks from the backend into boundary data MapLibre can
+ * display.
+ *
+ * @param nationalParks - The validated national parks returned by the backend.
+ * @returns GeoJSON containing every available national-park boundary.
+ */
+function createNationalParkBoundaryData(
+  nationalParks: NationalParks,
+): NationalParkBoundaryData {
+  const features: NationalParkBoundaryFeature[] = [];
+
+  for (const nationalPark of Object.values(nationalParks)) {
+    const { boundary, id, name } = nationalPark;
+
+    if (boundary === undefined) {
+      continue;
+    }
+
+    features.push({
+      type: 'Feature',
+      properties: {
+        id,
+        name,
+      },
+      geometry: boundary,
+    });
+  }
+
+  return {
+    type: 'FeatureCollection',
+    features,
+  };
+}
 
 /**
  * Retrieves national-park boundaries and applies them after the initialized
@@ -24,7 +62,7 @@ export function useDisplayNationalParkBoundaries(
   getNationalParkBoundaries: GetNationalParkBoundaries,
 ): NationalParkBoundaryLayerState {
   const {
-    data: boundaryFeatureCollection,
+    data: nationalParks,
     isError,
     isLoading,
   } = useQuery({
@@ -37,12 +75,15 @@ export function useDisplayNationalParkBoundaries(
   useEffect(() => {
     if (initializedMap === null) return;
 
-    if (boundaryFeatureCollection === undefined) return;
+    if (nationalParks === undefined) return;
 
-    if (boundaryFeatureCollection.features.length === 0) return;
+    const nationalParkBoundaryData =
+      createNationalParkBoundaryData(nationalParks);
 
-    applyNationalParkBoundaries(initializedMap, boundaryFeatureCollection);
-  }, [boundaryFeatureCollection, initializedMap]);
+    if (nationalParkBoundaryData.features.length === 0) return;
+
+    applyNationalParkBoundaries(initializedMap, nationalParkBoundaryData);
+  }, [nationalParks, initializedMap]);
 
   return {
     isError,

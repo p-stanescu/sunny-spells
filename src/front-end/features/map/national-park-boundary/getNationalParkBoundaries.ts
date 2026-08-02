@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
-import type {
-  NationalParkBoundaryFeature,
-  NationalParkBoundaryFeatureCollection,
-} from './nationalParkBoundaryTypes.ts';
+import type { NationalParks } from './nationalParkBoundaryTypes.ts';
 
 const geoJsonPositionSchema = z.tuple([z.number(), z.number()]);
 
@@ -39,53 +36,13 @@ const weatherCacheResponseSchema = z.object({
 });
 
 /**
- * Converts validated parks with boundary geometry into display-ready GeoJSON.
- *
- * @param nationalParks - The validated parks returned by the weather cache.
- * @returns A feature collection containing every available park boundary.
- */
-function createBoundaryFeatureCollection(
-  nationalParks: Record<string, z.infer<typeof nationalParkSchema>>,
-): NationalParkBoundaryFeatureCollection {
-  const nationalParkList = Object.values(nationalParks);
-
-  const boundaryFeatures: NationalParkBoundaryFeature[] = [];
-
-  for (const nationalPark of nationalParkList) {
-    const { boundary, id, name } = nationalPark;
-
-    if (boundary === undefined) {
-      continue;
-    }
-
-    const boundaryFeature: NationalParkBoundaryFeature = {
-      type: 'Feature',
-      properties: {
-        id,
-        name,
-      },
-      geometry: boundary,
-    };
-
-    boundaryFeatures.push(boundaryFeature);
-  }
-
-  const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
-    type: 'FeatureCollection',
-    features: boundaryFeatures,
-  };
-
-  return boundaryFeatureCollection;
-}
-
-/**
  * Retrieves and validates every available national-park boundary from the
  * backend weather cache.
  *
- * @returns A validated GeoJSON feature collection ready for the map source.
+ * @returns The validated national parks returned by the backend.
  * @throws An `Error` when the request fails or its response is invalid.
  */
-export async function getNationalParkBoundaries(): Promise<NationalParkBoundaryFeatureCollection> {
+export async function getNationalParkBoundaries(): Promise<NationalParks> {
   const response = await fetch('/dev/weather-cache');
 
   if (!response.ok) {
@@ -104,8 +61,5 @@ export async function getNationalParkBoundaries(): Promise<NationalParkBoundaryF
 
   const { nationalParks } = validationResult.data.data;
 
-  const boundaryFeatureCollection =
-    createBoundaryFeatureCollection(nationalParks);
-
-  return boundaryFeatureCollection;
+  return nationalParks;
 }

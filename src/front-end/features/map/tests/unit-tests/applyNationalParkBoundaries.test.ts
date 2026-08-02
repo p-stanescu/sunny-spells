@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { applyNationalParkBoundaries } from '../../national-park-boundary/applyNationalParkBoundaries.ts';
-import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
+import type { NationalParkBoundaryData } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 
-const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
+const boundaryFeatureCollection: NationalParkBoundaryData = {
   type: 'FeatureCollection',
   features: [
     {

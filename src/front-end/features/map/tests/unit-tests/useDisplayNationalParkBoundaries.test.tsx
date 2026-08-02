@@ -4,7 +4,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
+import type {
+  NationalParkBoundaryData,
+  NationalParks,
+} from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 
 const { applyNationalParkBoundaries } = vi.hoisted(() => ({
   applyNationalParkBoundaries: vi.fn(),
@@ -16,7 +19,7 @@ vi.mock('../../national-park-boundary/applyNationalParkBoundaries.ts', () => ({
 
 import { useDisplayNationalParkBoundaries } from '../../national-park-boundary/useDisplayNationalParkBoundaries.ts';
 
-const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
+const boundaryFeatureCollection: NationalParkBoundaryData = {
   type: 'FeatureCollection',
   features: [
     {
@@ -31,6 +34,17 @@ const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
       },
     },
   ],
+};
+
+const nationalParks: NationalParks = {
+  northYorkMoors: {
+    id: 'north-york-moors',
+    name: 'North York Moors',
+    boundary: {
+      type: 'Polygon',
+      coordinates: [],
+    },
+  },
 };
 
 const initializedMap = {
@@ -74,9 +88,7 @@ describe('useDisplayNationalParkBoundaries', () => {
   });
 
   it('fetches but does not display boundaries without an initialized map', async () => {
-    const getNationalParkBoundaries = vi
-      .fn()
-      .mockResolvedValue(boundaryFeatureCollection);
+    const getNationalParkBoundaries = vi.fn().mockResolvedValue(nationalParks);
 
     const { queryClient, wrapper } = createQueryTestContext();
 
@@ -87,7 +99,7 @@ describe('useDisplayNationalParkBoundaries', () => {
 
     await waitFor(() => {
       expect(queryClient.getQueryData(['national-park-boundaries'])).toEqual(
-        boundaryFeatureCollection,
+        nationalParks,
       );
     });
 
@@ -113,15 +125,16 @@ describe('useDisplayNationalParkBoundaries', () => {
   });
 
   it('does not display an empty boundary collection', async () => {
-    const emptyBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection =
-      {
-        type: 'FeatureCollection',
-        features: [],
-      };
+    const nationalParksWithoutBoundaries: NationalParks = {
+      parkWithoutBoundary: {
+        id: 'park-without-boundary',
+        name: 'Park without boundary',
+      },
+    };
 
     const getNationalParkBoundaries = vi
       .fn()
-      .mockResolvedValue(emptyBoundaryFeatureCollection);
+      .mockResolvedValue(nationalParksWithoutBoundaries);
 
     const { queryClient, wrapper } = createQueryTestContext();
 
@@ -136,7 +149,7 @@ describe('useDisplayNationalParkBoundaries', () => {
 
     await waitFor(() => {
       expect(queryClient.getQueryData(['national-park-boundaries'])).toEqual(
-        emptyBoundaryFeatureCollection,
+        nationalParksWithoutBoundaries,
       );
     });
 
@@ -144,9 +157,7 @@ describe('useDisplayNationalParkBoundaries', () => {
   });
 
   it('applies fetched boundaries after the map and data are ready', async () => {
-    const getNationalParkBoundaries = vi
-      .fn()
-      .mockResolvedValue(boundaryFeatureCollection);
+    const getNationalParkBoundaries = vi.fn().mockResolvedValue(nationalParks);
 
     const { wrapper } = createQueryTestContext();
 

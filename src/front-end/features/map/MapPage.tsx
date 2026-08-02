@@ -28,6 +28,10 @@ export function MapPage(): ReactElement {
     unmountMap,
   );
 
+  /*
+   Fetches the national-park boundary data, adds the boundaries to the map once
+   it is initialized, and exposes the request state for the page feedback.
+   */
   const { isError: boundaryIsError, isLoading: boundaryIsLoading } =
     useDisplayNationalParkBoundaries(initializedMap, getNationalParkBoundaries);
 
