@@ -1,6 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import axios from 'axios';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getTemperatureData } from '../../temperature-points/getTemperatureData.ts';
+
+vi.mock('axios', () => ({
+  default: {
+    get: vi.fn(),
+  },
+}));
 
 const validResponseBody = {
   cacheHit: true,
@@ -33,16 +40,14 @@ const validResponseBody = {
 };
 
 describe('getTemperatureData', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
   it('returns validated temperature data from the weather cache', async () => {
-    const response = new Response(JSON.stringify(validResponseBody), {
-      status: 200,
+    vi.mocked(axios.get).mockResolvedValue({
+      data: validResponseBody,
     });
-
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
 
     const result = await getTemperatureData();
 
@@ -55,19 +60,15 @@ describe('getTemperatureData', () => {
         },
       },
     });
-    expect(fetchMock).toHaveBeenCalledWith('/dev/weather-cache');
+    expect(axios.get).toHaveBeenCalledWith('/dev/weather-cache');
   });
 
   it('throws when the backend request is unsuccessful', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(null, {
-        status: 503,
-      }),
-    );
+    const requestError = new Error('Request failed with status code 503');
 
-    await expect(getTemperatureData()).rejects.toEqual(
-      new Error('Temperature data request failed with status 503'),
-    );
+    vi.mocked(axios.get).mockRejectedValue(requestError);
+
+    await expect(getTemperatureData()).rejects.toBe(requestError);
   });
 
   it('throws when temperature data is invalid', async () => {
@@ -99,11 +100,9 @@ describe('getTemperatureData', () => {
       },
     };
 
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify(invalidResponse), {
-        status: 200,
-      }),
-    );
+    vi.mocked(axios.get).mockResolvedValue({
+      data: invalidResponse,
+    });
 
     await expect(getTemperatureData()).rejects.toEqual(
       new Error('Temperature data response was invalid'),
@@ -113,7 +112,7 @@ describe('getTemperatureData', () => {
   it('propagates a rejected backend request', async () => {
     const networkError = new Error('Network connection failed');
 
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(networkError);
+    vi.mocked(axios.get).mockRejectedValue(networkError);
 
     await expect(getTemperatureData()).rejects.toBe(networkError);
   });

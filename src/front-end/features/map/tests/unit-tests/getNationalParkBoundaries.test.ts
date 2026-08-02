@@ -1,6 +1,13 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import axios from 'axios';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getNationalParkBoundaries } from '../../national-park-boundary/getNationalParkBoundaries.ts';
+
+vi.mock('axios', () => ({
+  default: {
+    get: vi.fn(),
+  },
+}));
 
 const northYorkMoors = {
   id: 'north-york-moors',
@@ -42,28 +49,23 @@ const lakeDistrict = {
  * @param nationalParks - The national parks returned by the test response.
  * @returns A successful JSON response matching the backend envelope.
  */
-function createWeatherCacheResponse(
-  nationalParks: Record<string, unknown>,
-): Response {
-  const responseBody = {
-    cacheHit: true,
+function createWeatherCacheResponse(nationalParks: Record<string, unknown>): {
+  data: unknown;
+} {
+  return {
     data: {
-      generatedAt: '2026-07-27T12:00:00.000Z',
-      nationalParks,
+      cacheHit: true,
+      data: {
+        generatedAt: '2026-07-27T12:00:00.000Z',
+        nationalParks,
+      },
     },
   };
-
-  return new Response(JSON.stringify(responseBody), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
 }
 
 describe('getNationalParkBoundaries', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
   it('returns the validated national parks from the backend', async () => {
@@ -72,7 +74,7 @@ describe('getNationalParkBoundaries', () => {
       name: 'Park without boundary',
     };
 
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    vi.mocked(axios.get).mockResolvedValue(
       createWeatherCacheResponse({
         lakeDistrict,
         northYorkMoors,
@@ -87,8 +89,8 @@ describe('getNationalParkBoundaries', () => {
       northYorkMoors,
       parkWithoutBoundary,
     });
-    expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock).toHaveBeenCalledWith('/dev/weather-cache');
+    expect(axios.get).toHaveBeenCalledOnce();
+    expect(axios.get).toHaveBeenCalledWith('/dev/weather-cache');
   });
 
   it('returns parks that do not have boundaries', async () => {
@@ -97,7 +99,7 @@ describe('getNationalParkBoundaries', () => {
       name: 'Park without boundary',
     };
 
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    vi.mocked(axios.get).mockResolvedValue(
       createWeatherCacheResponse({
         parkWithoutBoundary,
       }),
@@ -111,21 +113,17 @@ describe('getNationalParkBoundaries', () => {
   });
 
   it('throws when the backend request is unsuccessful', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(null, {
-        status: 500,
-      }),
-    );
+    const requestError = new Error('Request failed with status code 500');
+
+    vi.mocked(axios.get).mockRejectedValue(requestError);
 
     const request = getNationalParkBoundaries();
 
-    await expect(request).rejects.toEqual(
-      new Error('National park boundary request failed with status 500'),
-    );
+    await expect(request).rejects.toBe(requestError);
   });
 
   it('throws when the backend response is invalid', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    vi.mocked(axios.get).mockResolvedValue(
       createWeatherCacheResponse({
         northYorkMoors: {
           id: 'north-york-moors',
@@ -148,7 +146,7 @@ describe('getNationalParkBoundaries', () => {
   it('propagates a rejected backend request', async () => {
     const networkError = new Error('Network connection failed');
 
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(networkError);
+    vi.mocked(axios.get).mockRejectedValue(networkError);
 
     const request = getNationalParkBoundaries();
 

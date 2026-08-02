@@ -24,11 +24,10 @@ flowchart LR
   mapRemove["map.remove()"]
   useQuery["useQuery()"]
   getNationalParkBoundaries["getNationalParkBoundaries()"]
-  fetch["fetch()"]
-  responseJson["response.json()"]
+  axiosGet["axios.get()"]
   safeParse["safeParse()"]
   objectValues["Object.values()"]
-  createBoundaryFeatureCollection["createBoundaryFeatureCollection()"]
+  createNationalParkBoundaryData["createNationalParkBoundaryData()"]
   useDisplayNationalParkBoundaries["useDisplayNationalParkBoundaries()"]
   useEffectBoundary["useEffect()"]
   applyNationalParkBoundaries["applyNationalParkBoundaries()"]
@@ -73,21 +72,19 @@ flowchart LR
 
   useDisplayNationalParkBoundaries --> useQuery
   useQuery --> getNationalParkBoundaries
-  getNationalParkBoundaries --> fetch
-  getNationalParkBoundaries --> responseJson
+  getNationalParkBoundaries --> axiosGet
   getNationalParkBoundaries --> safeParse
-  getNationalParkBoundaries --> createBoundaryFeatureCollection
-  createBoundaryFeatureCollection --> objectValues
   MapPage --> useDisplayNationalParkBoundaries
   useDisplayNationalParkBoundaries --> useEffectBoundary
+  useDisplayNationalParkBoundaries --> createNationalParkBoundaryData
+  createNationalParkBoundaryData --> objectValues
   useEffectBoundary --> applyNationalParkBoundaries
   applyNationalParkBoundaries --> getSource
   applyNationalParkBoundaries --> addSource
   applyNationalParkBoundaries --> addLayer
   useDisplayTemperaturePoints --> useQuery
   useQuery --> getTemperatureData
-  getTemperatureData --> fetch
-  getTemperatureData --> responseJson
+  getTemperatureData --> axiosGet
   getTemperatureData --> safeParse
   MapPage --> useDisplayTemperaturePoints
   useDisplayTemperaturePoints --> useEffectTemperature
@@ -113,17 +110,16 @@ flowchart LR
   useState -. initializedMap .-> useMapViewModel
   useMapViewModel -. initializedMap .-> MapPage
   useMapViewModel -. mapContainerRef .-> MapPage
-  fetch -. response .-> responseJson
-  responseJson -. responseData .-> safeParse
-  safeParse -. nationalParks .-> createBoundaryFeatureCollection
-  objectValues -. nationalParkList .-> createBoundaryFeatureCollection
-  createBoundaryFeatureCollection -. boundaryFeatureCollection .-> getNationalParkBoundaries
-  getNationalParkBoundaries -. boundaryFeatureCollection .-> useQuery
+  axiosGet -. responseData .-> safeParse
+  safeParse -. nationalParks .-> getNationalParkBoundaries
+  getNationalParkBoundaries -. nationalParks .-> useQuery
   MapPage -. initializedMap .-> useDisplayNationalParkBoundaries
-  useQuery -. boundaryFeatureCollection .-> useDisplayNationalParkBoundaries
+  useQuery -. nationalParks .-> useDisplayNationalParkBoundaries
+  objectValues -. nationalParkList .-> createNationalParkBoundaryData
+  createNationalParkBoundaryData -. nationalParkBoundaryData .-> useDisplayNationalParkBoundaries
   useDisplayNationalParkBoundaries -. initializedMap .-> applyNationalParkBoundaries
-  useDisplayNationalParkBoundaries -. boundaryFeatureCollection .-> applyNationalParkBoundaries
-  applyNationalParkBoundaries -. boundaryFeatureCollection .-> addSource
+  useDisplayNationalParkBoundaries -. nationalParkBoundaryData .-> applyNationalParkBoundaries
+  applyNationalParkBoundaries -. nationalParkBoundaryData .-> addSource
   useDisplayNationalParkBoundaries -. boundaryRequestState .-> MapPage
   getTemperatureData -. temperatureData .-> useQuery
   MapPage -. initializedMap .-> useDisplayTemperaturePoints

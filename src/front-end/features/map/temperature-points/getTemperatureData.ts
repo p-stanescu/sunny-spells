@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { z } from 'zod';
 
 import type { TemperatureData } from './temperaturePointTypes.ts';
@@ -37,18 +38,11 @@ const temperatureDataResponseSchema = z.object({
  * @throws An `Error` when the request fails or its response is invalid.
  */
 export async function getTemperatureData(): Promise<TemperatureData> {
-  const response = await fetch('/dev/weather-cache');
+  const response = await axios.get<unknown>('/dev/weather-cache');
 
-  if (!response.ok) {
-    throw new Error(
-      `Temperature data request failed with status ${response.status}`,
-    );
-  }
-
-  const responseData: unknown = await response.json();
-
-  const validationResult =
-    temperatureDataResponseSchema.safeParse(responseData);
+  const validationResult = temperatureDataResponseSchema.safeParse(
+    response.data,
+  );
 
   if (!validationResult.success) {
     throw new Error('Temperature data response was invalid');

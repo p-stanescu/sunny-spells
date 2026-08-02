@@ -1,4 +1,5 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import axios from 'axios';
 
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
@@ -8,17 +9,10 @@ type WeatherDataCacheResponse = {
 };
 
 async function fetchWeatherDataCache(): Promise<GeoLocationWeatherData> {
-  const response = await fetch('/dev/weather-cache');
+  const response =
+    await axios.get<WeatherDataCacheResponse>('/dev/weather-cache');
 
-  if (!response.ok) {
-    throw new Error(
-      `Weather data request failed with status ${response.status}`,
-    );
-  }
-
-  const result = (await response.json()) as WeatherDataCacheResponse;
-
-  return result.data;
+  return response.data.data;
 }
 
 export function useWeatherDataCache(): UseQueryResult<

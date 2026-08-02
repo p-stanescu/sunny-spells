@@ -2,10 +2,17 @@ import type { PropsWithChildren } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import axios from 'axios';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { GeoLocationWeatherData } from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { useWeatherDataCache } from '../useWeatherDataCache.ts';
+
+vi.mock('axios', () => ({
+  default: {
+    get: vi.fn(),
+  },
+}));
 
 const weatherData: GeoLocationWeatherData = {
   generatedAt: '2026-07-16T10:58:59.243Z',
@@ -54,25 +61,17 @@ function createWrapper() {
 }
 
 describe('useWeatherDataCache', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
   it('fetches and returns the weather data cache', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          cacheHit: true,
-          data: weatherData,
-        }),
-        {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
-      ),
-    );
+    vi.mocked(axios.get).mockResolvedValue({
+      data: {
+        cacheHit: true,
+        data: weatherData,
+      },
+    });
 
     const { result } = renderHook(() => useWeatherDataCache(), {
       wrapper: createWrapper(),
@@ -85,17 +84,14 @@ describe('useWeatherDataCache', () => {
     });
 
     expect(result.current.data).toStrictEqual(weatherData);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith('/dev/weather-cache');
+    expect(axios.get).toHaveBeenCalledTimes(1);
+    expect(axios.get).toHaveBeenCalledWith('/dev/weather-cache');
   });
 
   it('returns an error when the request is unsuccessful', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(null, {
-        status: 500,
-        statusText: 'Internal Server Error',
-      }),
-    );
+    const requestError = new Error('Request failed with status code 500');
+
+    vi.mocked(axios.get).mockRejectedValue(requestError);
 
     const { result } = renderHook(() => useWeatherDataCache(), {
       wrapper: createWrapper(),
@@ -105,17 +101,15 @@ describe('useWeatherDataCache', () => {
       expect(result.current.isError).toBe(true);
     });
 
-    expect(result.current.error).toEqual(
-      new Error('Weather data request failed with status 500'),
-    );
+    expect(result.current.error).toBe(requestError);
 
     expect(result.current.data).toBeUndefined();
   });
 
-  it('returns an error when fetch rejects', async () => {
+  it('returns an error when Axios rejects', async () => {
     const networkError = new Error('Network connection failed');
 
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(networkError);
+    vi.mocked(axios.get).mockRejectedValue(networkError);
 
     const { result } = renderHook(() => useWeatherDataCache(), {
       wrapper: createWrapper(),
@@ -130,20 +124,12 @@ describe('useWeatherDataCache', () => {
   });
 
   it('shares the cached result between hook consumers', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          cacheHit: true,
-          data: weatherData,
-        }),
-        {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
-      ),
-    );
+    vi.mocked(axios.get).mockResolvedValue({
+      data: {
+        cacheHit: true,
+        data: weatherData,
+      },
+    });
 
     const wrapper = createWrapper();
 
@@ -164,6 +150,6 @@ describe('useWeatherDataCache', () => {
     });
 
     expect(secondHook.result.current.data).toStrictEqual(weatherData);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(axios.get).toHaveBeenCalledTimes(1);
   });
 });

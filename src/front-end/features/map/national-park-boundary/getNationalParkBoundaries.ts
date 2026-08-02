@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { z } from 'zod';
 
 import type { NationalParks } from './nationalParkBoundaryTypes.ts';
@@ -43,17 +44,9 @@ const weatherCacheResponseSchema = z.object({
  * @throws An `Error` when the request fails or its response is invalid.
  */
 export async function getNationalParkBoundaries(): Promise<NationalParks> {
-  const response = await fetch('/dev/weather-cache');
+  const response = await axios.get<unknown>('/dev/weather-cache');
 
-  if (!response.ok) {
-    throw new Error(
-      `National park boundary request failed with status ${response.status}`,
-    );
-  }
-
-  const responseData: unknown = await response.json();
-
-  const validationResult = weatherCacheResponseSchema.safeParse(responseData);
+  const validationResult = weatherCacheResponseSchema.safeParse(response.data);
 
   if (!validationResult.success) {
     throw new Error('National park boundary response was invalid');
