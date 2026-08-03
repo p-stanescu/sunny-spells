@@ -30,8 +30,9 @@ const nationalParkSchema = z.object({
   boundary: nationalParkBoundaryGeometrySchema.optional(),
 });
 
-const weatherCacheResponseSchema = z.object({
+const nationalParkBoundaryResponseSchema = z.object({
   data: z.object({
+    generatedAt: z.string(),
     nationalParks: z.record(z.string(), nationalParkSchema),
   }),
 });
@@ -46,7 +47,9 @@ const weatherCacheResponseSchema = z.object({
 export async function getNationalParkBoundaries(): Promise<NationalParks> {
   const response = await axios.get<unknown>('/dev/weather-cache');
 
-  const validationResult = weatherCacheResponseSchema.safeParse(response.data);
+  const validationResult = nationalParkBoundaryResponseSchema.safeParse(
+    response.data,
+  );
 
   if (!validationResult.success) {
     throw new Error('National park boundary response was invalid');

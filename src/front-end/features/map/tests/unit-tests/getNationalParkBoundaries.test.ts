@@ -143,6 +143,26 @@ describe('getNationalParkBoundaries', () => {
     );
   });
 
+  it('throws when the response generation timestamp is invalid', async () => {
+    vi.mocked(axios.get).mockResolvedValue({
+      data: {
+        cacheHit: true,
+        data: {
+          generatedAt: 42,
+          nationalParks: {
+            northYorkMoors,
+          },
+        },
+      },
+    });
+
+    const request = getNationalParkBoundaries();
+
+    await expect(request).rejects.toEqual(
+      new Error('National park boundary response was invalid'),
+    );
+  });
+
   it('propagates a rejected backend request', async () => {
     const networkError = new Error('Network connection failed');
 
