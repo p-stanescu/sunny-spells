@@ -9,7 +9,7 @@ import * as styles from './mapPage.css.ts';
 import { getNationalParkBoundaries } from './national-park-boundary/getNationalParkBoundaries.ts';
 import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
 import { getTemperatureData } from './temperature-points/getTemperatureData.ts';
-import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
+import { useDisplayTemperature } from './temperature-points/useDisplayTemperature.ts';
 
 const MAP_ARIA_LABEL = 'Interactive map of UK national parks';
 
@@ -35,7 +35,7 @@ export function MapPage(): ReactElement {
   const { isError: boundaryIsError, isLoading: boundaryIsLoading } =
     useDisplayNationalParkBoundaries(initializedMap, getNationalParkBoundaries);
 
-  useDisplayTemperaturePoints(initializedMap, getTemperatureData);
+  useDisplayTemperature(initializedMap, getTemperatureData);
 
   const boundaryLoadingIsHidden = !boundaryIsLoading;
 

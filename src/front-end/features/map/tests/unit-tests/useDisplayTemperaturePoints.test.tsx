@@ -14,7 +14,7 @@ vi.mock('../../temperature-points/applyTemperaturePoints.ts', () => ({
   applyTemperaturePoints,
 }));
 
-import { useDisplayTemperaturePoints } from '../../temperature-points/useDisplayTemperaturePoints.ts';
+import { useDisplayTemperature } from '../../temperature-points/useDisplayTemperature.ts';
 
 const temperatureData: TemperatureData = {
   generatedAt: '2026-08-01T12:00:00.000Z',
@@ -87,7 +87,7 @@ describe('useDisplayTemperaturePoints', () => {
 
     const { queryClient, wrapper } = createQueryTestContext();
 
-    renderHook(() => useDisplayTemperaturePoints(null, getTemperatureData), {
+    renderHook(() => useDisplayTemperature(null, getTemperatureData), {
       wrapper,
     });
 
@@ -107,7 +107,7 @@ describe('useDisplayTemperaturePoints', () => {
     const { wrapper } = createQueryTestContext();
 
     renderHook(
-      () => useDisplayTemperaturePoints(initializedMap, getTemperatureData),
+      () => useDisplayTemperature(initializedMap, getTemperatureData),
       { wrapper },
     );
 
@@ -120,7 +120,7 @@ describe('useDisplayTemperaturePoints', () => {
     const { wrapper } = createQueryTestContext();
 
     renderHook(
-      () => useDisplayTemperaturePoints(initializedMap, getTemperatureData),
+      () => useDisplayTemperature(initializedMap, getTemperatureData),
       { wrapper },
     );
 
@@ -159,7 +159,7 @@ describe('useDisplayTemperaturePoints', () => {
     const { wrapper } = createQueryTestContext();
 
     renderHook(
-      () => useDisplayTemperaturePoints(initializedMap, getTemperatureData),
+      () => useDisplayTemperature(initializedMap, getTemperatureData),
       { wrapper },
     );
 

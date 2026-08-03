@@ -19,7 +19,7 @@ const TEMPERATURE_STALE_TIME_IN_MILLISECONDS = 15 * 60 * 1000;
  * current temperature data.
  * @returns `void`; React applies presentation when the inputs become ready.
  */
-export function useDisplayTemperaturePoints(
+export function useDisplayTemperature(
   initializedMap: TemperaturePointMapOperations | null,
   getTemperatureData: GetTemperatureData,
 ): void {
