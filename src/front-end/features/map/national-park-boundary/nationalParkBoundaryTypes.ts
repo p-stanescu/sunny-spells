@@ -1,3 +1,8 @@
+import type {
+  GeoJsonFeature,
+  GeoJsonFeatureCollection,
+} from '../geo-json/geoJsonTypes.ts';
+
 export type GeoJsonPosition = [longitude: number, latitude: number];
 
 export type GeoJsonLinearRing = GeoJsonPosition[];
@@ -31,23 +36,22 @@ export type NationalParkBoundaryLayerState = {
   isLoading: boolean;
 };
 
-export type NationalParkBoundaryFeature = {
-  type: 'Feature';
-  properties: {
-    id: string;
-    name: string;
-  };
-  geometry: NationalParkBoundaryGeometry;
+type NationalParkBoundaryProperties = {
+  id: string;
+  name: string;
 };
 
-export type NationalParkBoundaryData = {
-  type: 'FeatureCollection';
-  features: NationalParkBoundaryFeature[];
-};
+export type NationalParkBoundaryFeature = GeoJsonFeature<
+  NationalParkBoundaryGeometry,
+  NationalParkBoundaryProperties
+>;
+
+export type NationalParkBoundaryFeatureCollection =
+  GeoJsonFeatureCollection<NationalParkBoundaryFeature>;
 
 export type NationalParkBoundaries = {
   type: 'geojson';
-  data: NationalParkBoundaryData;
+  data: NationalParkBoundaryFeatureCollection;
 };
 
 type NationalParkBoundaryLayer<LayerType extends string> = {

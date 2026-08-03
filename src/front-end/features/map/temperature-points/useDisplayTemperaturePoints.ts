@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { applyTemperaturePoints } from './applyTemperaturePoints.ts';
+import { createTemperaturePointFeatureCollection } from './createTemperaturePointFeatureCollection.ts';
 import type {
   GetTemperatureData,
   TemperaturePointMapOperations,
@@ -40,6 +41,9 @@ export function useDisplayTemperaturePoints(
       return;
     }
 
-    applyTemperaturePoints(initializedMap, temperatureData);
+    const temperaturePointFeatureCollection =
+      createTemperaturePointFeatureCollection(temperatureData);
+
+    applyTemperaturePoints(initializedMap, temperaturePointFeatureCollection);
   }, [initializedMap, temperatureData]);
 }

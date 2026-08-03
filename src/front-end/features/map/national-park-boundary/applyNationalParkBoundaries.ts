@@ -5,7 +5,7 @@ import {
 } from './nationalParkBoundaryLayerConfiguration.ts';
 import type {
   MapInstance,
-  NationalParkBoundaryData,
+  NationalParkBoundaryFeatureCollection,
 } from './nationalParkBoundaryTypes.ts';
 
 /**
@@ -14,12 +14,13 @@ import type {
  *
  * @param map - The single map instance, typed only with the source and layer
  * operations required by national-park boundaries.
- * @param nationalParkBoundaryData - Validated GeoJSON ready for the map.
+ * @param nationalParkBoundaryFeatureCollection - Validated GeoJSON ready for
+ * the map.
  * @returns `void`; the source and layers are added once.
  */
 export function applyNationalParkBoundaries(
   map: MapInstance,
-  nationalParkBoundaryData: NationalParkBoundaryData,
+  nationalParkBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection,
 ): void {
   const existingNationalParkBoundaries = map.getSource(
     NATIONAL_PARK_BOUNDARY_SOURCE_ID,
@@ -31,7 +32,7 @@ export function applyNationalParkBoundaries(
 
   map.addSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID, {
     type: 'geojson',
-    data: nationalParkBoundaryData,
+    data: nationalParkBoundaryFeatureCollection,
   });
   map.addLayer(NATIONAL_PARK_BOUNDARY_FILL_LAYER);
   map.addLayer(NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER);

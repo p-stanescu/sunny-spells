@@ -1,3 +1,5 @@
+import { createGeoJsonFeature } from '../geo-json/createGeoJsonFeature.ts';
+import { createGeoJsonFeatureCollection } from '../geo-json/createGeoJsonFeatureCollection.ts';
 import type {
   TemperatureData,
   TemperatureDataNationalPark,
@@ -28,21 +30,21 @@ export function createTemperaturePointFeature(
 
   const coordinates: [number, number] = [coordinate.lon, coordinate.lat];
 
-  const temperaturePointFeature: TemperaturePointFeature = {
-    type: 'Feature',
-    properties: {
-      id,
-      name,
-      parkName,
-      populationRank,
-      temperature: roundedTemperature,
-      temperatureLabel,
-    },
-    geometry: {
-      type: 'Point',
-      coordinates,
-    },
+  const properties: TemperaturePointFeature['properties'] = {
+    id,
+    name,
+    parkName,
+    populationRank,
+    temperature: roundedTemperature,
+    temperatureLabel,
   };
+
+  const geometry: TemperaturePointFeature['geometry'] = {
+    type: 'Point',
+    coordinates,
+  };
+
+  const temperaturePointFeature = createGeoJsonFeature(geometry, properties);
 
   return temperaturePointFeature;
 }
@@ -91,10 +93,8 @@ export function createTemperaturePointFeatureCollection(
 
   const temperaturePointFeatures = temperaturePointFeatureGroups.flat();
 
-  const featureCollection: TemperaturePointFeatureCollection = {
-    type: 'FeatureCollection',
-    features: temperaturePointFeatures,
-  };
+  const featureCollection: TemperaturePointFeatureCollection =
+    createGeoJsonFeatureCollection(temperaturePointFeatures);
 
   return featureCollection;
 }

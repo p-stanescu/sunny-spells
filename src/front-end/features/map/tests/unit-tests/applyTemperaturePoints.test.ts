@@ -1,32 +1,27 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { applyTemperaturePoints } from '../../temperature-points/applyTemperaturePoints.ts';
-import type { TemperatureData } from '../../temperature-points/temperaturePointTypes.ts';
+import type { TemperaturePointFeatureCollection } from '../../temperature-points/temperaturePointTypes.ts';
 
-const temperatureData: TemperatureData = {
-  generatedAt: '2026-08-01T12:00:00.000Z',
-  nationalParks: {
-    northYorkMoors: {
-      name: 'North York Moors',
-      points: [
-        {
-          id: 'fylingdales',
-          name: 'Fylingdales',
-          coordinate: {
-            lat: 54.35857,
-            lon: -0.66999,
-          },
-          populationRank: 0,
-          weather: {
-            temperature: {
-              value: 14.6,
-              unit: 'celsius',
-            },
-          },
-        },
-      ],
+const temperaturePointFeatureCollection: TemperaturePointFeatureCollection = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: {
+        id: 'fylingdales',
+        name: 'Fylingdales',
+        parkName: 'North York Moors',
+        populationRank: 0,
+        temperature: 15,
+        temperatureLabel: '15°C',
+      },
+      geometry: {
+        type: 'Point',
+        coordinates: [-0.66999, 54.35857],
+      },
     },
-  },
+  ],
 };
 
 describe('applyTemperaturePoints', () => {
@@ -37,30 +32,11 @@ describe('applyTemperaturePoints', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
-    applyTemperaturePoints(map, temperatureData);
+    applyTemperaturePoints(map, temperaturePointFeatureCollection);
 
     expect(map.addSource).toHaveBeenCalledWith('weather-points', {
       type: 'geojson',
-      data: {
-        type: 'FeatureCollection',
-        features: [
-          {
-            type: 'Feature',
-            properties: {
-              id: 'fylingdales',
-              name: 'Fylingdales',
-              parkName: 'North York Moors',
-              populationRank: 0,
-              temperature: 15,
-              temperatureLabel: '15°C',
-            },
-            geometry: {
-              type: 'Point',
-              coordinates: [-0.66999, 54.35857],
-            },
-          },
-        ],
-      },
+      data: temperaturePointFeatureCollection,
     });
     expect(map.addLayer).toHaveBeenCalledTimes(8);
 
@@ -85,13 +61,40 @@ describe('applyTemperaturePoints', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
-    const emptyTemperatureData: TemperatureData = {
-      generatedAt: '2026-08-01T12:00:00.000Z',
-      nationalParks: {},
-    };
+    const emptyTemperaturePointFeatureCollection: TemperaturePointFeatureCollection =
+      {
+        type: 'FeatureCollection',
+        features: [],
+      };
 
-    applyTemperaturePoints(map, emptyTemperatureData);
+    applyTemperaturePoints(map, emptyTemperaturePointFeatureCollection);
 
+    expect(map.addSource).not.toHaveBeenCalled();
+    expect(map.addLayer).not.toHaveBeenCalled();
+  });
+
+  it('clears an existing source when no temperature points remain', () => {
+    const setData = vi.fn();
+
+    const map = {
+      getSource: vi.fn().mockReturnValue({
+        setData,
+      }),
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+    } satisfies Parameters<typeof applyTemperaturePoints>[0];
+
+    const emptyTemperaturePointFeatureCollection: TemperaturePointFeatureCollection =
+      {
+        type: 'FeatureCollection',
+        features: [],
+      };
+
+    applyTemperaturePoints(map, emptyTemperaturePointFeatureCollection);
+
+    expect(setData).toHaveBeenCalledWith(
+      emptyTemperaturePointFeatureCollection,
+    );
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();
   });
@@ -103,7 +106,7 @@ describe('applyTemperaturePoints', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
-    applyTemperaturePoints(map, temperatureData);
+    applyTemperaturePoints(map, temperaturePointFeatureCollection);
 
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();
@@ -116,7 +119,7 @@ describe('applyTemperaturePoints', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
-    applyTemperaturePoints(map, temperatureData);
+    applyTemperaturePoints(map, temperaturePointFeatureCollection);
 
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();
@@ -133,13 +136,9 @@ describe('applyTemperaturePoints', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
-    applyTemperaturePoints(map, temperatureData);
+    applyTemperaturePoints(map, temperaturePointFeatureCollection);
 
-    expect(setData).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: 'FeatureCollection',
-      }),
-    );
+    expect(setData).toHaveBeenCalledWith(temperaturePointFeatureCollection);
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();
   });

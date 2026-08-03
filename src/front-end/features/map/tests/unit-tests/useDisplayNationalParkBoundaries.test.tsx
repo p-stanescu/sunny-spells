@@ -5,7 +5,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
-  NationalParkBoundaryData,
+  NationalParkBoundaryFeatureCollection,
   NationalParks,
 } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 
@@ -19,7 +19,7 @@ vi.mock('../../national-park-boundary/applyNationalParkBoundaries.ts', () => ({
 
 import { useDisplayNationalParkBoundaries } from '../../national-park-boundary/useDisplayNationalParkBoundaries.ts';
 
-const boundaryFeatureCollection: NationalParkBoundaryData = {
+const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
   type: 'FeatureCollection',
   features: [
     {

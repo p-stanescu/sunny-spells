@@ -1,4 +1,3 @@
-import { createTemperaturePointFeatureCollection } from './createTemperaturePointFeatureCollection.ts';
 import {
   createTemperaturePointCircleLayer,
   createTemperaturePointLabelLayer,
@@ -8,7 +7,7 @@ import {
   TEMPERATURE_POINTS_SOURCE_ID,
 } from './temperaturePointLayerConfiguration.ts';
 import type {
-  TemperatureData,
+  TemperaturePointFeatureCollection,
   TemperaturePointMapOperations,
   TemperaturePointSource,
   TemperaturePointSourceSpecification,
@@ -53,16 +52,14 @@ function isTemperaturePointSource(
  *
  * @param map - The single map instance, typed only with the source and layer
  * operations required by temperature points.
- * @param temperatureData - Current temperature readings grouped by park.
+ * @param temperaturePointFeatureCollection - Display-ready temperature point
+ * GeoJSON.
  * @returns `void`; the source and presentation layers are added once.
  */
 export function applyTemperaturePoints(
   map: TemperaturePointMapOperations,
-  temperatureData: TemperatureData,
+  temperaturePointFeatureCollection: TemperaturePointFeatureCollection,
 ): void {
-  const temperaturePointFeatureCollection =
-    createTemperaturePointFeatureCollection(temperatureData);
-
   const existingTemperatureSource = map.getSource(TEMPERATURE_POINTS_SOURCE_ID);
 
   const temperatureSourceCanBeUpdated = isTemperaturePointSource(

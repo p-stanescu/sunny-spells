@@ -18,7 +18,28 @@ import { useDisplayTemperaturePoints } from '../../temperature-points/useDisplay
 
 const temperatureData: TemperatureData = {
   generatedAt: '2026-08-01T12:00:00.000Z',
-  nationalParks: {},
+  nationalParks: {
+    northYorkMoors: {
+      name: 'North York Moors',
+      points: [
+        {
+          id: 'fylingdales',
+          name: 'Fylingdales',
+          coordinate: {
+            lat: 54.35857,
+            lon: -0.66999,
+          },
+          populationRank: 0,
+          weather: {
+            temperature: {
+              value: 14.6,
+              unit: 'celsius',
+            },
+          },
+        },
+      ],
+    },
+  },
 };
 
 const initializedMap = {
@@ -104,10 +125,49 @@ describe('useDisplayTemperaturePoints', () => {
     );
 
     await waitFor(() => {
-      expect(applyTemperaturePoints).toHaveBeenCalledWith(
-        initializedMap,
-        temperatureData,
-      );
+      expect(applyTemperaturePoints).toHaveBeenCalledWith(initializedMap, {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {
+              id: 'fylingdales',
+              name: 'Fylingdales',
+              parkName: 'North York Moors',
+              populationRank: 0,
+              temperature: 15,
+              temperatureLabel: '15°C',
+            },
+            geometry: {
+              type: 'Point',
+              coordinates: [-0.66999, 54.35857],
+            },
+          },
+        ],
+      });
+    });
+  });
+
+  it('passes an empty collection to the map so old temperatures can be cleared', async () => {
+    const emptyTemperatureData: TemperatureData = {
+      generatedAt: '2026-08-01T12:00:00.000Z',
+      nationalParks: {},
+    };
+
+    const getTemperatureData = vi.fn().mockResolvedValue(emptyTemperatureData);
+
+    const { wrapper } = createQueryTestContext();
+
+    renderHook(
+      () => useDisplayTemperaturePoints(initializedMap, getTemperatureData),
+      { wrapper },
+    );
+
+    await waitFor(() => {
+      expect(applyTemperaturePoints).toHaveBeenCalledWith(initializedMap, {
+        type: 'FeatureCollection',
+        features: [],
+      });
     });
   });
 });

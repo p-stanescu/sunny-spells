@@ -1,3 +1,8 @@
+import type {
+  GeoJsonFeature,
+  GeoJsonFeatureCollection,
+} from '../geo-json/geoJsonTypes.ts';
+
 export type TemperatureDataPoint = {
   id: string;
   name: string;
@@ -26,26 +31,27 @@ export type TemperatureData = {
 
 export type GetTemperatureData = () => Promise<TemperatureData>;
 
-export type TemperaturePointFeature = {
-  type: 'Feature';
-  properties: {
-    id: string;
-    name: string;
-    parkName: string;
-    populationRank: number;
-    temperature: number;
-    temperatureLabel: string;
-  };
-  geometry: {
-    type: 'Point';
-    coordinates: [longitude: number, latitude: number];
-  };
+type TemperaturePointProperties = {
+  id: string;
+  name: string;
+  parkName: string;
+  populationRank: number;
+  temperature: number;
+  temperatureLabel: string;
 };
 
-export type TemperaturePointFeatureCollection = {
-  type: 'FeatureCollection';
-  features: TemperaturePointFeature[];
+type TemperaturePointGeometry = {
+  type: 'Point';
+  coordinates: [longitude: number, latitude: number];
 };
+
+export type TemperaturePointFeature = GeoJsonFeature<
+  TemperaturePointGeometry,
+  TemperaturePointProperties
+>;
+
+export type TemperaturePointFeatureCollection =
+  GeoJsonFeatureCollection<TemperaturePointFeature>;
 
 export type TemperaturePointSourceSpecification = {
   type: 'geojson';
