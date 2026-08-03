@@ -1,10 +1,7 @@
-import type { PropsWithChildren, ReactElement } from 'react';
-
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { TemperatureData } from '../../temperature-points/temperaturePointTypes.ts';
+import type { TemperaturePointFeatureCollection } from '../../temperature-points/temperaturePointTypes.ts';
 
 const { applyTemperaturePoints } = vi.hoisted(() => ({
   applyTemperaturePoints: vi.fn(),
@@ -14,32 +11,11 @@ vi.mock('../../temperature-points/applyTemperaturePoints.ts', () => ({
   applyTemperaturePoints,
 }));
 
-import { useDisplayTemperature } from '../../temperature-points/useDisplayTemperature.ts';
+import { useDisplayTemperaturePoints } from '../../temperature-points/useDisplayTemperaturePoints.ts';
 
-const temperatureData: TemperatureData = {
-  generatedAt: '2026-08-01T12:00:00.000Z',
-  nationalParks: {
-    northYorkMoors: {
-      name: 'North York Moors',
-      points: [
-        {
-          id: 'fylingdales',
-          name: 'Fylingdales',
-          coordinate: {
-            lat: 54.35857,
-            lon: -0.66999,
-          },
-          populationRank: 0,
-          weather: {
-            temperature: {
-              value: 14.6,
-              unit: 'celsius',
-            },
-          },
-        },
-      ],
-    },
-  },
+const temperaturePointFeatureCollection: TemperaturePointFeatureCollection = {
+  type: 'FeatureCollection',
+  features: [],
 };
 
 const initializedMap = {
@@ -48,126 +24,36 @@ const initializedMap = {
   addLayer: vi.fn(),
 };
 
-/**
- * Creates an isolated React Query client and provider for one hook test.
- *
- * @returns A fresh query client and a wrapper that provides it.
- */
-function createQueryTestContext(): {
-  queryClient: QueryClient;
-  wrapper: (properties: PropsWithChildren) => ReactElement;
-} {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
-  });
-
-  function Wrapper({ children }: PropsWithChildren): ReactElement {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-  }
-
-  return {
-    queryClient,
-    wrapper: Wrapper,
-  };
-}
-
 describe('useDisplayTemperaturePoints', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('fetches but does not display temperatures without an initialized map', async () => {
-    const getTemperatureData = vi.fn().mockResolvedValue(temperatureData);
-
-    const { queryClient, wrapper } = createQueryTestContext();
-
-    renderHook(() => useDisplayTemperature(null, getTemperatureData), {
-      wrapper,
-    });
-
-    await waitFor(() => {
-      expect(queryClient.getQueryData(['map-temperature-data'])).toEqual(
-        temperatureData,
-      );
-    });
-
-    expect(getTemperatureData).toHaveBeenCalledOnce();
-    expect(applyTemperaturePoints).not.toHaveBeenCalled();
-  });
-
-  it('does not display temperatures while their data is unavailable', () => {
-    const getTemperatureData = vi.fn(() => new Promise<never>(() => undefined));
-
-    const { wrapper } = createQueryTestContext();
-
-    renderHook(
-      () => useDisplayTemperature(initializedMap, getTemperatureData),
-      { wrapper },
+  it('does not apply temperatures before the map initializes', () => {
+    renderHook(() =>
+      useDisplayTemperaturePoints(null, temperaturePointFeatureCollection),
     );
 
     expect(applyTemperaturePoints).not.toHaveBeenCalled();
   });
 
-  it('applies fetched temperatures after the map and data are ready', async () => {
-    const getTemperatureData = vi.fn().mockResolvedValue(temperatureData);
+  it('does not apply temperatures before GeoJSON is created', () => {
+    renderHook(() => useDisplayTemperaturePoints(initializedMap, undefined));
 
-    const { wrapper } = createQueryTestContext();
-
-    renderHook(
-      () => useDisplayTemperature(initializedMap, getTemperatureData),
-      { wrapper },
-    );
-
-    await waitFor(() => {
-      expect(applyTemperaturePoints).toHaveBeenCalledWith(initializedMap, {
-        type: 'FeatureCollection',
-        features: [
-          {
-            type: 'Feature',
-            properties: {
-              id: 'fylingdales',
-              name: 'Fylingdales',
-              parkName: 'North York Moors',
-              populationRank: 0,
-              temperature: 15,
-              temperatureLabel: '15°C',
-            },
-            geometry: {
-              type: 'Point',
-              coordinates: [-0.66999, 54.35857],
-            },
-          },
-        ],
-      });
-    });
+    expect(applyTemperaturePoints).not.toHaveBeenCalled();
   });
 
-  it('passes an empty collection to the map so old temperatures can be cleared', async () => {
-    const emptyTemperatureData: TemperatureData = {
-      generatedAt: '2026-08-01T12:00:00.000Z',
-      nationalParks: {},
-    };
-
-    const getTemperatureData = vi.fn().mockResolvedValue(emptyTemperatureData);
-
-    const { wrapper } = createQueryTestContext();
-
-    renderHook(
-      () => useDisplayTemperature(initializedMap, getTemperatureData),
-      { wrapper },
+  it('applies prepared temperatures after the map initializes', () => {
+    renderHook(() =>
+      useDisplayTemperaturePoints(
+        initializedMap,
+        temperaturePointFeatureCollection,
+      ),
     );
 
-    await waitFor(() => {
-      expect(applyTemperaturePoints).toHaveBeenCalledWith(initializedMap, {
-        type: 'FeatureCollection',
-        features: [],
-      });
-    });
+    expect(applyTemperaturePoints).toHaveBeenCalledWith(
+      initializedMap,
+      temperaturePointFeatureCollection,
+    );
   });
 });

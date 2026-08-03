@@ -22,33 +22,50 @@ flowchart LR
   addControl["map.addControl()"]
   unmountMap["unmountMap()"]
   mapRemove["map.remove()"]
-  useQuery["useQuery()"]
+
+  useNationalParkBoundaryData["useNationalParkBoundaryData()"]
+  useBoundaryQuery["useQuery()"]
   getNationalParkBoundaries["getNationalParkBoundaries()"]
-  axiosGet["axios.get()"]
-  safeParse["safeParse()"]
-  objectValues["Object.values()"]
+  boundaryAxiosGet["axios.get()"]
+  boundarySafeParse["safeParse()"]
+  useNationalParkBoundaryFeatureCollection["useNationalParkBoundaryFeatureCollection()"]
+  useBoundaryMemo["useMemo()"]
   createNationalParkBoundaryFeatureCollection["createNationalParkBoundaryFeatureCollection()"]
-  createGeoJsonFeature["createGeoJsonFeature()"]
-  createGeoJsonFeatureCollection["createGeoJsonFeatureCollection()"]
+  boundaryObjectValues["Object.values()"]
+  createBoundaryGeoJsonFeature["createGeoJsonFeature()"]
+  createBoundaryGeoJsonFeatureCollection["createGeoJsonFeatureCollection()"]
   useDisplayNationalParkBoundaries["useDisplayNationalParkBoundaries()"]
   useEffectBoundary["useEffect()"]
   applyNationalParkBoundaries["applyNationalParkBoundaries()"]
-  getSource["map.getSource()"]
-  addSource["map.addSource()"]
-  addLayer["map.addLayer()"]
+  boundaryGetSource["map.getSource()"]
+  boundaryAddSource["map.addSource()"]
+  boundaryAddLayer["map.addLayer()"]
+
+  useTemperatureData["useTemperatureData()"]
+  useTemperatureQuery["useQuery()"]
   getTemperatureData["getTemperatureData()"]
-  useDisplayTemperaturePoints["useDisplayTemperaturePoints()"]
-  useEffectTemperature["useEffect()"]
-  applyTemperaturePoints["applyTemperaturePoints()"]
-  isTemperaturePointSource["isTemperaturePointSource()"]
-  setData["source.setData()"]
+  temperatureAxiosGet["axios.get()"]
+  temperatureSafeParse["safeParse()"]
+  useTemperaturePointFeatureCollection["useTemperaturePointFeatureCollection()"]
+  useTemperatureMemo["useMemo()"]
   createTemperaturePointFeatureCollection["createTemperaturePointFeatureCollection()"]
+  temperatureObjectValues["Object.values()"]
   createTemperaturePointFeaturesForPark["createTemperaturePointFeaturesForPark()"]
   createTemperaturePointFeature["createTemperaturePointFeature()"]
   MathRound["Math.round()"]
+  createTemperatureGeoJsonFeature["createGeoJsonFeature()"]
+  createTemperatureGeoJsonFeatureCollection["createGeoJsonFeatureCollection()"]
+  useDisplayTemperaturePoints["useDisplayTemperaturePoints()"]
+  useEffectTemperature["useEffect()"]
+  applyTemperaturePoints["applyTemperaturePoints()"]
+  temperatureGetSource["map.getSource()"]
+  isTemperaturePointSource["isTemperaturePointSource()"]
+  setData["source.setData()"]
   createTemperaturePointCircleLayer["createTemperaturePointCircleLayer()"]
   createTemperaturePointLabelLayer["createTemperaturePointLabelLayer()"]
   createPopulationRankFilter["createPopulationRankFilter()"]
+  temperatureAddSource["map.addSource()"]
+  temperatureAddLayer["map.addLayer()"]
 
   MapPage --> useMapViewModel
   useMapViewModel --> useRef
@@ -72,43 +89,50 @@ flowchart LR
   useEffectMap --> unmountMap
   unmountMap --> mapRemove
 
-  useDisplayNationalParkBoundaries --> useQuery
-  useQuery --> getNationalParkBoundaries
-  getNationalParkBoundaries --> axiosGet
-  getNationalParkBoundaries --> safeParse
+  MapPage --> useNationalParkBoundaryData
+  useNationalParkBoundaryData --> useBoundaryQuery
+  useBoundaryQuery --> getNationalParkBoundaries
+  getNationalParkBoundaries --> boundaryAxiosGet
+  getNationalParkBoundaries --> boundarySafeParse
+  MapPage --> useNationalParkBoundaryFeatureCollection
+  useNationalParkBoundaryFeatureCollection --> useBoundaryMemo
+  useNationalParkBoundaryFeatureCollection --> createNationalParkBoundaryFeatureCollection
+  createNationalParkBoundaryFeatureCollection --> boundaryObjectValues
+  createNationalParkBoundaryFeatureCollection --> createBoundaryGeoJsonFeature
+  createNationalParkBoundaryFeatureCollection --> createBoundaryGeoJsonFeatureCollection
   MapPage --> useDisplayNationalParkBoundaries
   useDisplayNationalParkBoundaries --> useEffectBoundary
-  useDisplayNationalParkBoundaries --> createNationalParkBoundaryFeatureCollection
-  createNationalParkBoundaryFeatureCollection --> objectValues
-  createNationalParkBoundaryFeatureCollection --> createGeoJsonFeature
-  createNationalParkBoundaryFeatureCollection --> createGeoJsonFeatureCollection
   useEffectBoundary --> applyNationalParkBoundaries
-  applyNationalParkBoundaries --> getSource
-  applyNationalParkBoundaries --> addSource
-  applyNationalParkBoundaries --> addLayer
-  useDisplayTemperaturePoints --> useQuery
-  useQuery --> getTemperatureData
-  getTemperatureData --> axiosGet
-  getTemperatureData --> safeParse
+  applyNationalParkBoundaries --> boundaryGetSource
+  applyNationalParkBoundaries --> boundaryAddSource
+  applyNationalParkBoundaries --> boundaryAddLayer
+
+  MapPage --> useTemperatureData
+  useTemperatureData --> useTemperatureQuery
+  useTemperatureQuery --> getTemperatureData
+  getTemperatureData --> temperatureAxiosGet
+  getTemperatureData --> temperatureSafeParse
+  MapPage --> useTemperaturePointFeatureCollection
+  useTemperaturePointFeatureCollection --> useTemperatureMemo
+  useTemperaturePointFeatureCollection --> createTemperaturePointFeatureCollection
+  createTemperaturePointFeatureCollection --> temperatureObjectValues
+  createTemperaturePointFeatureCollection --> createTemperaturePointFeaturesForPark
+  createTemperaturePointFeatureCollection --> createTemperatureGeoJsonFeatureCollection
+  createTemperaturePointFeaturesForPark --> createTemperaturePointFeature
+  createTemperaturePointFeature --> MathRound
+  createTemperaturePointFeature --> createTemperatureGeoJsonFeature
   MapPage --> useDisplayTemperaturePoints
   useDisplayTemperaturePoints --> useEffectTemperature
-  useDisplayTemperaturePoints --> createTemperaturePointFeatureCollection
   useEffectTemperature --> applyTemperaturePoints
-  applyTemperaturePoints --> getSource
+  applyTemperaturePoints --> temperatureGetSource
   applyTemperaturePoints --> isTemperaturePointSource
   applyTemperaturePoints --> setData
   applyTemperaturePoints --> createTemperaturePointCircleLayer
   applyTemperaturePoints --> createTemperaturePointLabelLayer
-  applyTemperaturePoints --> addSource
-  applyTemperaturePoints --> addLayer
-  createTemperaturePointFeatureCollection --> objectValues
-  createTemperaturePointFeatureCollection --> createTemperaturePointFeaturesForPark
-  createTemperaturePointFeatureCollection --> createGeoJsonFeatureCollection
-  createTemperaturePointFeaturesForPark --> createTemperaturePointFeature
-  createTemperaturePointFeature --> MathRound
-  createTemperaturePointFeature --> createGeoJsonFeature
   createTemperaturePointCircleLayer --> createPopulationRankFilter
   createTemperaturePointLabelLayer --> createPopulationRankFilter
+  applyTemperaturePoints --> temperatureAddSource
+  applyTemperaturePoints --> temperatureAddLayer
 
   mountMap -. mountedMap .-> useEffectMap
   useEffectMap -. mountedMap .-> unmountMap
@@ -116,30 +140,41 @@ flowchart LR
   useState -. initializedMap .-> useMapViewModel
   useMapViewModel -. initializedMap .-> MapPage
   useMapViewModel -. mapContainerRef .-> MapPage
-  axiosGet -. responseData .-> safeParse
-  safeParse -. nationalParks .-> getNationalParkBoundaries
-  getNationalParkBoundaries -. nationalParks .-> useQuery
+
+  boundaryAxiosGet -. responseData .-> boundarySafeParse
+  boundarySafeParse -. nationalParks .-> getNationalParkBoundaries
+  getNationalParkBoundaries -. nationalParks .-> useBoundaryQuery
+  useBoundaryQuery -. nationalParks .-> useNationalParkBoundaryData
+  useNationalParkBoundaryData -. nationalParks .-> MapPage
+  MapPage -. nationalParks .-> useNationalParkBoundaryFeatureCollection
+  boundaryObjectValues -. nationalParkList .-> createNationalParkBoundaryFeatureCollection
+  createBoundaryGeoJsonFeature -. boundaryFeature .-> createNationalParkBoundaryFeatureCollection
+  createNationalParkBoundaryFeatureCollection -. boundaryFeatures .-> createBoundaryGeoJsonFeatureCollection
+  createBoundaryGeoJsonFeatureCollection -. featureCollection .-> useNationalParkBoundaryFeatureCollection
+  useNationalParkBoundaryFeatureCollection -. featureCollection .-> MapPage
   MapPage -. initializedMap .-> useDisplayNationalParkBoundaries
-  useQuery -. nationalParks .-> useDisplayNationalParkBoundaries
-  objectValues -. nationalParkList .-> createNationalParkBoundaryFeatureCollection
-  createGeoJsonFeature -. boundaryFeature .-> createNationalParkBoundaryFeatureCollection
-  createNationalParkBoundaryFeatureCollection -. boundaryFeatures .-> createGeoJsonFeatureCollection
-  createGeoJsonFeatureCollection -. nationalParkBoundaryFeatureCollection .-> useDisplayNationalParkBoundaries
+  MapPage -. featureCollection .-> useDisplayNationalParkBoundaries
   useDisplayNationalParkBoundaries -. initializedMap .-> applyNationalParkBoundaries
-  useDisplayNationalParkBoundaries -. nationalParkBoundaryFeatureCollection .-> applyNationalParkBoundaries
-  applyNationalParkBoundaries -. nationalParkBoundaryFeatureCollection .-> addSource
-  useDisplayNationalParkBoundaries -. boundaryRequestState .-> MapPage
-  getTemperatureData -. temperatureData .-> useQuery
-  MapPage -. initializedMap .-> useDisplayTemperaturePoints
-  useQuery -. temperatureData .-> useDisplayTemperaturePoints
-  useDisplayTemperaturePoints -. temperatureData .-> createTemperaturePointFeatureCollection
-  useDisplayTemperaturePoints -. initializedMap .-> applyTemperaturePoints
-  createTemperaturePointFeatureCollection -. temperaturePointFeatureCollection .-> applyTemperaturePoints
-  createGeoJsonFeature -. temperaturePointFeature .-> createTemperaturePointFeature
+  useDisplayNationalParkBoundaries -. featureCollection .-> applyNationalParkBoundaries
+  applyNationalParkBoundaries -. featureCollection .-> boundaryAddSource
+
+  temperatureAxiosGet -. responseData .-> temperatureSafeParse
+  temperatureSafeParse -. temperatureData .-> getTemperatureData
+  getTemperatureData -. temperatureData .-> useTemperatureQuery
+  useTemperatureQuery -. temperatureData .-> useTemperatureData
+  useTemperatureData -. temperatureData .-> MapPage
+  MapPage -. temperatureData .-> useTemperaturePointFeatureCollection
+  temperatureObjectValues -. nationalParkList .-> createTemperaturePointFeatureCollection
+  createTemperatureGeoJsonFeature -. temperaturePointFeature .-> createTemperaturePointFeature
   createTemperaturePointFeature -. temperaturePointFeature .-> createTemperaturePointFeaturesForPark
   createTemperaturePointFeaturesForPark -. temperaturePointFeatures .-> createTemperaturePointFeatureCollection
-  createTemperaturePointFeatureCollection -. temperaturePointFeatures .-> createGeoJsonFeatureCollection
-  createGeoJsonFeatureCollection -. featureCollection .-> createTemperaturePointFeatureCollection
-  applyTemperaturePoints -. temperaturePointFeatureCollection .-> addSource
-  applyTemperaturePoints -. temperaturePointFeatureCollection .-> setData
+  createTemperaturePointFeatureCollection -. temperaturePointFeatures .-> createTemperatureGeoJsonFeatureCollection
+  createTemperatureGeoJsonFeatureCollection -. featureCollection .-> useTemperaturePointFeatureCollection
+  useTemperaturePointFeatureCollection -. featureCollection .-> MapPage
+  MapPage -. initializedMap .-> useDisplayTemperaturePoints
+  MapPage -. featureCollection .-> useDisplayTemperaturePoints
+  useDisplayTemperaturePoints -. initializedMap .-> applyTemperaturePoints
+  useDisplayTemperaturePoints -. featureCollection .-> applyTemperaturePoints
+  applyTemperaturePoints -. featureCollection .-> temperatureAddSource
+  applyTemperaturePoints -. featureCollection .-> setData
 ```

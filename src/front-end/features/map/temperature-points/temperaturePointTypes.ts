@@ -31,6 +31,12 @@ export type TemperatureData = {
 
 export type GetTemperatureData = () => Promise<TemperatureData>;
 
+export type TemperatureDataState = {
+  temperatureData: TemperatureData | undefined;
+  isError: boolean;
+  isLoading: boolean;
+};
+
 type TemperaturePointProperties = {
   id: string;
   name: string;

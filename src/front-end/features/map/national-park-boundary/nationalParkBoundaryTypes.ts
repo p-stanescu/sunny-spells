@@ -31,7 +31,8 @@ export type NationalParks = Record<string, NationalPark>;
 
 export type GetNationalParkBoundaries = () => Promise<NationalParks>;
 
-export type NationalParkBoundaryLayerState = {
+export type NationalParkBoundaryDataState = {
+  nationalParks: NationalParks | undefined;
   isError: boolean;
   isLoading: boolean;
 };
