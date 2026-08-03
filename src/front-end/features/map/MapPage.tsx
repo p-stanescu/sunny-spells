@@ -38,8 +38,6 @@ export function MapPage(): ReactElement {
     isLoading: boundaryIsLoading,
   } = useNationalParkBoundaryData(getNationalParkBoundaries);
 
-  const { temperatureData } = useTemperatureData(getTemperatureData);
-
   const nationalParkBoundaryFeatureCollection =
     useNationalParkBoundaryFeatureCollection(nationalParks);
 
@@ -47,6 +45,8 @@ export function MapPage(): ReactElement {
     initializedMap,
     nationalParkBoundaryFeatureCollection,
   );
+
+  const { temperatureData } = useTemperatureData(getTemperatureData);
 
   const temperaturePointFeatureCollection =
     useTemperaturePointFeatureCollection(temperatureData);
