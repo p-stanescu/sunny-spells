@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 import { applyTemperaturePoints } from './applyTemperaturePoints.ts';
 import { createTemperaturePointFeatureCollection } from './createTemperaturePointFeatureCollection.ts';
@@ -33,11 +33,7 @@ export function useDisplayTemperaturePoints(
   const { data: temperatureData } = temperatureQuery;
 
   useEffect(() => {
-    if (initializedMap === null) {
-      return;
-    }
-
-    if (temperatureData === undefined) {
+    if (initializedMap === null || temperatureData === undefined) {
       return;
     }
 

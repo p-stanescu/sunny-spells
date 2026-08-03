@@ -36,11 +36,7 @@ export function useDisplayNationalParkBoundaries(
   });
 
   useEffect(() => {
-    if (initializedMap === null) {
-      return;
-    }
-
-    if (nationalParks === undefined) {
+    if (initializedMap === null || nationalParks === undefined) {
       return;
     }
 
