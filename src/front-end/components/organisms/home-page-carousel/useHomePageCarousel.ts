@@ -1,32 +1,9 @@
-import {
-  type RefObject,
-  type UIEvent,
-  useRef,
-  useState,
-} from 'react';
+import { type UIEvent, useRef, useState } from 'react';
 
-type UseHomePageCarouselOptions = {
-  slideCount: number;
-};
-
-type UseHomePageCarouselReturn = {
-  viewportRef: RefObject<HTMLDivElement | null>;
-  activeSlideIndex: number;
-  scrollToSlide: (index: number) => void;
-  handleScroll: (event: UIEvent<HTMLDivElement>) => void;
-};
-
-type ViewportMeasurements = Pick<
-  HTMLDivElement,
-  'clientWidth' | 'scrollLeft'
->;
-
-function calculateActiveSlideIndex({
-  clientWidth,
-  scrollLeft,
-}: ViewportMeasurements): number {
-  return clientWidth === 0 ? 0 : Math.round(scrollLeft / clientWidth);
-}
+import type {
+  UseHomePageCarouselOptions,
+  UseHomePageCarouselReturn,
+} from './types/HomePageCarouselHookTypes.ts';
 
 function scrollViewportToSlide(
   viewport: HTMLDivElement | null,
@@ -55,7 +32,12 @@ export function useHomePageCarousel({
   };
 
   const handleScroll = (event: UIEvent<HTMLDivElement>): void => {
-    setActiveSlideIndex(calculateActiveSlideIndex(event.currentTarget));
+    const { clientWidth, scrollLeft } = event.currentTarget;
+
+    const nextSlideIndex =
+      clientWidth === 0 ? 0 : Math.round(scrollLeft / clientWidth);
+
+    setActiveSlideIndex(nextSlideIndex);
   };
 
   return {
