@@ -49,6 +49,8 @@ export function HomePageCarousel({
         </div>
       </div>
 
+      <div className={styles.cardEdgeShadow} aria-hidden="true" />
+
       <div className={styles.pagination} aria-label="Choose carousel slide">
         {slides.map((_, index) => (
           <button

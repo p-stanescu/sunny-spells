@@ -8,8 +8,23 @@ export const carousel = style({
   minWidth: 0,
   height: 'clamp(54.2rem, calc(137.66vw - 2.18rem), 79.1rem)',
 
-  overflow: 'hidden',
+  overflow: 'visible',
   borderRadius: '1rem',
+});
+
+export const cardEdgeShadow = style({
+  position: 'absolute',
+  top: '1.5rem',
+  right: '2rem',
+  bottom: '5.5rem',
+  left: '2rem',
+  zIndex: 2,
+
+  borderRadius: '2rem',
+  boxShadow:
+    '-1.25rem 0 1.75rem -1rem rgba(36, 60, 50, 0.2), 1.25rem 0 1.75rem -1rem rgba(36, 60, 50, 0.2)',
+
+  pointerEvents: 'none',
 });
 
 export const viewport = style({
