@@ -35,25 +35,45 @@ export function CarouselCard({
 
   return (
     <article className={cardClassName}>
-      <img className={styles.image} src={imageSrc} alt={imageAlt} />
-
-      <div className={styles.imageOverlay} aria-hidden="true" />
+      <div className={styles.imagePanel}>
+        <img className={styles.image} src={imageSrc} alt={imageAlt} />
+        <p className={styles.distanceBadge}>{formatDistance(distanceMiles)}</p>
+      </div>
 
       <div className={styles.content}>
-        <h3 className={styles.heading}>{parkName}</h3>
-        <p className={styles.pointName}>Near {pointName}</p>
+        <div className={styles.summary}>
+          <div className={styles.location}>
+            <h3 className={styles.heading}>{parkName}</h3>
+            <p className={styles.pointName}>Near {pointName}</p>
+          </div>
+
+          <p
+            className={styles.temperature}
+            aria-label={`Current temperature ${formatTemperature(temperatureCelsius)}`}
+          >
+            {formatTemperature(temperatureCelsius)}
+          </p>
+        </div>
 
         <dl className={styles.conditions}>
           <div className={styles.condition}>
-            <dt className={styles.conditionLabel}>Current temperature</dt>
-            <dd className={styles.temperature}>
-              {formatTemperature(temperatureCelsius)}
-            </dd>
+            <dt className={styles.conditionLabel}>Conditions</dt>
+            <dd className={styles.conditionValue}>Overcast</dd>
           </div>
 
           <div className={styles.condition}>
-            <dt className={styles.conditionLabel}>Distance</dt>
-            <dd className={styles.distance}>{formatDistance(distanceMiles)}</dd>
+            <dt className={styles.conditionLabel}>Sunset</dt>
+            <dd className={styles.conditionValue}>20:48</dd>
+          </div>
+
+          <div className={styles.condition}>
+            <dt className={styles.conditionLabel}>Wind</dt>
+            <dd className={styles.conditionValue}>9 mph</dd>
+          </div>
+
+          <div className={styles.condition}>
+            <dt className={styles.conditionLabel}>Rain</dt>
+            <dd className={styles.conditionValue}>10%</dd>
           </div>
         </dl>
       </div>

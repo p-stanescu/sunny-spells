@@ -6,34 +6,10 @@ export const carousel = style({
   width: '100%',
   maxWidth: '59.8rem',
   minWidth: 0,
-  height: 'clamp(36.3rem, 90.75vw, 54.45rem)',
+  height: 'clamp(54.2rem, calc(137.66vw - 2.18rem), 79.1rem)',
 
-  overflow: 'visible',
+  overflow: 'hidden',
   borderRadius: '1rem',
-});
-
-export const edgeShadow = style({
-  position: 'absolute',
-  top: '2rem',
-  bottom: '5rem',
-  zIndex: 2,
-
-  width: '0.125rem',
-
-  borderRadius: '9999px',
-  backgroundColor: 'rgba(36, 60, 50, 0.18)',
-  boxShadow: '0 0 1.5rem 0.75rem rgba(36, 60, 50, 0.35)',
-  filter: 'blur(0.125rem)',
-
-  pointerEvents: 'none',
-});
-
-export const leftEdgeShadow = style({
-  left: '2rem',
-});
-
-export const rightEdgeShadow = style({
-  right: '2rem',
 });
 
 export const viewport = style({
@@ -73,7 +49,7 @@ export const slide = style({
   height: '100%',
 
   placeItems: 'center',
-  padding: '2rem 0 5rem',
+  padding: '1.5rem 0 5.5rem',
 
   color: '#8D9AAF',
   fontSize: 'clamp(2rem, 8vw, 4rem)',

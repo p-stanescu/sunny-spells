@@ -1,3 +1,4 @@
+import placeholderParkImage from '../../../assets/background/splash-page/moorland_splash_background.webp';
 import riverMotif from '../../../assets/overlays/river-motif.svg';
 import { CarouselCard } from '../../../components/molecules/carousel-card/CarouselCard.tsx';
 import { SectionIntro } from '../../../components/molecules/section-intro/SectionIntro.tsx';
@@ -9,6 +10,7 @@ import * as styles from './nearbyParksSection.css.ts';
 
 export function NearbyParksSection() {
   const weatherQuery = useWeatherDataCache();
+
   const userLocation = useUserLocation();
 
   const isPending = weatherQuery.isPending || userLocation.isPending;
@@ -49,7 +51,7 @@ export function NearbyParksSection() {
               key={`${park.id}-${point.id}`}
               parkName={park.name}
               pointName={point.name}
-              imageSrc="/placeholder-park-one.webp"
+              imageSrc={placeholderParkImage}
               imageAlt="Placeholder national park landscape"
               temperatureCelsius={point.weather.temperature.value}
               distanceMiles={distanceMiles}
