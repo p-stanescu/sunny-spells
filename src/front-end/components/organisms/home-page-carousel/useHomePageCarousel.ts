@@ -1,7 +1,5 @@
 import {
-  type Dispatch,
   type RefObject,
-  type SetStateAction,
   type UIEvent,
   useRef,
   useState,
@@ -18,28 +16,24 @@ type UseHomePageCarouselReturn = {
   handleScroll: (event: UIEvent<HTMLDivElement>) => void;
 };
 
-type ActiveSlideIndexSetter = Dispatch<SetStateAction<number>>;
+type ViewportMeasurements = Pick<
+  HTMLDivElement,
+  'clientWidth' | 'scrollLeft'
+>;
 
-function calculateActiveSlideIndex(viewport: HTMLDivElement): number {
-  if (viewport.clientWidth === 0) {
-    return 0;
-  }
-
-  return Math.round(viewport.scrollLeft / viewport.clientWidth);
+function calculateActiveSlideIndex({
+  clientWidth,
+  scrollLeft,
+}: ViewportMeasurements): number {
+  return clientWidth === 0 ? 0 : Math.round(scrollLeft / clientWidth);
 }
 
-function isValidSlideIndex(index: number, slideCount: number): boolean {
-  return index >= 0 && index < slideCount;
-}
-
-function scrollToSlideHandler(
-  viewportRef: RefObject<HTMLDivElement | null>,
-  slideCount: number,
+function scrollViewportToSlide(
+  viewport: HTMLDivElement | null,
   index: number,
+  slideCount: number,
 ): void {
-  const viewport = viewportRef.current;
-
-  if (!viewport || !isValidSlideIndex(index, slideCount)) {
+  if (!viewport || index < 0 || index >= slideCount) {
     return;
   }
 
@@ -49,15 +43,6 @@ function scrollToSlideHandler(
   });
 }
 
-function handleScrollHandler(
-  setActiveSlideIndex: ActiveSlideIndexSetter,
-  event: UIEvent<HTMLDivElement>,
-): void {
-  const nextSlideIndex = calculateActiveSlideIndex(event.currentTarget);
-
-  setActiveSlideIndex(nextSlideIndex);
-}
-
 export function useHomePageCarousel({
   slideCount,
 }: UseHomePageCarouselOptions): UseHomePageCarouselReturn {
@@ -65,13 +50,13 @@ export function useHomePageCarousel({
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
-  const scrollToSlide = scrollToSlideHandler.bind(
-    null,
-    viewportRef,
-    slideCount,
-  );
+  const scrollToSlide = (index: number): void => {
+    scrollViewportToSlide(viewportRef.current, index, slideCount);
+  };
 
-  const handleScroll = handleScrollHandler.bind(null, setActiveSlideIndex);
+  const handleScroll = (event: UIEvent<HTMLDivElement>): void => {
+    setActiveSlideIndex(calculateActiveSlideIndex(event.currentTarget));
+  };
 
   return {
     viewportRef,
