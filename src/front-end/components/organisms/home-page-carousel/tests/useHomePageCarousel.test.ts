@@ -56,6 +56,40 @@ describe('useHomePageCarousel', (): void => {
     expect(result.current.activeSlideIndex).toBe(0);
   });
 
+  it('includes the gap between slides when calculating the scroll position', (): void => {
+    const viewport = createViewport();
+
+    const track = document.createElement('div');
+
+    const slides = Array.from({ length: 3 }, () =>
+      document.createElement('div'),
+    );
+
+    slides.forEach((slide, index) => {
+      Object.defineProperty(slide, 'offsetLeft', {
+        configurable: true,
+        value: 32 + index * 532,
+      });
+
+      track.append(slide);
+    });
+
+    viewport.append(track);
+
+    const { result } = renderHook(() => useHomePageCarousel({ slideCount: 3 }));
+
+    result.current.viewportRef.current = viewport;
+
+    act((): void => {
+      result.current.scrollToSlide(2);
+    });
+
+    expect(viewport.scrollTo).toHaveBeenCalledWith({
+      left: 1064,
+      behavior: 'smooth',
+    });
+  });
+
   it('does not scroll to an invalid slide index', (): void => {
     const viewport = createViewport();
 

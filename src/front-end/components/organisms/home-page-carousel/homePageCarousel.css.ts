@@ -8,14 +8,38 @@ export const carousel = style({
   minWidth: 0,
   height: 'clamp(36.3rem, 90.75vw, 54.45rem)',
 
-  overflow: 'hidden',
+  overflow: 'visible',
   borderRadius: '1rem',
-  backgroundColor: '#536071',
+});
+
+export const edgeShadow = style({
+  position: 'absolute',
+  top: '2rem',
+  bottom: '5rem',
+  zIndex: 2,
+
+  width: '0.125rem',
+
+  borderRadius: '9999px',
+  backgroundColor: 'rgba(36, 60, 50, 0.18)',
+  boxShadow: '0 0 1.5rem 0.75rem rgba(36, 60, 50, 0.35)',
+  filter: 'blur(0.125rem)',
+
+  pointerEvents: 'none',
+});
+
+export const leftEdgeShadow = style({
+  left: '2rem',
+});
+
+export const rightEdgeShadow = style({
+  right: '2rem',
 });
 
 export const viewport = style({
-  width: '100%',
+  width: 'calc(100% - 4rem)',
   height: '100%',
+  marginInline: '2rem',
 
   overflowX: 'auto',
   overflowY: 'hidden',
@@ -35,6 +59,7 @@ export const viewport = style({
 
 export const track = style({
   display: 'flex',
+  gap: '2rem',
   width: '100%',
   height: '100%',
 });
@@ -48,7 +73,7 @@ export const slide = style({
   height: '100%',
 
   placeItems: 'center',
-  padding: '2rem 2rem 5rem',
+  padding: '2rem 0 5rem',
 
   color: '#8D9AAF',
   fontSize: 'clamp(2rem, 8vw, 4rem)',
@@ -61,9 +86,8 @@ export const slide = style({
 
 export const pagination = style({
   position: 'absolute',
-  right: 0,
   bottom: '1.25rem',
-  left: 0,
+  left: '50%',
   zIndex: 1,
 
   display: 'flex',
@@ -71,6 +95,13 @@ export const pagination = style({
   alignItems: 'center',
   gap: '2rem',
 
+  width: 'fit-content',
+  padding: '0.75rem 1rem',
+
+  borderRadius: '9999px',
+  backgroundColor: '#DDE3DC',
+
+  transform: 'translateX(-50%)',
   pointerEvents: 'none',
 });
 
