@@ -1,5 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
+import nationalParkIcon from '../../../assets/icons/adventure-ecology-forest-svgrepo-com.svg';
+import mapPinIcon from '../../../assets/icons/map-pin-svgrepo-com.svg';
+import tentIcon from '../../../assets/icons/tent-1-svgrepo-com.svg';
+
 export const layout = style({
   minHeight: '100dvh',
   backgroundColor: '#F6F8EF',
@@ -34,10 +38,10 @@ export const navigationItem = style({
 
 export const navigationLink = style({
   display: 'grid',
-  gridTemplateRows: '4rem auto',
+  gridTemplateRows: '4.8rem auto',
   justifyItems: 'center',
   alignItems: 'end',
-  gap: '2rem',
+  gap: '0.5rem',
   padding: '0.75rem 0.5rem',
   color: '#68736D',
   textDecoration: 'none',
@@ -50,13 +54,43 @@ export const activeNavigationLink = style({
 export const navigationIcon = style({
   display: 'grid',
   placeItems: 'center',
-  width: '5rem',
-  height: '5rem',
-  fontSize: '5rem',
+  width: '4.8rem',
+  height: '4.8rem',
+  fontSize: '4.8rem',
 });
 
+const navigationSvgIcon = style({
+  width: '100%',
+  height: '100%',
+  backgroundColor: 'currentColor',
+  maskPosition: 'center',
+  maskRepeat: 'no-repeat',
+  maskSize: 'contain',
+});
+
+export const homeNavigationIcon = style([
+  navigationSvgIcon,
+  {
+    maskImage: `url("${tentIcon}")`,
+  },
+]);
+
+export const mapNavigationIcon = style([
+  navigationSvgIcon,
+  {
+    maskImage: `url("${mapPinIcon}")`,
+  },
+]);
+
+export const nationalParkNavigationIcon = style([
+  navigationSvgIcon,
+  {
+    maskImage: `url("${nationalParkIcon}")`,
+  },
+]);
+
 export const navigationLabel = style({
-  fontSize: '2rem',
+  fontSize: '2.5rem',
   lineHeight: 1.1,
   textAlign: 'center',
   fontWeight: 600,

@@ -1,17 +1,21 @@
+import * as styles from './appLayout.css.ts';
+
 export const navigationItems = [
   {
     label: 'Home',
     to: '/home' as const,
-    icon: <span>⌂</span>,
+    icon: <span className={styles.homeNavigationIcon} aria-hidden="true" />,
   },
   {
     label: 'Map',
     to: '/map' as const,
-    icon: <span>⌖</span>,
+    icon: <span className={styles.mapNavigationIcon} aria-hidden="true" />,
   },
   {
     label: 'National Parks',
     to: '/national-parks' as const,
-    icon: <span>△</span>,
+    icon: (
+      <span className={styles.nationalParkNavigationIcon} aria-hidden="true" />
+    ),
   },
 ];
