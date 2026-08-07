@@ -234,6 +234,46 @@ export async function waitForMapZoom(
 }
 
 /**
+ * Waits until the captured MapLibre map is centered on the expected coordinate.
+ *
+ * @param page - The Playwright page containing the captured map.
+ * @param expectedCenter - The longitude and latitude the map should reach.
+ * @returns A promise that resolves after the map reaches the coordinate.
+ */
+export async function waitForMapCenter(
+  page: Page,
+  expectedCenter: {
+    lng: number;
+    lat: number;
+  },
+): Promise<void> {
+  const mapHasReachedExpectedCenter = (center: {
+    lng: number;
+    lat: number;
+  }): boolean => {
+    const map = globalThis.__mapPageE2EMap;
+
+    if (map === undefined) {
+      return false;
+    }
+
+    const actualCenter = map.getCenter();
+
+    const longitudeDifference = Math.abs(actualCenter.lng - center.lng);
+
+    const latitudeDifference = Math.abs(actualCenter.lat - center.lat);
+
+    const longitudeMatches = longitudeDifference < 0.00001;
+
+    const latitudeMatches = latitudeDifference < 0.00001;
+
+    return longitudeMatches && latitudeMatches;
+  };
+
+  await page.waitForFunction(mapHasReachedExpectedCenter, expectedCenter);
+}
+
+/**
  * Moves the captured map to a park coordinate so its boundary can be inspected
  * in the rendered viewport.
  *

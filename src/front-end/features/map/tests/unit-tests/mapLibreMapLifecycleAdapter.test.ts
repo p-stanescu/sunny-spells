@@ -15,12 +15,20 @@ const mapLibreMocks = vi.hoisted(() => {
     name: 'navigation-control',
   };
 
+  const geolocationControl = {
+    name: 'geolocation-control',
+  };
+
   const MapConstructor = vi.fn(function MapConstructor() {
     return map;
   });
 
   const NavigationControl = vi.fn(function NavigationControl() {
     return navigationControl;
+  });
+
+  const GeolocateControl = vi.fn(function GeolocateControl() {
+    return geolocationControl;
   });
 
   const readLoadListener = (): (() => void) | undefined => {
@@ -32,6 +40,8 @@ const mapLibreMocks = vi.hoisted(() => {
   return {
     map,
     MapConstructor,
+    geolocationControl,
+    GeolocateControl,
     navigationControl,
     NavigationControl,
     readLoadListener,
@@ -45,6 +55,7 @@ const { applyMapLabelStyles } = vi.hoisted(() => ({
 vi.mock('maplibre-gl', () => ({
   default: {
     Map: mapLibreMocks.MapConstructor,
+    GeolocateControl: mapLibreMocks.GeolocateControl,
     NavigationControl: mapLibreMocks.NavigationControl,
   },
 }));
@@ -83,8 +94,36 @@ describe('mountMap', () => {
     expect(mapLibreMocks.NavigationControl).toHaveBeenCalledWith({
       showCompass: false,
     });
-    expect(mapLibreMocks.map.addControl).toHaveBeenCalledWith(
+    expect(mapLibreMocks.GeolocateControl).toHaveBeenCalledWith({
+      positionOptions: {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 10_000,
+      },
+      fitBoundsOptions: {
+        maxZoom: 15,
+        speed: 1.2,
+      },
+      trackUserLocation: false,
+      showAccuracyCircle: true,
+      showUserLocation: true,
+    });
+    expect(mapLibreMocks.map.addControl).toHaveBeenNthCalledWith(
+      1,
       mapLibreMocks.navigationControl,
+      'bottom-right',
+    );
+    expect(mapLibreMocks.map.addControl).toHaveBeenNthCalledWith(
+      2,
+      mapLibreMocks.geolocationControl,
+      'bottom-right',
+    );
+    expect(mapLibreMocks.map.addControl).toHaveBeenNthCalledWith(
+      3,
+      expect.objectContaining({
+        onAdd: expect.any(Function),
+        onRemove: expect.any(Function),
+      }),
       'bottom-right',
     );
 

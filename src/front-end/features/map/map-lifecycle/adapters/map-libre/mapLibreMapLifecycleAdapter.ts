@@ -3,6 +3,17 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { applyMapLabelStyles } from '../../../map-labels/applyMapLabelStyles.ts';
 import type { SetInitializedMap } from '../../types/mapViewModelTypes.ts';
+import {
+  createResetMapViewControl,
+  type MapView,
+} from './createResetMapViewControl.ts';
+
+const DEFAULT_MAP_VIEW: MapView = {
+  center: [-3.2, 55.2],
+  zoom: 6,
+};
+
+const MAP_CONTROL_ANIMATION_SPEED = 1.2;
 
 /**
  * Constructs the single `maplibregl.Map` instance controlled by this adapter.
@@ -17,8 +28,8 @@ function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
   const mapOptions: maplibregl.MapOptions = {
     container: mapContainer,
     style: 'https://tiles.openfreemap.org/styles/liberty',
-    center: [-3.2, 55.2],
-    zoom: 6,
+    center: DEFAULT_MAP_VIEW.center,
+    zoom: DEFAULT_MAP_VIEW.zoom,
   };
 
   const map = new maplibregl.Map(mapOptions);
@@ -48,9 +59,65 @@ function addNavigationControl(map: maplibregl.Map): void {
 }
 
 /**
+ * Creates a target-shaped control that asks the browser for the user's current
+ * position and moves the map camera to that location when pressed.
+ *
+ * The control is added after the navigation control because MapLibre inserts
+ * bottom-positioned controls in reverse order. This places geolocation above
+ * the zoom buttons in the bottom-right control stack.
+ *
+ * @param map - The actual MapLibre map instance that receives the control.
+ * @returns `void`; MapLibre attaches the control to its container.
+ */
+function addGeolocationControl(map: maplibregl.Map): void {
+  const geolocationControlOptions = {
+    positionOptions: {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 10_000,
+    },
+    fitBoundsOptions: {
+      maxZoom: 15,
+      speed: MAP_CONTROL_ANIMATION_SPEED,
+    },
+    trackUserLocation: false,
+    showAccuracyCircle: true,
+    showUserLocation: true,
+  };
+
+  const geolocationControl = new maplibregl.GeolocateControl(
+    geolocationControlOptions,
+  );
+
+  const geolocationControlPosition = 'bottom-right';
+
+  map.addControl(geolocationControl, geolocationControlPosition);
+}
+
+/**
+ * Creates a square-icon control that restores the initial UK map view.
+ *
+ * This control is attached last because MapLibre inserts bottom-positioned
+ * controls in reverse order, placing it above geolocation and zoom.
+ *
+ * @param map - The actual MapLibre map instance that receives the control.
+ * @returns `void`; MapLibre attaches the control to its container.
+ */
+function addResetMapViewControl(map: maplibregl.Map): void {
+  const resetMapViewControl = createResetMapViewControl(
+    DEFAULT_MAP_VIEW,
+    MAP_CONTROL_ANIMATION_SPEED,
+  );
+
+  const resetMapViewControlPosition = 'bottom-right';
+
+  map.addControl(resetMapViewControl, resetMapViewControlPosition);
+}
+
+/**
  * Mounts and configures one MapLibre map. It asks `createMap` to construct the
  * only map instance, registers the work that requires its style to load, and
- * adds the navigation control that can be attached immediately.
+ * adds the controls that can be attached immediately.
  *
  * @param mapContainer - The React-owned div where MapLibre renders the map.
  * @param setInitializedMap - The React state setter called with the map after
@@ -75,10 +142,12 @@ export function mountMap(
   });
 
   /*
-   * Navigation controls use MapLibre's container DOM rather than its loaded
-   * style, so this control can be attached without waiting for the load event.
+   * Map controls use MapLibre's container DOM rather than its loaded style, so
+   * they can be attached without waiting for the load event.
    */
   addNavigationControl(map);
+  addGeolocationControl(map);
+  addResetMapViewControl(map);
 
   return map;
 }

@@ -5,6 +5,7 @@ import {
   captureMapLibreInstance,
   moveMapToBoundaryCoordinate,
   readMapState,
+  waitForMapCenter,
   waitForMapToFinishRendering,
   waitForMapZoom,
 } from './map-page.helpers.ts';
@@ -45,7 +46,16 @@ const TEMPERATURE_LAYER_TIERS = [
   },
 ];
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ context, page }) => {
+  await context.grantPermissions(['geolocation'], {
+    origin: 'http://127.0.0.1:4173',
+  });
+
+  await context.setGeolocation({
+    latitude: 51.507351,
+    longitude: -0.127758,
+  });
+
   await page.route('**/dev/weather-cache', async (route) => {
     await route.fulfill({
       status: 200,
@@ -62,6 +72,146 @@ test.beforeEach(async ({ page }) => {
 
   await captureMapLibreInstance(page);
   await waitForMapToFinishRendering(page);
+});
+
+test('renders large, readable map controls', async ({ page }) => {
+  const mapContainer = page.getByLabel('Interactive map of UK national parks');
+
+  const resetMapViewButton = mapContainer.getByRole('button', {
+    name: 'Reset map to default view',
+  });
+
+  const geolocationButton = mapContainer.getByRole('button', {
+    name: 'Find my location',
+  });
+
+  const zoomInButton = mapContainer.getByRole('button', { name: 'Zoom in' });
+
+  const zoomOutButton = mapContainer.getByRole('button', {
+    name: 'Zoom out',
+  });
+
+  await expect(resetMapViewButton).toHaveCSS('width', '70px');
+  await expect(resetMapViewButton).toHaveCSS('height', '70px');
+  await expect(geolocationButton).toBeEnabled();
+  await expect(geolocationButton).toHaveCSS('width', '70px');
+  await expect(geolocationButton).toHaveCSS('height', '70px');
+  await expect(zoomInButton).toHaveCSS('width', '70px');
+  await expect(zoomInButton).toHaveCSS('height', '70px');
+  await expect(zoomOutButton).toHaveCSS('width', '70px');
+  await expect(zoomOutButton).toHaveCSS('height', '70px');
+
+  await expect(zoomInButton.locator('.maplibregl-ctrl-icon')).toHaveCSS(
+    'background-size',
+    '70px 70px',
+  );
+
+  await expect(zoomOutButton.locator('.maplibregl-ctrl-icon')).toHaveCSS(
+    'background-size',
+    '70px 70px',
+  );
+});
+
+test('renders the empty-square reset above location and zoom', async ({
+  page,
+}) => {
+  const mapContainer = page.getByLabel('Interactive map of UK national parks');
+
+  const resetMapViewButton = mapContainer.getByRole('button', {
+    name: 'Reset map to default view',
+  });
+
+  const geolocationButton = mapContainer.getByRole('button', {
+    name: 'Find my location',
+  });
+
+  const zoomInButton = mapContainer.getByRole('button', { name: 'Zoom in' });
+
+  const squareIcon = resetMapViewButton.locator(
+    '.maplibregl-ctrl-reset-view-icon',
+  );
+
+  await expect(squareIcon).toHaveCSS('width', '30px');
+  await expect(squareIcon).toHaveCSS('height', '30px');
+  await expect(squareIcon).toHaveCSS('border-top-width', '5px');
+  await expect(squareIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  const resetMapViewBounds = await resetMapViewButton.boundingBox();
+
+  const geolocationBounds = await geolocationButton.boundingBox();
+
+  const zoomInBounds = await zoomInButton.boundingBox();
+
+  expect(resetMapViewBounds).not.toBeNull();
+  expect(geolocationBounds).not.toBeNull();
+  expect(zoomInBounds).not.toBeNull();
+
+  if (resetMapViewBounds === null) {
+    throw new Error('The reset-map-view control bounds are unavailable');
+  }
+
+  if (geolocationBounds === null) {
+    throw new Error('The geolocation control bounds are unavailable');
+  }
+
+  if (zoomInBounds === null) {
+    throw new Error('The zoom-in control bounds are unavailable');
+  }
+
+  expect(resetMapViewBounds.y).toBeLessThan(geolocationBounds.y);
+  expect(geolocationBounds.y).toBeLessThan(zoomInBounds.y);
+});
+
+test('moves the map to the user location when the target is pressed', async ({
+  page,
+}) => {
+  const expectedUserLocation = {
+    lng: -0.127758,
+    lat: 51.507351,
+  };
+
+  const geolocationButton = page
+    .getByLabel('Interactive map of UK national parks')
+    .getByRole('button', { name: 'Find my location' });
+
+  await expect(geolocationButton).toBeEnabled();
+
+  await geolocationButton.click();
+
+  await waitForMapCenter(page, expectedUserLocation);
+  await waitForMapZoom(page, 15);
+
+  const mapState = await readMapState(page);
+
+  expect(mapState.center.lng).toBeCloseTo(expectedUserLocation.lng, 4);
+  expect(mapState.center.lat).toBeCloseTo(expectedUserLocation.lat, 4);
+  expect(mapState.zoom).toBeCloseTo(15, 5);
+});
+
+test('restores the default UK view when the square button is pressed', async ({
+  page,
+}) => {
+  const mapContainer = page.getByLabel('Interactive map of UK national parks');
+
+  const zoomInButton = mapContainer.getByRole('button', { name: 'Zoom in' });
+
+  const resetMapViewButton = mapContainer.getByRole('button', {
+    name: 'Reset map to default view',
+  });
+
+  await zoomInButton.click();
+  await waitForMapZoom(page, 7);
+
+  await resetMapViewButton.click();
+
+  await waitForMapCenter(page, EXPECTED_CENTER);
+  await waitForMapZoom(page, 6);
+
+  const mapState = await readMapState(page);
+
+  expect(mapState.center.lng).toBeCloseTo(EXPECTED_CENTER.lng, 5);
+  expect(mapState.center.lat).toBeCloseTo(EXPECTED_CENTER.lat, 5);
+  expect(mapState.zoom).toBeCloseTo(6, 5);
 });
 
 test('renders every official national-park boundary with the intended polygon styling', async ({

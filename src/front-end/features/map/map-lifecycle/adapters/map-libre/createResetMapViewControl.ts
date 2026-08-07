@@ -1,0 +1,96 @@
+export type MapView = {
+  center: [number, number];
+  zoom: number;
+};
+
+type AnimatedMapView = MapView & {
+  speed: number;
+};
+
+type ResettableMap = {
+  flyTo: (mapView: AnimatedMapView) => unknown;
+};
+
+export type ResetMapViewControl = {
+  onAdd: (map: ResettableMap) => HTMLElement;
+  onRemove: () => void;
+};
+
+/**
+ * Creates a MapLibre-compatible control that restores a supplied map view.
+ *
+ * The control owns a button with a square icon. Pressing the button asks the
+ * map port to animate back to the injected center and zoom, keeping the
+ * control independent from a concrete MapLibre constructor.
+ *
+ * @param defaultMapView - The center and zoom restored by the control.
+ * @param animationSpeed - The fly-to speed measured in screenfuls per second.
+ * @returns A control that MapLibre can mount and remove.
+ */
+export function createResetMapViewControl(
+  defaultMapView: MapView,
+  animationSpeed: number,
+): ResetMapViewControl {
+  let map: ResettableMap | undefined;
+
+  let container: HTMLDivElement | undefined;
+
+  let resetButton: HTMLButtonElement | undefined;
+
+  const resetMapToDefaultView = (): void => {
+    if (map === undefined) {
+      return;
+    }
+
+    const animatedDefaultMapView = {
+      ...defaultMapView,
+      speed: animationSpeed,
+    };
+
+    map.flyTo(animatedDefaultMapView);
+  };
+
+  const onAdd = (initializedMap: ResettableMap): HTMLElement => {
+    map = initializedMap;
+
+    container = document.createElement('div');
+    container.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+
+    resetButton = document.createElement('button');
+    resetButton.type = 'button';
+    resetButton.className = 'maplibregl-ctrl-reset-view';
+    resetButton.title = 'Reset map to default view';
+    resetButton.setAttribute('aria-label', 'Reset map to default view');
+    resetButton.addEventListener('click', resetMapToDefaultView);
+
+    const squareIcon = document.createElement('span');
+    squareIcon.className = 'maplibregl-ctrl-reset-view-icon';
+    squareIcon.setAttribute('aria-hidden', 'true');
+
+    resetButton.append(squareIcon);
+    container.append(resetButton);
+
+    return container;
+  };
+
+  const onRemove = (): void => {
+    if (resetButton !== undefined) {
+      resetButton.removeEventListener('click', resetMapToDefaultView);
+    }
+
+    if (container !== undefined) {
+      container.remove();
+    }
+
+    resetButton = undefined;
+    container = undefined;
+    map = undefined;
+  };
+
+  const resetMapViewControl = {
+    onAdd,
+    onRemove,
+  };
+
+  return resetMapViewControl;
+}
