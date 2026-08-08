@@ -6,7 +6,7 @@ export const card = style({
   justifyItems: 'center',
   gap: 'clamp(2.5rem, 8vw, 4rem)',
 
-  width: 'calc(100% - clamp(1rem, 8vw, 4rem))',
+  width: '100%',
   maxWidth: '55.8rem',
   minHeight: 'clamp(36rem, 70dvh, 73.6rem)',
   padding: 'clamp(2rem, 8vw, 5rem)',

@@ -31,9 +31,14 @@ vi.mock('../../../components/molecules/section-intro/SectionIntro.tsx', () => ({
   ),
 }));
 
-vi.mock('../nearby-parks/NearbyParksSection.tsx', () => ({
-  NearbyParksSection: () => <div data-testid="nearby-parks-content" />,
-}));
+vi.mock(
+  '../national-parks-carousel/NationalParksCarouselContainer.tsx',
+  () => ({
+    NationalParksCarouselContainer: () => (
+      <div data-testid="national-parks-carousel-container" />
+    ),
+  }),
+);
 
 vi.mock('../homePage.css.ts', () => ({
   bannerImage: 'bannerImage',
@@ -46,7 +51,7 @@ vi.mock('../homePage.css.ts', () => ({
 import { HomePage } from '../HomePage.tsx';
 
 describe('HomePage', () => {
-  it('renders a standalone introduction before the nearby parks content', () => {
+  it('renders a standalone introduction before the national parks carousel', () => {
     render(<HomePage />);
 
     const heading = screen.getByRole('heading', {
@@ -55,10 +60,14 @@ describe('HomePage', () => {
 
     const intro = heading.closest('header');
 
-    const nearbyParksContent = screen.getByTestId('nearby-parks-content');
+    const nationalParksCarouselContainer = screen.getByTestId(
+      'national-parks-carousel-container',
+    );
 
     expect(intro).not.toBeNull();
-    expect(intro?.contains(nearbyParksContent)).toBe(false);
-    expect(intro?.parentElement).toBe(nearbyParksContent.parentElement);
+    expect(intro?.contains(nationalParksCarouselContainer)).toBe(false);
+    expect(intro?.parentElement).toBe(
+      nationalParksCarouselContainer.parentElement,
+    );
   });
 });

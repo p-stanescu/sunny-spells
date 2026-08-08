@@ -5,7 +5,7 @@ import { BannerImage } from '../../components/atoms/banner-images/BannerImage.ts
 import { BannerContainer } from '../../components/molecules/banner-container/BannerContainer.tsx';
 import { HomePageContainer } from '../../components/molecules/home-page-container/HomePageContainer.tsx';
 import { SectionIntro } from '../../components/molecules/section-intro/SectionIntro.tsx';
-import { NearbyParksSection } from './nearby-parks/NearbyParksSection.tsx';
+import { NationalParksCarouselContainer } from './national-parks-carousel/NationalParksCarouselContainer.tsx';
 
 import * as styles from './homePage.css.ts';
 
@@ -31,7 +31,7 @@ export function HomePage() {
         <p>Explore nearby parks and discover the current conditions.</p>
       </SectionIntro>
 
-      <NearbyParksSection />
+      <NationalParksCarouselContainer />
     </HomePageContainer>
   );
 }

@@ -16,7 +16,7 @@ type LocationErrorCardProps = {
  * current location cannot be obtained.
  *
  * @param props - The heading and recovery guidance for the location failure.
- * @returns An accessible replacement for the nearby-parks carousel.
+ * @returns An accessible replacement for the national-parks carousel.
  */
 export function LocationErrorCard({
   heading,
