@@ -5,6 +5,10 @@ import globals from 'globals';
 
 import { commonTypeScriptConfig } from './eslint.common.config.js';
 
+export const frontendIgnoredPathsConfig = {
+  ignores: ['src/front-end/routeTree.gen.ts'],
+};
+
 export const frontendTypeScriptConfig = {
   ...commonTypeScriptConfig,
   files: ['src/front-end/**/*.ts', 'src/front-end/**/*.tsx'],

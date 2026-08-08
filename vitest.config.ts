@@ -13,6 +13,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts', 'src/**/*.tsx'],
+      exclude: ['src/front-end/routeTree.gen.ts'],
       thresholds: {
         lines: 80,
         functions: 80,

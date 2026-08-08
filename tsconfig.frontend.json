@@ -11,5 +11,11 @@
     "src/back-end/application/geo-location-data/types/**/*.ts",
     "src/back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts"
   ],
-  "exclude": ["node_modules", "coverage", "dist", ".vite-cache"]
+  "exclude": [
+    "node_modules",
+    "coverage",
+    "dist",
+    ".vite-cache",
+    "src/front-end/routeTree.gen.ts"
+  ]
 }
