@@ -1,9 +1,9 @@
-import placeholderParkImage from '../../../assets/background/splash-page/moorland_splash_background.webp';
 import riverMotif from '../../../assets/overlays/river-motif.svg';
 import { CarouselCard } from '../../../components/molecules/carousel-card/CarouselCard.tsx';
 import { SectionIntro } from '../../../components/molecules/section-intro/SectionIntro.tsx';
 import { HomePageCarousel } from '../../../components/organisms/home-page-carousel/HomePageCarousel.tsx';
 import { findNearestParkPoints } from '../../../utilities/findNearestParkPoints.ts';
+import { getNationalParkImage } from './getNationalParkImage.ts';
 import { useUserLocation } from './hooks/useUserLocation.ts';
 import { useWeatherDataCache } from './hooks/useWeatherDataCache.ts';
 import * as styles from './nearbyParksSection.css.ts';
@@ -46,17 +46,23 @@ export function NearbyParksSection() {
 
       <div className={styles.carouselContainer}>
         <HomePageCarousel ariaLabel="Nearby national park locations">
-          {nearestPoints.map(({ park, point, distanceMiles }) => (
-            <CarouselCard
-              key={`${park.id}-${point.id}`}
-              parkName={park.name}
-              pointName={point.name}
-              imageSrc={placeholderParkImage}
-              imageAlt="Placeholder national park landscape"
-              temperatureCelsius={point.weather.temperature.value}
-              distanceMiles={distanceMiles}
-            />
-          ))}
+          {nearestPoints.map(({ park, point, distanceMiles }) => {
+            const nationalParkImage = getNationalParkImage(park.id);
+
+            const nationalParkImageAlt = `${park.name} landscape`;
+
+            return (
+              <CarouselCard
+                key={`${park.id}-${point.id}`}
+                parkName={park.name}
+                pointName={point.name}
+                imageSrc={nationalParkImage}
+                imageAlt={nationalParkImageAlt}
+                temperatureCelsius={point.weather.temperature.value}
+                distanceMiles={distanceMiles}
+              />
+            );
+          })}
         </HomePageCarousel>
       </div>
     </section>
