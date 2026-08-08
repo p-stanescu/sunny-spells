@@ -56,11 +56,7 @@ export function NationalParksCarouselContainer(): ReactNode {
     );
   }
 
-  if (
-    weatherQuery.isError ||
-    weatherQuery.data === undefined ||
-    userLocation.coordinate === null
-  ) {
+  if (weatherQuery.isError || userLocation.coordinate === null) {
     return (
       <ErrorStatusCard
         heading="Nearby park information is unavailable"

@@ -1,16 +1,19 @@
 import { style } from '@vanilla-extract/css';
+import { pageContentContainer } from '../../compositions/page-content-container/pageContentContainer.css.ts';
 
-export const carousel = style({
-  position: 'relative',
+export const carousel = style([
+  pageContentContainer,
+  {
+    position: 'relative',
 
-  width: '100%',
-  maxWidth: '59.8rem',
-  minWidth: 0,
-  height: 'clamp(54.2rem, calc(137.66vw - 2.18rem), 79.1rem)',
+    maxWidth: '59.8rem',
+    minWidth: 0,
+    height: 'clamp(54.2rem, calc(137.66vw - 2.18rem), 79.1rem)',
 
-  overflow: 'visible',
-  borderRadius: '1rem',
-});
+    overflow: 'visible',
+    borderRadius: '1rem',
+  },
+]);
 
 export const cardEdgeShadow = style({
   position: 'absolute',

@@ -92,9 +92,13 @@ test('shows a readable loading card while nearby park data is being fetched', as
   );
 
   const loadingCardRightEdge = loadingCardBounds.x + loadingCardBounds.width;
+  const loadingCardRightInset = 430 - loadingCardRightEdge;
 
-  expect(loadingCardBounds.x).toBeGreaterThanOrEqual(0);
+  expect(loadingCardBounds.x).toBeGreaterThanOrEqual(10);
   expect(loadingCardRightEdge).toBeLessThanOrEqual(430);
+  expect(
+    Math.abs(loadingCardBounds.x - loadingCardRightInset),
+  ).toBeLessThanOrEqual(1);
 
   const loadingHeadingFontSize = await getFontSize(loadingHeading);
 
@@ -168,9 +172,13 @@ test('shows a readable error card without retrying a failed weather request', as
   const errorCardBounds = await getRequiredBounds(errorCard, 'Error card');
 
   const errorCardRightEdge = errorCardBounds.x + errorCardBounds.width;
+  const errorCardRightInset = 430 - errorCardRightEdge;
 
-  expect(errorCardBounds.x).toBeGreaterThanOrEqual(0);
+  expect(errorCardBounds.x).toBeGreaterThanOrEqual(10);
   expect(errorCardRightEdge).toBeLessThanOrEqual(430);
+  expect(Math.abs(errorCardBounds.x - errorCardRightInset)).toBeLessThanOrEqual(
+    1,
+  );
 
   const errorHeadingFontSize = await getFontSize(errorHeading);
 

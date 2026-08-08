@@ -103,9 +103,11 @@ for (const viewport of responsiveViewports) {
     }
 
     const cardRightEdge = cardBounds.x + cardBounds.width;
+    const cardRightInset = viewport.width - cardRightEdge;
 
-    expect(cardBounds.x).toBeGreaterThanOrEqual(0);
+    expect(cardBounds.x).toBeGreaterThanOrEqual(10);
     expect(cardRightEdge).toBeLessThanOrEqual(viewport.width);
+    expect(Math.abs(cardBounds.x - cardRightInset)).toBeLessThanOrEqual(1);
 
     const headingFontSize = await locationAccessHeading.evaluate((heading) => {
       const computedStyles = window.getComputedStyle(heading);
