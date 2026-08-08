@@ -9,13 +9,41 @@ import { NationalParksCarousel } from '../../../components/organisms/national-pa
 import { useWeatherDataCache } from '../../../data-access/weather-data-cache/useWeatherDataCache.ts';
 import { findNearestParkPoints } from '../../../utilities/findNearestParkPoints.ts';
 import { getNationalParkImage } from './getNationalParkImage.ts';
-import { useUserLocation } from './hooks/useUserLocation.ts';
+import {
+  type UserLocationError,
+  useUserLocation,
+} from './hooks/useUserLocation.ts';
 
 const LOCATION_ACCESS_OFF_DESCRIPTION =
   "To see which national parks are near you, please grant the app permission to access your location. It's only used to sort the list, and never stored.";
 
 const LOCATION_UNAVAILABLE_DESCRIPTION =
   'Your device could not provide its current location. Check that location services are enabled, then reload the app.';
+
+const USER_LOCATION_ERROR_CARD_BY_ERROR: Record<
+  UserLocationError,
+  {
+    heading: string;
+    description: string;
+    icon: ReactNode;
+  }
+> = {
+  'device-location-unsupported': {
+    heading: 'Location is unavailable',
+    description: LOCATION_UNAVAILABLE_DESCRIPTION,
+    icon: <LocationServicesDisabledIcon />,
+  },
+  'location-permission-not-granted': {
+    heading: 'Location access is off',
+    description: LOCATION_ACCESS_OFF_DESCRIPTION,
+    icon: <LocationServicesDisabledIcon />,
+  },
+  'user-coordinates-fetch-failed': {
+    heading: 'Location is unavailable',
+    description: LOCATION_UNAVAILABLE_DESCRIPTION,
+    icon: <LocationServicesDisabledIcon />,
+  },
+};
 
 /**
  * Coordinates nearby-park data and displays the relevant carousel state.
@@ -27,27 +55,20 @@ export function NationalParksCarouselContainer(): ReactNode {
 
   const userLocation = useUserLocation();
 
-  if (userLocation.hasLocationAccess === false) {
+  if (userLocation.isUserLocationError !== null) {
+    const errorCard =
+      USER_LOCATION_ERROR_CARD_BY_ERROR[userLocation.isUserLocationError];
+
     return (
       <ErrorStatusCard
-        heading="Location access is off"
-        description={LOCATION_ACCESS_OFF_DESCRIPTION}
-        icon={<LocationServicesDisabledIcon />}
+        heading={errorCard.heading}
+        description={errorCard.description}
+        icon={errorCard.icon}
       />
     );
   }
 
-  if (userLocation.error !== null) {
-    return (
-      <ErrorStatusCard
-        heading="Location is unavailable"
-        description={LOCATION_UNAVAILABLE_DESCRIPTION}
-        icon={<LocationServicesDisabledIcon />}
-      />
-    );
-  }
-
-  if (weatherQuery.isPending || userLocation.isPending) {
+  if (weatherQuery.isPending || userLocation.isLoadingUserLocation) {
     return (
       <LoadingStatusCard
         heading="Loading nearby parks"
@@ -56,7 +77,7 @@ export function NationalParksCarouselContainer(): ReactNode {
     );
   }
 
-  if (weatherQuery.isError || userLocation.coordinate === null) {
+  if (weatherQuery.isError) {
     return (
       <ErrorStatusCard
         heading="Nearby park information is unavailable"
@@ -66,8 +87,10 @@ export function NationalParksCarouselContainer(): ReactNode {
     );
   }
 
+  const { coordinate } = userLocation;
+
   const nearestPoints = findNearestParkPoints({
-    userCoordinate: userLocation.coordinate,
+    userCoordinate: coordinate,
     weatherData: weatherQuery.data,
     limit: 3,
   });

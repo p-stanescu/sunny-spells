@@ -1,303 +1,370 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useUserLocation } from '../useUserLocation.ts';
+import {
+  checkDeviceSupportsLocation,
+  checkUserLocationPermission,
+  fetchUserLocationCoordinates,
+  useUserLocation,
+} from '../useUserLocation.ts';
 
-type PermissionChangeListener = () => void;
+class FakePermissionStatus extends EventTarget {
+  state: PermissionState;
 
-const originalGeolocationDescriptor = Object.getOwnPropertyDescriptor(
-  navigator,
-  'geolocation',
-);
+  onchange: ((this: PermissionStatus, event: Event) => unknown) | null = null;
 
-const originalPermissionsDescriptor = Object.getOwnPropertyDescriptor(
-  navigator,
-  'permissions',
-);
-
-function restoreNavigatorProperty(
-  propertyName: 'geolocation' | 'permissions',
-  originalDescriptor: PropertyDescriptor | undefined,
-): void {
-  if (originalDescriptor === undefined) {
-    Reflect.deleteProperty(navigator, propertyName);
-
-    return;
+  constructor(state: PermissionState) {
+    super();
+    this.state = state;
   }
-
-  Object.defineProperty(navigator, propertyName, originalDescriptor);
 }
 
-function installGeolocation(
-  getCurrentPosition: Geolocation['getCurrentPosition'],
-): void {
-  Object.defineProperty(navigator, 'geolocation', {
-    configurable: true,
-    value: {
-      getCurrentPosition,
+const USER_POSITION: GeolocationPosition = {
+  coords: {
+    accuracy: 10,
+    altitude: null,
+    altitudeAccuracy: null,
+    heading: null,
+    latitude: 51.507351,
+    longitude: -0.127758,
+    speed: null,
+    toJSON() {
+      return {
+        accuracy: this.accuracy,
+        altitude: this.altitude,
+        altitudeAccuracy: this.altitudeAccuracy,
+        heading: this.heading,
+        latitude: this.latitude,
+        longitude: this.longitude,
+        speed: this.speed,
+      };
     },
-  });
-}
+  },
+  timestamp: 1,
+  toJSON() {
+    return {
+      coords: this.coords.toJSON(),
+      timestamp: this.timestamp,
+    };
+  },
+};
 
-function installGeolocationPermission(initialState: PermissionState): {
-  removeEventListener: ReturnType<typeof vi.fn>;
-  setPermissionState: (nextState: PermissionState) => void;
+const POSITION_UNAVAILABLE_ERROR: GeolocationPositionError = {
+  code: 2,
+  message: 'Position unavailable',
+  PERMISSION_DENIED: 1,
+  POSITION_UNAVAILABLE: 2,
+  TIMEOUT: 3,
+};
+
+function installNavigator({
+  getCurrentPosition,
+  permissionStatus,
+  queryPermission,
+}: {
+  getCurrentPosition: Geolocation['getCurrentPosition'];
+  permissionStatus?: FakePermissionStatus;
+  queryPermission?: Permissions['query'];
+}): {
+  permissionStatus: FakePermissionStatus;
+  queryPermission: ReturnType<typeof vi.fn>;
+  watchPosition: ReturnType<typeof vi.fn>;
 } {
-  let permissionState = initialState;
+  const installedPermissionStatus =
+    permissionStatus || new FakePermissionStatus('granted');
 
-  let changeListener: PermissionChangeListener | undefined;
-
-  const removeEventListener = vi.fn();
-
-  const permissionStatus = {
-    get state(): PermissionState {
-      return permissionState;
-    },
-    addEventListener: vi.fn(
-      (eventName: string, listener: PermissionChangeListener) => {
-        if (eventName === 'change') {
-          changeListener = listener;
-        }
-      },
-    ),
-    removeEventListener,
-  };
-
-  Object.defineProperty(navigator, 'permissions', {
-    configurable: true,
-    value: {
-      query: vi.fn().mockResolvedValue(permissionStatus),
-    },
-  });
-
-  return {
-    removeEventListener,
-    setPermissionState: (nextState: PermissionState): void => {
-      permissionState = nextState;
-      changeListener?.();
-    },
-  };
-}
-
-function installUnavailablePermissionApi(): void {
-  Object.defineProperty(navigator, 'permissions', {
-    configurable: true,
-    value: undefined,
-  });
-}
-
-function installRejectedPermissionQuery(): void {
-  Object.defineProperty(navigator, 'permissions', {
-    configurable: true,
-    value: {
-      query: vi.fn().mockRejectedValue(new Error('Permissions unavailable')),
-    },
-  });
-}
-
-function createGeolocationPosition(
-  latitude: number,
-  longitude: number,
-): GeolocationPosition {
-  return {
-    coords: {
-      accuracy: 10,
-      altitude: null,
-      altitudeAccuracy: null,
-      heading: null,
-      latitude,
-      longitude,
-      speed: null,
-      toJSON: () => ({}),
-    },
-    timestamp: 0,
-    toJSON: () => ({}),
-  };
-}
-
-function createGeolocationError(code: number): GeolocationPositionError {
-  return {
-    code,
-    message: 'Location unavailable',
-    PERMISSION_DENIED: 1,
-    POSITION_UNAVAILABLE: 2,
-    TIMEOUT: 3,
-  };
-}
-
-describe('useUserLocation', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-
-    restoreNavigatorProperty('geolocation', originalGeolocationDescriptor);
-    restoreNavigatorProperty('permissions', originalPermissionsDescriptor);
-  });
-
-  it('reports that location access is unavailable without geolocation support', async () => {
-    Object.defineProperty(navigator, 'geolocation', {
-      configurable: true,
-      value: undefined,
-    });
-
-    const { result } = renderHook(() => useUserLocation());
-
-    await waitFor(() => {
-      expect(result.current.hasLocationAccess).toBe(false);
-    });
-
-    expect(result.current.isPending).toBe(false);
-    expect(result.current.coordinate).toBeNull();
-  });
-
-  it.each<PermissionState>(['prompt', 'denied'])(
-    'reports that location access is unavailable when permission is %s',
-    async (permissionState) => {
-      const getCurrentPosition = vi.fn();
-
-      installGeolocation(getCurrentPosition);
-      installGeolocationPermission(permissionState);
-
-      const { result } = renderHook(() => useUserLocation());
-
-      await waitFor(() => {
-        expect(result.current.hasLocationAccess).toBe(false);
-      });
-
-      expect(result.current.isPending).toBe(false);
-      expect(result.current.coordinate).toBeNull();
-      expect(getCurrentPosition).not.toHaveBeenCalled();
-    },
+  const installedQueryPermission = vi.fn(
+    queryPermission ||
+      (async () => {
+        return installedPermissionStatus;
+      }),
   );
 
-  it('returns the current coordinate when location permission is granted', async () => {
-    const getCurrentPosition = vi.fn((onSuccess: PositionCallback): void => {
-      const position = createGeolocationPosition(51.507351, -0.127758);
+  const watchPosition = vi.fn();
 
-      onSuccess(position);
+  vi.stubGlobal('navigator', {
+    geolocation: {
+      clearWatch: vi.fn(),
+      getCurrentPosition,
+      watchPosition,
+    },
+    permissions: {
+      query: installedQueryPermission,
+    },
+  });
+
+  return {
+    permissionStatus: installedPermissionStatus,
+    queryPermission: installedQueryPermission,
+    watchPosition,
+  };
+}
+
+function createSuccessfulPositionRequest(): Geolocation['getCurrentPosition'] {
+  return vi.fn((success: PositionCallback) => {
+    success(USER_POSITION);
+  });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('location checks', () => {
+  it('reports that device location is unsupported', () => {
+    vi.stubGlobal('navigator', {
+      geolocation: undefined,
     });
 
-    installGeolocation(getCurrentPosition);
-    installGeolocationPermission('granted');
+    expect(checkDeviceSupportsLocation()).toEqual({
+      ok: false,
+      error: 'device-location-unsupported',
+    });
+  });
+
+  it('reports that device location is supported', () => {
+    installNavigator({
+      getCurrentPosition: createSuccessfulPositionRequest(),
+    });
+
+    expect(checkDeviceSupportsLocation()).toEqual({
+      ok: true,
+      value: true,
+    });
+  });
+
+  it('reports granted location permission', async () => {
+    installNavigator({
+      getCurrentPosition: createSuccessfulPositionRequest(),
+    });
+
+    await expect(checkUserLocationPermission()).resolves.toEqual({
+      ok: true,
+      value: true,
+    });
+  });
+
+  it('reports location permission that has not been granted', async () => {
+    installNavigator({
+      getCurrentPosition: createSuccessfulPositionRequest(),
+      permissionStatus: new FakePermissionStatus('denied'),
+    });
+
+    await expect(checkUserLocationPermission()).resolves.toEqual({
+      ok: false,
+      error: 'location-permission-not-granted',
+    });
+  });
+
+  it('reports a failed permission query as permission not granted', async () => {
+    installNavigator({
+      getCurrentPosition: createSuccessfulPositionRequest(),
+      queryPermission: async () => {
+        throw new Error('Permission query failed');
+      },
+    });
+
+    await expect(checkUserLocationPermission()).resolves.toEqual({
+      ok: false,
+      error: 'location-permission-not-granted',
+    });
+  });
+});
+
+describe('fetchUserLocationCoordinates', () => {
+  it('returns the current coordinates', async () => {
+    installNavigator({
+      getCurrentPosition: createSuccessfulPositionRequest(),
+    });
+
+    await expect(fetchUserLocationCoordinates()).resolves.toEqual({
+      ok: true,
+      value: {
+        lat: 51.507351,
+        lon: -0.127758,
+      },
+    });
+  });
+
+  it('returns the coordinate-fetch error', async () => {
+    const getCurrentPosition = vi.fn(
+      (_success: PositionCallback, error: PositionErrorCallback) => {
+        error(POSITION_UNAVAILABLE_ERROR);
+      },
+    );
+
+    installNavigator({ getCurrentPosition });
+
+    await expect(fetchUserLocationCoordinates()).resolves.toEqual({
+      ok: false,
+      error: 'user-coordinates-fetch-failed',
+    });
+  });
+});
+
+describe('useUserLocation', () => {
+  it('starts in the loading state', () => {
+    const pendingPermission = new Promise<PermissionStatus>(() => undefined);
+
+    installNavigator({
+      getCurrentPosition: createSuccessfulPositionRequest(),
+      queryPermission: async () => pendingPermission,
+    });
+
+    const { result } = renderHook(() => useUserLocation());
+
+    expect(result.current).toEqual({
+      coordinate: null,
+      isLoadingUserLocation: true,
+      isUserLocationError: null,
+    });
+  });
+
+  it('returns the unsupported error when device location is unavailable', async () => {
+    const permissionStatus = new FakePermissionStatus('granted');
+
+    vi.stubGlobal('navigator', {
+      geolocation: undefined,
+      permissions: {
+        query: vi.fn(async () => permissionStatus),
+      },
+    });
 
     const { result } = renderHook(() => useUserLocation());
 
     await waitFor(() => {
-      expect(result.current.coordinate).toEqual({
-        lat: 51.507351,
-        lon: -0.127758,
+      expect(result.current).toEqual({
+        coordinate: null,
+        isLoadingUserLocation: false,
+        isUserLocationError: 'device-location-unsupported',
+      });
+    });
+  });
+
+  it('returns the permission error without requesting coordinates', async () => {
+    const getCurrentPosition = createSuccessfulPositionRequest();
+
+    installNavigator({
+      getCurrentPosition,
+      permissionStatus: new FakePermissionStatus('denied'),
+    });
+
+    const { result } = renderHook(() => useUserLocation());
+
+    await waitFor(() => {
+      expect(result.current).toEqual({
+        coordinate: null,
+        isLoadingUserLocation: false,
+        isUserLocationError: 'location-permission-not-granted',
       });
     });
 
-    expect(result.current.hasLocationAccess).toBe(true);
-    expect(result.current.isPending).toBe(false);
+    expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 
-  it('requests the coordinate when permission changes to granted', async () => {
-    const getCurrentPosition = vi.fn((onSuccess: PositionCallback): void => {
-      const position = createGeolocationPosition(54.35857, -0.66999);
+  it('returns the current user coordinates', async () => {
+    const getCurrentPosition = createSuccessfulPositionRequest();
 
-      onSuccess(position);
-    });
-
-    installGeolocation(getCurrentPosition);
-
-    const { setPermissionState } = installGeolocationPermission('denied');
+    const { watchPosition } = installNavigator({ getCurrentPosition });
 
     const { result } = renderHook(() => useUserLocation());
 
     await waitFor(() => {
-      expect(result.current.hasLocationAccess).toBe(false);
+      expect(result.current).toEqual({
+        coordinate: {
+          lat: 51.507351,
+          lon: -0.127758,
+        },
+        isLoadingUserLocation: false,
+        isUserLocationError: null,
+      });
+    });
+
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(watchPosition).not.toHaveBeenCalled();
+  });
+
+  it('returns an error when coordinates cannot be fetched', async () => {
+    const getCurrentPosition = vi.fn(
+      (_success: PositionCallback, error: PositionErrorCallback) => {
+        error(POSITION_UNAVAILABLE_ERROR);
+      },
+    );
+
+    installNavigator({ getCurrentPosition });
+
+    const { result } = renderHook(() => useUserLocation());
+
+    await waitFor(() => {
+      expect(result.current).toEqual({
+        coordinate: null,
+        isLoadingUserLocation: false,
+        isUserLocationError: 'user-coordinates-fetch-failed',
+      });
+    });
+  });
+
+  it('requests the location again after permission is granted', async () => {
+    const permissionStatus = new FakePermissionStatus('denied');
+
+    const getCurrentPosition = createSuccessfulPositionRequest();
+
+    installNavigator({
+      getCurrentPosition,
+      permissionStatus,
+    });
+
+    const { result } = renderHook(() => useUserLocation());
+
+    await waitFor(() => {
+      expect(result.current.isUserLocationError).toBe(
+        'location-permission-not-granted',
+      );
     });
 
     act(() => {
-      setPermissionState('granted');
+      permissionStatus.state = 'granted';
+      permissionStatus.dispatchEvent(new Event('change'));
+    });
+
+    expect(result.current).toEqual({
+      coordinate: null,
+      isLoadingUserLocation: true,
+      isUserLocationError: null,
     });
 
     await waitFor(() => {
-      expect(result.current.coordinate).toEqual({
-        lat: 54.35857,
-        lon: -0.66999,
+      expect(result.current).toEqual({
+        coordinate: {
+          lat: 51.507351,
+          lon: -0.127758,
+        },
+        isLoadingUserLocation: false,
+        isUserLocationError: null,
       });
     });
 
-    expect(result.current.hasLocationAccess).toBe(true);
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
   });
 
-  it('uses geolocation directly when the Permissions API is unavailable', async () => {
-    const getCurrentPosition = vi.fn((onSuccess: PositionCallback): void => {
-      const position = createGeolocationPosition(50.7184, -3.5339);
+  it('removes the permission-change listener when unmounted', async () => {
+    const permissionStatus = new FakePermissionStatus('granted');
 
-      onSuccess(position);
-    });
-
-    installGeolocation(getCurrentPosition);
-    installUnavailablePermissionApi();
-
-    const { result } = renderHook(() => useUserLocation());
-
-    await waitFor(() => {
-      expect(result.current.coordinate).toEqual({
-        lat: 50.7184,
-        lon: -3.5339,
-      });
-    });
-
-    expect(result.current.hasLocationAccess).toBe(true);
-  });
-
-  it('reports denied access when fallback geolocation is denied', async () => {
-    const getCurrentPosition = vi.fn(
-      (_onSuccess: PositionCallback, onError: PositionErrorCallback): void => {
-        const permissionDeniedError = createGeolocationError(1);
-
-        onError(permissionDeniedError);
-      },
+    const removeEventListener = vi.spyOn(
+      permissionStatus,
+      'removeEventListener',
     );
 
-    installGeolocation(getCurrentPosition);
-    installRejectedPermissionQuery();
-
-    const { result } = renderHook(() => useUserLocation());
-
-    await waitFor(() => {
-      expect(result.current.hasLocationAccess).toBe(false);
+    installNavigator({
+      getCurrentPosition: createSuccessfulPositionRequest(),
+      permissionStatus,
     });
-
-    expect(result.current.error).toBeNull();
-  });
-
-  it('preserves non-permission geolocation errors separately', async () => {
-    const positionUnavailableError = createGeolocationError(2);
-
-    const getCurrentPosition = vi.fn(
-      (_onSuccess: PositionCallback, onError: PositionErrorCallback): void => {
-        onError(positionUnavailableError);
-      },
-    );
-
-    installGeolocation(getCurrentPosition);
-    installGeolocationPermission('granted');
-
-    const { result } = renderHook(() => useUserLocation());
-
-    await waitFor(() => {
-      expect(result.current.error).toBe(positionUnavailableError);
-    });
-
-    expect(result.current.hasLocationAccess).toBe(true);
-    expect(result.current.isPending).toBe(false);
-    expect(result.current.coordinate).toBeNull();
-  });
-
-  it('stops listening for permission changes when unmounted', async () => {
-    installGeolocation(vi.fn());
-
-    const { removeEventListener } = installGeolocationPermission('denied');
 
     const { result, unmount } = renderHook(() => useUserLocation());
 
     await waitFor(() => {
-      expect(result.current.hasLocationAccess).toBe(false);
+      expect(result.current.isLoadingUserLocation).toBe(false);
     });
 
     unmount();
@@ -306,5 +373,29 @@ describe('useUserLocation', () => {
       'change',
       expect.any(Function),
     );
+  });
+
+  it('requests fresh coordinates when the page mounts again', async () => {
+    const getCurrentPosition = createSuccessfulPositionRequest();
+
+    installNavigator({ getCurrentPosition });
+
+    const firstRender = renderHook(() => useUserLocation());
+
+    await waitFor(() => {
+      expect(firstRender.result.current.isLoadingUserLocation).toBe(false);
+    });
+
+    firstRender.unmount();
+
+    const secondRender = renderHook(() => useUserLocation());
+
+    await waitFor(() => {
+      expect(secondRender.result.current.isLoadingUserLocation).toBe(false);
+    });
+
+    expect(getCurrentPosition).toHaveBeenCalledTimes(2);
+
+    secondRender.unmount();
   });
 });
