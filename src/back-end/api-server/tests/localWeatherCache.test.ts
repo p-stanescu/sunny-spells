@@ -37,12 +37,55 @@ const secondGeneratedWeatherData: GeoLocationWeatherData = {
 describe('GET /dev/weather-cache', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(fsMocks.access).mockRejectedValue(
-      new Error('Existing files must not be read'),
-    );
   });
 
-  it('generates, writes, and returns fresh weather data without reading a local file', async () => {
+  it('returns the cached weather data when the local file exists', async () => {
+    const cachedWeatherData: GeoLocationWeatherData = {
+      generatedAt: '2026-06-21T11:25:21.636Z',
+      nationalParks: {
+        northYorkMoors: {
+          id: 'north-york-moors',
+          name: 'North York Moors',
+          designation: 'national-park',
+          boundary: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [-1.1, 54.2],
+                [-0.7, 54.2],
+                [-0.7, 54.5],
+                [-1.1, 54.5],
+                [-1.1, 54.2],
+              ],
+            ],
+          },
+          points: [],
+        },
+      },
+    };
+
+    vi.mocked(fsMocks.access).mockResolvedValue(undefined);
+    vi.mocked(fsMocks.readFile).mockResolvedValue(
+      JSON.stringify(cachedWeatherData),
+    );
+
+    const response = await server.request('/dev/weather-cache');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toStrictEqual({
+      cacheHit: true,
+      data: cachedWeatherData,
+    });
+    expect(fsMocks.readFile).toHaveBeenCalledWith(
+      'src/back-end/api-server/localWeatherDataCache/weatherDataCache.json',
+      'utf-8',
+    );
+    expect(createWeatherDataCache).not.toHaveBeenCalled();
+  });
+
+  it('generates, writes, and returns weather data when the local file is missing', async () => {
+    vi.mocked(fsMocks.access).mockRejectedValue(new Error('File is missing'));
     vi.mocked(createWeatherDataCache).mockResolvedValue({
       ok: true,
       value: firstGeneratedWeatherData,
@@ -62,37 +105,31 @@ describe('GET /dev/weather-cache', () => {
       bucket: null,
       key: 'weatherDataCache.json',
     });
-    expect(fsMocks.access).not.toHaveBeenCalled();
     expect(fsMocks.readFile).not.toHaveBeenCalled();
   });
 
-  it('generates and writes new weather data for every consecutive request', async () => {
-    vi.mocked(createWeatherDataCache)
-      .mockResolvedValueOnce({
-        ok: true,
-        value: firstGeneratedWeatherData,
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        value: secondGeneratedWeatherData,
-      });
-
-    const firstResponse = await server.request('/dev/weather-cache');
-
-    const secondResponse = await server.request('/dev/weather-cache');
-
-    expect(await firstResponse.json()).toStrictEqual({
-      cacheHit: false,
-      data: firstGeneratedWeatherData,
+  it('regenerates weather data when the cached file has no boundary data', async () => {
+    vi.mocked(fsMocks.access).mockResolvedValue(undefined);
+    vi.mocked(fsMocks.readFile).mockResolvedValue(
+      JSON.stringify(firstGeneratedWeatherData),
+    );
+    vi.mocked(createWeatherDataCache).mockResolvedValue({
+      ok: true,
+      value: secondGeneratedWeatherData,
     });
-    expect(await secondResponse.json()).toStrictEqual({
+
+    const response = await server.request('/dev/weather-cache');
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toStrictEqual({
       cacheHit: false,
       data: secondGeneratedWeatherData,
     });
-    expect(createWeatherDataCache).toHaveBeenCalledTimes(2);
+    expect(createWeatherDataCache).toHaveBeenCalledOnce();
   });
 
   it('returns a 500 response when generating the local weather file fails', async () => {
+    vi.mocked(fsMocks.access).mockRejectedValue(new Error('File is missing'));
     vi.mocked(createWeatherDataCache).mockResolvedValue({
       ok: false,
       error: new Error('Failed to generate weather data'),

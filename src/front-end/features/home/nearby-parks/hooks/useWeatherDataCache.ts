@@ -23,5 +23,6 @@ export function useWeatherDataCache(): UseQueryResult<
     queryKey: ['weather-data-cache'],
     queryFn: fetchWeatherDataCache,
     staleTime: 15 * 60 * 1000,
+    retry: false,
   });
 }

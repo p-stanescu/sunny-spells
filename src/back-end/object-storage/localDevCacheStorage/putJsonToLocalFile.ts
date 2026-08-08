@@ -17,6 +17,16 @@ const LOCAL_WEATHER_DATA_CACHE_DIRECTORY =
 
 const LOCAL_WEATHER_DATA_CACHE_FILE_PATH = `${LOCAL_WEATHER_DATA_CACHE_DIRECTORY}/weatherDataCache.json`;
 
+type LocalFileStorageDependencies = {
+  cacheDirectory: string;
+  cacheFilePath: string;
+};
+
+const localFileStorageDependencies: LocalFileStorageDependencies = {
+  cacheDirectory: LOCAL_WEATHER_DATA_CACHE_DIRECTORY,
+  cacheFilePath: LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+};
+
 /**
  * Writes the generated weather data cache to a local JSON file.
  *
@@ -33,6 +43,7 @@ const LOCAL_WEATHER_DATA_CACHE_FILE_PATH = `${LOCAL_WEATHER_DATA_CACHE_DIRECTORY
 
 export async function putJsonToLocalFile(
   args: PutJsonToLocalFileArgs,
+  dependencies: LocalFileStorageDependencies = localFileStorageDependencies,
 ): Promise<Result<PutJsonToLocalFileResult, unknown>> {
   try {
     const validationResult = validate(PutJsonToLocalFileArgsSchema, args);
@@ -48,21 +59,23 @@ export async function putJsonToLocalFile(
       return failure(validationResult.error);
     }
 
-    await mkdir(LOCAL_WEATHER_DATA_CACHE_DIRECTORY, { recursive: true });
+    const { cacheDirectory, cacheFilePath } = dependencies;
+
+    await mkdir(cacheDirectory, { recursive: true });
 
     await writeFile(
-      LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+      cacheFilePath,
       JSON.stringify(validationResult.value.value),
       'utf-8',
     );
 
     logger.info('Successfully put JSON object to local file storage', {
-      filePath: LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+      filePath: cacheFilePath,
     });
 
     return success({
       key: 'weatherDataCache.json',
-      filePath: LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+      filePath: cacheFilePath,
     });
   } catch (error: unknown) {
     logger.error('Unexpected error in putJsonToLocalFile', {

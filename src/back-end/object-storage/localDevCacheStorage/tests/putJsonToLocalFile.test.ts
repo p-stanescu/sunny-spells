@@ -1,4 +1,6 @@
-import { access, readFile, rm } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { afterAll, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -25,10 +27,9 @@ vi.mock(
   }),
 );
 
-const LOCAL_WEATHER_DATA_CACHE_DIRECTORY =
-  'src/back-end/api-server/localWeatherDataCache';
+let testWeatherDataCacheDirectory = '';
 
-const LOCAL_WEATHER_DATA_CACHE_FILE_PATH = `${LOCAL_WEATHER_DATA_CACHE_DIRECTORY}/weatherDataCache.json`;
+let testWeatherDataCacheFilePath = '';
 
 const weatherCoordinates = extractCoordinates(
   extractGeoLocationPoints(geoLocationData),
@@ -47,9 +48,24 @@ const fylingdalesTemperatureValue =
   ];
 
 async function removeLocalWeatherDataCache(): Promise<void> {
-  await rm(LOCAL_WEATHER_DATA_CACHE_DIRECTORY, {
+  await rm(testWeatherDataCacheDirectory, {
     recursive: true,
     force: true,
+  });
+}
+
+/**
+ * Writes test weather data to the isolated temporary test directory.
+ *
+ * @param args - Validated JSON storage arguments passed by the cache creator.
+ * @returns The result from the local-file storage adapter.
+ */
+function putJsonToTestFile(
+  args: Parameters<typeof putJsonToLocalFile>[0],
+): ReturnType<typeof putJsonToLocalFile> {
+  return putJsonToLocalFile(args, {
+    cacheDirectory: testWeatherDataCacheDirectory,
+    cacheFilePath: testWeatherDataCacheFilePath,
   });
 }
 
@@ -57,6 +73,17 @@ describe('putJsonToLocalFile integration test cases', () => {
   beforeAll(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
+  });
+
+  beforeAll(async () => {
+    testWeatherDataCacheDirectory = await mkdtemp(
+      join(tmpdir(), 'sunny-spells-weather-cache-test-'),
+    );
+
+    testWeatherDataCacheFilePath = join(
+      testWeatherDataCacheDirectory,
+      'weatherDataCache.json',
+    );
   });
 
   beforeEach(async () => {
@@ -79,7 +106,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       });
 
       const weatherDataCache = await createWeatherDataCache({
-        putToStorage: putJsonToLocalFile,
+        putToStorage: putJsonToTestFile,
         bucket: null,
         key: 'weatherDataCache.json',
       });
@@ -87,7 +114,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       assert(weatherDataCache.ok === true);
 
       const fileContents = await readFile(
-        LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+        testWeatherDataCacheFilePath,
         'utf-8',
       );
 
@@ -136,7 +163,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       expect(logger.info).toHaveBeenCalledWith(
         'Successfully put JSON object to local file storage',
         {
-          filePath: LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+          filePath: testWeatherDataCacheFilePath,
         },
       );
     });
@@ -169,7 +196,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
 
       const firstResult = await createWeatherDataCache({
-        putToStorage: putJsonToLocalFile,
+        putToStorage: putJsonToTestFile,
         bucket: null,
         key: 'weatherDataCache.json',
       });
@@ -179,7 +206,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       vi.setSystemTime(new Date('2026-06-14T12:01:00.000Z'));
 
       const secondResult = await createWeatherDataCache({
-        putToStorage: putJsonToLocalFile,
+        putToStorage: putJsonToTestFile,
         bucket: null,
         key: 'weatherDataCache.json',
       });
@@ -187,7 +214,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       assert(secondResult.ok === true);
 
       const fileContents = await readFile(
-        LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+        testWeatherDataCacheFilePath,
         'utf-8',
       );
 
@@ -213,7 +240,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       });
 
       const result = await createWeatherDataCache({
-        putToStorage: putJsonToLocalFile,
+        putToStorage: putJsonToTestFile,
         bucket: null,
         key: 'weatherDataCache.json',
       });
@@ -222,9 +249,7 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       expect(result.error).toBe(error);
 
-      await expect(
-        access(LOCAL_WEATHER_DATA_CACHE_FILE_PATH),
-      ).rejects.toThrow();
+      await expect(access(testWeatherDataCacheFilePath)).rejects.toThrow();
 
       expect(logger.error).toHaveBeenCalledWith(
         'Failed to get current temperatures for coordinates',

@@ -44,11 +44,12 @@ const weatherData: GeoLocationWeatherData = {
   },
 } as unknown as GeoLocationWeatherData;
 
-function createWrapper() {
+function createWrapper(retry: boolean | number = false) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        retry: false,
+        retry,
+        retryDelay: 0,
       },
     },
   });
@@ -121,6 +122,22 @@ describe('useWeatherDataCache', () => {
 
     expect(result.current.error).toBe(networkError);
     expect(result.current.data).toBeUndefined();
+  });
+
+  it('does not repeat a failed weather request', async () => {
+    vi.mocked(axios.get).mockRejectedValue(
+      new Error('Request failed with status code 500'),
+    );
+
+    const { result } = renderHook(() => useWeatherDataCache(), {
+      wrapper: createWrapper(3),
+    });
+
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true);
+    });
+
+    expect(axios.get).toHaveBeenCalledTimes(1);
   });
 
   it('shares the cached result between hook consumers', async () => {
