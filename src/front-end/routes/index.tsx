@@ -1,19 +1,9 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
-
-import { SplashScreen } from '../components/organisms/splash-screen/splashScreen.tsx';
+import { createFileRoute, Navigate } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/')({
-  component: SplashRoute,
+  component: HomeRedirect,
 });
 
-function SplashRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <SplashScreen
-      onComplete={() => {
-        void navigate({ to: '/home', replace: true });
-      }}
-    />
-  );
+function HomeRedirect() {
+  return <Navigate to="/home" replace />;
 }

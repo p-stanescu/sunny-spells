@@ -9,11 +9,7 @@ import { useSplashScreenHook } from './useSplashScreenHook.ts';
 
 import * as styles from './splashScreen.css.ts';
 
-type SplashScreenProps = {
-  onComplete?: () => void;
-};
-
-export function SplashScreen({ onComplete }: SplashScreenProps) {
+export function SplashScreen() {
   const { isLeaving, isVisible, handleTransitionEnd } = useSplashScreenHook();
 
   if (!isVisible) return null;
@@ -29,7 +25,6 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         }
 
         handleTransitionEnd();
-        onComplete?.();
       }}
     >
       <BackgroundImage
