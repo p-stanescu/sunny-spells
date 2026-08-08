@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
-export const indicator = style({
+export const icon = style({
   display: 'grid',
   placeItems: 'center',
   width: 'clamp(5rem, 18vw, 8rem)',

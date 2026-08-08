@@ -18,7 +18,7 @@ test('shows the location access card instead of the park carousel when location 
     page.getByRole('heading', { name: 'National parks near you' }),
   ).toBeVisible();
 
-  const locationAccessCard = page.getByRole('article', {
+  const locationAccessCard = page.getByRole('alert', {
     name: 'Location access is off',
   });
 
@@ -49,7 +49,7 @@ test('shows the location error card when permission is granted but the device lo
 
   await page.goto('/home');
 
-  const locationErrorCard = page.getByRole('article', {
+  const locationErrorCard = page.getByRole('alert', {
     name: 'Location is unavailable',
   });
 
@@ -78,7 +78,7 @@ for (const viewport of responsiveViewports) {
 
     await page.goto('/home');
 
-    const locationAccessCard = page.getByRole('article', {
+    const locationAccessCard = page.getByRole('alert', {
       name: 'Location access is off',
     });
 

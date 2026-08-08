@@ -10,16 +10,13 @@ vi.mock('../errorStatusCard.css.ts', () => ({
   message: 'message',
 }));
 
-vi.mock('../../../atoms/error-indicator/errorIndicator.css.ts', () => ({
-  indicator: 'indicator',
-}));
-
 describe('ErrorStatusCard', () => {
   it('renders an accessible error alert and recovery guidance', () => {
     render(
       <ErrorStatusCard
         heading="Nearby park information is unavailable"
         description="We couldn't load the latest park conditions. Please try again shortly."
+        icon={<span data-testid="error-icon">!</span>}
       />,
     );
 
@@ -28,6 +25,7 @@ describe('ErrorStatusCard', () => {
     });
 
     expect(errorCard).toBeDefined();
+    expect(screen.getByTestId('error-icon')).toBeDefined();
     expect(
       screen.getByRole('heading', {
         name: 'Nearby park information is unavailable',
