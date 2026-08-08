@@ -1,9 +1,9 @@
 import { type UIEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import type {
-  UseHomePageCarouselOptions,
-  UseHomePageCarouselReturn,
-} from './types/HomePageCarouselHookTypes.ts';
+  UseNationalParksCarouselOptions,
+  UseNationalParksCarouselReturn,
+} from './types/NationalParksCarouselHookTypes.ts';
 
 function scrollViewportToSlide(
   viewport: HTMLDivElement | null,
@@ -32,9 +32,9 @@ function scrollViewportToSlide(
   });
 }
 
-export function useHomePageCarousel({
+export function useNationalParksCarousel({
   slideCount,
-}: UseHomePageCarouselOptions): UseHomePageCarouselReturn {
+}: UseNationalParksCarouselOptions): UseNationalParksCarouselReturn {
   const viewportRef = useRef<HTMLDivElement>(null);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);

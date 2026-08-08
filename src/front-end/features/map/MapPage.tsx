@@ -1,18 +1,15 @@
 import type { ReactElement } from 'react';
 
+import { useWeatherDataCache } from '../../data-access/weather-data-cache/useWeatherDataCache.ts';
 import {
   mountMap,
   unmountMap,
 } from './map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
 import { useMapViewModel } from './map-lifecycle/view-models/useMapViewModel.ts';
 import * as styles from './mapPage.css.ts';
-import { getNationalParkBoundaries } from './national-park-boundary/getNationalParkBoundaries.ts';
 import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
-import { useNationalParkBoundaryData } from './national-park-boundary/useNationalParkBoundaryData.ts';
 import { useNationalParkBoundaryFeatureCollection } from './national-park-boundary/useNationalParkBoundaryFeatureCollection.ts';
-import { getTemperatureData } from './temperature-points/getTemperatureData.ts';
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
-import { useTemperatureData } from './temperature-points/useTemperatureData.ts';
 import { useTemperaturePointFeatureCollection } from './temperature-points/useTemperaturePointFeatureCollection.ts';
 
 const MAP_ARIA_LABEL = 'Interactive map of UK national parks';
@@ -33,10 +30,16 @@ export function MapPage(): ReactElement {
   );
 
   const {
-    nationalParks,
-    isError: boundaryIsError,
-    isLoading: boundaryIsLoading,
-  } = useNationalParkBoundaryData(getNationalParkBoundaries);
+    data: weatherData,
+    isError: weatherDataIsError,
+    isLoading: weatherDataIsLoading,
+  } = useWeatherDataCache();
+
+  let nationalParks;
+
+  if (weatherData !== undefined) {
+    nationalParks = weatherData.nationalParks;
+  }
 
   const nationalParkBoundaryFeatureCollection =
     useNationalParkBoundaryFeatureCollection(nationalParks);
@@ -46,19 +49,17 @@ export function MapPage(): ReactElement {
     nationalParkBoundaryFeatureCollection,
   );
 
-  const { temperatureData } = useTemperatureData(getTemperatureData);
-
   const temperaturePointFeatureCollection =
-    useTemperaturePointFeatureCollection(temperatureData);
+    useTemperaturePointFeatureCollection(weatherData);
 
   useDisplayTemperaturePoints(
     initializedMap,
     temperaturePointFeatureCollection,
   );
 
-  const boundaryLoadingIsHidden = !boundaryIsLoading;
+  const boundaryLoadingIsHidden = !weatherDataIsLoading;
 
-  const boundaryErrorIsHidden = !boundaryIsError;
+  const boundaryErrorIsHidden = !weatherDataIsError;
 
   return (
     <main className={styles.page}>

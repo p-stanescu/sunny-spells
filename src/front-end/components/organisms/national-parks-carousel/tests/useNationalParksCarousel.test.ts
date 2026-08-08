@@ -3,7 +3,7 @@ import type { UIEvent } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useHomePageCarousel } from '../useHomePageCarousel.ts';
+import { useNationalParksCarousel } from '../useNationalParksCarousel.ts';
 
 function createViewport(): HTMLDivElement {
   const viewport = document.createElement('div');
@@ -30,9 +30,11 @@ function createScrollEvent(viewport: HTMLDivElement): UIEvent<HTMLDivElement> {
   } as UIEvent<HTMLDivElement>;
 }
 
-describe('useHomePageCarousel', (): void => {
+describe('useNationalParksCarousel', (): void => {
   it('starts on the first slide', (): void => {
-    const { result } = renderHook(() => useHomePageCarousel({ slideCount: 3 }));
+    const { result } = renderHook(() =>
+      useNationalParksCarousel({ slideCount: 3 }),
+    );
 
     expect(result.current.activeSlideIndex).toBe(0);
   });
@@ -40,7 +42,9 @@ describe('useHomePageCarousel', (): void => {
   it('scrolls to the requested slide without immediately changing the active slide', (): void => {
     const viewport = createViewport();
 
-    const { result } = renderHook(() => useHomePageCarousel({ slideCount: 3 }));
+    const { result } = renderHook(() =>
+      useNationalParksCarousel({ slideCount: 3 }),
+    );
 
     result.current.viewportRef.current = viewport;
 
@@ -76,7 +80,9 @@ describe('useHomePageCarousel', (): void => {
 
     viewport.append(track);
 
-    const { result } = renderHook(() => useHomePageCarousel({ slideCount: 3 }));
+    const { result } = renderHook(() =>
+      useNationalParksCarousel({ slideCount: 3 }),
+    );
 
     result.current.viewportRef.current = viewport;
 
@@ -93,7 +99,9 @@ describe('useHomePageCarousel', (): void => {
   it('does not scroll to an invalid slide index', (): void => {
     const viewport = createViewport();
 
-    const { result } = renderHook(() => useHomePageCarousel({ slideCount: 3 }));
+    const { result } = renderHook(() =>
+      useNationalParksCarousel({ slideCount: 3 }),
+    );
 
     result.current.viewportRef.current = viewport;
 
@@ -114,7 +122,9 @@ describe('useHomePageCarousel', (): void => {
       value: 500,
     });
 
-    const { result } = renderHook(() => useHomePageCarousel({ slideCount: 3 }));
+    const { result } = renderHook(() =>
+      useNationalParksCarousel({ slideCount: 3 }),
+    );
 
     act((): void => {
       result.current.handleScroll(createScrollEvent(viewport));
@@ -132,7 +142,9 @@ describe('useHomePageCarousel', (): void => {
       value: 750,
     });
 
-    const { result } = renderHook(() => useHomePageCarousel({ slideCount: 3 }));
+    const { result } = renderHook(() =>
+      useNationalParksCarousel({ slideCount: 3 }),
+    );
 
     act((): void => {
       result.current.handleScroll(createScrollEvent(viewport));
@@ -155,7 +167,9 @@ describe('useHomePageCarousel', (): void => {
       value: 500,
     });
 
-    const { result } = renderHook(() => useHomePageCarousel({ slideCount: 3 }));
+    const { result } = renderHook(() =>
+      useNationalParksCarousel({ slideCount: 3 }),
+    );
 
     act((): void => {
       result.current.handleScroll(createScrollEvent(viewport));

@@ -1,21 +1,21 @@
 import { Children, type ReactNode } from 'react';
 
-import * as styles from './homePageCarousel.css.ts';
-import { useHomePageCarousel } from './useHomePageCarousel.ts';
+import * as styles from './nationalParksCarousel.css.ts';
+import { useNationalParksCarousel } from './useNationalParksCarousel.ts';
 
-type HomePageCarouselProps = {
+type NationalParksCarouselProps = {
   children: ReactNode;
   ariaLabel: string;
 };
 
-export function HomePageCarousel({
+export function NationalParksCarousel({
   children,
   ariaLabel,
-}: HomePageCarouselProps): ReactNode {
+}: NationalParksCarouselProps): ReactNode {
   const slides = Children.toArray(children);
 
   const { viewportRef, activeSlideIndex, scrollToSlide, handleScroll } =
-    useHomePageCarousel({
+    useNationalParksCarousel({
       slideCount: slides.length,
     });
 

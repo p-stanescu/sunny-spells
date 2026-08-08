@@ -1,9 +1,38 @@
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 
-export const banner = style({
+export const bannerImage = style({
   display: 'block',
   width: '100%',
   aspectRatio: '4 / 1',
   objectFit: 'cover',
   objectPosition: 'center 55%',
+});
+
+export const intro = style({
+  display: 'grid',
+  minWidth: 0,
+  padding:
+    'clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem) 0 clamp(1rem, 4vw, 2rem)',
+});
+
+export const introHeading = style({
+  margin: 0,
+  fontSize: 'clamp(2rem, 8vw, 3.5rem)',
+  lineHeight: 1.05,
+});
+
+export const introContent = style({
+  fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
+  lineHeight: 1.45,
+});
+
+globalStyle(`${introContent} > *`, {
+  margin: 0,
+});
+
+export const introOverlay = style({
+  display: 'block',
+  width: '100%',
+  height: 'auto',
+  marginTop: '0.75rem',
 });

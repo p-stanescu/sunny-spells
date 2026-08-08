@@ -1,41 +1,18 @@
+import type { GeographicBoundary } from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
 } from '../geo-json/geoJsonTypes.ts';
 
-export type GeoJsonPosition = [longitude: number, latitude: number];
-
-export type GeoJsonLinearRing = GeoJsonPosition[];
-
-export type GeoJsonPolygonCoordinates = GeoJsonLinearRing[];
-
-export type GeoJsonMultiPolygonCoordinates = GeoJsonPolygonCoordinates[];
-
-export type NationalParkBoundaryGeometry =
-  | {
-      type: 'Polygon';
-      coordinates: GeoJsonPolygonCoordinates;
-    }
-  | {
-      type: 'MultiPolygon';
-      coordinates: GeoJsonMultiPolygonCoordinates;
-    };
+export type NationalParkBoundaryGeometry = GeographicBoundary;
 
 export type NationalPark = {
-  id: string;
-  name: string;
-  boundary?: NationalParkBoundaryGeometry | undefined;
+  readonly id: string;
+  readonly name: string;
+  readonly boundary?: NationalParkBoundaryGeometry | undefined;
 };
 
-export type NationalParks = Record<string, NationalPark>;
-
-export type GetNationalParkBoundaries = () => Promise<NationalParks>;
-
-export type NationalParkBoundaryDataState = {
-  nationalParks: NationalParks | undefined;
-  isError: boolean;
-  isLoading: boolean;
-};
+export type NationalParks = Readonly<Record<string, NationalPark>>;
 
 type NationalParkBoundaryProperties = {
   id: string;

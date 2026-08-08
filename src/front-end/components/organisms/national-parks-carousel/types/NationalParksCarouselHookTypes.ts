@@ -1,10 +1,10 @@
 import type { RefObject, UIEvent } from 'react';
 
-export type UseHomePageCarouselOptions = {
+export type UseNationalParksCarouselOptions = {
   slideCount: number;
 };
 
-export type UseHomePageCarouselReturn = {
+export type UseNationalParksCarouselReturn = {
   viewportRef: RefObject<HTMLDivElement | null>;
   activeSlideIndex: number;
   scrollToSlide: (index: number) => void;

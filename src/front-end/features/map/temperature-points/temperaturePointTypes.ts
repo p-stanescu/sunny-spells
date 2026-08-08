@@ -3,39 +3,31 @@ import type {
   GeoJsonFeatureCollection,
 } from '../geo-json/geoJsonTypes.ts';
 
-export type TemperatureDataPoint = {
+export type TemperatureDataPoint = Readonly<{
   id: string;
   name: string;
-  coordinate: {
+  coordinate: Readonly<{
     lat: number;
     lon: number;
-  };
+  }>;
   populationRank: number;
-  weather: {
-    temperature: {
+  weather: Readonly<{
+    temperature: Readonly<{
       value: number;
       unit: 'celsius';
-    };
-  };
-};
+    }>;
+  }>;
+}>;
 
-export type TemperatureDataNationalPark = {
+export type TemperatureDataNationalPark = Readonly<{
   name: string;
-  points: TemperatureDataPoint[];
-};
+  points: ReadonlyArray<TemperatureDataPoint>;
+}>;
 
-export type TemperatureData = {
+export type TemperatureData = Readonly<{
   generatedAt: string;
-  nationalParks: Record<string, TemperatureDataNationalPark>;
-};
-
-export type GetTemperatureData = () => Promise<TemperatureData>;
-
-export type TemperatureDataState = {
-  temperatureData: TemperatureData | undefined;
-  isError: boolean;
-  isLoading: boolean;
-};
+  nationalParks: Readonly<Record<string, TemperatureDataNationalPark>>;
+}>;
 
 type TemperaturePointProperties = {
   id: string;

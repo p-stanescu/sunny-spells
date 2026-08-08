@@ -1,16 +1,14 @@
 import type { ReactNode } from 'react';
 
-import riverMotif from '../../../assets/overlays/river-motif.svg';
 import { CarouselCard } from '../../../components/molecules/carousel-card/CarouselCard.tsx';
 import { ErrorStatusCard } from '../../../components/molecules/error-status-card/ErrorStatusCard.tsx';
 import { LoadingStatusCard } from '../../../components/molecules/loading-status-card/LoadingStatusCard.tsx';
 import { LocationErrorCard } from '../../../components/molecules/location-error-card/LocationErrorCard.tsx';
-import { SectionIntro } from '../../../components/molecules/section-intro/SectionIntro.tsx';
-import { HomePageCarousel } from '../../../components/organisms/home-page-carousel/HomePageCarousel.tsx';
+import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
+import { useWeatherDataCache } from '../../../data-access/weather-data-cache/useWeatherDataCache.ts';
 import { findNearestParkPoints } from '../../../utilities/findNearestParkPoints.ts';
 import { getNationalParkImage } from './getNationalParkImage.ts';
 import { useUserLocation } from './hooks/useUserLocation.ts';
-import { useWeatherDataCache } from './hooks/useWeatherDataCache.ts';
 import * as styles from './nearbyParksSection.css.ts';
 
 const LOCATION_ACCESS_OFF_DESCRIPTION =
@@ -26,27 +24,21 @@ export function NearbyParksSection() {
 
   let nearbyParksContent: ReactNode;
 
-  const locationAccessIsOff = userLocation.hasLocationAccess === false;
-
-  const currentLocationIsUnavailable = userLocation.error !== null;
-
-  const dataIsPending = weatherQuery.isPending || userLocation.isPending;
-
-  if (locationAccessIsOff) {
+  if (userLocation.hasLocationAccess === false) {
     nearbyParksContent = (
       <LocationErrorCard
         heading="Location access is off"
         description={LOCATION_ACCESS_OFF_DESCRIPTION}
       />
     );
-  } else if (currentLocationIsUnavailable) {
+  } else if (userLocation.error !== null) {
     nearbyParksContent = (
       <LocationErrorCard
         heading="Location is unavailable"
         description={LOCATION_UNAVAILABLE_DESCRIPTION}
       />
     );
-  } else if (dataIsPending) {
+  } else if (weatherQuery.isPending || userLocation.isPending) {
     nearbyParksContent = (
       <LoadingStatusCard
         heading="Loading nearby parks"
@@ -72,7 +64,7 @@ export function NearbyParksSection() {
     });
 
     nearbyParksContent = (
-      <HomePageCarousel ariaLabel="Nearby national park locations">
+      <NationalParksCarousel ariaLabel="Nearby national park locations">
         {nearestPoints.map(({ park, point, distanceMiles }) => {
           const nationalParkImage = getNationalParkImage(park.id);
 
@@ -90,26 +82,9 @@ export function NearbyParksSection() {
             />
           );
         })}
-      </HomePageCarousel>
+      </NationalParksCarousel>
     );
   }
 
-  return (
-    <section className={styles.section}>
-      <div className={styles.introContainer}>
-        <SectionIntro
-          heading="National parks near you"
-          overlaySrc={riverMotif}
-          className={styles.intro}
-          headingClassName={styles.heading}
-          contentClassName={styles.content}
-          overlayClassName={styles.overlay}
-        >
-          <p>Explore nearby parks and discover the current conditions.</p>
-        </SectionIntro>
-      </div>
-
-      <div className={styles.carouselContainer}>{nearbyParksContent}</div>
-    </section>
-  );
+  return <div className={styles.carouselContainer}>{nearbyParksContent}</div>;
 }
