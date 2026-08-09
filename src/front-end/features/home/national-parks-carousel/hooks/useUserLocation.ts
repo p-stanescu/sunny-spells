@@ -176,36 +176,32 @@ export function useUserLocation(): UserLocationState {
      *
      * @returns Nothing after the permission listener has been registered.
      */
-    async function checkLocationPermissionChange(): Promise<void> {
+    async function registerLocationPermissionChangeListener(): Promise<void> {
       const currentLocationPermission = await navigator.permissions.query({
         name: 'geolocation',
       });
 
-      if (!isPermissionChangeListenerActive) {
-        return;
+      if (isPermissionChangeListenerActive === true) {
+        locationPermission = currentLocationPermission;
+        locationPermission.addEventListener(
+          'change',
+          handleLocationPermissionChange,
+        );
       }
-
-      locationPermission = currentLocationPermission;
-      locationPermission.addEventListener(
-        'change',
-        handleLocationPermissionChange,
-      );
     }
 
     getUserLocation(setUserLocationState);
-    checkLocationPermissionChange();
+    registerLocationPermissionChangeListener();
 
     return (): void => {
       isPermissionChangeListenerActive = false;
 
-      if (locationPermission === null) {
-        return;
+      if (locationPermission !== null) {
+        locationPermission.removeEventListener(
+          'change',
+          handleLocationPermissionChange,
+        );
       }
-
-      locationPermission.removeEventListener(
-        'change',
-        handleLocationPermissionChange,
-      );
     };
   }, []);
 
