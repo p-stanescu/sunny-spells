@@ -156,7 +156,7 @@ export function useUserLocation(): UserLocationState {
   useEffect(() => {
     let locationPermission: PermissionStatus | null = null;
 
-    let isPermissionChangeListenerActive = true;
+    let isComponentMounted = true;
 
     /**
      * Reloads the user location after the browser permission changes.
@@ -177,7 +177,7 @@ export function useUserLocation(): UserLocationState {
         name: 'geolocation',
       });
 
-      if (isPermissionChangeListenerActive === true) {
+      if (isComponentMounted === true) {
         locationPermission = currentLocationPermission;
         locationPermission.addEventListener(
           'change',
@@ -191,7 +191,7 @@ export function useUserLocation(): UserLocationState {
     registerLocationPermissionChangeListener();
 
     return (): void => {
-      isPermissionChangeListenerActive = false;
+      isComponentMounted = false;
 
       if (locationPermission !== null) {
         locationPermission.removeEventListener(
