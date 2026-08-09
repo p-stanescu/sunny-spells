@@ -153,6 +153,15 @@ export function useUserLocation(): UserLocationState {
     },
   );
 
+  /*
+  Think about refactoring to use the query permission at the top level instead of reassigning it
+  to remove some of the condition logic:
+
+   const locationPermissionQuery = navigator.permissions.query({
+    name: 'geolocation',
+  });
+  */
+
   useEffect(() => {
     let locationPermission: PermissionStatus | null = null;
 
