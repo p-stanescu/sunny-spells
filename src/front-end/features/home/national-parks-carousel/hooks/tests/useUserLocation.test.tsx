@@ -222,6 +222,27 @@ describe('useUserLocation', () => {
     });
   });
 
+  it('keeps the unsupported error when location permission is denied', async () => {
+    const permissionStatus = new FakePermissionStatus('denied');
+
+    vi.stubGlobal('navigator', {
+      geolocation: undefined,
+      permissions: {
+        query: vi.fn(async () => permissionStatus),
+      },
+    });
+
+    const { result } = renderHook(() => useUserLocation());
+
+    await waitFor(() => {
+      expect(result.current).toEqual({
+        coordinate: null,
+        isLoadingUserLocation: false,
+        isUserLocationError: 'device-location-unsupported',
+      });
+    });
+  });
+
   it('returns the permission error without requesting coordinates', async () => {
     const getCurrentPosition = createSuccessfulPositionRequest();
 

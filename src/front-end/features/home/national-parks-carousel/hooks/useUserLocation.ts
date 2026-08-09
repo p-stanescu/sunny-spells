@@ -96,25 +96,21 @@ async function getUserLocation(
 
   const deviceSupportsLocation = checkDeviceSupportsLocation();
 
+  const userLocationPermission = await checkUserLocationPermission();
+
   if (!deviceSupportsLocation.ok) {
     setUserLocationState({
       coordinate: null,
       isLoadingUserLocation: false,
       isUserLocationError: deviceSupportsLocation.error,
     });
-  }
-
-  const userLocationPermission = await checkUserLocationPermission();
-
-  if (!userLocationPermission.ok) {
+  } else if (!userLocationPermission.ok) {
     setUserLocationState({
       coordinate: null,
       isLoadingUserLocation: false,
       isUserLocationError: userLocationPermission.error,
     });
-  }
-
-  if (deviceSupportsLocation.ok && userLocationPermission.ok) {
+  } else {
     try {
       // The browser geolocation API is callback-based, so a Promise wrapper is needed to await its result.
       const position = await new Promise<GeolocationPosition>(
@@ -190,6 +186,7 @@ export function useUserLocation(): UserLocationState {
       }
     }
 
+    // Load the current location immediately, then listen separately for future permission changes.
     getUserLocation(setUserLocationState);
     registerLocationPermissionChangeListener();
 
