@@ -57,9 +57,9 @@ export function checkDeviceSupportsLocation(): Result<
 }
 
 /**
- * Checks whether the user granted device-location permission.
+ * Checks whether device-location permission is available or can be requested.
  *
- * @returns Success when permission is granted, otherwise the permission error.
+ * @returns Success when permission is granted or promptable, otherwise the permission error.
  */
 export async function checkUserLocationPermission(): Promise<
   Result<boolean, LocationPermissionNotGrantedError>
@@ -69,7 +69,7 @@ export async function checkUserLocationPermission(): Promise<
       name: 'geolocation',
     });
 
-    if (locationPermission.state !== 'granted') {
+    if (locationPermission.state === 'denied') {
       return failure('location-permission-not-granted');
     }
 

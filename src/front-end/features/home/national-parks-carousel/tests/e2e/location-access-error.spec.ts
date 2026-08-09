@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import {
+  expect,
+  test,
+  type BrowserContext,
+} from '@playwright/test';
+
+const APPLICATION_ORIGIN = 'http://127.0.0.1:4173';
 
 const responsiveViewports = [
   { name: 'small phone', width: 320, height: 568 },
@@ -6,11 +12,19 @@ const responsiveViewports = [
   { name: 'desktop', width: 1440, height: 1000 },
 ];
 
+async function denyLocationPermission(
+  context: BrowserContext,
+): Promise<void> {
+  await context.grantPermissions([], {
+    origin: APPLICATION_ORIGIN,
+  });
+}
+
 test('shows the location access card instead of the park carousel when location access is off', async ({
   context,
   page,
 }) => {
-  await context.clearPermissions();
+  await denyLocationPermission(context);
 
   await page.goto('/home');
 
@@ -73,7 +87,7 @@ for (const viewport of responsiveViewports) {
     context,
     page,
   }) => {
-    await context.clearPermissions();
+    await denyLocationPermission(context);
     await page.setViewportSize(viewport);
 
     await page.goto('/home');
@@ -103,6 +117,7 @@ for (const viewport of responsiveViewports) {
     }
 
     const cardRightEdge = cardBounds.x + cardBounds.width;
+
     const cardRightInset = viewport.width - cardRightEdge;
 
     expect(cardBounds.x).toBeGreaterThanOrEqual(10);

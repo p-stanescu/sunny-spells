@@ -145,6 +145,18 @@ describe('location checks', () => {
     });
   });
 
+  it('allows the browser to request location permission', async () => {
+    installNavigator({
+      getCurrentPosition: createSuccessfulPositionRequest(),
+      permissionStatus: new FakePermissionStatus('prompt'),
+    });
+
+    await expect(checkUserLocationPermission()).resolves.toEqual({
+      ok: true,
+      value: true,
+    });
+  });
+
   it('reports location permission that has not been granted', async () => {
     installNavigator({
       getCurrentPosition: createSuccessfulPositionRequest(),
@@ -283,6 +295,26 @@ describe('useUserLocation', () => {
 
     expect(getCurrentPosition).toHaveBeenCalledTimes(1);
     expect(watchPosition).not.toHaveBeenCalled();
+  });
+
+  it('requests coordinates when location permission requires a prompt', async () => {
+    const getCurrentPosition = createSuccessfulPositionRequest();
+
+    installNavigator({
+      getCurrentPosition,
+      permissionStatus: new FakePermissionStatus('prompt'),
+    });
+
+    const { result } = renderHook(() => useUserLocation());
+
+    await waitFor(() => {
+      expect(result.current.coordinate).toEqual({
+        lat: 51.507351,
+        lon: -0.127758,
+      });
+    });
+
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
   });
 
   it('returns an error when coordinates cannot be fetched', async () => {
