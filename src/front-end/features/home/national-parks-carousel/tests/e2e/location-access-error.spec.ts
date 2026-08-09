@@ -1,8 +1,4 @@
-import {
-  expect,
-  test,
-  type BrowserContext,
-} from '@playwright/test';
+import { expect, test, type BrowserContext } from '@playwright/test';
 
 const APPLICATION_ORIGIN = 'http://127.0.0.1:4173';
 
@@ -12,9 +8,7 @@ const responsiveViewports = [
   { name: 'desktop', width: 1440, height: 1000 },
 ];
 
-async function denyLocationPermission(
-  context: BrowserContext,
-): Promise<void> {
+async function denyLocationPermission(context: BrowserContext): Promise<void> {
   await context.grantPermissions([], {
     origin: APPLICATION_ORIGIN,
   });

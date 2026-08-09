@@ -88,6 +88,12 @@ export async function checkUserLocationPermission(): Promise<
 async function getUserLocation(
   setUserLocationState: (state: UserLocationState) => void,
 ): Promise<void> {
+  setUserLocationState({
+    coordinate: null,
+    isLoadingUserLocation: true,
+    isUserLocationError: null,
+  });
+
   const deviceSupportsLocation = checkDeviceSupportsLocation();
 
   if (!deviceSupportsLocation.ok) {
@@ -162,12 +168,6 @@ export function useUserLocation(): UserLocationState {
      * @returns Nothing after the user-location state has been updated.
      */
     async function handleLocationPermissionChange(): Promise<void> {
-      setUserLocationState({
-        coordinate: null,
-        isLoadingUserLocation: true,
-        isUserLocationError: null,
-      });
-
       await getUserLocation(setUserLocationState);
     }
 
