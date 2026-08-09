@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   checkDeviceSupportsLocation,
   checkUserLocationPermission,
-  fetchUserLocationCoordinates,
   useUserLocation,
 } from '../useUserLocation.ts';
 
@@ -180,37 +179,6 @@ describe('location checks', () => {
     await expect(checkUserLocationPermission()).resolves.toEqual({
       ok: false,
       error: 'location-permission-not-granted',
-    });
-  });
-});
-
-describe('fetchUserLocationCoordinates', () => {
-  it('returns the current coordinates', async () => {
-    installNavigator({
-      getCurrentPosition: createSuccessfulPositionRequest(),
-    });
-
-    await expect(fetchUserLocationCoordinates()).resolves.toEqual({
-      ok: true,
-      value: {
-        lat: 51.507351,
-        lon: -0.127758,
-      },
-    });
-  });
-
-  it('returns the coordinate-fetch error', async () => {
-    const getCurrentPosition = vi.fn(
-      (_success: PositionCallback, error: PositionErrorCallback) => {
-        error(POSITION_UNAVAILABLE_ERROR);
-      },
-    );
-
-    installNavigator({ getCurrentPosition });
-
-    await expect(fetchUserLocationCoordinates()).resolves.toEqual({
-      ok: false,
-      error: 'user-coordinates-fetch-failed',
     });
   });
 });

@@ -80,39 +80,6 @@ export async function checkUserLocationPermission(): Promise<
 }
 
 /**
- * Converts browser geolocation's callback API into an asynchronous request.
- *
- * @returns The browser's current geolocation position.
- */
-function requestCurrentPosition(): Promise<GeolocationPosition> {
-  return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(resolve, reject);
-  });
-}
-
-/**
- * Fetches the user's current coordinates from browser geolocation.
- *
- * @returns The coordinates or the browser's coordinate-fetch error.
- */
-export async function fetchUserLocationCoordinates(): Promise<
-  Result<UserLocationCoordinates, UserCoordinatesFetchError>
-> {
-  try {
-    const position = await requestCurrentPosition();
-
-    const coordinates: UserLocationCoordinates = {
-      lat: position.coords.latitude,
-      lon: position.coords.longitude,
-    };
-
-    return success(coordinates);
-  } catch {
-    return failure('user-coordinates-fetch-failed');
-  }
-}
-
-/**
  * Runs the asynchronous location checks and updates the user-location state.
  *
  * @param setUserLocationState - Updates the current user-location state.
@@ -129,7 +96,6 @@ async function getUserLocation(
       isLoadingUserLocation: false,
       isUserLocationError: deviceSupportsLocation.error,
     });
-    return;
   }
 
   const userLocationPermission = await checkUserLocationPermission();
@@ -140,25 +106,35 @@ async function getUserLocation(
       isLoadingUserLocation: false,
       isUserLocationError: userLocationPermission.error,
     });
-    return;
   }
 
-  const userCoordinates = await fetchUserLocationCoordinates();
+  if (deviceSupportsLocation.ok && userLocationPermission.ok) {
+    try {
+      // The browser geolocation API is callback-based, so a Promise wrapper is needed to await its result.
+      const position = await new Promise<GeolocationPosition>(
+        (resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject);
+        },
+      );
 
-  if (!userCoordinates.ok) {
-    setUserLocationState({
-      coordinate: null,
-      isLoadingUserLocation: false,
-      isUserLocationError: userCoordinates.error,
-    });
-    return;
+      const coordinates: UserLocationCoordinates = {
+        lat: position.coords.latitude,
+        lon: position.coords.longitude,
+      };
+
+      setUserLocationState({
+        coordinate: coordinates,
+        isLoadingUserLocation: false,
+        isUserLocationError: null,
+      });
+    } catch {
+      setUserLocationState({
+        coordinate: null,
+        isLoadingUserLocation: false,
+        isUserLocationError: 'user-coordinates-fetch-failed',
+      });
+    }
   }
-
-  setUserLocationState({
-    coordinate: userCoordinates.value,
-    isLoadingUserLocation: false,
-    isUserLocationError: null,
-  });
 }
 
 /**
