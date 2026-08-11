@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { getNationalParkImage } from '../../../assets/national-parks/getNationalParkImage.ts';
 import { ErrorIcon } from '../../../components/atoms/error-icon/ErrorIcon.tsx';
 import { LocationServicesDisabledIcon } from '../../../components/atoms/location-services-disabled-icon/LocationServicesDisabledIcon.tsx';
 import { CarouselCard } from '../../../components/molecules/carousel-card/CarouselCard.tsx';
@@ -8,7 +9,6 @@ import { LoadingStatusCard } from '../../../components/molecules/loading-status-
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
 import { useWeatherDataCache } from '../../../data-access/weather-data-cache/useWeatherDataCache.ts';
 import { findNearestParkPoints } from '../../../utilities/findNearestParkPoints.ts';
-import { getNationalParkImage } from './getNationalParkImage.ts';
 import {
   type UserLocationError,
   useUserLocation,

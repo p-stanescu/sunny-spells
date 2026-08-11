@@ -16,7 +16,7 @@ import pembrokeshireCoastImage from '../../../../assets/national-parks/pembrokes
 import southDownsImage from '../../../../assets/national-parks/south-downs.webp';
 import yorkshireDalesImage from '../../../../assets/national-parks/yorkshire-dales.webp';
 import type { NationalParkId } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
-import { getNationalParkImage } from '../getNationalParkImage.ts';
+import { getNationalParkImage } from '../../../../assets/national-parks/getNationalParkImage.ts';
 
 const nationalParkImageExpectations: ReadonlyArray<{
   nationalParkId: NationalParkId;

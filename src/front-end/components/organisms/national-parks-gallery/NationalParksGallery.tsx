@@ -1,0 +1,47 @@
+import type { ReactNode } from 'react';
+
+import type { NationalParkSummary } from '../../../features/national-parks/nationalParkSummaries.ts';
+import { useNationalParkSearch } from '../../../features/national-parks/hooks/useNationalParkSearch.ts';
+import { SearchField } from '../../atoms/search-field/SearchField.tsx';
+import { NationalParkCard } from '../../molecules/national-park-card/NationalParkCard.tsx';
+
+import * as styles from './nationalParksGallery.css.ts';
+
+type NationalParksGalleryProps = Readonly<{
+  parks: ReadonlyArray<NationalParkSummary>;
+}>;
+
+export function NationalParksGallery({
+  parks,
+}: NationalParksGalleryProps): ReactNode {
+  const { query, setQuery, filteredParks } = useNationalParkSearch(parks);
+
+  return (
+    <section className={styles.gallery} aria-label="National park results">
+      <SearchField
+        label="Search parks"
+        placeholder="Search national parks"
+        value={query}
+        onChange={setQuery}
+      />
+
+      {filteredParks.length > 0 ? (
+        <ul className={styles.parkGrid}>
+          {filteredParks.map((park) => (
+            <li key={park.id} className={styles.parkGridItem}>
+              <NationalParkCard
+                name={park.name}
+                description={park.description}
+                imageSrc={park.imageSrc}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.emptyState} role="status">
+          No national parks match “{query}”. Try another search.
+        </p>
+      )}
+    </section>
+  );
+}
