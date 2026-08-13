@@ -1,6 +1,15 @@
 import { Hono } from 'hono';
 
-export const router = new Hono();
+import { validate } from '../../validation-utils/validate.ts';
+import { generateSignedAssetUrl } from '../application/generate-signed-asset-url/generateSignedAssetUrl.ts';
+import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
+import { SignedAssetUrlSchema } from './validation-schemas/SignedAssetUrlSchema.ts';
+
+const SIGNED_URL_EXPIRY_IN_SECONDS = 6 * 60 * 60;
+
+const WEATHER_DATA_CACHE_OBJECT_KEY = 'geo-location-weather-data.json';
+
+export const router = new Hono<{ Bindings: ApiServerEnvironment }>();
 
 router.get('/health', (context) => {
   return context.json({
@@ -9,24 +18,56 @@ router.get('/health', (context) => {
   });
 });
 
-router.get('/signed-asset-url', (context) => {
-  const { asset } = context.req.query();
+router.get('/signed-asset-url', async (context) => {
+  const { req: request } = context;
 
-  if (asset !== 'weather-data-cache') {
+  context.header('Cache-Control', 'no-store');
+
+  const signedAssetUrlValidationResult = validate(
+    SignedAssetUrlSchema,
+    request.query(),
+  );
+
+  if (signedAssetUrlValidationResult.ok === false) {
     return context.json(
       {
         ok: false,
-        error: 'Unknown asset',
+        error: 'Invalid signed asset URL request',
       },
       400,
     );
   }
 
-  return context.json(
-    {
-      ok: false,
-      error: 'Signed asset URL generation is not implemented',
+  const {
+    env: {
+      CLOUDFLARE_ACCOUNT_ID: accountId,
+      R2_ACCESS_KEY_ID: accessKeyId,
+      R2_SECRET_ACCESS_KEY: secretAccessKey,
+      WEATHER_DATA_BUCKET_NAME: bucketName,
     },
-    501,
-  );
+  } = context;
+
+  const signedAssetUrlResult = await generateSignedAssetUrl({
+    accountId,
+    accessKeyId,
+    secretAccessKey,
+    bucketName,
+    objectKey: WEATHER_DATA_CACHE_OBJECT_KEY,
+    expiresInSeconds: SIGNED_URL_EXPIRY_IN_SECONDS,
+  });
+
+  if (signedAssetUrlResult.ok === false) {
+    return context.json(
+      {
+        ok: false,
+        error: 'A signed URL could not be generated',
+      },
+      500,
+    );
+  }
+
+  return context.json({
+    ok: true,
+    data: signedAssetUrlResult.value,
+  });
 });
