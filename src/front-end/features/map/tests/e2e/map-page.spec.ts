@@ -277,7 +277,7 @@ test('renders every official national-park boundary with the intended polygon st
   expect(fillLayer).toMatchObject({
     type: 'fill',
     paint: {
-      'fill-color': '#6f8f63',
+      'fill-color': '#6F8F63',
       'fill-opacity': 0.18,
     },
   });
@@ -288,7 +288,7 @@ test('renders every official national-park boundary with the intended polygon st
       'line-join': 'round',
     },
     paint: {
-      'line-color': '#1f5f2a',
+      'line-color': '#1F5F2A',
       'line-opacity': 1,
       'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
     },
@@ -378,9 +378,9 @@ test('uses readable, collision-aware temperature labels at every zoom tier', asy
       maxzoom: expectedTier.maxZoom,
       filter: expectedFilter,
       paint: {
-        'circle-color': '#35a6c8',
+        'circle-color': '#35A6C8',
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 10, 11],
-        'circle-stroke-color': '#ffffff',
+        'circle-stroke-color': '#FFFFFF',
         'circle-stroke-width': [
           'interpolate',
           ['linear'],
@@ -406,9 +406,9 @@ test('uses readable, collision-aware temperature labels at every zoom tier', asy
         'text-size': ['interpolate', ['linear'], ['zoom'], 5, 24, 10, 30],
       },
       paint: {
-        'text-color': '#1f352d',
+        'text-color': '#1F352D',
         'text-halo-blur': 2,
-        'text-halo-color': '#ffffff',
+        'text-halo-color': '#FFFFFF',
         'text-halo-width': 8,
       },
     });

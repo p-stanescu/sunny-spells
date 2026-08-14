@@ -24,11 +24,10 @@ export const input = style({
   minHeight: '4.5rem',
   padding: '1rem 1.25rem',
 
-  border: '0.0625rem solid rgba(117, 126, 113, 0.28)',
+  border: '0.0625rem solid #757E7147',
   borderRadius: '1.75rem',
   backgroundColor: '#FFFEFA',
-  boxShadow:
-    '0 0.125rem 0.25rem rgba(36, 60, 50, 0.04), 0 0.65rem 1.5rem rgba(36, 60, 50, 0.08)',
+  boxShadow: '0 0.125rem 0.25rem #243C320A, 0 0.65rem 1.5rem #243C3214',
 
   color: '#243C32',
   fontSize: 'clamp(1.25rem, 2.75vw, 1.75rem)',
@@ -41,7 +40,7 @@ export const input = style({
     },
     '&:focus-visible': {
       borderColor: '#476756',
-      outline: '0.1875rem solid rgba(71, 103, 86, 0.25)',
+      outline: '0.1875rem solid #47675640',
       outlineOffset: '0.1875rem',
     },
   },

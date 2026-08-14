@@ -47,7 +47,7 @@ describe('applyNationalParkBoundaries', () => {
       type: 'fill',
       source: 'national-park-boundaries',
       paint: {
-        'fill-color': '#6f8f63',
+        'fill-color': '#6F8F63',
         'fill-opacity': 0.18,
       },
     });
@@ -56,7 +56,7 @@ describe('applyNationalParkBoundaries', () => {
       type: 'line',
       source: 'national-park-boundaries',
       paint: {
-        'line-color': '#1f5f2a',
+        'line-color': '#1F5F2A',
         'line-opacity': 1,
         'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
       },

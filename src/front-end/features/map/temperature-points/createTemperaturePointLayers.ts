@@ -27,9 +27,9 @@ export function createTemperaturePointCircleLayer(
     maxzoom: maxZoom,
     filter: populationRankFilter,
     paint: {
-      'circle-color': '#35a6c8',
+      'circle-color': '#35A6C8',
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 10, 11],
-      'circle-stroke-color': '#ffffff',
+      'circle-stroke-color': '#FFFFFF',
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 4],
     },
   };
@@ -66,9 +66,9 @@ export function createTemperaturePointLabelLayer(
       'text-size': ['interpolate', ['linear'], ['zoom'], 5, 24, 10, 30],
     },
     paint: {
-      'text-color': '#1f352d',
+      'text-color': '#1F352D',
       'text-halo-blur': 2,
-      'text-halo-color': '#ffffff',
+      'text-halo-color': '#FFFFFF',
       'text-halo-width': 8,
     },
   };

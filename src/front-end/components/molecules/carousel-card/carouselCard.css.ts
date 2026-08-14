@@ -11,10 +11,10 @@ export const card = style({
   padding: '0.75rem',
   overflow: 'hidden',
 
-  border: '0.0625rem solid rgba(36, 60, 50, 0.544)',
+  border: '0.0625rem solid #243C328B',
   borderRadius: '2rem',
   backgroundColor: '#FCFCF8',
-  boxShadow: '0 1.035rem 2.76rem rgba(36, 60, 50, 0.1104)',
+  boxShadow: '0 1.035rem 2.76rem #243C321C',
   color: '#29332C',
 
   textAlign: 'left',
@@ -44,9 +44,9 @@ export const distanceBadge = style({
   margin: 0,
   padding: '0.5rem 1rem',
 
-  border: '0.0625rem solid rgba(36, 60, 50, 0.1)',
+  border: '0.0625rem solid #243C321A',
   borderRadius: '9999px',
-  backgroundColor: 'rgba(246, 248, 239, 0.94)',
+  backgroundColor: '#F6F8EFF0',
 
   color: '#3F4C43',
   fontSize: '2rem',
@@ -115,7 +115,7 @@ export const conditions = style({
   margin: 0,
   paddingTop: '1.5rem',
 
-  borderTop: '0.0625rem solid rgba(36, 60, 50, 0.544)',
+  borderTop: '0.0625rem solid #243C328B',
 });
 
 export const condition = style({
@@ -132,7 +132,7 @@ export const condition = style({
 
   selectors: {
     '&:not(:first-child)': {
-      borderLeft: '0.0625rem solid rgba(36, 60, 50, 0.544)',
+      borderLeft: '0.0625rem solid #243C328B',
     },
   },
 });

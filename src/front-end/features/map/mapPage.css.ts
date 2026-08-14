@@ -31,7 +31,7 @@ globalStyle(`${map} .maplibregl-ctrl-reset-view-icon`, {
   width: '30px',
   height: '30px',
   border: '5px solid #333333',
-  backgroundColor: 'transparent',
+  backgroundColor: '#00000000',
 });
 
 const rotateBoundarySpinner = keyframes({
@@ -46,9 +46,9 @@ const boundaryMessage = style({
   zIndex: 1,
   transform: 'translateX(-50%)',
   borderRadius: '0.5rem',
-  background: 'rgba(255, 255, 255, 0.94)',
-  boxShadow: '0 0.125rem 0.5rem rgba(0, 0, 0, 0.2)',
-  color: '#16351d',
+  background: '#FFFFFFF0',
+  boxShadow: '0 0.125rem 0.5rem #00000033',
+  color: '#16351D',
   fontSize: '1rem',
   fontWeight: 600,
   lineHeight: 1.4,
@@ -73,8 +73,8 @@ export const boundaryStatus = style([
 export const boundarySpinner = style({
   width: '1rem',
   height: '1rem',
-  border: '0.1875rem solid #b9cbb7',
-  borderTopColor: '#1f5f2a',
+  border: '0.1875rem solid #B9CBB7',
+  borderTopColor: '#1F5F2A',
   borderRadius: '50%',
   animation: `${rotateBoundarySpinner} 0.8s linear infinite`,
 });
@@ -84,7 +84,7 @@ export const boundaryError = style([
   {
     top: '1rem',
     margin: 0,
-    color: '#7d1f1f',
+    color: '#7D1F1F',
     selectors: {
       '&[hidden]': {
         display: 'none',

@@ -181,19 +181,19 @@ const lightThemeValues = {
 
   color: {
     page: {
-      background: '#ffffff',
+      background: '#FFFFFF',
       text: '#111111',
     },
 
     surface: {
-      background: '#f8f8f8',
+      background: '#F8F8F8',
       text: '#111111',
-      border: '#e5e5e5',
+      border: '#E5E5E5',
     },
 
     action: {
-      primary: '#7c3aed',
-      primaryText: '#ffffff',
+      primary: '#7C3AED',
+      primaryText: '#FFFFFF',
     },
 
     text: {
@@ -201,9 +201,9 @@ const lightThemeValues = {
     },
 
     feedback: {
-      success: '#15803d',
-      warning: '#a16207',
-      error: '#b91c1c',
+      success: '#15803D',
+      warning: '#A16207',
+      error: '#B91C1C',
     },
   },
 } satisfies ThemeValues;
@@ -216,29 +216,29 @@ const darkThemeValues = {
 
   color: {
     page: {
-      background: '#0f0f12',
-      text: '#f4f4f5',
+      background: '#0F0F12',
+      text: '#F4F4F5',
     },
 
     surface: {
-      background: '#18181b',
-      text: '#f4f4f5',
-      border: '#27272a',
+      background: '#18181B',
+      text: '#F4F4F5',
+      border: '#27272A',
     },
 
     action: {
-      primary: '#8b5cf6',
-      primaryText: '#ffffff',
+      primary: '#8B5CF6',
+      primaryText: '#FFFFFF',
     },
 
     text: {
-      muted: '#a1a1aa',
+      muted: '#A1A1AA',
     },
 
     feedback: {
-      success: '#22c55e',
-      warning: '#eab308',
-      error: '#ef4444',
+      success: '#22C55E',
+      warning: '#EAB308',
+      error: '#EF4444',
     },
   },
 } satisfies ThemeValues;

@@ -19,7 +19,7 @@ export const NATIONAL_PARK_BOUNDARY_FILL_LAYER: NationalParkBoundaryFillLayer =
     type: 'fill',
     source: NATIONAL_PARK_BOUNDARY_SOURCE_ID,
     paint: {
-      'fill-color': '#6f8f63',
+      'fill-color': '#6F8F63',
       'fill-opacity': 0.18,
     },
   };
@@ -34,7 +34,7 @@ export const NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER: NationalParkBoundaryOutlineLa
     type: 'line',
     source: NATIONAL_PARK_BOUNDARY_SOURCE_ID,
     paint: {
-      'line-color': '#1f5f2a',
+      'line-color': '#1F5F2A',
       'line-opacity': 1,
       'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
     },

@@ -13,7 +13,7 @@ export const card = style([
     minHeight: 'clamp(32rem, 70dvh, 73.6rem)',
     padding: 'clamp(2rem, 8vw, 5rem)',
 
-    border: '0.1875rem dashed rgba(36, 60, 50, 0.28)',
+    border: '0.1875rem dashed #243C3247',
     borderRadius: 'clamp(1.5rem, 5vw, 3rem)',
     backgroundColor: '#FCFCF8',
     color: '#29332C',

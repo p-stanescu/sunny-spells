@@ -25,7 +25,7 @@ export const cardEdgeShadow = style({
 
   borderRadius: '2rem',
   boxShadow:
-    '-1.25rem 0 1.75rem -1rem rgba(36, 60, 50, 0.2), 1.25rem 0 1.75rem -1rem rgba(36, 60, 50, 0.2)',
+    '-1.25rem 0 1.75rem -1rem #243C3233, 1.25rem 0 1.75rem -1rem #243C3233',
 
   pointerEvents: 'none',
 });

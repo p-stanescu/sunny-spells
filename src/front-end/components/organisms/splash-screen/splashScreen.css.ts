@@ -57,7 +57,7 @@ export const heading = style({
   position: 'relative',
   zIndex: 1,
   margin: 0,
-  color: '#fff',
+  color: '#FFFFFF',
   fontSize: 'clamp(2rem, 8vw, 5rem)',
   lineHeight: 1,
 });
@@ -67,7 +67,7 @@ export const subheading = style({
   display: 'grid',
   justifyItems: 'center',
   gap: '0.15em',
-  color: '#fff',
+  color: '#FFFFFF',
   fontSize: 'clamp(1rem, 4vw, 2rem)',
   lineHeight: 1.15,
   letterSpacing: '0.12em',

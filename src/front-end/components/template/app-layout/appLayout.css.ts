@@ -37,7 +37,7 @@ export const navigationItem = style({
 
   selectors: {
     '&:not(:first-child)': {
-      borderLeft: '0.0625rem solid rgba(36, 60, 50, 0.544)',
+      borderLeft: '0.0625rem solid #243C328B',
     },
   },
 });

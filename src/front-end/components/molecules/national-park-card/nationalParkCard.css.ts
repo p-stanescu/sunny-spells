@@ -8,11 +8,10 @@ export const card = style({
   minWidth: 0,
   overflow: 'hidden',
 
-  border: '0.0625rem solid rgba(117, 126, 113, 0.24)',
+  border: '0.0625rem solid #757E713D',
   borderRadius: '2rem',
   backgroundColor: '#FFFEFA',
-  boxShadow:
-    '0 0.125rem 0.3rem rgba(36, 60, 50, 0.04), 0 0.75rem 2rem rgba(36, 60, 50, 0.09)',
+  boxShadow: '0 0.125rem 0.3rem #243C320A, 0 0.75rem 2rem #243C3217',
   color: '#29332C',
 });
 
