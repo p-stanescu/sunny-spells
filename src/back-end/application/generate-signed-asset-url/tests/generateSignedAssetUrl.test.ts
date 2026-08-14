@@ -5,12 +5,10 @@ import { generateSignedAssetUrl } from '../generateSignedAssetUrl.ts';
 describe('generateSignedAssetUrl', () => {
   it('should generate a temporary signed GET URL for an R2 object', async () => {
     const result = await generateSignedAssetUrl({
-      accountId: 'test-account-id',
-      accessKeyId: 'test-access-key-id',
-      secretAccessKey: 'test-secret-access-key',
-      bucketName: 'test-weather-data',
-      objectKey: 'geo-location-weather-data.json',
-      expiresInSeconds: 21_600,
+      CLOUDFLARE_ACCOUNT_ID: 'test-account-id',
+      R2_ACCESS_KEY_ID: 'test-access-key-id',
+      R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
+      WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
     });
 
     expect(result.ok).toBe(true);

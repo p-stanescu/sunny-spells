@@ -4,7 +4,7 @@ import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
 import { getExpiryDate } from './getExpiryDate.ts';
 import {
-  type GenerateSignedAssetUrlArgs,
+  type GenerateSignedAssetUrlEnvironment,
   type GenerateSignedAssetUrlResult,
 } from './types/generateSignedAssetUrlTypes.ts';
 
@@ -19,23 +19,27 @@ import {
  * @returns A result containing the signed URL and its absolute expiry time.
  */
 export async function generateSignedAssetUrl({
-  accountId,
-  accessKeyId,
-  secretAccessKey,
-  bucketName,
-  objectKey,
-  expiresInSeconds,
-}: GenerateSignedAssetUrlArgs): Promise<
+  CLOUDFLARE_ACCOUNT_ID: accountId,
+  R2_ACCESS_KEY_ID: accessKeyId,
+  R2_SECRET_ACCESS_KEY: secretAccessKey,
+  WEATHER_DATA_BUCKET_NAME: bucketName,
+}: GenerateSignedAssetUrlEnvironment): Promise<
   Result<GenerateSignedAssetUrlResult, unknown>
 > {
-  try {
-    const issuedAt = new Date();
+  const SIGNED_URL_EXPIRY_IN_SECONDS = 6 * 60 * 60;
 
+  const WEATHER_DATA_CACHE_OBJECT_KEY = 'geo-location-weather-data.json';
+
+  const issuedAt = new Date();
+  try {
     const objectUrl = new URL(
-      `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${objectKey}`,
+      `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${WEATHER_DATA_CACHE_OBJECT_KEY}`,
     );
 
-    objectUrl.searchParams.set('X-Amz-Expires', expiresInSeconds.toString());
+    objectUrl.searchParams.set(
+      'X-Amz-Expires',
+      SIGNED_URL_EXPIRY_IN_SECONDS.toString(),
+    );
 
     const r2Client = new AwsClient({
       accessKeyId,
@@ -52,11 +56,14 @@ export async function generateSignedAssetUrl({
       },
     });
 
-    const expiresAt = getExpiryDate({ issuedAt, expiresInSeconds });
+    const expiresAt = getExpiryDate({
+      issuedAt,
+      expiresInSeconds: SIGNED_URL_EXPIRY_IN_SECONDS,
+    });
 
     logger.info('Successfully generated signed R2 asset URL', {
       bucketName,
-      objectKey,
+      objectKey: WEATHER_DATA_CACHE_OBJECT_KEY,
       expiresAt,
     });
 

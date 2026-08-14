@@ -5,10 +5,6 @@ import { generateSignedAssetUrl } from '../application/generate-signed-asset-url
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 import { SignedAssetUrlSchema } from './validation-schemas/SignedAssetUrlSchema.ts';
 
-const SIGNED_URL_EXPIRY_IN_SECONDS = 6 * 60 * 60;
-
-const WEATHER_DATA_CACHE_OBJECT_KEY = 'geo-location-weather-data.json';
-
 export const router = new Hono<{ Bindings: ApiServerEnvironment }>();
 
 router.get('/health', (context) => {
@@ -19,13 +15,13 @@ router.get('/health', (context) => {
 });
 
 router.get('/signed-asset-url', async (context) => {
-  const { req: request } = context;
+  const { req, env } = context;
 
   context.header('Cache-Control', 'no-store');
 
   const signedAssetUrlValidationResult = validate(
     SignedAssetUrlSchema,
-    request.query(),
+    req.query(),
   );
 
   if (signedAssetUrlValidationResult.ok === false) {
@@ -38,23 +34,7 @@ router.get('/signed-asset-url', async (context) => {
     );
   }
 
-  const {
-    env: {
-      CLOUDFLARE_ACCOUNT_ID: accountId,
-      R2_ACCESS_KEY_ID: accessKeyId,
-      R2_SECRET_ACCESS_KEY: secretAccessKey,
-      WEATHER_DATA_BUCKET_NAME: bucketName,
-    },
-  } = context;
-
-  const signedAssetUrlResult = await generateSignedAssetUrl({
-    accountId,
-    accessKeyId,
-    secretAccessKey,
-    bucketName,
-    objectKey: WEATHER_DATA_CACHE_OBJECT_KEY,
-    expiresInSeconds: SIGNED_URL_EXPIRY_IN_SECONDS,
-  });
+  const signedAssetUrlResult = await generateSignedAssetUrl(env);
 
   if (signedAssetUrlResult.ok === false) {
     return context.json(

@@ -1,10 +1,8 @@
-export type GenerateSignedAssetUrlArgs = Readonly<{
-  accountId: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-  bucketName: string;
-  objectKey: string;
-  expiresInSeconds: number;
+export type GenerateSignedAssetUrlEnvironment = Readonly<{
+  CLOUDFLARE_ACCOUNT_ID: string;
+  R2_ACCESS_KEY_ID: string;
+  R2_SECRET_ACCESS_KEY: string;
+  WEATHER_DATA_BUCKET_NAME: string;
 }>;
 
 export type GenerateSignedAssetUrlResult = Readonly<{
