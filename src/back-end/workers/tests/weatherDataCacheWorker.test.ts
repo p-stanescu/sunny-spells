@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../../../../logger-utils/createLogger.ts';
-import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
-import { putJsonToR2 } from '../../../object-storage/r2/putJsonToR2.ts';
+import { logger } from '../../../logger-utils/createLogger.ts';
+import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
+import { putJsonToR2 } from '../../object-storage/r2/putJsonToR2.ts';
 import cloudflareWeatherDataCacheWorker, {
   weatherDataCacheWorker,
 } from '../weatherDataCacheWorker.ts';
 
-vi.mock('../../../../logger-utils/createLogger.ts', () => ({
+vi.mock('../../../logger-utils/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),
@@ -16,13 +16,13 @@ vi.mock('../../../../logger-utils/createLogger.ts', () => ({
 }));
 
 vi.mock(
-  '../../../application/weather-data-cache/createWeatherDataCache.ts',
+  '../../application/weather-data-cache/createWeatherDataCache.ts',
   () => ({
     createWeatherDataCache: vi.fn(),
   }),
 );
 
-vi.mock('../../../object-storage/r2/putJsonToR2.ts', () => ({
+vi.mock('../../object-storage/r2/putJsonToR2.ts', () => ({
   putJsonToR2: vi.fn(),
 }));
 
