@@ -1,9 +1,9 @@
 import { serve } from '@hono/node-server';
-import { server } from './server.ts';
+import { localServer } from './localServer.ts';
 
 serve(
   {
-    fetch: server.fetch,
+    fetch: localServer.fetch,
     port: 8787,
   },
   (info) => {

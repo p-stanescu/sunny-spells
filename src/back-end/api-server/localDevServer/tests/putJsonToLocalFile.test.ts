@@ -10,7 +10,7 @@ import { createWeatherDataCache } from '../../../application/weather-data-cache/
 import { extractCoordinates } from '../../../application/weather-data-cache/extractCoordinates.ts';
 import { extractGeoLocationPoints } from '../../../application/weather-data-cache/extractGeoLocationPoints.ts';
 import { getCurrentTemperaturesForCoordinates } from '../../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
-import { putJsonToLocalFile } from '../putJsonToLocalFile.ts';
+import { putJsonToLocalFile } from '../localDevCacheStorage/putJsonToLocalFile.ts';
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   logger: {

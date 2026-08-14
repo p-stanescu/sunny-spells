@@ -21,7 +21,7 @@ test-results/
 
 # Vitest cache files
 .vite-cache
-/src/back-end/api-server/localWeatherDataCache/weatherDataCache.json
+/src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json
 
 # Terraform
 .terraform/

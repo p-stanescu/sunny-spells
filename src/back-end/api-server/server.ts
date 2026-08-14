@@ -1,14 +1,12 @@
 import { Hono } from 'hono';
 
 import { logger } from '../../logger-utils/createLogger.ts';
-import { localDevRouter } from './localDevRoutes.ts';
 import { router } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 
 export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
 
-server.route('/', router);
-server.route('/dev', localDevRouter);
+server.route('/sunny-spells', router);
 
 server.onError((error, context) => {
   logger.error('Unexpected API server error', { error });
@@ -21,3 +19,5 @@ server.onError((error, context) => {
     500,
   );
 });
+
+export default server;

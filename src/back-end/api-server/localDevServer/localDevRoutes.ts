@@ -2,14 +2,14 @@ import { access, readFile } from 'node:fs/promises';
 
 import { Hono } from 'hono';
 
-import { createWeatherDataCache } from '../application/weather-data-cache/createWeatherDataCache.ts';
-import type { GeoLocationWeatherData } from '../application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { putJsonToLocalFile } from '../object-storage/localDevCacheStorage/putJsonToLocalFile.ts';
+import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
+import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { putJsonToLocalFile } from './localDevCacheStorage/putJsonToLocalFile.ts';
 
 export const localDevRouter = new Hono();
 
 const LOCAL_WEATHER_DATA_CACHE_FILE_PATH =
-  'src/back-end/api-server/localWeatherDataCache/weatherDataCache.json';
+  'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json';
 
 async function fileExists(filePath: string): Promise<boolean> {
   try {

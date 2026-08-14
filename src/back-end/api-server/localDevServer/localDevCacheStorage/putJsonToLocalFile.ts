@@ -2,9 +2,13 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 
-import { logger } from '../../../logger-utils/createLogger.ts';
-import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { validate } from '../../../validation-utils/validate.ts';
+import { logger } from '../../../../logger-utils/createLogger.ts';
+import {
+  failure,
+  success,
+  type Result,
+} from '../../../../result-utils/result.ts';
+import { validate } from '../../../../validation-utils/validate.ts';
 
 import {
   PutJsonToLocalFileArgsSchema,
@@ -13,7 +17,7 @@ import {
 } from './validation-schemas/LocalFileStorageValidationSchema.ts';
 
 const LOCAL_WEATHER_DATA_CACHE_DIRECTORY =
-  'src/back-end/api-server/localWeatherDataCache';
+  'src/back-end/api-server/localDevServer/localWeatherDataCache';
 
 const LOCAL_WEATHER_DATA_CACHE_FILE_PATH = `${LOCAL_WEATHER_DATA_CACHE_DIRECTORY}/weatherDataCache.json`;
 

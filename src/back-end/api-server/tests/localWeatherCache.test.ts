@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { putJsonToLocalFile } from '../../object-storage/localDevCacheStorage/putJsonToLocalFile.ts';
-import { server } from '../server.ts';
+import { putJsonToLocalFile } from '../localDevServer/localDevCacheStorage/putJsonToLocalFile.ts';
+import { localServer } from '../localDevServer/localServer.ts';
 
 const fsMocks = vi.hoisted(() => ({
   access: vi.fn(),
@@ -69,7 +69,7 @@ describe('GET /dev/weather-cache', () => {
       JSON.stringify(cachedWeatherData),
     );
 
-    const response = await server.request('/dev/weather-cache');
+    const response = await localServer.request('/dev/weather-cache');
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -78,7 +78,7 @@ describe('GET /dev/weather-cache', () => {
       data: cachedWeatherData,
     });
     expect(fsMocks.readFile).toHaveBeenCalledWith(
-      'src/back-end/api-server/localWeatherDataCache/weatherDataCache.json',
+      'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json',
       'utf-8',
     );
     expect(createWeatherDataCache).not.toHaveBeenCalled();
@@ -91,7 +91,7 @@ describe('GET /dev/weather-cache', () => {
       value: firstGeneratedWeatherData,
     });
 
-    const response = await server.request('/dev/weather-cache');
+    const response = await localServer.request('/dev/weather-cache');
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -118,7 +118,7 @@ describe('GET /dev/weather-cache', () => {
       value: secondGeneratedWeatherData,
     });
 
-    const response = await server.request('/dev/weather-cache');
+    const response = await localServer.request('/dev/weather-cache');
 
     expect(response.status).toBe(200);
     expect(await response.json()).toStrictEqual({
@@ -135,7 +135,7 @@ describe('GET /dev/weather-cache', () => {
       error: new Error('Failed to generate weather data'),
     });
 
-    const response = await server.request('/dev/weather-cache');
+    const response = await localServer.request('/dev/weather-cache');
 
     expect(response.status).toBe(500);
     expect(await response.json()).toStrictEqual({
@@ -143,5 +143,13 @@ describe('GET /dev/weather-cache', () => {
       error: 'Local weather data cache could not be created',
     });
     expect(createWeatherDataCache).toHaveBeenCalledOnce();
+  });
+});
+
+describe('local development server routes', () => {
+  it('should only mount the local development router', async () => {
+    const response = await localServer.request('/health');
+
+    expect(response.status).toBe(404);
   });
 });

@@ -1,0 +1,20 @@
+import { Hono } from 'hono';
+
+import { logger } from '../../../logger-utils/createLogger.ts';
+import { localDevRouter } from './localDevRoutes.ts';
+import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
+
+export const localServer = new Hono<{ Bindings: ApiServerEnvironment }>();
+
+localServer.route('/dev', localDevRouter);
+localServer.onError((error, context) => {
+  logger.error('Unexpected local API server error', { error });
+
+  return context.json(
+    {
+      ok: false,
+      error: 'Internal server error',
+    },
+    500,
+  );
+});

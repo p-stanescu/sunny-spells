@@ -10,5 +10,9 @@ export function getExpiryDate({
   issuedAt,
   expiresInSeconds,
 }: GetExpiryDateArgs): string {
-  return new Date(issuedAt.getTime() + expiresInSeconds * 1_000).toISOString();
+  const expiryDate = new Date(
+    issuedAt.getTime() + expiresInSeconds * 1_000,
+  ).toISOString();
+
+  return expiryDate;
 }

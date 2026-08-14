@@ -2,6 +2,7 @@ import { AwsClient } from 'aws4fetch';
 
 import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
+import { formatToAwsDate } from './formatToAwsDate.ts';
 import { getExpiryDate } from './getExpiryDate.ts';
 import {
   type GenerateSignedAssetUrlEnvironment,
@@ -51,7 +52,7 @@ export async function generateSignedAssetUrl({
     const signedRequest = await r2Client.sign(objectUrl, {
       method: 'GET',
       aws: {
-        datetime: issuedAt.toISOString().replace(/[:-]|\.\d{3}/g, ''),
+        datetime: formatToAwsDate({ issuedAt }),
         signQuery: true,
       },
     });

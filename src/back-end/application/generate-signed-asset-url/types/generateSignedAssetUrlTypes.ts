@@ -10,6 +10,10 @@ export type GenerateSignedAssetUrlResult = Readonly<{
   expiresAt: string;
 }>;
 
+export type FormatToAwsDateArgs = Readonly<{
+  issuedAt: Date;
+}>;
+
 export type GetExpiryDateArgs = Readonly<{
   issuedAt: Date;
   expiresInSeconds: number;

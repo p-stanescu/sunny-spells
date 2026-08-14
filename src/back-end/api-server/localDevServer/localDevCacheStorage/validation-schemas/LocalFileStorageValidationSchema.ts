@@ -4,7 +4,7 @@ import {
   type JsonValue,
   JsonValueSchema,
   R2ObjectKeySchema,
-} from '../../r2/validation-schemas/r2StorageValidationSchemas.ts';
+} from '../../../../object-storage/r2/validation-schemas/r2StorageValidationSchemas.ts';
 
 export const PutJsonToLocalFileArgsSchema = z.object({
   bucket: z.unknown(),
