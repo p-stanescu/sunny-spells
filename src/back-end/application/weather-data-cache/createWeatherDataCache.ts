@@ -6,7 +6,7 @@ import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
 
 import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
-import { createGeoLocationWeatherData } from './createGeoLocationWeatherData.ts';
+import { createWeatherData } from './createGeoLocationWeatherData.ts';
 import { extractCoordinates } from './extractCoordinates.ts';
 import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
@@ -17,11 +17,10 @@ export async function createWeatherDataCache<TBucket>({
 }: CreateWeatherDataCacheArgs<TBucket>): Promise<
   Result<GeoLocationWeatherData, unknown>
 > {
+  const geoLocationPoints = extractGeoLocationPoints(geoLocationData);
+
+  const coordinates = extractCoordinates(geoLocationPoints);
   try {
-    const geoLocationPoints = extractGeoLocationPoints(geoLocationData);
-
-    const coordinates = extractCoordinates(geoLocationPoints);
-
     const currentTemperatures = await getCurrentTemperaturesForCoordinates({
       coordinates,
     });
@@ -55,7 +54,7 @@ export async function createWeatherDataCache<TBucket>({
 
     const generatedAt = new Date().toISOString();
 
-    const geoLocationWeatherData = createGeoLocationWeatherData({
+    const weatherData = createWeatherData({
       geoLocationData,
       geoLocationPoints,
       currentTemperatures: currentTemperatureValues,
@@ -65,7 +64,7 @@ export async function createWeatherDataCache<TBucket>({
     const putToStorageResult = await putToStorage({
       bucket,
       key,
-      value: geoLocationWeatherData,
+      value: weatherData,
     });
 
     if (putToStorageResult.ok === false) {
@@ -78,7 +77,7 @@ export async function createWeatherDataCache<TBucket>({
       key,
     });
 
-    return success(geoLocationWeatherData);
+    return success(weatherData);
   } catch (error: unknown) {
     logger.error('Unexpected error in createWeatherDataCache', { error });
 

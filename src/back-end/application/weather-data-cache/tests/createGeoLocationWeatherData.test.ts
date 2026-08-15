@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
-import { createGeoLocationWeatherData } from '../createGeoLocationWeatherData.ts';
+import { createWeatherData } from '../createGeoLocationWeatherData.ts';
 
 describe('createGeoLocationWeatherData unit test cases', () => {
   describe('success test case', () => {
@@ -72,7 +72,7 @@ describe('createGeoLocationWeatherData unit test cases', () => {
         ...geoLocationData.nationalParks.broads.points,
       ];
 
-      const result = createGeoLocationWeatherData({
+      const result = createWeatherData({
         geoLocationData,
         geoLocationPoints,
         currentTemperatures,

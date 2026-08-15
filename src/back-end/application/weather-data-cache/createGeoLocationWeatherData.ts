@@ -9,7 +9,7 @@ import type {
   WeatherDataPoint,
 } from './types/weatherDataCacheTypes.ts';
 
-export function createGeoLocationWeatherData({
+export function createWeatherData({
   geoLocationData,
   geoLocationPoints,
   currentTemperatures,
