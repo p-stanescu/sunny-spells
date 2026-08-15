@@ -4,7 +4,6 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MapViewModel } from '../../map-lifecycle/types/mapViewModelTypes.ts';
-import { nationalParkBoundaryFeatureCollection } from '../../national-park-boundary/nationalParkBoundaryFeatureCollection.ts';
 import type {
   TemperatureData,
   TemperaturePointFeatureCollection,
@@ -16,6 +15,7 @@ type InitializedMap = {
 
 const {
   mountMap,
+  nationalParkBoundaryFeatureCollection,
   unmountMap,
   useDisplayNationalParkBoundaries,
   useDisplayTemperaturePoints,
@@ -24,6 +24,10 @@ const {
   useWeatherDataCache,
 } = vi.hoisted(() => ({
   mountMap: vi.fn(),
+  nationalParkBoundaryFeatureCollection: {
+    type: 'FeatureCollection',
+    features: [],
+  },
   unmountMap: vi.fn(),
   useDisplayNationalParkBoundaries: vi.fn(),
   useDisplayTemperaturePoints: vi.fn(),
@@ -79,6 +83,22 @@ vi.mock('../../mapPage.css.ts', () => ({
   map: 'map',
   page: 'page',
 }));
+
+vi.mock(
+  '../../national-park-boundary/createNationalParkBoundaryFeatureCollection.ts',
+  () => ({
+    createNationalParkBoundaryFeatureCollection: vi.fn(
+      () => nationalParkBoundaryFeatureCollection,
+    ),
+  }),
+);
+
+vi.mock(
+  '../../national-park-boundary/nationalParkBoundariesConfiguration.ts',
+  () => ({
+    nationalParkBoundariesConfiguration: {},
+  }),
+);
 
 import { MapPage } from '../../MapPage.tsx';
 
