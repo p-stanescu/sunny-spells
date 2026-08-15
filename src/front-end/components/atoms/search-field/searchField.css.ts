@@ -30,7 +30,7 @@ export const input = style({
   boxShadow: '0 0.125rem 0.25rem #243C320A, 0 0.65rem 1.5rem #243C3214',
 
   color: '#243C32',
-  fontSize: 'clamp(1.25rem, 2.75vw, 1.75rem)',
+  fontSize: 'clamp(1.625rem, 3.5vw, 2.25rem)',
   lineHeight: 1.3,
 
   selectors: {
@@ -42,6 +42,11 @@ export const input = style({
       borderColor: '#476756',
       outline: '0.1875rem solid #47675640',
       outlineOffset: '0.1875rem',
+    },
+    '&::-webkit-search-cancel-button': {
+      transform: 'scale(2.8)',
+      marginRight: '0.75rem',
+      cursor: 'pointer',
     },
   },
 });

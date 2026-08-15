@@ -22,17 +22,27 @@ const parks: ReadonlyArray<NationalParkSummary> = [
 ];
 
 describe('useNationalParkSearch', () => {
-  it('shows every park by default and filters against names and descriptions', () => {
+  it('shows every park by default and filters by name', () => {
     const { result } = renderHook(() => useNationalParkSearch(parks));
 
     expect(result.current.query).toBe('');
     expect(result.current.filteredParks).toEqual(parks);
 
     act(() => {
-      result.current.setQuery('poniex');
+      result.current.setQuery('forest');
     });
 
-    expect(result.current.query).toBe('poniex');
+    expect(result.current.query).toBe('forest');
     expect(result.current.filteredParks).toEqual([parks[1]]);
+  });
+
+  it('does not filter by description', () => {
+    const { result } = renderHook(() => useNationalParkSearch(parks));
+
+    act(() => {
+      result.current.setQuery('ponies');
+    });
+
+    expect(result.current.filteredParks).toEqual([]);
   });
 });

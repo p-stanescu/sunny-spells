@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
-import { fuzzyMatch } from '../fuzzyMatch.ts';
 import type { NationalParkSummary } from '../nationalParkSummaries.ts';
+import { searchForParks } from '../searchForParks.ts';
 
 type UseNationalParkSearchResult = Readonly<{
   query: string;
@@ -15,13 +15,7 @@ export function useNationalParkSearch(
 ): UseNationalParkSearchResult {
   const [query, setQuery] = useState('');
 
-  const filteredParks = useMemo(
-    () =>
-      parks.filter((park) =>
-        fuzzyMatch(query, `${park.name} ${park.description}`),
-      ),
-    [parks, query],
-  );
+  const filteredParks = searchForParks(query, parks);
 
   return { query, setQuery, filteredParks };
 }
