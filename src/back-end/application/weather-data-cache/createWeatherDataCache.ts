@@ -68,7 +68,7 @@ export async function createWeatherDataCache<TBucket>({
     });
 
     if (putToStorageResult.ok === false) {
-      return putToStorageResult;
+      return failure(putToStorageResult.error);
     }
 
     logger.info('Successfully created and stored weather data cache', {
