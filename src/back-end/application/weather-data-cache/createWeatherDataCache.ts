@@ -57,6 +57,7 @@ export async function createWeatherDataCache<TBucket>({
 
     const geoLocationWeatherData = createGeoLocationWeatherData({
       geoLocationData,
+      geoLocationPoints,
       currentTemperatures: currentTemperatureValues,
       generatedAt,
     });

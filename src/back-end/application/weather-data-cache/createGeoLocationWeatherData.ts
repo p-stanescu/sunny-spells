@@ -1,5 +1,7 @@
-import type { GeoLocationData } from '../geo-location-data/types/geoLocationDataTypes.ts';
-import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
+import type {
+  GeoLocationData,
+  GeoLocationPoint,
+} from '../geo-location-data/types/geoLocationDataTypes.ts';
 
 import type {
   GeoLocationWeatherData,
@@ -9,15 +11,15 @@ import type {
 
 export function createGeoLocationWeatherData({
   geoLocationData,
+  geoLocationPoints,
   currentTemperatures,
   generatedAt,
 }: {
   geoLocationData: GeoLocationData;
+  geoLocationPoints: GeoLocationPoint[];
   currentTemperatures: number[];
   generatedAt: string;
 }): GeoLocationWeatherData {
-  const geoLocationPoints = extractGeoLocationPoints(geoLocationData);
-
   const weatherDataPoints: WeatherDataPoint[] = [];
 
   for (let index = 0; index < geoLocationPoints.length; index++) {
@@ -50,7 +52,9 @@ export function createGeoLocationWeatherData({
   for (const nationalParkKey in geoLocationNationalParksByKey) {
     const nationalPark = geoLocationNationalParksByKey[nationalParkKey];
 
-    const points = weatherDataPoints.splice(0, nationalPark.points.length);
+    const numberOfPointsInNationalPark = nationalPark.points.length;
+
+    const points = weatherDataPoints.splice(0, numberOfPointsInNationalPark);
 
     nationalParks[nationalParkKey] = {
       id: nationalPark.id,
