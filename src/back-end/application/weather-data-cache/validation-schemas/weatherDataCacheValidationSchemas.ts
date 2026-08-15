@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const NationalParkIdSchema = z.enum([
+const NationalParkIdSchema = z.enum([
   'bannau-brycheiniog',
   'broads',
   'cairngorms',
@@ -18,13 +18,13 @@ export const NationalParkIdSchema = z.enum([
   'yorkshire-dales',
 ]);
 
-export const GeoLocationPointTypeSchema = z.enum([
+const GeoLocationPointTypeSchema = z.enum([
   'metoffice-auto-weather-station',
   'metoffice-manual-weather-station',
   'settlement',
 ]);
 
-export const GeoLocationZoneSchema = z.enum([
+const GeoLocationZoneSchema = z.enum([
   'north',
   'north-east',
   'east',
@@ -36,16 +36,16 @@ export const GeoLocationZoneSchema = z.enum([
   'central',
 ]);
 
-export const TemperatureSchema = z.object({
+const TemperatureSchema = z.object({
   value: z.number(),
   unit: z.literal('celsius'),
 });
 
-export const WeatherConditionsSchema = z.object({
+const WeatherConditionsSchema = z.object({
   temperature: TemperatureSchema,
 });
 
-export const WeatherDataPointSchema = z.object({
+const WeatherDataPointSchema = z.object({
   id: z.string(),
   name: z.string(),
   coordinate: z.object({
@@ -58,14 +58,14 @@ export const WeatherDataPointSchema = z.object({
   weather: WeatherConditionsSchema,
 });
 
-export const WeatherDataNationalParkSchema = z.object({
+const WeatherDataNationalParkSchema = z.object({
   id: NationalParkIdSchema,
   name: z.string(),
   designation: z.literal('national-park'),
   points: z.array(WeatherDataPointSchema).readonly(),
 });
 
-export const WeatherDataNationalParksSchema = z.record(
+const WeatherDataNationalParksSchema = z.record(
   z.string(),
   WeatherDataNationalParkSchema,
 );

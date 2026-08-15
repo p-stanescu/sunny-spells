@@ -1,13 +1,6 @@
 import type { z } from 'zod';
 
-import type {
-  GeoLocationWeatherDataSchema,
-  TemperatureSchema,
-  WeatherConditionsSchema,
-  WeatherDataNationalParksSchema,
-  WeatherDataNationalParkSchema,
-  WeatherDataPointSchema,
-} from '../validation-schemas/weatherDataCacheValidationSchemas.ts';
+import type { GeoLocationWeatherDataSchema } from '../validation-schemas/weatherDataCacheValidationSchemas.ts';
 
 /**
  * Temperature in degrees Celsius.
@@ -15,7 +8,7 @@ import type {
  * This represents the measured or forecast air temperature for a
  * geographic point at 2 metres above ground.
  */
-export type Temperature = z.infer<typeof TemperatureSchema>;
+export type Temperature = WeatherConditions['temperature'];
 
 /**
  * The weather conditions associated with a geographic point.
@@ -24,7 +17,7 @@ export type Temperature = z.infer<typeof TemperatureSchema>;
  * feature represented by a WeatherDataPoint. At present this is limited
  * to air temperature, but it may contain other measurements in the future.
  */
-export type WeatherConditions = z.infer<typeof WeatherConditionsSchema>;
+export type WeatherConditions = WeatherDataPoint['weather'];
 
 /**
  * A named geographic point with associated weather data.
@@ -33,7 +26,7 @@ export type WeatherConditions = z.infer<typeof WeatherConditionsSchema>;
  * the point’s real-world identity, coordinate, feature type and
  * directional zone, then adds the weather conditions for that point.
  */
-export type WeatherDataPoint = z.infer<typeof WeatherDataPointSchema>;
+export type WeatherDataPoint = WeatherDataNationalPark['points'][number];
 
 /**
  * A National Park with weather data for its representative points.
@@ -42,9 +35,8 @@ export type WeatherDataPoint = z.infer<typeof WeatherDataPointSchema>;
  * the authored geographic data. It represents the same real-world
  * designated area, but also includes weather conditions.
  */
-export type WeatherDataNationalPark = z.infer<
-  typeof WeatherDataNationalParkSchema
->;
+export type WeatherDataNationalPark =
+  WeatherDataNationalParks[keyof WeatherDataNationalParks];
 
 /**
  * A collection of National Park weather data.
@@ -52,9 +44,7 @@ export type WeatherDataNationalPark = z.infer<
  * WeatherDataNationalParks groups weather data by the same named
  * National Park references used by the authored geographic data.
  */
-export type WeatherDataNationalParks = z.infer<
-  typeof WeatherDataNationalParksSchema
->;
+export type WeatherDataNationalParks = GeoLocationWeatherData['nationalParks'];
 /**
  * TODO: tighten this to Record<NationalParkKey, WeatherDataNationalPark>
  * once the weather-data transformation preserves the authored park keys, if possible
