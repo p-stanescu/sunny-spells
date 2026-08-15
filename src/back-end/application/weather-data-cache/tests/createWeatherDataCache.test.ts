@@ -61,7 +61,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        key: 'geo-location-weather-data.json',
       });
 
       assert(result.ok === true);
@@ -97,7 +96,6 @@ describe('createWeatherDataCache unit test cases', () => {
       expect(putToStorage).toHaveBeenCalledTimes(1);
 
       expect(putToStorage).toHaveBeenCalledWith({
-        key: 'geo-location-weather-data.json',
         objectData: result.value,
       });
 
@@ -106,7 +104,6 @@ describe('createWeatherDataCache unit test cases', () => {
         {
           generatedAt: '2026-06-14T12:00:00.000Z',
           coordinateCount: weatherCoordinates.length,
-          key: 'geo-location-weather-data.json',
         },
       );
     });
@@ -125,7 +122,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        key: 'geo-location-weather-data.json',
       });
 
       assert(result.ok === false);
@@ -145,7 +141,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        key: 'geo-location-weather-data.json',
       });
 
       assert(result.ok === false && result.error instanceof Error);
@@ -180,7 +175,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        key: 'geo-location-weather-data.json',
       });
 
       assert(result.ok === false && result.error instanceof Error);
@@ -210,7 +204,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        key: 'geo-location-weather-data.json',
       });
 
       assert(result.ok === false);

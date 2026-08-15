@@ -107,7 +107,6 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       const weatherDataCache = await createWeatherDataCache({
         putToStorage: putJsonToTestFile,
-        key: 'weatherDataCache.json',
       });
 
       assert(weatherDataCache.ok === true);
@@ -186,7 +185,6 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       const firstResult = await createWeatherDataCache({
         putToStorage: putJsonToTestFile,
-        key: 'weatherDataCache.json',
       });
 
       assert(firstResult.ok === true);
@@ -195,7 +193,6 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       const secondResult = await createWeatherDataCache({
         putToStorage: putJsonToTestFile,
-        key: 'weatherDataCache.json',
       });
 
       assert(secondResult.ok === true);
@@ -228,7 +225,6 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage: putJsonToTestFile,
-        key: 'weatherDataCache.json',
       });
 
       assert(result.ok === false);

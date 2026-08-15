@@ -66,14 +66,12 @@ describe('weatherDataCacheWorker unit test cases', () => {
 
       expect(createWeatherDataCache).toHaveBeenCalledWith({
         putToStorage: expect.any(Function),
-        key: 'geo-location-weather-data.json',
       });
 
       const { putToStorage } = vi.mocked(createWeatherDataCache).mock
         .calls[0][0];
 
       await putToStorage({
-        key: 'geo-location-weather-data.json',
         objectData: weatherData,
       });
 
@@ -85,9 +83,6 @@ describe('weatherDataCacheWorker unit test cases', () => {
 
       expect(logger.info).toHaveBeenCalledWith(
         'Weather data cache job completed successfully',
-        {
-          key: 'geo-location-weather-data.json',
-        },
       );
 
       expect(logger.error).not.toHaveBeenCalled();
@@ -129,14 +124,12 @@ describe('weatherDataCacheWorker unit test cases', () => {
 
       expect(createWeatherDataCache).toHaveBeenCalledWith({
         putToStorage: expect.any(Function),
-        key: 'geo-location-weather-data.json',
       });
 
       expect(logger.error).toHaveBeenCalledWith(
         'Weather data cache job failed',
         {
           error,
-          key: 'geo-location-weather-data.json',
         },
       );
 

@@ -14,7 +14,6 @@ import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
 export async function createWeatherDataCache({
   putToStorage,
-  key,
 }: CreateWeatherDataCacheArgs): Promise<
   Result<GeoLocationWeatherData, unknown>
 > {
@@ -78,7 +77,6 @@ export async function createWeatherDataCache({
     const { value: validatedWeatherData } = weatherDataValidationResult;
 
     const putToStorageResult = await putToStorage({
-      key,
       objectData: validatedWeatherData,
     });
 
@@ -89,7 +87,6 @@ export async function createWeatherDataCache({
     logger.info('Successfully created and stored weather data cache', {
       generatedAt,
       coordinateCount: coordinates.length,
-      key,
     });
 
     return success(validatedWeatherData);

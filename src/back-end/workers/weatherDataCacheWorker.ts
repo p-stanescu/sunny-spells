@@ -4,6 +4,8 @@ import type { PutJsonToStorage } from '../application/weather-data-cache/types/c
 import { putJsonToR2 } from '../object-storage/r2/putJsonToR2.ts';
 import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJobTypes.ts';
 
+const WEATHER_DATA_CACHE_OBJECT_KEY = 'geo-location-weather-data.json';
+
 /**
  *
  * Cloudflare scheduled Worker handler.
@@ -28,30 +30,26 @@ export async function weatherDataCacheWorker(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _ctx: ExecutionContext,
 ): Promise<void> {
-  const putToStorage: PutJsonToStorage = ({ key, objectData }) =>
+  const putToStorage: PutJsonToStorage = ({ objectData }) =>
     putJsonToR2({
       bucket: env.WEATHER_DATA_BUCKET,
-      key,
+      key: WEATHER_DATA_CACHE_OBJECT_KEY,
       objectData,
     });
 
   const weatherDataCacheResult = await createWeatherDataCache({
     putToStorage,
-    key: 'geo-location-weather-data.json',
   });
 
   if (weatherDataCacheResult.ok === false) {
     logger.error('Weather data cache job failed', {
       error: weatherDataCacheResult.error,
-      key: 'geo-location-weather-data.json',
     });
 
     throw weatherDataCacheResult.error;
   }
 
-  logger.info('Weather data cache job completed successfully', {
-    key: 'geo-location-weather-data.json',
-  });
+  logger.info('Weather data cache job completed successfully');
 }
 
 /**
