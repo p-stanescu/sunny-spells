@@ -130,16 +130,6 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       expect(parsedFileContents).toStrictEqual(weatherDataCache.value);
 
-      const nationalParkList = Object.values(
-        weatherDataCache.value.nationalParks,
-      );
-
-      const nationalParksWithBoundaries = nationalParkList.filter(
-        (nationalPark) => nationalPark.boundary !== undefined,
-      );
-
-      expect(nationalParksWithBoundaries).toHaveLength(15);
-
       expect(parsedFileContents.nationalParks.northYorkMoors.points[0]).toEqual(
         {
           id: 'fylingdales',

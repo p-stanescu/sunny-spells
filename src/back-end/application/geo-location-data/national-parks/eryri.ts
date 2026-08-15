@@ -1,12 +1,9 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
-import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
-
 export const eryri = {
   id: 'eryri',
   name: 'Eryri',
   designation: 'national-park',
-  boundary: nationalParkBoundaries.eryri,
   points: [
     {
       id: 'capel-curig-no-3',

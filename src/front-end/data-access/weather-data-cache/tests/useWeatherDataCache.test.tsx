@@ -9,7 +9,7 @@ import {
   useWeatherDataCache,
   WEATHER_DATA_CACHE_QUERY_KEY,
 } from '../useWeatherDataCache.ts';
-import { temperatureData, weatherData } from './weatherDataCacheFixture.ts';
+import { weatherData } from './weatherDataCacheFixture.ts';
 
 vi.mock('axios', () => ({
   default: {
@@ -61,7 +61,7 @@ describe('useWeatherDataCache', () => {
       expect(result.current.isSuccess).toBe(true);
     });
 
-    expect(result.current.data).toStrictEqual(temperatureData);
+    expect(result.current.data).toStrictEqual(weatherData);
     expect(axios.get).toHaveBeenCalledOnce();
   });
 

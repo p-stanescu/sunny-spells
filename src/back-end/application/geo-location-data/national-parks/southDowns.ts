@@ -1,12 +1,9 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
-import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
-
 export const southDowns = {
   id: 'south-downs',
   name: 'South Downs',
   designation: 'national-park',
-  boundary: nationalParkBoundaries.southDowns,
   points: [
     {
       id: 'wiggonholt',

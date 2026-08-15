@@ -29,11 +29,6 @@ const firstGeneratedWeatherData: GeoLocationWeatherData = {
   nationalParks: {},
 };
 
-const secondGeneratedWeatherData: GeoLocationWeatherData = {
-  generatedAt: '2026-06-21T11:26:21.636Z',
-  nationalParks: {},
-};
-
 describe('GET /dev/weather-cache', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -47,18 +42,6 @@ describe('GET /dev/weather-cache', () => {
           id: 'north-york-moors',
           name: 'North York Moors',
           designation: 'national-park',
-          boundary: {
-            type: 'Polygon',
-            coordinates: [
-              [
-                [-1.1, 54.2],
-                [-0.7, 54.2],
-                [-0.7, 54.5],
-                [-1.1, 54.5],
-                [-1.1, 54.2],
-              ],
-            ],
-          },
           points: [],
         },
       },
@@ -106,26 +89,6 @@ describe('GET /dev/weather-cache', () => {
       key: 'weatherDataCache.json',
     });
     expect(fsMocks.readFile).not.toHaveBeenCalled();
-  });
-
-  it('regenerates weather data when the cached file has no boundary data', async () => {
-    vi.mocked(fsMocks.access).mockResolvedValue(undefined);
-    vi.mocked(fsMocks.readFile).mockResolvedValue(
-      JSON.stringify(firstGeneratedWeatherData),
-    );
-    vi.mocked(createWeatherDataCache).mockResolvedValue({
-      ok: true,
-      value: secondGeneratedWeatherData,
-    });
-
-    const response = await localServer.request('/dev/weather-cache');
-
-    expect(response.status).toBe(200);
-    expect(await response.json()).toStrictEqual({
-      cacheHit: false,
-      data: secondGeneratedWeatherData,
-    });
-    expect(createWeatherDataCache).toHaveBeenCalledOnce();
   });
 
   it('returns a 500 response when generating the local weather file fails', async () => {

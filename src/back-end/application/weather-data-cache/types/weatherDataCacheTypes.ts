@@ -1,6 +1,5 @@
 import type {
   AreaDesignation,
-  GeographicBoundary,
   GeoLocationPoint,
   NationalParkId,
 } from '../../geo-location-data/types/geoLocationDataTypes.ts';
@@ -49,7 +48,6 @@ export type WeatherDataNationalPark = {
   id: NationalParkId;
   name: string;
   designation: AreaDesignation;
-  boundary?: GeographicBoundary;
   points: ReadonlyArray<WeatherDataPoint>;
 };
 

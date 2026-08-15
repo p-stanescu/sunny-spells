@@ -1,12 +1,9 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
-import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
-
 export const lochLomondAndTheTrossachs = {
   id: 'loch-lomond-and-the-trossachs',
   name: 'Loch Lomond & The Trossachs',
   designation: 'national-park',
-  boundary: nationalParkBoundaries.lochLomondAndTheTrossachs,
   points: [
     {
       id: 'gartocharn-portnellan-farm',

@@ -1,12 +1,9 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
-import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
-
 export const lakeDistrict = {
   id: 'lake-district',
   name: 'Lake District',
   designation: 'national-park',
-  boundary: nationalParkBoundaries.lakeDistrict,
   points: [
     {
       id: 'blencathra',

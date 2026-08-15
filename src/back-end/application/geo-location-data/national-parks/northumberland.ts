@@ -1,12 +1,9 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
-import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
-
 export const northumberland = {
   id: 'northumberland',
   name: 'Northumberland',
   designation: 'national-park',
-  boundary: nationalParkBoundaries.northumberland,
   points: [
     {
       id: 'kielder-castle',

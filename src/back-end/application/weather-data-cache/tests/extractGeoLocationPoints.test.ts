@@ -9,18 +9,6 @@ describe('extractGeoLocationPoints unit test cases', () => {
       const geoLocationData = {
         nationalParks: {
           northYorkMoors: {
-            boundary: {
-              type: 'Polygon',
-              coordinates: [
-                [
-                  [-1.1, 54.2],
-                  [-0.7, 54.2],
-                  [-0.7, 54.5],
-                  [-1.1, 54.5],
-                  [-1.1, 54.2],
-                ],
-              ],
-            },
             points: [
               {
                 id: 'fylingdales',

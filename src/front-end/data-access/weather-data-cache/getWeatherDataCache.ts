@@ -75,9 +75,6 @@ const weatherDataCacheResponseSchema = z.object({
 /**
  * Retrieves and validates the shared temperature-data snapshot.
  *
- * Boundary geometry from the backend response is ignored because the map uses
- * its build-time boundary configuration.
- *
  * @returns The validated weather data from the backend cache endpoint.
  * @throws An `Error` when the request fails or the response is invalid.
  */

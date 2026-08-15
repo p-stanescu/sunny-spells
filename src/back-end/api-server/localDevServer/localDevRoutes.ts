@@ -21,12 +21,6 @@ async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
-function localWeatherDataCacheHasNationalParkBoundaries(
-  weatherDataCache: GeoLocationWeatherData,
-): boolean {
-  return weatherDataCache.nationalParks.northYorkMoors?.boundary !== undefined;
-}
-
 localDevRouter.get('/weather-cache', async (c) => {
   c.header('Cache-Control', 'no-store');
 
@@ -42,12 +36,10 @@ localDevRouter.get('/weather-cache', async (c) => {
       fileContents,
     ) as GeoLocationWeatherData;
 
-    if (localWeatherDataCacheHasNationalParkBoundaries(cachedWeatherData)) {
-      return c.json({
-        cacheHit: true,
-        data: cachedWeatherData,
-      });
-    }
+    return c.json({
+      cacheHit: true,
+      data: cachedWeatherData,
+    });
   }
 
   const result = await createWeatherDataCache({

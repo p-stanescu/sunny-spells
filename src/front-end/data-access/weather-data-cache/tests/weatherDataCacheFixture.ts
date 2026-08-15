@@ -7,17 +7,6 @@ export const weatherData: GeoLocationWeatherData = {
       id: 'north-york-moors',
       name: 'North York Moors',
       designation: 'national-park',
-      boundary: {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [-0.9, 54.5],
-            [-0.4, 54.4],
-            [-0.5, 54],
-            [-0.9, 54.5],
-          ],
-        ],
-      },
       points: [
         {
           id: 'fylingdales',
@@ -37,18 +26,6 @@ export const weatherData: GeoLocationWeatherData = {
           },
         },
       ],
-    },
-  },
-};
-
-export const temperatureData: GeoLocationWeatherData = {
-  generatedAt: weatherData.generatedAt,
-  nationalParks: {
-    northYorkMoors: {
-      id: 'north-york-moors',
-      name: 'North York Moors',
-      designation: 'national-park',
-      points: weatherData.nationalParks.northYorkMoors.points,
     },
   },
 };

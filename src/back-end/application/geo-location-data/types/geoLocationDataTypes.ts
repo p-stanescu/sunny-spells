@@ -26,25 +26,6 @@ export type GeographicCoordinate = Readonly<{
   lon: Longitude;
 }>;
 
-type GeoJsonPosition = Readonly<[Longitude, Latitude]>;
-
-type GeoJsonLinearRing = ReadonlyArray<GeoJsonPosition>;
-
-type GeoJsonPolygonCoordinates = ReadonlyArray<GeoJsonLinearRing>;
-
-type GeoJsonMultiPolygonCoordinates = ReadonlyArray<GeoJsonPolygonCoordinates>;
-
-export type GeographicBoundary = Readonly<
-  | {
-      type: 'Polygon';
-      coordinates: GeoJsonPolygonCoordinates;
-    }
-  | {
-      type: 'MultiPolygon';
-      coordinates: GeoJsonMultiPolygonCoordinates;
-    }
->;
-
 /**
  * Describes the real-world feature represented by a GeoLocationPoint.
  *
@@ -138,7 +119,6 @@ export type NationalPark = Readonly<{
   id: NationalParkId;
   name: string;
   designation: AreaDesignation;
-  boundary?: GeographicBoundary;
   points: ReadonlyArray<GeoLocationPoint>;
 }>;
 

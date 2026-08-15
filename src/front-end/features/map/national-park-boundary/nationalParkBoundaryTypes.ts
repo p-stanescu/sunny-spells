@@ -1,13 +1,31 @@
-import type {
-  GeographicBoundary,
-  NationalParkKey,
-} from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type { NationalParkKey } from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
 } from '../geo-json/geoJsonTypes.ts';
 
-export type NationalParkBoundaryGeometry = GeographicBoundary;
+type Longitude = number;
+
+type Latitude = number;
+
+type GeoJsonPosition = Readonly<[Longitude, Latitude]>;
+
+type GeoJsonLinearRing = ReadonlyArray<GeoJsonPosition>;
+
+type GeoJsonPolygonCoordinates = ReadonlyArray<GeoJsonLinearRing>;
+
+type GeoJsonMultiPolygonCoordinates = ReadonlyArray<GeoJsonPolygonCoordinates>;
+
+export type NationalParkBoundaryGeometry = Readonly<
+  | {
+      type: 'Polygon';
+      coordinates: GeoJsonPolygonCoordinates;
+    }
+  | {
+      type: 'MultiPolygon';
+      coordinates: GeoJsonMultiPolygonCoordinates;
+    }
+>;
 
 export type NationalParkBoundaryConfiguration = Readonly<
   Partial<Record<NationalParkKey, NationalParkBoundaryGeometry>>

@@ -1,12 +1,9 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
-import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
-
 export const dartmoor = {
   id: 'dartmoor',
   name: 'Dartmoor',
   designation: 'national-park',
-  boundary: nationalParkBoundaries.dartmoor,
   points: [
     {
       id: 'north-hessary-tor',

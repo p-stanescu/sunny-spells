@@ -1,12 +1,9 @@
 import type { NationalPark } from '../types/geoLocationDataTypes.ts';
 
-import { nationalParkBoundaries } from './boundaries/nationalParkBoundaries.ts';
-
 export const newForest = {
   id: 'new-forest',
   name: 'New Forest',
   designation: 'national-park',
-  boundary: nationalParkBoundaries.newForest,
   points: [
     {
       id: 'bisterne',

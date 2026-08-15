@@ -1,8 +1,8 @@
 import type {
-  GeographicBoundary,
   NationalParkId,
   NationalParkKey,
 } from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type { NationalParkBoundaryGeometry } from './nationalParkBoundaryTypes.ts';
 
 // Official source: ONS National Parks (December 2022) Boundaries GB BGC (V3).
 // Generalised to 20 metres and clipped to the Mean High Water coastline.
@@ -43,7 +43,7 @@ export const nationalParkBoundaryPropertiesConfiguration: Readonly<
 };
 
 export const nationalParkBoundariesConfiguration: Readonly<
-  Record<NationalParkKey, GeographicBoundary>
+  Record<NationalParkKey, NationalParkBoundaryGeometry>
 > = {
   bannauBrycheiniog: {
     type: 'Polygon',
