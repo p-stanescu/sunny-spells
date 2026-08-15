@@ -7,9 +7,8 @@ import {
 } from './map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
 import { useMapViewModel } from './map-lifecycle/view-models/useMapViewModel.ts';
 import * as styles from './mapPage.css.ts';
-import { nationalParkBoundariesConfiguration } from './national-park-boundary/nationalParkBoundariesConfiguration.ts';
+import { nationalParkBoundaryFeatureCollection } from './national-park-boundary/nationalParkBoundaryFeatureCollection.ts';
 import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
-import { useNationalParkBoundaryFeatureCollection } from './national-park-boundary/useNationalParkBoundaryFeatureCollection.ts';
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
 import { useTemperaturePointFeatureCollection } from './temperature-points/useTemperaturePointFeatureCollection.ts';
 
@@ -31,11 +30,6 @@ export function MapPage(): ReactElement {
   );
 
   const { data: weatherData } = useWeatherDataCache();
-
-  const nationalParkBoundaryFeatureCollection =
-    useNationalParkBoundaryFeatureCollection(
-      nationalParkBoundariesConfiguration,
-    );
 
   useDisplayNationalParkBoundaries(
     initializedMap,

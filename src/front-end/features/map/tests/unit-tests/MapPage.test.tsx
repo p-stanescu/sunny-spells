@@ -4,8 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MapViewModel } from '../../map-lifecycle/types/mapViewModelTypes.ts';
-import { nationalParkBoundariesConfiguration } from '../../national-park-boundary/nationalParkBoundariesConfiguration.ts';
-import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
+import { nationalParkBoundaryFeatureCollection } from '../../national-park-boundary/nationalParkBoundaryFeatureCollection.ts';
 import type {
   TemperatureData,
   TemperaturePointFeatureCollection,
@@ -21,7 +20,6 @@ const {
   useDisplayNationalParkBoundaries,
   useDisplayTemperaturePoints,
   useMapViewModel,
-  useNationalParkBoundaryFeatureCollection,
   useTemperaturePointFeatureCollection,
   useWeatherDataCache,
 } = vi.hoisted(() => ({
@@ -36,7 +34,6 @@ const {
         unmountMapDependency: unknown,
       ) => MapViewModel<InitializedMap>
     >(),
-  useNationalParkBoundaryFeatureCollection: vi.fn(),
   useTemperaturePointFeatureCollection: vi.fn(),
   useWeatherDataCache: vi.fn(),
 }));
@@ -57,13 +54,6 @@ vi.mock(
   () => ({
     mountMap,
     unmountMap,
-  }),
-);
-
-vi.mock(
-  '../../national-park-boundary/useNationalParkBoundaryFeatureCollection.ts',
-  () => ({
-    useNationalParkBoundaryFeatureCollection,
   }),
 );
 
@@ -99,12 +89,6 @@ describe('MapPage', () => {
 
   const mapContainerRef = createRef<HTMLDivElement>();
 
-  const nationalParkBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection =
-    {
-      type: 'FeatureCollection',
-      features: [],
-    };
-
   const temperatureData: TemperatureData = {
     generatedAt: '2026-08-01T12:00:00.000Z',
     nationalParks: {},
@@ -129,9 +113,6 @@ describe('MapPage', () => {
       isError: false,
       isLoading: false,
     });
-    useNationalParkBoundaryFeatureCollection.mockReturnValue(
-      nationalParkBoundaryFeatureCollection,
-    );
     useTemperaturePointFeatureCollection.mockReturnValue(
       temperaturePointFeatureCollection,
     );
@@ -150,9 +131,6 @@ describe('MapPage', () => {
 
     expect(useMapViewModel).toHaveBeenCalledWith(mountMap, unmountMap);
     expect(useWeatherDataCache).toHaveBeenCalledOnce();
-    expect(useNationalParkBoundaryFeatureCollection).toHaveBeenCalledWith(
-      nationalParkBoundariesConfiguration,
-    );
     expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       initializedMap,
       nationalParkBoundaryFeatureCollection,
@@ -180,9 +158,6 @@ describe('MapPage', () => {
     render(<MapPage />);
 
     expect(screen.queryByRole('status')).toBeNull();
-    expect(useNationalParkBoundaryFeatureCollection).toHaveBeenCalledWith(
-      nationalParkBoundariesConfiguration,
-    );
     expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       initializedMap,
       nationalParkBoundaryFeatureCollection,
@@ -201,7 +176,6 @@ describe('MapPage', () => {
     render(<MapPage />);
 
     expect(useWeatherDataCache).toHaveBeenCalledOnce();
-    expect(useNationalParkBoundaryFeatureCollection).toHaveBeenCalledOnce();
     expect(useTemperaturePointFeatureCollection).toHaveBeenCalledOnce();
     expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       null,
@@ -227,9 +201,6 @@ describe('MapPage', () => {
     );
 
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(useNationalParkBoundaryFeatureCollection).toHaveBeenCalledWith(
-      nationalParkBoundariesConfiguration,
-    );
     expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       initializedMap,
       nationalParkBoundaryFeatureCollection,

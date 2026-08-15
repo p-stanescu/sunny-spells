@@ -2,7 +2,7 @@ import axios from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getWeatherDataCache } from '../getWeatherDataCache.ts';
-import { weatherData } from './weatherDataCacheFixture.ts';
+import { temperatureData, weatherData } from './weatherDataCacheFixture.ts';
 
 vi.mock('axios', () => ({
   default: {
@@ -15,7 +15,7 @@ describe('getWeatherDataCache', () => {
     vi.clearAllMocks();
   });
 
-  it('returns one validated snapshot containing boundaries and temperatures', async () => {
+  it('returns one validated temperature snapshot without boundary data', async () => {
     vi.mocked(axios.get).mockResolvedValue({
       data: {
         cacheHit: true,
@@ -25,7 +25,7 @@ describe('getWeatherDataCache', () => {
 
     const result = await getWeatherDataCache();
 
-    expect(result).toStrictEqual(weatherData);
+    expect(result).toStrictEqual(temperatureData);
     expect(axios.get).toHaveBeenCalledOnce();
     expect(axios.get).toHaveBeenCalledWith('/dev/weather-cache');
   });
@@ -61,7 +61,7 @@ describe('getWeatherDataCache', () => {
     );
   });
 
-  it('rejects invalid boundary coordinates', async () => {
+  it('ignores boundary data supplied by the backend', async () => {
     vi.mocked(axios.get).mockResolvedValue({
       data: {
         cacheHit: true,
@@ -80,9 +80,9 @@ describe('getWeatherDataCache', () => {
       },
     });
 
-    await expect(getWeatherDataCache()).rejects.toEqual(
-      new Error('Weather data cache response was invalid'),
-    );
+    const result = await getWeatherDataCache();
+
+    expect(result.nationalParks.northYorkMoors?.boundary).toBeUndefined();
   });
 
   it('rejects an invalid response envelope', async () => {

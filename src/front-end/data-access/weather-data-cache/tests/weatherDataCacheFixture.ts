@@ -40,3 +40,15 @@ export const weatherData: GeoLocationWeatherData = {
     },
   },
 };
+
+export const temperatureData: GeoLocationWeatherData = {
+  generatedAt: weatherData.generatedAt,
+  nationalParks: {
+    northYorkMoors: {
+      id: 'north-york-moors',
+      name: 'North York Moors',
+      designation: 'national-park',
+      points: weatherData.nationalParks.northYorkMoors.points,
+    },
+  },
+};

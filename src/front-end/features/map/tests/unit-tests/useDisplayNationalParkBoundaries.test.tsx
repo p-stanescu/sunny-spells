@@ -49,14 +49,6 @@ describe('useDisplayNationalParkBoundaries', () => {
     expect(applyNationalParkBoundaries).not.toHaveBeenCalled();
   });
 
-  it('does not apply boundaries before GeoJSON is created', () => {
-    renderHook(() =>
-      useDisplayNationalParkBoundaries(initializedMap, undefined),
-    );
-
-    expect(applyNationalParkBoundaries).not.toHaveBeenCalled();
-  });
-
   it('does not apply an empty boundary collection', () => {
     const emptyBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection =
       {

@@ -10,19 +10,15 @@ import type {
  * Applies prepared national-park boundary GeoJSON after the map initializes.
  *
  * @param initializedMap - The initialized map, or `null`.
- * @param featureCollection - Prepared boundary GeoJSON, or `undefined`.
- * @returns `void`; React applies the boundaries when both inputs are ready.
+ * @param featureCollection - Prepared build-time boundary GeoJSON.
+ * @returns `void`; React applies the boundaries when the map is ready.
  */
 export function useDisplayNationalParkBoundaries(
   initializedMap: MapInstance | null,
-  featureCollection: NationalParkBoundaryFeatureCollection | undefined,
+  featureCollection: NationalParkBoundaryFeatureCollection,
 ): void {
   useEffect(() => {
     if (initializedMap === null) {
-      return;
-    }
-
-    if (featureCollection === undefined) {
       return;
     }
 

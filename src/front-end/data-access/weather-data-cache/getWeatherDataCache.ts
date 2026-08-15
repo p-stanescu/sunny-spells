@@ -39,23 +39,6 @@ const geoLocationZoneSchema = z.enum([
   'central',
 ]);
 
-const geoJsonPositionSchema = z.tuple([z.number(), z.number()]);
-
-const geoJsonLinearRingSchema = z.array(geoJsonPositionSchema);
-
-const geoJsonPolygonCoordinatesSchema = z.array(geoJsonLinearRingSchema);
-
-const geographicBoundarySchema = z.discriminatedUnion('type', [
-  z.object({
-    type: z.literal('Polygon'),
-    coordinates: geoJsonPolygonCoordinatesSchema,
-  }),
-  z.object({
-    type: z.literal('MultiPolygon'),
-    coordinates: z.array(geoJsonPolygonCoordinatesSchema),
-  }),
-]);
-
 const weatherDataPointSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -74,20 +57,12 @@ const weatherDataPointSchema = z.object({
   }),
 });
 
-const weatherDataNationalParkShape = {
+const weatherDataNationalParkSchema = z.object({
   id: nationalParkIdSchema,
   name: z.string(),
   designation: z.literal('national-park'),
   points: z.array(weatherDataPointSchema),
-};
-
-const weatherDataNationalParkSchema = z.union([
-  z.object({
-    ...weatherDataNationalParkShape,
-    boundary: geographicBoundarySchema,
-  }),
-  z.object(weatherDataNationalParkShape).strict(),
-]);
+});
 
 const weatherDataCacheResponseSchema = z.object({
   cacheHit: z.boolean(),
@@ -98,10 +73,10 @@ const weatherDataCacheResponseSchema = z.object({
 });
 
 /**
- * Retrieves and validates the complete shared weather-data snapshot.
+ * Retrieves and validates the shared temperature-data snapshot.
  *
- * The returned object contains both the national-park geometry and the
- * temperature readings used throughout the frontend.
+ * Boundary geometry from the backend response is ignored because the map uses
+ * its build-time boundary configuration.
  *
  * @returns The validated weather data from the backend cache endpoint.
  * @throws An `Error` when the request fails or the response is invalid.
