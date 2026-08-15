@@ -6,7 +6,7 @@ import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
 
 import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
-import { createWeatherData } from './createGeoLocationWeatherData.ts';
+import { createWeatherData } from './createWeatherData.ts';
 import { extractCoordinates } from './extractCoordinates.ts';
 import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 

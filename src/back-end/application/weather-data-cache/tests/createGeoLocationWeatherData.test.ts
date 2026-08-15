@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
-import { createWeatherData } from '../createGeoLocationWeatherData.ts';
+import { createWeatherData } from '../createWeatherData.ts';
 
 describe('createGeoLocationWeatherData unit test cases', () => {
   describe('success test case', () => {
