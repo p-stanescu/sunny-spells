@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+import {
+  nationalParkBoundariesConfiguration,
+  nationalParkBoundaryPropertiesConfiguration,
+} from '../../national-park-boundary/nationalParkBoundariesConfiguration.ts';
 import { mapWeatherCacheResponse, mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,
@@ -219,12 +223,6 @@ test('renders every official national-park boundary with the intended polygon st
 }) => {
   const mapState = await readMapState(page);
 
-  await expect(
-    page.getByText('Loading national park boundaries…', {
-      exact: true,
-    }),
-  ).toBeHidden();
-
   const boundarySource = mapState.sources['national-park-boundaries'];
 
   const fillLayer = mapState.layers.find(
@@ -238,19 +236,20 @@ test('renders every official national-park boundary with the intended polygon st
   expect(boundarySource).toMatchObject({
     type: 'geojson',
   });
-  const expectedBoundaryFeatures = Object.values(
-    mapWeatherData.nationalParks,
-  ).map((nationalPark) => {
-    const { boundary, id, name } = nationalPark;
+  const nationalParkKeys = Object.keys(
+    nationalParkBoundariesConfiguration,
+  ) as Array<keyof typeof nationalParkBoundariesConfiguration>;
 
-    if (boundary === undefined) {
-      throw new Error(`The ${name} boundary fixture is unavailable`);
-    }
+  const expectedBoundaryFeatures = nationalParkKeys.map((nationalParkKey) => {
+    const geometry = nationalParkBoundariesConfiguration[nationalParkKey];
+
+    const { id, name } =
+      nationalParkBoundaryPropertiesConfiguration[nationalParkKey];
 
     const expectedBoundaryFeature = {
       id,
       name,
-      geometry: boundary,
+      geometry,
     };
 
     return expectedBoundaryFeature;

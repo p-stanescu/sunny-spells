@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { createNationalParkBoundaryFeatureCollection } from '../../national-park-boundary/createNationalParkBoundaryFeatureCollection.ts';
 import type {
+  NationalParkBoundaryConfiguration,
   NationalParkBoundaryGeometry,
-  NationalParks,
 } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 
 const northYorkMoorsBoundary: NationalParkBoundaryGeometry = {
@@ -20,20 +20,13 @@ const northYorkMoorsBoundary: NationalParkBoundaryGeometry = {
 
 describe('createNationalParkBoundaryFeatureCollection', () => {
   it('creates one GeoJSON feature for every available park boundary', () => {
-    const nationalParks: NationalParks = {
-      northYorkMoors: {
-        id: 'north-york-moors',
-        name: 'North York Moors',
-        boundary: northYorkMoorsBoundary,
-      },
-      parkWithoutBoundary: {
-        id: 'park-without-boundary',
-        name: 'Park without boundary',
-      },
+    const nationalParkBoundaries: NationalParkBoundaryConfiguration = {
+      northYorkMoors: northYorkMoorsBoundary,
     };
 
-    const featureCollection =
-      createNationalParkBoundaryFeatureCollection(nationalParks);
+    const featureCollection = createNationalParkBoundaryFeatureCollection(
+      nationalParkBoundaries,
+    );
 
     expect(featureCollection).toEqual({
       type: 'FeatureCollection',
@@ -50,16 +43,12 @@ describe('createNationalParkBoundaryFeatureCollection', () => {
     });
   });
 
-  it('creates an empty collection when no park has boundary data', () => {
-    const nationalParks: NationalParks = {
-      parkWithoutBoundary: {
-        id: 'park-without-boundary',
-        name: 'Park without boundary',
-      },
-    };
+  it('creates an empty collection when no boundaries are configured', () => {
+    const nationalParkBoundaries: NationalParkBoundaryConfiguration = {};
 
-    const featureCollection =
-      createNationalParkBoundaryFeatureCollection(nationalParks);
+    const featureCollection = createNationalParkBoundaryFeatureCollection(
+      nationalParkBoundaries,
+    );
 
     expect(featureCollection).toEqual({
       type: 'FeatureCollection',

@@ -2,31 +2,26 @@ import { useMemo } from 'react';
 
 import { createNationalParkBoundaryFeatureCollection } from './createNationalParkBoundaryFeatureCollection.ts';
 import type {
+  NationalParkBoundaryConfiguration,
   NationalParkBoundaryFeatureCollection,
-  NationalParks,
 } from './nationalParkBoundaryTypes.ts';
 
 /**
- * Creates stable, display-ready boundary GeoJSON when backend data is present.
+ * Creates stable, display-ready boundary GeoJSON from build-time configuration.
  *
- * @param nationalParks - The fetched parks, or `undefined` while unavailable.
- * @returns A memoized boundary feature collection, or `undefined`.
+ * @param nationalParkBoundaries - The configured national-park boundaries.
+ * @returns A memoized boundary feature collection.
  */
 export function useNationalParkBoundaryFeatureCollection(
-  nationalParks: NationalParks | undefined,
-): NationalParkBoundaryFeatureCollection | undefined {
-  const featureCollection = useMemo(():
-    | NationalParkBoundaryFeatureCollection
-    | undefined => {
-    if (nationalParks === undefined) {
-      return undefined;
-    }
+  nationalParkBoundaries: NationalParkBoundaryConfiguration,
+): NationalParkBoundaryFeatureCollection {
+  const featureCollection =
+    useMemo((): NationalParkBoundaryFeatureCollection => {
+      const createdFeatureCollection =
+        createNationalParkBoundaryFeatureCollection(nationalParkBoundaries);
 
-    const createdFeatureCollection =
-      createNationalParkBoundaryFeatureCollection(nationalParks);
-
-    return createdFeatureCollection;
-  }, [nationalParks]);
+      return createdFeatureCollection;
+    }, [nationalParkBoundaries]);
 
   return featureCollection;
 }

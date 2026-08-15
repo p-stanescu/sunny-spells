@@ -2,34 +2,33 @@ import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { useNationalParkBoundaryFeatureCollection } from '../../national-park-boundary/useNationalParkBoundaryFeatureCollection.ts';
-import type { NationalParks } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
+import type { NationalParkBoundaryConfiguration } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 
 describe('useNationalParkBoundaryFeatureCollection', () => {
-  it('does not create GeoJSON before boundary data arrives', () => {
+  it('creates empty GeoJSON when no boundaries are configured', () => {
     const { result } = renderHook(() =>
-      useNationalParkBoundaryFeatureCollection(undefined),
+      useNationalParkBoundaryFeatureCollection({}),
     );
 
-    expect(result.current).toBeUndefined();
+    expect(result.current).toEqual({
+      type: 'FeatureCollection',
+      features: [],
+    });
   });
 
-  it('creates and memoizes GeoJSON after boundary data arrives', () => {
-    const nationalParks: NationalParks = {
+  it('creates and memoizes GeoJSON from boundary configuration', () => {
+    const nationalParkBoundaries: NationalParkBoundaryConfiguration = {
       northYorkMoors: {
-        id: 'north-york-moors',
-        name: 'North York Moors',
-        boundary: {
-          type: 'Polygon',
-          coordinates: [],
-        },
+        type: 'Polygon',
+        coordinates: [],
       },
     };
 
     const { rerender, result } = renderHook(
-      ({ parks }) => useNationalParkBoundaryFeatureCollection(parks),
+      ({ boundaries }) => useNationalParkBoundaryFeatureCollection(boundaries),
       {
         initialProps: {
-          parks: nationalParks,
+          boundaries: nationalParkBoundaries,
         },
       },
     );
@@ -37,7 +36,7 @@ describe('useNationalParkBoundaryFeatureCollection', () => {
     const firstFeatureCollection = result.current;
 
     rerender({
-      parks: nationalParks,
+      boundaries: nationalParkBoundaries,
     });
 
     expect(result.current).toBe(firstFeatureCollection);

@@ -7,6 +7,7 @@ import {
 } from './map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
 import { useMapViewModel } from './map-lifecycle/view-models/useMapViewModel.ts';
 import * as styles from './mapPage.css.ts';
+import { nationalParkBoundariesConfiguration } from './national-park-boundary/nationalParkBoundariesConfiguration.ts';
 import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
 import { useNationalParkBoundaryFeatureCollection } from './national-park-boundary/useNationalParkBoundaryFeatureCollection.ts';
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
@@ -29,20 +30,12 @@ export function MapPage(): ReactElement {
     unmountMap,
   );
 
-  const {
-    data: weatherData,
-    isError: weatherDataIsError,
-    isLoading: weatherDataIsLoading,
-  } = useWeatherDataCache();
-
-  let nationalParks;
-
-  if (weatherData !== undefined) {
-    nationalParks = weatherData.nationalParks;
-  }
+  const { data: weatherData } = useWeatherDataCache();
 
   const nationalParkBoundaryFeatureCollection =
-    useNationalParkBoundaryFeatureCollection(nationalParks);
+    useNationalParkBoundaryFeatureCollection(
+      nationalParkBoundariesConfiguration,
+    );
 
   useDisplayNationalParkBoundaries(
     initializedMap,
@@ -57,10 +50,6 @@ export function MapPage(): ReactElement {
     temperaturePointFeatureCollection,
   );
 
-  const boundaryLoadingIsHidden = !weatherDataIsLoading;
-
-  const boundaryErrorIsHidden = !weatherDataIsError;
-
   return (
     <main className={styles.page}>
       <div
@@ -68,21 +57,6 @@ export function MapPage(): ReactElement {
         className={styles.map}
         aria-label={MAP_ARIA_LABEL}
       />
-      <div
-        role="status"
-        hidden={boundaryLoadingIsHidden}
-        className={styles.boundaryStatus}
-      >
-        <span aria-hidden="true" className={styles.boundarySpinner} />
-        <span>Loading national park boundaries…</span>
-      </div>
-      <p
-        role="alert"
-        hidden={boundaryErrorIsHidden}
-        className={styles.boundaryError}
-      >
-        National park boundaries could not be loaded.
-      </p>
     </main>
   );
 }

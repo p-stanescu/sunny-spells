@@ -1,4 +1,7 @@
-import type { GeographicBoundary } from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type {
+  GeographicBoundary,
+  NationalParkKey,
+} from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
@@ -6,15 +9,11 @@ import type {
 
 export type NationalParkBoundaryGeometry = GeographicBoundary;
 
-export type NationalPark = {
-  readonly id: string;
-  readonly name: string;
-  readonly boundary?: NationalParkBoundaryGeometry | undefined;
-};
+export type NationalParkBoundaryConfiguration = Readonly<
+  Partial<Record<NationalParkKey, NationalParkBoundaryGeometry>>
+>;
 
-export type NationalParks = Readonly<Record<string, NationalPark>>;
-
-type NationalParkBoundaryProperties = {
+export type NationalParkBoundaryProperties = {
   id: string;
   name: string;
 };

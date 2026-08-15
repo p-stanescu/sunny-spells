@@ -4,10 +4,8 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { MapViewModel } from '../../map-lifecycle/types/mapViewModelTypes.ts';
-import type {
-  NationalParkBoundaryFeatureCollection,
-  NationalParks,
-} from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
+import { nationalParkBoundariesConfiguration } from '../../national-park-boundary/nationalParkBoundariesConfiguration.ts';
+import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/nationalParkBoundaryTypes.ts';
 import type {
   TemperatureData,
   TemperaturePointFeatureCollection,
@@ -88,9 +86,6 @@ vi.mock('../../temperature-points/useDisplayTemperaturePoints.ts', () => ({
 }));
 
 vi.mock('../../mapPage.css.ts', () => ({
-  boundaryError: 'boundaryError',
-  boundarySpinner: 'boundarySpinner',
-  boundaryStatus: 'boundaryStatus',
   map: 'map',
   page: 'page',
 }));
@@ -103,8 +98,6 @@ describe('MapPage', () => {
   };
 
   const mapContainerRef = createRef<HTMLDivElement>();
-
-  const nationalParks: NationalParks = {};
 
   const nationalParkBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection =
     {
@@ -158,7 +151,7 @@ describe('MapPage', () => {
     expect(useMapViewModel).toHaveBeenCalledWith(mountMap, unmountMap);
     expect(useWeatherDataCache).toHaveBeenCalledOnce();
     expect(useNationalParkBoundaryFeatureCollection).toHaveBeenCalledWith(
-      nationalParks,
+      nationalParkBoundariesConfiguration,
     );
     expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       initializedMap,
@@ -177,7 +170,7 @@ describe('MapPage', () => {
     expect(mapElement.className).not.toBe('');
   });
 
-  it('shows boundary loading progress after the base map loads', () => {
+  it('prepares boundaries while weather data is loading', () => {
     useWeatherDataCache.mockReturnValue({
       data: undefined,
       isError: false,
@@ -186,10 +179,14 @@ describe('MapPage', () => {
 
     render(<MapPage />);
 
-    const loadingStatus = screen.getByRole('status');
-
-    expect(loadingStatus.textContent).toBe('Loading national park boundaries…');
-    expect(loadingStatus.hasAttribute('hidden')).toBe(false);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(useNationalParkBoundaryFeatureCollection).toHaveBeenCalledWith(
+      nationalParkBoundariesConfiguration,
+    );
+    expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
+      initializedMap,
+      nationalParkBoundaryFeatureCollection,
+    );
     expect(useTemperaturePointFeatureCollection).toHaveBeenCalledWith(
       undefined,
     );
@@ -216,7 +213,7 @@ describe('MapPage', () => {
     );
   });
 
-  it('reports a boundary request failure without removing the map', () => {
+  it('keeps configured boundaries available when weather data fails', () => {
     useWeatherDataCache.mockReturnValue({
       data: undefined,
       isError: true,
@@ -225,16 +222,18 @@ describe('MapPage', () => {
 
     render(<MapPage />);
 
-    const boundaryError = screen.getByRole('alert');
-
     const mapElement = screen.getByLabelText(
       'Interactive map of UK national parks',
     );
 
-    expect(boundaryError.textContent).toBe(
-      'National park boundaries could not be loaded.',
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(useNationalParkBoundaryFeatureCollection).toHaveBeenCalledWith(
+      nationalParkBoundariesConfiguration,
     );
-    expect(boundaryError.hasAttribute('hidden')).toBe(false);
+    expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
+      initializedMap,
+      nationalParkBoundaryFeatureCollection,
+    );
     expect(mapElement.hasAttribute('hidden')).toBe(false);
     expect(useTemperaturePointFeatureCollection).toHaveBeenCalledWith(
       undefined,
