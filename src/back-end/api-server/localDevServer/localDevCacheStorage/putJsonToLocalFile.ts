@@ -8,13 +8,8 @@ import {
   success,
   type Result,
 } from '../../../../result-utils/result.ts';
-import { validate } from '../../../../validation-utils/validate.ts';
 
-import {
-  PutJsonToLocalFileArgsSchema,
-  type PutJsonToLocalFileArgs,
-  type PutJsonToLocalFileResult,
-} from './validation-schemas/LocalFileStorageValidationSchema.ts';
+import type { PutJsonToStorageArgs } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
 
 const LOCAL_WEATHER_DATA_CACHE_DIRECTORY =
   'src/back-end/api-server/localDevServer/localWeatherDataCache';
@@ -46,41 +41,21 @@ const localFileStorageDependencies: LocalFileStorageDependencies = {
  */
 
 export async function putJsonToLocalFile(
-  args: PutJsonToLocalFileArgs,
+  { objectData }: PutJsonToStorageArgs,
   dependencies: LocalFileStorageDependencies = localFileStorageDependencies,
-): Promise<Result<PutJsonToLocalFileResult, unknown>> {
+): Promise<Result<null, unknown>> {
   try {
-    const validationResult = validate(PutJsonToLocalFileArgsSchema, args);
-
-    if (validationResult.ok === false) {
-      logger.error(
-        'Input failed validation against PutJsonToLocalFileArgsSchema',
-        {
-          error: validationResult.error.message,
-        },
-      );
-
-      return failure(validationResult.error);
-    }
-
     const { cacheDirectory, cacheFilePath } = dependencies;
 
     await mkdir(cacheDirectory, { recursive: true });
 
-    await writeFile(
-      cacheFilePath,
-      JSON.stringify(validationResult.value.value),
-      'utf-8',
-    );
+    await writeFile(cacheFilePath, JSON.stringify(objectData), 'utf-8');
 
     logger.info('Successfully put JSON object to local file storage', {
       filePath: cacheFilePath,
     });
 
-    return success({
-      key: 'weatherDataCache.json',
-      filePath: cacheFilePath,
-    });
+    return success(null);
   } catch (error: unknown) {
     logger.error('Unexpected error in putJsonToLocalFile', {
       error,

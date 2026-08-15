@@ -1,8 +1,10 @@
 import { logger } from '../../../logger-utils/createLogger.ts';
 
 import { failure, success, type Result } from '../../../result-utils/result.ts';
+import { validate } from '../../../validation-utils/validate.ts';
 import type { CreateWeatherDataCacheArgs } from './types/createWeatherDataCacheTypes.ts';
 import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
+import { GeoLocationWeatherDataSchema } from './validation-schemas/weatherDataCacheValidationSchemas.ts';
 
 import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
@@ -10,11 +12,10 @@ import { createWeatherData } from './createWeatherData.ts';
 import { extractCoordinates } from './extractCoordinates.ts';
 import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
-export async function createWeatherDataCache<TBucket>({
+export async function createWeatherDataCache({
   putToStorage,
-  bucket,
   key,
-}: CreateWeatherDataCacheArgs<TBucket>): Promise<
+}: CreateWeatherDataCacheArgs): Promise<
   Result<GeoLocationWeatherData, unknown>
 > {
   const geoLocationPoints = extractGeoLocationPoints(geoLocationData);
@@ -61,10 +62,24 @@ export async function createWeatherDataCache<TBucket>({
       generatedAt,
     });
 
+    const weatherDataValidationResult = validate(
+      GeoLocationWeatherDataSchema,
+      weatherData,
+    );
+
+    if (weatherDataValidationResult.ok === false) {
+      logger.error('Weather data creation failed validation', {
+        error: weatherDataValidationResult.error.message,
+      });
+
+      return failure(weatherDataValidationResult.error);
+    }
+
+    const { value: validatedWeatherData } = weatherDataValidationResult;
+
     const putToStorageResult = await putToStorage({
-      bucket,
       key,
-      value: weatherData,
+      objectData: validatedWeatherData,
     });
 
     if (putToStorageResult.ok === false) {
@@ -77,7 +92,7 @@ export async function createWeatherDataCache<TBucket>({
       key,
     });
 
-    return success(weatherData);
+    return success(validatedWeatherData);
   } catch (error: unknown) {
     logger.error('Unexpected error in createWeatherDataCache', { error });
 

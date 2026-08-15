@@ -85,7 +85,6 @@ describe('GET /dev/weather-cache', () => {
     expect(createWeatherDataCache).toHaveBeenCalledOnce();
     expect(createWeatherDataCache).toHaveBeenCalledWith({
       putToStorage: putJsonToLocalFile,
-      bucket: null,
       key: 'weatherDataCache.json',
     });
     expect(fsMocks.readFile).not.toHaveBeenCalled();

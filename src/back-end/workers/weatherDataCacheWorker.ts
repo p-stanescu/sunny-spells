@@ -1,5 +1,6 @@
 import { logger } from '../../logger-utils/createLogger.ts';
 import { createWeatherDataCache } from '../application/weather-data-cache/createWeatherDataCache.ts';
+import type { PutJsonToStorage } from '../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
 import { putJsonToR2 } from '../object-storage/r2/putJsonToR2.ts';
 import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJobTypes.ts';
 
@@ -27,9 +28,15 @@ export async function weatherDataCacheWorker(
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _ctx: ExecutionContext,
 ): Promise<void> {
+  const putToStorage: PutJsonToStorage = ({ key, objectData }) =>
+    putJsonToR2({
+      bucket: env.WEATHER_DATA_BUCKET,
+      key,
+      objectData,
+    });
+
   const weatherDataCacheResult = await createWeatherDataCache({
-    putToStorage: putJsonToR2,
-    bucket: env.WEATHER_DATA_BUCKET,
+    putToStorage,
     key: 'geo-location-weather-data.json',
   });
 

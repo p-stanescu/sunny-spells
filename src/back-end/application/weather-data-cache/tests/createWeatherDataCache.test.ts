@@ -49,15 +49,9 @@ describe('createWeatherDataCache unit test cases', () => {
 
   describe('success test case', () => {
     it('should create weather data and store it', async () => {
-      const bucket = {
-        put: vi.fn(),
-      } as unknown as R2Bucket;
-
       const putToStorage = vi.fn().mockResolvedValue({
         ok: true,
-        value: {
-          key: 'geo-location-weather-data.json',
-        },
+        value: null,
       });
 
       vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
@@ -67,7 +61,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        bucket,
         key: 'geo-location-weather-data.json',
       });
 
@@ -104,9 +97,8 @@ describe('createWeatherDataCache unit test cases', () => {
       expect(putToStorage).toHaveBeenCalledTimes(1);
 
       expect(putToStorage).toHaveBeenCalledWith({
-        bucket,
         key: 'geo-location-weather-data.json',
-        value: result.value,
+        objectData: result.value,
       });
 
       expect(logger.info).toHaveBeenCalledWith(
@@ -122,10 +114,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
   describe('failure test cases', () => {
     it('should return a failure result when getting current temperatures fails', async () => {
-      const bucket = {
-        put: vi.fn(),
-      } as unknown as R2Bucket;
-
       const putToStorage = vi.fn();
 
       const error = new Error('Open Meteo failed');
@@ -137,7 +125,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        bucket,
         key: 'geo-location-weather-data.json',
       });
 
@@ -149,10 +136,6 @@ describe('createWeatherDataCache unit test cases', () => {
     });
 
     it('should return a failure result when the number of temperatures does not match the number of coordinates', async () => {
-      const bucket = {
-        put: vi.fn(),
-      } as unknown as R2Bucket;
-
       const putToStorage = vi.fn();
 
       vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
@@ -162,7 +145,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        bucket,
         key: 'geo-location-weather-data.json',
       });
 
@@ -184,11 +166,36 @@ describe('createWeatherDataCache unit test cases', () => {
       );
     });
 
-    it('should return a failure result when storing weather data fails', async () => {
-      const bucket = {
-        put: vi.fn(),
-      } as unknown as R2Bucket;
+    it('should return a failure result when the generated weather data is invalid', async () => {
+      const putToStorage = vi.fn();
 
+      const invalidTemperatureValues = [...currentTemperatureValues];
+
+      invalidTemperatureValues[0] = Number.NaN;
+
+      vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
+        ok: true,
+        value: invalidTemperatureValues,
+      });
+
+      const result = await createWeatherDataCache({
+        putToStorage,
+        key: 'geo-location-weather-data.json',
+      });
+
+      assert(result.ok === false && result.error instanceof Error);
+
+      expect(putToStorage).not.toHaveBeenCalled();
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Weather data creation failed validation',
+        {
+          error: result.error.message,
+        },
+      );
+    });
+
+    it('should return a failure result when storing weather data fails', async () => {
       const error = new Error('R2 failed');
 
       const putToStorage = vi.fn().mockResolvedValue({
@@ -203,7 +210,6 @@ describe('createWeatherDataCache unit test cases', () => {
 
       const result = await createWeatherDataCache({
         putToStorage,
-        bucket,
         key: 'geo-location-weather-data.json',
       });
 

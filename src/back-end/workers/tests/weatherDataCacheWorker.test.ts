@@ -41,12 +41,19 @@ describe('weatherDataCacheWorker unit test cases', () => {
         WEATHER_DATA_BUCKET: bucket,
       };
 
+      const weatherData = {
+        generatedAt: '2026-06-20T12:00:00.000Z',
+        nationalParks: {},
+      };
+
       vi.mocked(createWeatherDataCache).mockResolvedValue({
         ok: true,
-        value: {
-          generatedAt: '2026-06-20T12:00:00.000Z',
-          nationalParks: {},
-        },
+        value: weatherData,
+      });
+
+      vi.mocked(putJsonToR2).mockResolvedValue({
+        ok: true,
+        value: null,
       });
 
       await weatherDataCacheWorker(
@@ -58,9 +65,22 @@ describe('weatherDataCacheWorker unit test cases', () => {
       expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
 
       expect(createWeatherDataCache).toHaveBeenCalledWith({
-        putToStorage: putJsonToR2,
+        putToStorage: expect.any(Function),
+        key: 'geo-location-weather-data.json',
+      });
+
+      const { putToStorage } = vi.mocked(createWeatherDataCache).mock
+        .calls[0][0];
+
+      await putToStorage({
+        key: 'geo-location-weather-data.json',
+        objectData: weatherData,
+      });
+
+      expect(putJsonToR2).toHaveBeenCalledWith({
         bucket,
         key: 'geo-location-weather-data.json',
+        objectData: weatherData,
       });
 
       expect(logger.info).toHaveBeenCalledWith(
@@ -108,8 +128,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
       expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
 
       expect(createWeatherDataCache).toHaveBeenCalledWith({
-        putToStorage: putJsonToR2,
-        bucket,
+        putToStorage: expect.any(Function),
         key: 'geo-location-weather-data.json',
       });
 

@@ -44,7 +44,6 @@ localDevRouter.get('/weather-cache', async (c) => {
 
   const result = await createWeatherDataCache({
     putToStorage: putJsonToLocalFile,
-    bucket: null,
     key: 'weatherDataCache.json',
   });
 

@@ -1,30 +1,15 @@
 import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { validate } from '../../../validation-utils/validate.ts';
 
-import {
-  PutJsonToR2ArgsSchema,
-  type PutJsonToR2Args,
-  type PutJsonToR2Result,
-} from './validation-schemas/r2StorageValidationSchemas.ts';
+import type { PutJsonToR2Args } from './types/r2StorageTypes.ts';
 
-export async function putJsonToR2(
-  args: PutJsonToR2Args,
-): Promise<Result<PutJsonToR2Result, unknown>> {
+export async function putJsonToR2({
+  bucket,
+  key,
+  objectData,
+}: PutJsonToR2Args): Promise<Result<null, unknown>> {
   try {
-    const putJsonToR2ValidationResult = validate(PutJsonToR2ArgsSchema, args);
-
-    if (putJsonToR2ValidationResult.ok === false) {
-      logger.error('Input failed validation against PutJsonToR2ArgsSchema', {
-        error: putJsonToR2ValidationResult.error.message,
-      });
-
-      return failure(putJsonToR2ValidationResult.error);
-    }
-
-    const { bucket, key, value } = putJsonToR2ValidationResult.value;
-
-    await bucket.put(key, JSON.stringify(value), {
+    await bucket.put(key, JSON.stringify(objectData), {
       httpMetadata: {
         contentType: 'application/json',
       },
@@ -34,11 +19,11 @@ export async function putJsonToR2(
       key,
     });
 
-    return success({ key });
+    return success(null);
   } catch (error: unknown) {
     logger.error('Unexpected error in putJsonToR2', {
       error,
-      key: args.key,
+      key,
     });
 
     return failure(error);
