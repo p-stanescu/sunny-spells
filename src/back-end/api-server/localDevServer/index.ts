@@ -7,6 +7,8 @@ serve(
     port: 8787,
   },
   (info) => {
-    console.log(`Local API server running at http://localhost:${info.port}`);
+    console.log(
+      `Local development API server running at http://localhost:${info.port}`,
+    );
   },
 );
