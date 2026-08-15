@@ -3,40 +3,16 @@ import type { z } from 'zod';
 import type { GeoLocationWeatherDataSchema } from '../validation-schemas/weatherDataCacheValidationSchemas.ts';
 
 /**
- * Temperature in degrees Celsius.
+ * Root collection of weather data for geographic locations.
  *
- * This represents the measured or forecast air temperature for a
- * geographic point at 2 metres above ground.
+ * GeoLocationWeatherData is derived from the authored geographic
+ * location data. It preserves the real-world geographic structure of
+ * National Parks and their representative points, then associates each
+ * point with weather conditions.
  */
-export type Temperature = WeatherConditions['temperature'];
-
-/**
- * The weather conditions associated with a geographic point.
- *
- * WeatherConditions describes atmospheric conditions for the real-world
- * feature represented by a WeatherDataPoint. At present this is limited
- * to air temperature, but it may contain other measurements in the future.
- */
-export type WeatherConditions = WeatherDataPoint['weather'];
-
-/**
- * A named geographic point with associated weather data.
- *
- * A WeatherDataPoint is derived from a GeoLocationPoint. It keeps
- * the point’s real-world identity, coordinate, feature type and
- * directional zone, then adds the weather conditions for that point.
- */
-export type WeatherDataPoint = WeatherDataNationalPark['points'][number];
-
-/**
- * A National Park with weather data for its representative points.
- *
- * A WeatherDataNationalPark is derived from a National Park in
- * the authored geographic data. It represents the same real-world
- * designated area, but also includes weather conditions.
- */
-export type WeatherDataNationalPark =
-  WeatherDataNationalParks[keyof WeatherDataNationalParks];
+export type GeoLocationWeatherData = z.infer<
+  typeof GeoLocationWeatherDataSchema
+>;
 
 /**
  * A collection of National Park weather data.
@@ -51,13 +27,37 @@ export type WeatherDataNationalParks = GeoLocationWeatherData['nationalParks'];
  */
 
 /**
- * Root collection of weather data for geographic locations.
+ * A National Park with weather data for its representative points.
  *
- * GeoLocationWeatherData is derived from the authored geographic
- * location data. It preserves the real-world geographic structure of
- * National Parks and their representative points, then associates each
- * point with weather conditions.
+ * A WeatherDataNationalPark is derived from a National Park in
+ * the authored geographic data. It represents the same real-world
+ * designated area, but also includes weather conditions.
  */
-export type GeoLocationWeatherData = z.infer<
-  typeof GeoLocationWeatherDataSchema
->;
+export type WeatherDataNationalPark =
+  WeatherDataNationalParks[keyof WeatherDataNationalParks];
+
+/**
+ * A named geographic point with associated weather data.
+ *
+ * A WeatherDataPoint is derived from a GeoLocationPoint. It keeps
+ * the point’s real-world identity, coordinate, feature type and
+ * directional zone, then adds the weather conditions for that point.
+ */
+export type WeatherDataPoint = WeatherDataNationalPark['points'][number];
+
+/**
+ * The weather conditions associated with a geographic point.
+ *
+ * WeatherConditions describes atmospheric conditions for the real-world
+ * feature represented by a WeatherDataPoint. At present this is limited
+ * to air temperature, but it may contain other measurements in the future.
+ */
+export type WeatherConditions = WeatherDataPoint['weather'];
+
+/**
+ * Temperature in degrees Celsius.
+ *
+ * This represents the measured or forecast air temperature for a
+ * geographic point at 2 metres above ground.
+ */
+export type Temperature = WeatherConditions['temperature'];
