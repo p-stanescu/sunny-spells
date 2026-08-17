@@ -30,11 +30,6 @@ export const mapWeatherData = {
   nationalParks: weatherNationalParks,
 } satisfies GeoLocationWeatherData;
 
-export const mapWeatherCacheResponse = {
-  cacheHit: true,
-  data: mapWeatherData,
-};
-
 /**
  * Adds deterministic weather readings to every authored point in one park.
  *

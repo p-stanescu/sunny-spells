@@ -4,7 +4,7 @@ import {
   nationalParkBoundariesConfiguration,
   nationalParkBoundaryPropertiesConfiguration,
 } from '../../national-park-boundary/nationalParkBoundariesConfiguration.ts';
-import { mapWeatherCacheResponse, mapWeatherData } from './map-page.fixture.ts';
+import { mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,
   moveMapToBoundaryCoordinate,
@@ -64,7 +64,7 @@ test.beforeEach(async ({ context, page }) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(mapWeatherCacheResponse),
+      body: JSON.stringify(mapWeatherData),
     });
   });
 

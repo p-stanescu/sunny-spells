@@ -36,10 +36,7 @@ localDevRouter.get('/weather-cache', async (c) => {
       fileContents,
     ) as GeoLocationWeatherData;
 
-    return c.json({
-      cacheHit: true,
-      data: cachedWeatherData,
-    });
+    return c.json(cachedWeatherData);
   }
 
   const result = await createWeatherDataCache({
@@ -56,8 +53,5 @@ localDevRouter.get('/weather-cache', async (c) => {
     );
   }
 
-  return c.json({
-    cacheHit: false,
-    data: result.value,
-  });
+  return c.json(result.value);
 });

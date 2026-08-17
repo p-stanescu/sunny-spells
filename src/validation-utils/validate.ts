@@ -18,7 +18,9 @@ export const validate = <T>(
   const parsed = schema.safeParse(data);
 
   if (parsed.success === false) {
-    return failure(new Error(formatZodError(parsed.error)));
+    const validationError = new Error(formatZodError(parsed.error));
+
+    return failure(validationError);
   }
 
   return success(parsed.data);

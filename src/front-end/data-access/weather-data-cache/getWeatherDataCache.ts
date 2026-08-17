@@ -1,13 +1,8 @@
 import axios from 'axios';
-import { z } from 'zod';
 
 import type { GeoLocationWeatherData } from '../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { GeoLocationWeatherDataSchema } from '../../../back-end/application/weather-data-cache/validation-schemas/weatherDataCacheValidationSchemas.ts';
-
-const weatherDataCacheResponseSchema = z.object({
-  cacheHit: z.boolean(),
-  data: GeoLocationWeatherDataSchema,
-});
+import { validate } from '../../../validation-utils/validate.ts';
 
 /**
  * Retrieves and validates the shared temperature-data snapshot.
@@ -18,15 +13,14 @@ const weatherDataCacheResponseSchema = z.object({
 export async function getWeatherDataCache(): Promise<GeoLocationWeatherData> {
   const response = await axios.get<unknown>('/dev/weather-cache');
 
-  const validationResult = weatherDataCacheResponseSchema.safeParse(
+  const validationResult = validate(
+    GeoLocationWeatherDataSchema,
     response.data,
   );
 
-  if (!validationResult.success) {
+  if (validationResult.ok === false) {
     throw new Error('Weather data cache response was invalid');
   }
 
-  const weatherData = validationResult.data.data;
-
-  return weatherData;
+  return validationResult.value;
 }

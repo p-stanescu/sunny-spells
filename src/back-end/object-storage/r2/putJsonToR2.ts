@@ -9,7 +9,9 @@ export async function putJsonToR2({
   objectData,
 }: PutJsonToR2Args): Promise<Result<null, unknown>> {
   try {
-    await bucket.put(key, JSON.stringify(objectData), {
+    const jsonData = JSON.stringify(objectData);
+
+    await bucket.put(key, jsonData, {
       httpMetadata: {
         contentType: 'application/json',
       },

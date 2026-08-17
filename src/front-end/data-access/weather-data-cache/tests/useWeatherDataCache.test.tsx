@@ -45,10 +45,7 @@ describe('useWeatherDataCache', () => {
 
   it('fetches and returns the weather-data snapshot', async () => {
     vi.mocked(axios.get).mockResolvedValue({
-      data: {
-        cacheHit: true,
-        data: weatherData,
-      },
+      data: weatherData,
     });
 
     const { result } = renderHook(() => useWeatherDataCache(), {
@@ -84,10 +81,7 @@ describe('useWeatherDataCache', () => {
 
   it('shares one request and one snapshot between consumers', async () => {
     vi.mocked(axios.get).mockResolvedValue({
-      data: {
-        cacheHit: true,
-        data: weatherData,
-      },
+      data: weatherData,
     });
 
     const wrapper = createWrapper();

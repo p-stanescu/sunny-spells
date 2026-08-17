@@ -56,10 +56,7 @@ describe('GET /dev/weather-cache', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.json()).toStrictEqual({
-      cacheHit: true,
-      data: cachedWeatherData,
-    });
+    expect(await response.json()).toStrictEqual(cachedWeatherData);
     expect(fsMocks.readFile).toHaveBeenCalledWith(
       'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json',
       'utf-8',
@@ -78,10 +75,7 @@ describe('GET /dev/weather-cache', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.json()).toStrictEqual({
-      cacheHit: false,
-      data: firstGeneratedWeatherData,
-    });
+    expect(await response.json()).toStrictEqual(firstGeneratedWeatherData);
     expect(createWeatherDataCache).toHaveBeenCalledOnce();
     expect(createWeatherDataCache).toHaveBeenCalledWith({
       putToStorage: putJsonToLocalFile,

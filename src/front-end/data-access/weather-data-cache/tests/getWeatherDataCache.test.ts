@@ -17,10 +17,7 @@ describe('getWeatherDataCache', () => {
 
   it('returns one validated weather-data snapshot', async () => {
     vi.mocked(axios.get).mockResolvedValue({
-      data: {
-        cacheHit: true,
-        data: weatherData,
-      },
+      data: weatherData,
     });
 
     const result = await getWeatherDataCache();
@@ -33,24 +30,21 @@ describe('getWeatherDataCache', () => {
   it('rejects an invalid temperature', async () => {
     vi.mocked(axios.get).mockResolvedValue({
       data: {
-        cacheHit: true,
-        data: {
-          ...weatherData,
-          nationalParks: {
-            northYorkMoors: {
-              ...weatherData.nationalParks.northYorkMoors,
-              points: [
-                {
-                  ...weatherData.nationalParks.northYorkMoors.points[0],
-                  weather: {
-                    temperature: {
-                      value: 'not-a-number',
-                      unit: 'celsius',
-                    },
+        ...weatherData,
+        nationalParks: {
+          northYorkMoors: {
+            ...weatherData.nationalParks.northYorkMoors,
+            points: [
+              {
+                ...weatherData.nationalParks.northYorkMoors.points[0],
+                weather: {
+                  temperature: {
+                    value: 'not-a-number',
+                    unit: 'celsius',
                   },
                 },
-              ],
-            },
+              },
+            ],
           },
         },
       },
@@ -61,11 +55,10 @@ describe('getWeatherDataCache', () => {
     );
   });
 
-  it('rejects an invalid response envelope', async () => {
+  it('rejects a response missing required top-level fields', async () => {
     vi.mocked(axios.get).mockResolvedValue({
       data: {
-        cacheHit: 'yes',
-        data: weatherData,
+        nationalParks: weatherData.nationalParks,
       },
     });
 
