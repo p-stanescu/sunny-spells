@@ -11,6 +11,8 @@ export const localDevRouter = new Hono();
 const LOCAL_WEATHER_DATA_CACHE_FILE_PATH =
   'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json';
 
+const LOCAL_WEATHER_DATA_CACHE_URL = '/dev/weather-cache';
+
 async function fileExists(filePath: string): Promise<boolean> {
   try {
     await access(filePath);
@@ -54,4 +56,10 @@ localDevRouter.get('/weather-cache', async (c) => {
   }
 
   return c.json(result.value);
+});
+
+localDevRouter.get('/signed-asset-url', (c) => {
+  c.header('Cache-Control', 'no-store');
+
+  return c.json({ url: LOCAL_WEATHER_DATA_CACHE_URL });
 });

@@ -32,16 +32,22 @@ export async function generateSignedAssetUrl({
   const WEATHER_DATA_CACHE_OBJECT_KEY = 'geo-location-weather-data.json';
 
   const issuedAt = new Date();
+
+  const objectUrl = new URL(
+    `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${WEATHER_DATA_CACHE_OBJECT_KEY}`,
+  );
+
+  objectUrl.searchParams.set(
+    'X-Amz-Expires',
+    SIGNED_URL_EXPIRY_IN_SECONDS.toString(),
+  );
+
+  const expiresAt = getExpiryDate({
+    issuedAt,
+    expiresInSeconds: SIGNED_URL_EXPIRY_IN_SECONDS,
+  });
+
   try {
-    const objectUrl = new URL(
-      `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${WEATHER_DATA_CACHE_OBJECT_KEY}`,
-    );
-
-    objectUrl.searchParams.set(
-      'X-Amz-Expires',
-      SIGNED_URL_EXPIRY_IN_SECONDS.toString(),
-    );
-
     const r2Client = new AwsClient({
       accessKeyId,
       secretAccessKey,
@@ -55,11 +61,6 @@ export async function generateSignedAssetUrl({
         datetime: formatToAwsDate({ issuedAt }),
         signQuery: true,
       },
-    });
-
-    const expiresAt = getExpiryDate({
-      issuedAt,
-      expiresInSeconds: SIGNED_URL_EXPIRY_IN_SECONDS,
     });
 
     logger.info('Successfully generated signed R2 asset URL', {

@@ -101,6 +101,18 @@ describe('GET /dev/weather-cache', () => {
   });
 });
 
+describe('GET /dev/signed-asset-url', () => {
+  it('returns the local weather-cache URL', async () => {
+    const response = await localServer.request('/dev/signed-asset-url');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toStrictEqual({
+      url: '/dev/weather-cache',
+    });
+  });
+});
+
 describe('local development server routes', () => {
   it('should only mount the local development router', async () => {
     const response = await localServer.request('/health');
