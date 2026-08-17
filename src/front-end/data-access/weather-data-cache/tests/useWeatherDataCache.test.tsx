@@ -44,9 +44,9 @@ describe('useWeatherDataCache', () => {
   });
 
   it('fetches and returns the weather-data snapshot', async () => {
-    vi.mocked(axios.get).mockResolvedValue({
-      data: weatherData,
-    });
+    vi.mocked(axios.get)
+      .mockResolvedValueOnce({ data: { url: '/dev/weather-cache' } })
+      .mockResolvedValueOnce({ data: weatherData });
 
     const { result } = renderHook(() => useWeatherDataCache(), {
       wrapper: createWrapper(),
@@ -59,7 +59,7 @@ describe('useWeatherDataCache', () => {
     });
 
     expect(result.current.data).toStrictEqual(weatherData);
-    expect(axios.get).toHaveBeenCalledOnce();
+    expect(axios.get).toHaveBeenCalledTimes(2);
   });
 
   it('does not retry a failed request', async () => {
@@ -80,9 +80,9 @@ describe('useWeatherDataCache', () => {
   });
 
   it('shares one request and one snapshot between consumers', async () => {
-    vi.mocked(axios.get).mockResolvedValue({
-      data: weatherData,
-    });
+    vi.mocked(axios.get)
+      .mockResolvedValueOnce({ data: { url: '/dev/weather-cache' } })
+      .mockResolvedValueOnce({ data: weatherData });
 
     const wrapper = createWrapper();
 
@@ -102,6 +102,6 @@ describe('useWeatherDataCache', () => {
     expect(firstConsumer.result.current.data).toBe(
       secondConsumer.result.current.data,
     );
-    expect(axios.get).toHaveBeenCalledOnce();
+    expect(axios.get).toHaveBeenCalledTimes(2);
   });
 });

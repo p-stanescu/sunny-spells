@@ -39,8 +39,5 @@ router.get('/signed-asset-url', async (context) => {
     );
   }
 
-  return context.json({
-    ok: true,
-    data: signedAssetUrlResult.value,
-  });
+  return context.json(signedAssetUrlResult.value);
 });

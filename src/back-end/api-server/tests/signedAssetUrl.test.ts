@@ -52,17 +52,13 @@ describe('GET /sunny-spells/signed-asset-url', () => {
     expect(response.headers.get('Cache-Control')).toBe('no-store');
 
     const responseBody = (await response.json()) as {
-      ok: boolean;
-      data: {
-        url: string;
-        expiresAt: string;
-      };
+      url: string;
+      expiresAt: string;
     };
 
-    const signedUrl = new URL(responseBody.data.url);
+    const signedUrl = new URL(responseBody.url);
 
-    expect(responseBody.ok).toBe(true);
-    expect(responseBody.data.expiresAt).toEqual(expect.any(String));
+    expect(responseBody.expiresAt).toEqual(expect.any(String));
     expect(signedUrl.pathname).toBe(
       '/test-weather-data/geo-location-weather-data.json',
     );
