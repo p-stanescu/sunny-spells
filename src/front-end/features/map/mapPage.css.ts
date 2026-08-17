@@ -1,10 +1,18 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
+import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/tools/mediaQueries.ts';
+
 export const page = style({
   position: 'relative',
   width: '100%',
   height: 'calc(100dvh - 9rem)',
   minHeight: 0,
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      height: '100dvh',
+    },
+  },
 });
 
 export const map = style({

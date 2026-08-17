@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/tools/mediaQueries.ts';
+
 import nationalParkIcon from '../../../assets/icons/adventure-ecology-forest-svgrepo-com.svg';
 import mapPinIcon from '../../../assets/icons/map-pin-svgrepo-com.svg';
 import tentIcon from '../../../assets/icons/tent-1-svgrepo-com.svg';
@@ -12,6 +14,13 @@ export const layout = style({
 export const content = style({
   minWidth: 0,
   paddingBottom: '9rem',
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      paddingBottom: 0,
+      paddingRight: '4rem',
+    },
+  },
 });
 
 export const navigation = style({
@@ -22,6 +31,14 @@ export const navigation = style({
   zIndex: 10,
   backgroundColor: '#FFFFFF',
   boxShadow: '0 -2px 12px #37413C1F',
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      top: 0,
+      left: 'auto',
+      boxShadow: '-2px 0 12px #37413C1F',
+    },
+  },
 });
 
 export const navigationList = style({
@@ -30,6 +47,15 @@ export const navigationList = style({
   margin: 0,
   padding: '1.25rem 0 max(1.25rem, env(safe-area-inset-bottom))',
   listStyle: 'none',
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      height: '100%',
+      gridTemplateColumns: '1fr',
+      gridTemplateRows: 'repeat(3, 1fr)',
+      padding: '0.5rem max(0.5rem, env(safe-area-inset-right)) 0.5rem 0.5rem',
+    },
+  },
 });
 
 export const navigationItem = style({
@@ -38,6 +64,20 @@ export const navigationItem = style({
   selectors: {
     '&:not(:first-child)': {
       borderLeft: '0.0625rem solid #243C328B',
+      '@media': {
+        [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+          borderLeft: 'none',
+          borderTop: '0.0625rem solid #243C328B',
+        },
+      },
+    },
+  },
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
     },
   },
 });
@@ -51,6 +91,13 @@ export const navigationLink = style({
   padding: '0.75rem 0.5rem',
   color: '#68736D',
   textDecoration: 'none',
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      gridTemplateRows: '1fr',
+      alignItems: 'center',
+    },
+  },
 });
 
 export const activeNavigationLink = style({
@@ -63,6 +110,14 @@ export const navigationIcon = style({
   width: '4.8rem',
   height: '4.8rem',
   fontSize: '4.8rem',
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      width: '2rem',
+      height: '2rem',
+      fontSize: '2rem',
+    },
+  },
 });
 
 const navigationSvgIcon = style({
@@ -100,4 +155,10 @@ export const navigationLabel = style({
   lineHeight: 1.1,
   textAlign: 'center',
   fontWeight: 600,
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      display: 'none',
+    },
+  },
 });
