@@ -1,7 +1,7 @@
 import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
-} from './geoJsonTypes.ts';
+} from './types/geoJsonTypes.ts';
 
 /**
  * Wraps a list of independently prepared features in a GeoJSON collection.

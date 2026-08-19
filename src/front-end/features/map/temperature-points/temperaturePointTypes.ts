@@ -1,7 +1,7 @@
 import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
-} from '../geo-json/geoJsonTypes.ts';
+} from '../geo-json/types/geoJsonTypes.ts';
 
 export type TemperatureDataPoint = Readonly<{
   id: string;

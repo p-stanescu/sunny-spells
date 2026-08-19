@@ -1,4 +1,4 @@
-import type { GeoJsonFeature } from './geoJsonTypes.ts';
+import type { GeoJsonFeature } from './types/geoJsonTypes.ts';
 
 /**
  * Combines feature-specific geometry and properties into a GeoJSON feature.

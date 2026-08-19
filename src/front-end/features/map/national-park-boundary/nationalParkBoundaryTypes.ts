@@ -2,7 +2,7 @@ import type { NationalParkKey } from '../../../../back-end/application/geo-locat
 import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
-} from '../geo-json/geoJsonTypes.ts';
+} from '../geo-json/types/geoJsonTypes.ts';
 
 type Longitude = number;
 
