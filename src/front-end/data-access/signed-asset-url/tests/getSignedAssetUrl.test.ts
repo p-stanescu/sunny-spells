@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { failure, success } from '../../../../result-utils/result.ts';
 import { getSignedAssetUrl } from '../getSignedAssetUrl.ts';
 
 vi.mock('axios', () => ({
@@ -27,7 +28,7 @@ describe('getSignedAssetUrl', () => {
 
     const result = await getSignedAssetUrl();
 
-    expect(result).toBe('/dev/weather-cache');
+    expect(result).toStrictEqual(success('/dev/weather-cache'));
     expect(axios.get).toHaveBeenCalledOnce();
     expect(axios.get).toHaveBeenCalledWith('/sunny-spells/signed-asset-url', {
       params: { asset: 'weather-data-cache' },
@@ -49,8 +50,10 @@ describe('getSignedAssetUrl', () => {
 
     const result = await getSignedAssetUrl();
 
-    expect(result).toBe(
-      'https://account-id.r2.cloudflarestorage.com/bucket/geo-location-weather-data.json',
+    expect(result).toStrictEqual(
+      success(
+        'https://account-id.r2.cloudflarestorage.com/bucket/geo-location-weather-data.json',
+      ),
     );
     expect(axios.get).toHaveBeenCalledWith(
       'https://api.sunny-spells.example.com/sunny-spells/signed-asset-url',
@@ -77,7 +80,7 @@ describe('getSignedAssetUrl', () => {
 
     const result = await getSignedAssetUrl();
 
-    expect(result).toBe('/dev/weather-cache');
+    expect(result).toStrictEqual(success('/dev/weather-cache'));
   });
 
   it('rejects an invalid response', async () => {
@@ -85,16 +88,20 @@ describe('getSignedAssetUrl', () => {
       data: { url: 123 },
     });
 
-    await expect(getSignedAssetUrl()).rejects.toEqual(
-      new Error('Signed asset URL response was invalid'),
+    const result = await getSignedAssetUrl();
+
+    expect(result).toStrictEqual(
+      failure(new Error('Signed asset URL response was invalid')),
     );
   });
 
-  it('propagates a rejected backend request', async () => {
+  it('returns a failure when the backend request rejects', async () => {
     const requestError = new Error('Request failed with status code 503');
 
     vi.mocked(axios.get).mockRejectedValue(requestError);
 
-    await expect(getSignedAssetUrl()).rejects.toBe(requestError);
+    const result = await getSignedAssetUrl();
+
+    expect(result).toStrictEqual(failure(requestError));
   });
 });

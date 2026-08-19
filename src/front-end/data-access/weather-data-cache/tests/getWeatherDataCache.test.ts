@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { failure, success } from '../../../../result-utils/result.ts';
 import { getWeatherDataCache } from '../getWeatherDataCache.ts';
 import { weatherData } from './weatherDataCacheFixture.ts';
 
@@ -31,7 +32,7 @@ describe('getWeatherDataCache', () => {
 
     const result = await getWeatherDataCache();
 
-    expect(result).toStrictEqual(weatherData);
+    expect(result).toStrictEqual(success(weatherData));
     expect(axios.get).toHaveBeenCalledTimes(2);
     expect(axios.get).toHaveBeenNthCalledWith(
       1,
@@ -69,8 +70,10 @@ describe('getWeatherDataCache', () => {
         },
       });
 
-    await expect(getWeatherDataCache()).rejects.toEqual(
-      new Error('Weather data cache response was invalid'),
+    const result = await getWeatherDataCache();
+
+    expect(result).toStrictEqual(
+      failure(new Error('Weather data cache response was invalid')),
     );
   });
 
@@ -83,26 +86,32 @@ describe('getWeatherDataCache', () => {
         },
       });
 
-    await expect(getWeatherDataCache()).rejects.toEqual(
-      new Error('Weather data cache response was invalid'),
+    const result = await getWeatherDataCache();
+
+    expect(result).toStrictEqual(
+      failure(new Error('Weather data cache response was invalid')),
     );
   });
 
-  it('propagates a rejected signed asset URL request', async () => {
+  it('returns a failure when the signed asset URL request rejects', async () => {
     const requestError = new Error('Request failed with status code 503');
 
     vi.mocked(axios.get).mockRejectedValueOnce(requestError);
 
-    await expect(getWeatherDataCache()).rejects.toBe(requestError);
+    const result = await getWeatherDataCache();
+
+    expect(result).toStrictEqual(failure(requestError));
   });
 
-  it('propagates a rejected weather-cache request', async () => {
+  it('returns a failure when the weather-cache request rejects', async () => {
     const requestError = new Error('Request failed with status code 503');
 
     vi.mocked(axios.get)
       .mockResolvedValueOnce(SIGNED_ASSET_URL_RESPONSE)
       .mockRejectedValueOnce(requestError);
 
-    await expect(getWeatherDataCache()).rejects.toBe(requestError);
+    const result = await getWeatherDataCache();
+
+    expect(result).toStrictEqual(failure(requestError));
   });
 });

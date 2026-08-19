@@ -23,7 +23,15 @@ export function useWeatherDataCache(): UseQueryResult<
 > {
   const weatherDataQuery = useQuery({
     queryKey: WEATHER_DATA_CACHE_QUERY_KEY,
-    queryFn: getWeatherDataCache,
+    queryFn: async () => {
+      const result = await getWeatherDataCache();
+
+      if (result.ok === false) {
+        throw result.error;
+      }
+
+      return result.value;
+    },
     staleTime: WEATHER_DATA_STALE_TIME_IN_MILLISECONDS,
     retry: false,
   });

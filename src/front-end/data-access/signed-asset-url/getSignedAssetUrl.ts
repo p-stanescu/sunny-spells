@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+import { failure, success, type Result } from '../../../result-utils/result.ts';
 import { validate } from '../../../validation-utils/validate.ts';
 import { signedAssetUrlResponseSchema } from './validation-schemas/signedAssetUrlValidationSchemas.ts';
 
@@ -10,25 +11,28 @@ import { signedAssetUrlResponseSchema } from './validation-schemas/signedAssetUr
  * server's own weather-cache route. In production it resolves to a
  * temporary signed R2 URL.
  *
- * @returns The URL to fetch the weather-data cache from.
- * @throws An `Error` when the request fails or the response is invalid.
+ * @returns A result containing the URL to fetch the weather-data cache from.
  */
-export async function getSignedAssetUrl(): Promise<string> {
+export async function getSignedAssetUrl(): Promise<Result<string, unknown>> {
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
 
-  const response = await axios.get<unknown>(
-    `${apiBaseUrl}/signed-asset-url`,
-    { params: { asset: 'weather-data-cache' } },
-  );
+  try {
+    const response = await axios.get<unknown>(
+      `${apiBaseUrl}/signed-asset-url`,
+      { params: { asset: 'weather-data-cache' } },
+    );
 
-  const validationResult = validate(
-    signedAssetUrlResponseSchema,
-    response.data,
-  );
+    const validationResult = validate(
+      signedAssetUrlResponseSchema,
+      response.data,
+    );
 
-  if (validationResult.ok === false) {
-    throw new Error('Signed asset URL response was invalid');
+    if (validationResult.ok === false) {
+      return failure(new Error('Signed asset URL response was invalid'));
+    }
+
+    return success(validationResult.value.url);
+  } catch (error: unknown) {
+    return failure(error);
   }
-
-  return validationResult.value.url;
 }
