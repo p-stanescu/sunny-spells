@@ -61,10 +61,12 @@ export function useMapViewModel<MapInstance>(
     // GPU usage, slows the page, and can eventually exhaust available
     // resources or crash the tab. Another effect run could also create a
     // duplicate map while the previous instance is still retained.
-    return (): void => {
+    const useMapViewModelCleanUp = (): void => {
       unmountMap(mountedMap);
       setInitializedMap(null);
     };
+
+    return useMapViewModelCleanUp;
     // mountMap and unmountMap are dependencies because this effect calls them.
     // MapPage passes stable imported functions, so the effect normally mounts
     // once and only reruns if those lifecycle operations are replaced.
