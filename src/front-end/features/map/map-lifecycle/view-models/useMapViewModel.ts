@@ -59,8 +59,7 @@ export function useMapViewModel<MapInstance>(
     // causing a resource leak. Those retained objects can also prevent memory
     // from being reclaimed, creating a memory leak that increases browser and
     // GPU usage, slows the page, and can eventually exhaust available
-    // resources or crash the tab. Another effect run could also create a
-    // duplicate map while the previous instance is still retained.
+    // resources or crash the tab.
     const useMapViewModelCleanUp = (): void => {
       unmountMap(mountedMap);
       setInitializedMap(null);
