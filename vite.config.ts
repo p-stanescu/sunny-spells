@@ -19,10 +19,6 @@ export default defineConfig(({ mode }) => {
 
     server: {
       proxy: {
-        '/dev': {
-          target: env.LOCAL_API_SERVER_URL,
-          changeOrigin: true,
-        },
         '/sunny-spells': {
           target: env.LOCAL_API_SERVER_URL,
           changeOrigin: true,

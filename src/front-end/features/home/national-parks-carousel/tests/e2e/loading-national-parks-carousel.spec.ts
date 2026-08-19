@@ -47,7 +47,7 @@ test('shows a readable loading card while nearby park data is being fetched', as
     finishWeatherRequest = resolve;
   });
 
-  await page.route('**/dev/weather-cache', async (route) => {
+  await page.route('**/sunny-spells/weather-cache', async (route) => {
     await weatherRequestCanFinish;
 
     await route.fulfill({
@@ -132,7 +132,7 @@ test('shows a readable error card without retrying a failed weather request', as
 
   let weatherRequestCount = 0;
 
-  await page.route('**/dev/weather-cache', async (route) => {
+  await page.route('**/sunny-spells/weather-cache', async (route) => {
     weatherRequestCount += 1;
 
     await route.fulfill({

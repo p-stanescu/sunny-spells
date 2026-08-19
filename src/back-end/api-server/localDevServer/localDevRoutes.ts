@@ -11,7 +11,7 @@ export const localDevRouter = new Hono();
 const LOCAL_WEATHER_DATA_CACHE_FILE_PATH =
   'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json';
 
-const LOCAL_WEATHER_DATA_CACHE_URL = '/dev/weather-cache';
+const LOCAL_WEATHER_DATA_CACHE_URL = '/sunny-spells/weather-cache';
 
 async function fileExists(filePath: string): Promise<boolean> {
   try {

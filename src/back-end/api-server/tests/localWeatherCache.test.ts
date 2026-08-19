@@ -108,7 +108,7 @@ describe('GET /dev/signed-asset-url', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(await response.json()).toStrictEqual({
-      url: '/dev/weather-cache',
+      url: '/sunny-spells/weather-cache',
     });
   });
 });

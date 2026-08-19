@@ -64,11 +64,11 @@ test.beforeEach(async ({ context, page }) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ url: '/dev/weather-cache' }),
+      body: JSON.stringify({ url: '/sunny-spells/weather-cache' }),
     });
   });
 
-  await page.route('**/dev/weather-cache', async (route) => {
+  await page.route('**/sunny-spells/weather-cache', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',

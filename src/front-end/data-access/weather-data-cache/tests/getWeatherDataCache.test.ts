@@ -10,7 +10,9 @@ vi.mock('axios', () => ({
   },
 }));
 
-const SIGNED_ASSET_URL_RESPONSE = { data: { url: '/dev/weather-cache' } };
+const SIGNED_ASSET_URL_RESPONSE = {
+  data: { url: '/sunny-spells/weather-cache' },
+};
 
 describe('getWeatherDataCache', () => {
   beforeEach(() => {
@@ -36,7 +38,10 @@ describe('getWeatherDataCache', () => {
       '/sunny-spells/signed-asset-url',
       { params: { asset: 'weather-data-cache' } },
     );
-    expect(axios.get).toHaveBeenNthCalledWith(2, '/dev/weather-cache');
+    expect(axios.get).toHaveBeenNthCalledWith(
+      2,
+      '/sunny-spells/weather-cache',
+    );
   });
 
   it('rejects an invalid temperature', async () => {
