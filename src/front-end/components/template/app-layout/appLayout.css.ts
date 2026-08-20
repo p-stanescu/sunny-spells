@@ -18,7 +18,7 @@ export const content = style({
   '@media': {
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       paddingBottom: 0,
-      paddingRight: '4rem',
+      paddingLeft: '4rem',
     },
   },
 });
@@ -30,13 +30,13 @@ export const navigation = style({
   left: 0,
   zIndex: 10,
   backgroundColor: '#FFFFFF',
-  boxShadow: '0 -2px 12px #37413C1F',
+  boxShadow: '0 -0.125rem 0.75rem #37413C1F',
 
   '@media': {
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       top: 0,
-      left: 'auto',
-      boxShadow: '-2px 0 12px #37413C1F',
+      right: 'auto',
+      boxShadow: '0.125rem 0 0.75rem #37413C1F',
     },
   },
 });
@@ -53,7 +53,7 @@ export const navigationList = style({
       height: '100%',
       gridTemplateColumns: '1fr',
       gridTemplateRows: 'repeat(3, 1fr)',
-      padding: '0.5rem max(0.5rem, env(safe-area-inset-right)) 0.5rem 0.5rem',
+      padding: '0.5rem 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-left))',
     },
   },
 });
