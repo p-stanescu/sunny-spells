@@ -39,7 +39,6 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 crash.log
-.terraform.lock.hcl
 
 #VS Code
 spec
