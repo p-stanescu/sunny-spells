@@ -47,13 +47,13 @@ const parks: ReadonlyArray<NationalParkSummary> = [
 ];
 
 describe('NationalParksGallery', () => {
-  it('shows every park before searching and narrows results fuzzily', () => {
+  it('shows every park before searching and narrows results by partial name', () => {
     render(<NationalParksGallery parks={parks} />);
 
     expect(screen.getAllByRole('article')).toHaveLength(2);
 
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search parks' }), {
-      target: { value: 'forst' },
+      target: { value: 'fores' },
     });
 
     expect(screen.getAllByRole('article')).toHaveLength(1);

@@ -16,6 +16,10 @@ import { signedAssetUrlResponseSchema } from './validation-schemas/signedAssetUr
 export async function getSignedAssetUrl(): Promise<Result<string, unknown>> {
   const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
 
+  if (!apiBaseUrl?.trim()) {
+    return failure(new Error('VITE_API_BASE_URL must be configured'));
+  }
+
   try {
     const response = await axios.get<unknown>(
       `${apiBaseUrl}/signed-asset-url`,

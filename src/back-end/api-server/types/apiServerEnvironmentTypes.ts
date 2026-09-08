@@ -3,4 +3,5 @@ import type { GenerateSignedAssetUrlEnvironment } from '../../application/genera
 /**
  * Cloudflare Worker variables and secrets used by the API server.
  */
-export type ApiServerEnvironment = GenerateSignedAssetUrlEnvironment;
+export type ApiServerEnvironment = GenerateSignedAssetUrlEnvironment &
+  Readonly<{ FRONTEND_ORIGIN: string }>;

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../createLogger.ts';
 
-describe('createLogger', () => {
+describe('application logger', () => {
   it('should call info with a message', () => {
     const spy = vi.spyOn(logger, 'info');
 

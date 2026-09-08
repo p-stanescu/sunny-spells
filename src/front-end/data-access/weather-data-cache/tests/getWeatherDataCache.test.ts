@@ -39,10 +39,7 @@ describe('getWeatherDataCache', () => {
       '/sunny-spells/signed-asset-url',
       { params: { asset: 'weather-data-cache' } },
     );
-    expect(axios.get).toHaveBeenNthCalledWith(
-      2,
-      '/sunny-spells/weather-cache',
-    );
+    expect(axios.get).toHaveBeenNthCalledWith(2, '/sunny-spells/weather-cache');
   });
 
   it('rejects an invalid temperature', async () => {

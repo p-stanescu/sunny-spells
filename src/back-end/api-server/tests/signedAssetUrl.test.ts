@@ -4,6 +4,7 @@ import { server } from '../server.ts';
 import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
 
 const validEnvironment: ApiServerEnvironment = {
+  FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev',
   CLOUDFLARE_ACCOUNT_ID: 'test-account-id',
   R2_ACCESS_KEY_ID: 'test-access-key-id',
   R2_SECRET_ACCESS_KEY: 'test-secret-access-key',

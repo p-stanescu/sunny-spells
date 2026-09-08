@@ -1,32 +1,29 @@
-import winston, { type Logger as WinstonLogger } from 'winston';
 import type { Logger } from './loggerTypes.ts';
 
+type LogLevel = 'info' | 'warn' | 'error';
+
 /**
- * Creates a logger that outputs timestamped console logs.
+ * Creates an application log and sends it to the runtime console.
  *
- * @returns A Logger instance that writes to the console.
+ * Cloudflare Workers records console output in Workers Logs. The same
+ * implementation also works in the local Node.js development server.
  */
-function createLogger(): Logger {
-  const format: WinstonLogger['format'] = winston.format.combine(
-    winston.format.colorize({ all: true }),
-    winston.format.timestamp(),
-    winston.format.simple(),
-  );
-
-  const transports: WinstonLogger['transports'] = [
-    new winston.transports.Console(),
-  ];
-
-  const logger: Logger = winston.createLogger({
-    level: 'info',
-    format,
-    transports,
+function createApplicationLog(
+  level: LogLevel,
+  message: string,
+  metadata: Record<string, unknown> = {},
+): void {
+  console[level]({
+    ...metadata,
+    level,
+    message,
+    timestamp: new Date().toISOString(),
   });
-
-  return logger;
 }
 
-/**
- Singleton logger instance
- */
-export const logger = createLogger();
+export const logger: Logger = {
+  info: (message, metadata) => createApplicationLog('info', message, metadata),
+  warn: (message, metadata) => createApplicationLog('warn', message, metadata),
+  error: (message, metadata) =>
+    createApplicationLog('error', message, metadata),
+};

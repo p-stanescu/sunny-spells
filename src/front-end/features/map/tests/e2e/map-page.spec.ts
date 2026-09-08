@@ -60,13 +60,16 @@ test.beforeEach(async ({ context, page }) => {
     longitude: -0.127758,
   });
 
-  await page.route('**/sunny-spells/signed-asset-url', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ url: '/sunny-spells/weather-cache' }),
-    });
-  });
+  await page.route(
+    '**/signed-asset-url?asset=weather-data-cache',
+    async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ url: '/sunny-spells/weather-cache' }),
+      });
+    },
+  );
 
   await page.route('**/sunny-spells/weather-cache', async (route) => {
     await route.fulfill({

@@ -2,6 +2,7 @@ import { AwsClient } from 'aws4fetch';
 
 import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
+import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../../object-storage/weatherDataCacheObjectKey.ts';
 import { formatToAwsDate } from './formatToAwsDate.ts';
 import { getExpiryDate } from './getExpiryDate.ts';
 import {
@@ -28,8 +29,6 @@ export async function generateSignedAssetUrl({
   Result<GenerateSignedAssetUrlResult, unknown>
 > {
   const SIGNED_URL_EXPIRY_IN_SECONDS = 6 * 60 * 60;
-
-  const WEATHER_DATA_CACHE_OBJECT_KEY = 'geo-location-weather-data.json';
 
   const issuedAt = new Date();
 

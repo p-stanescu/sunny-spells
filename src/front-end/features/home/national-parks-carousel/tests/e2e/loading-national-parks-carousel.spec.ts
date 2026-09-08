@@ -1,5 +1,18 @@
 import { expect, test, type Locator } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    '**/signed-asset-url?asset=weather-data-cache',
+    async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ url: '/sunny-spells/weather-cache' }),
+      });
+    },
+  );
+});
+
 type ElementBounds = {
   x: number;
   y: number;

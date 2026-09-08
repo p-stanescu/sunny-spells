@@ -12,6 +12,9 @@
     "dev:api": "tsx src/back-end/api-server/localDevServer/index.ts",
     "dev:app": "vite",
     "build:app": "vite build",
+    "build:workers": "pnpm build:worker:api && pnpm build:worker:weather-cache",
+    "build:worker:api": "node util-scripts/build-worker.mjs api",
+    "build:worker:weather-cache": "node util-scripts/build-worker.mjs weather-cache",
     "safe-install": "bash ./util-scripts/safe-install.sh",
     "clear:node-modules": "rm -rf node_modules",
     "typecheck": "pnpm typecheck:frontend && pnpm typecheck:backend",
@@ -39,8 +42,8 @@
   "author": "p-stanescu",
   "license": "ISC",
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260619.1",
-    "@hono/node-server": "^2.0.5",
+    "@cloudflare/workers-types": "^4.20260621.1",
+    "@hono/node-server": "^2.1.1",
     "@playwright/test": "^1.61.1",
     "@tanstack/react-router-devtools": "^1.167.0",
     "@tanstack/router-devtools": "^1.167.0",
@@ -55,6 +58,7 @@
     "@vitejs/plugin-react": "^6.0.2",
     "@vitest/coverage-v8": "4.1.9",
     "@vitest/ui": "4.1.9",
+    "esbuild": "0.28.1",
     "eslint": "10.5.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-react": "^7.37.5",
@@ -79,11 +83,10 @@
     "aws4fetch": "^1.0.20",
     "axios": "^1.18.0",
     "dotenv": "17.4.2",
-    "hono": "^4.12.26",
+    "hono": "^4.13.7",
     "maplibre-gl": "^5.24.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "winston": "^3.19.0",
     "zod": "4.4.3"
   }
 }

@@ -3,7 +3,7 @@ import type { PropsWithChildren } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   useWeatherDataCache,
@@ -37,6 +37,11 @@ function createWrapper(retry: boolean | number = false) {
 describe('useWeatherDataCache', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('VITE_API_BASE_URL', '/sunny-spells');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('uses the single weather-data cache key', () => {

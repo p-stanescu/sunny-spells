@@ -13,6 +13,7 @@ vi.mock('axios', () => ({
 describe('getSignedAssetUrl', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('VITE_API_BASE_URL', '/sunny-spells');
   });
 
   afterEach(() => {
@@ -61,16 +62,13 @@ describe('getSignedAssetUrl', () => {
     );
   });
 
-  it('requests against a literal "undefined" prefix when the API base URL is unset', async () => {
-    vi.mocked(axios.get).mockResolvedValue({
-      data: { url: '/dev/weather-cache' },
-    });
+  it('fails without making a request when the API base URL is unset', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', undefined);
 
-    await getSignedAssetUrl();
-
-    expect(axios.get).toHaveBeenCalledWith('undefined/signed-asset-url', {
-      params: { asset: 'weather-data-cache' },
-    });
+    expect(await getSignedAssetUrl()).toStrictEqual(
+      failure(new Error('VITE_API_BASE_URL must be configured')),
+    );
+    expect(axios.get).not.toHaveBeenCalled();
   });
 
   it('accepts a response without an expiresAt field', async () => {

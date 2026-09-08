@@ -6,7 +6,9 @@ describe('apiWorker unit test cases', () => {
   it('should pass requests to the Sunny Spells API server', async () => {
     const response = await apiWorker(
       new Request('https://example.com/sunny-spells/signed-asset-url'),
-      {} as Parameters<typeof apiWorker>[1],
+      { FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev' } as Parameters<
+        typeof apiWorker
+      >[1],
       {} as ExecutionContext,
     );
 
