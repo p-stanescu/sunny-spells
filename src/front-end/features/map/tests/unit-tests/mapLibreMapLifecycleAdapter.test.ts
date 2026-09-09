@@ -53,11 +53,10 @@ const { applyMapLabelStyles } = vi.hoisted(() => ({
 }));
 
 vi.mock('maplibre-gl', () => ({
-  default: {
-    Map: mapLibreMocks.MapConstructor,
-    GeolocateControl: mapLibreMocks.GeolocateControl,
-    NavigationControl: mapLibreMocks.NavigationControl,
-  },
+  setWorkerUrl: vi.fn(),
+  Map: mapLibreMocks.MapConstructor,
+  GeolocateControl: mapLibreMocks.GeolocateControl,
+  NavigationControl: mapLibreMocks.NavigationControl,
 }));
 
 vi.mock('../../map-labels/applyMapLabelStyles.ts', () => ({
@@ -84,8 +83,11 @@ describe('mountMap', () => {
     expect(mapLibreMocks.MapConstructor).toHaveBeenCalledWith({
       container: mapContainer,
       style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: [-3.2, 55.2],
-      zoom: 6,
+      bounds: [
+        [-6.5, 49.8],
+        [2, 61],
+      ],
+      fitBoundsOptions: { padding: 16 },
     });
     expect(mapLibreMocks.map.on).toHaveBeenCalledWith(
       'load',

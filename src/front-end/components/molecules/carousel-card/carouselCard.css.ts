@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css';
 
 export const card = style({
   display: 'grid',
-  gridTemplateRows: 'minmax(0, 1.725fr) minmax(0, 0.85fr)',
+  gridTemplateRows: 'minmax(0, 1fr) auto',
   gap: '1.5rem',
 
   width: '100%',
@@ -18,6 +18,13 @@ export const card = style({
   color: '#29332C',
 
   textAlign: 'left',
+  '@media': {
+    '(max-width: 600px)': {
+      gridTemplateRows: 'minmax(0, 1fr) auto',
+      gap: '1rem',
+      borderRadius: '1.5rem',
+    },
+  },
 });
 
 export const imagePanel = style({
@@ -52,16 +59,22 @@ export const distanceBadge = style({
   fontSize: '2rem',
   fontWeight: 600,
   lineHeight: 1.2,
+  '@media': {
+    '(max-width: 600px)': { fontSize: '1rem', top: '0.75rem', left: '0.75rem' },
+  },
 });
 
 export const content = style({
   display: 'grid',
-  gridTemplateRows: 'auto 1fr',
+  gridTemplateRows: 'auto',
   gap: '1.75rem',
 
   width: '100%',
   minHeight: 0,
   padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem)',
+  '@media': {
+    '(max-width: 600px)': { gap: '1rem', padding: '0 0.5rem 0.5rem' },
+  },
 });
 
 export const summary = style({
@@ -94,6 +107,9 @@ export const pointName = style({
   fontSize: '2rem',
   fontWeight: 600,
   lineHeight: 1.2,
+  '@media': {
+    '(max-width: 600px)': { fontSize: '1.25rem', overflowWrap: 'anywhere' },
+  },
 });
 
 export const temperature = style({
@@ -104,51 +120,4 @@ export const temperature = style({
   fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
   fontWeight: 400,
   lineHeight: 1,
-});
-
-export const conditions = style({
-  display: 'grid',
-  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-  alignSelf: 'end',
-  gap: '0.75rem',
-
-  margin: 0,
-  paddingTop: '1.5rem',
-
-  borderTop: '0.0625rem solid #243C328B',
-});
-
-export const condition = style({
-  display: 'grid',
-  alignContent: 'start',
-  justifyItems: 'center',
-  gap: '0.4rem',
-
-  minWidth: 0,
-  margin: 0,
-  paddingInline: '0.75rem',
-
-  textAlign: 'center',
-
-  selectors: {
-    '&:not(:first-child)': {
-      borderLeft: '0.0625rem solid #243C328B',
-    },
-  },
-});
-
-export const conditionLabel = style({
-  color: '#899086',
-  fontSize: '2rem',
-  fontWeight: 600,
-  lineHeight: 1.25,
-});
-
-export const conditionValue = style({
-  margin: 0,
-
-  color: '#566157',
-  fontSize: '2rem',
-  fontWeight: 600,
-  lineHeight: 1.2,
 });

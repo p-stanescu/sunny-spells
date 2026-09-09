@@ -5,6 +5,14 @@ export const carousel = style([
   pageContentContainer,
   {
     position: 'relative',
+    '@media': {
+      '(max-width: 600px)': {
+        flex: '1 0 28rem',
+        height: 'auto',
+        minHeight: '28rem',
+        marginBlock: '0.5rem',
+      },
+    },
 
     maxWidth: '59.8rem',
     minWidth: 0,
@@ -16,6 +24,15 @@ export const carousel = style([
 ]);
 
 export const cardEdgeShadow = style({
+  '@media': {
+    '(max-width: 600px)': {
+      top: '0.75rem',
+      bottom: '3.75rem',
+      left: 0,
+      right: 0,
+      borderRadius: '1.5rem',
+    },
+  },
   position: 'absolute',
   top: '1.5rem',
   right: '2rem',
@@ -49,6 +66,14 @@ export const viewport = style({
       display: 'none',
     },
   },
+  '@media': {
+    '(max-width: 600px)': {
+      position: 'absolute',
+      inset: 0,
+      width: '100%',
+      marginInline: 0,
+    },
+  },
 });
 
 export const track = style({
@@ -76,6 +101,9 @@ export const slide = style({
 
   scrollSnapAlign: 'start',
   scrollSnapStop: 'always',
+  '@media': {
+    '(max-width: 600px)': { padding: '0.75rem 0 3.75rem' },
+  },
 });
 
 export const pagination = style({
@@ -87,21 +115,24 @@ export const pagination = style({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-  gap: '2rem',
+  gap: '1.7rem',
 
   width: 'fit-content',
-  padding: '0.75rem 1rem',
+  padding: '0.6375rem 0.85rem',
 
   borderRadius: '9999px',
   backgroundColor: '#DDE3DC',
 
   transform: 'translateX(-50%)',
   pointerEvents: 'none',
+  '@media': {
+    '(max-width: 600px)': { gap: '0.85rem', bottom: '0.75rem' },
+  },
 });
 
 export const paginationDot = style({
-  width: '1.5rem',
-  height: '1.5rem',
+  width: '1.275rem',
+  height: '1.275rem',
   padding: 0,
 
   border: 0,
@@ -116,6 +147,9 @@ export const paginationDot = style({
       outline: '0.1875rem solid #F6F8EF',
       outlineOffset: '0.1875rem',
     },
+  },
+  '@media': {
+    '(max-width: 600px)': { width: '0.85rem', height: '0.85rem' },
   },
 });
 

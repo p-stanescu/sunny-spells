@@ -6,6 +6,8 @@ export const splash = style({
   zIndex: 9999,
   overflow: 'hidden',
   display: 'grid',
+  gridTemplateRows: 'minmax(0, 1fr)',
+  gridTemplateColumns: 'minmax(0, 1fr)',
   opacity: 1,
   transition: 'opacity 900ms ease',
 });
@@ -19,6 +21,8 @@ export const splashLeaving = style([
 ]);
 
 export const background = style({
+  minHeight: 0,
+  minWidth: 0,
   gridArea: '1 / 1',
 });
 
@@ -30,7 +34,7 @@ export const content = style({
   justifyItems: 'center',
   gap: '2rem',
   textAlign: 'center',
-  transform: 'translateY(-10vh)',
+  width: '100%',
 });
 
 export const titleFrame = style({
@@ -46,11 +50,11 @@ export const overlay = style({
   top: '50%',
   zIndex: -1,
   display: 'block',
-  width: 'min(150vmin, 60rem)',
+  width: 'min(92vw, 50dvh, 40rem)',
   height: 'auto',
   pointerEvents: 'none',
   userSelect: 'none',
-  transform: 'translate(-50%, -50%) translateY(6vh)',
+  transform: 'translate(-50%, -50%)',
 });
 
 export const heading = style({
@@ -58,7 +62,7 @@ export const heading = style({
   zIndex: 1,
   margin: 0,
   color: '#FFFFFF',
-  fontSize: 'clamp(2rem, 8vw, 5rem)',
+  fontSize: 'clamp(1.5rem, min(8vw, 7dvh), 5rem)',
   lineHeight: 1,
 });
 
@@ -68,7 +72,7 @@ export const subheading = style({
   justifyItems: 'center',
   gap: '0.15em',
   color: '#FFFFFF',
-  fontSize: 'clamp(1rem, 4vw, 2rem)',
+  fontSize: 'clamp(0.625rem, min(2.8vw, 2.8dvh), 1.25rem)',
   lineHeight: 1.15,
   letterSpacing: '0.12em',
   textAlign: 'center',
@@ -85,6 +89,6 @@ export const textStack = style({
   zIndex: 1,
   display: 'grid',
   justifyItems: 'center',
-  gap: '2rem',
-  transform: 'translateY(-4vh)',
+  gap: 'min(2rem, 3dvh)',
+  transform: 'translateY(-4dvh)',
 });

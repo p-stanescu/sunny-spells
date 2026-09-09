@@ -17,6 +17,7 @@ type InspectedMapFeature = {
 };
 
 type InspectedGeoJsonSource = {
+  setData(data: unknown): void;
   serialize(): {
     data: {
       features: InspectedMapFeature[];
@@ -25,6 +26,7 @@ type InspectedGeoJsonSource = {
 };
 
 export type MapPageE2EMap = {
+  project(coordinate: [number, number]): { x: number; y: number };
   getCenter(): { lng: number; lat: number };
   getZoom(): number;
   getBearing(): number;

@@ -49,4 +49,11 @@ export const input = style({
       cursor: 'pointer',
     },
   },
+  '@media': {
+    '(max-width: 600px)': {
+      fontSize: '1rem',
+      minHeight: '3rem',
+      padding: '0.75rem 1rem',
+    },
+  },
 });

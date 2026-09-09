@@ -1,6 +1,8 @@
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { AnimatedNavigationControl } from './AnimatedNavigationControl.ts';
 import { applyMapLabelStyles } from '../../../map-labels/applyMapLabelStyles.ts';
 import type { SetInitializedMap } from '../../types/mapViewModelTypes.ts';
 import {
@@ -9,11 +11,17 @@ import {
 } from './createResetMapViewControl.ts';
 
 const DEFAULT_MAP_VIEW: MapView = {
-  center: [-3.2, 55.2],
-  zoom: 6,
+  bounds: [
+    [-11, 49.8],
+    [2, 61],
+  ],
+  padding: 32,
 };
 
 const MAP_CONTROL_ANIMATION_SPEED = 1.2;
+
+// Let Vite bundle the map's module worker and its shared dependencies.
+maplibregl.setWorkerUrl(mapLibreWorkerUrl);
 
 /**
  * Constructs the single `maplibregl.Map` instance controlled by this adapter.
@@ -28,8 +36,11 @@ function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
   const mapOptions: maplibregl.MapOptions = {
     container: mapContainer,
     style: 'https://tiles.openfreemap.org/styles/liberty',
-    center: DEFAULT_MAP_VIEW.center,
-    zoom: DEFAULT_MAP_VIEW.zoom,
+    bounds: [
+      [-6.5, 49.8],
+      [2, 61],
+    ],
+    fitBoundsOptions: { padding: 16 },
   };
 
   const map = new maplibregl.Map(mapOptions);
@@ -49,7 +60,7 @@ function addNavigationControl(map: maplibregl.Map): void {
     showCompass: false,
   };
 
-  const navigationControl = new maplibregl.NavigationControl(
+  const navigationControl = new AnimatedNavigationControl(
     navigationControlOptions,
   );
 

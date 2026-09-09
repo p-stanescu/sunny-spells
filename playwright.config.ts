@@ -35,9 +35,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev:app --host 127.0.0.1 --port 4173',
+    command: process.env.TEST_PRODUCTION_BUILD
+      ? 'pnpm exec vite preview --host 127.0.0.1 --port 4173'
+      : 'pnpm dev:app --host 127.0.0.1 --port 4173',
     url: APPLICATION_URL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && !process.env.TEST_PRODUCTION_BUILD,
     timeout: 120_000,
   },
 });

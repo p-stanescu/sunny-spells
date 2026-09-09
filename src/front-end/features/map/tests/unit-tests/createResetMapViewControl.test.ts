@@ -8,12 +8,15 @@ import {
 describe('createResetMapViewControl', () => {
   it('renders an accessible square-icon button that restores the default view', () => {
     const defaultMapView: MapView = {
-      center: [-3.2, 55.2],
-      zoom: 6,
+      bounds: [
+        [-11, 49.8],
+        [2, 61],
+      ],
+      padding: 32,
     };
 
     const map = {
-      flyTo: vi.fn(),
+      fitBounds: vi.fn(),
     };
 
     const animationSpeed = 1.2;
@@ -37,21 +40,24 @@ describe('createResetMapViewControl', () => {
 
     resetButton?.click();
 
-    expect(map.flyTo).toHaveBeenCalledOnce();
-    expect(map.flyTo).toHaveBeenCalledWith({
-      ...defaultMapView,
+    expect(map.fitBounds).toHaveBeenCalledOnce();
+    expect(map.fitBounds).toHaveBeenCalledWith(defaultMapView.bounds, {
+      padding: defaultMapView.padding,
       speed: animationSpeed,
     });
   });
 
   it('removes its DOM and click listener when MapLibre removes the control', () => {
     const defaultMapView: MapView = {
-      center: [-3.2, 55.2],
-      zoom: 6,
+      bounds: [
+        [-11, 49.8],
+        [2, 61],
+      ],
+      padding: 32,
     };
 
     const map = {
-      flyTo: vi.fn(),
+      fitBounds: vi.fn(),
     };
 
     const control = createResetMapViewControl(defaultMapView, 1.2);
@@ -67,14 +73,17 @@ describe('createResetMapViewControl', () => {
     resetButton?.click();
 
     expect(container.isConnected).toBe(false);
-    expect(map.flyTo).not.toHaveBeenCalled();
+    expect(map.fitBounds).not.toHaveBeenCalled();
   });
 
   it('can be removed safely before MapLibre adds it', () => {
     const control = createResetMapViewControl(
       {
-        center: [-3.2, 55.2],
-        zoom: 6,
+        bounds: [
+          [-11, 49.8],
+          [2, 61],
+        ],
+        padding: 32,
       },
       1.2,
     );

@@ -61,7 +61,6 @@ export type TemperaturePointSource = {
 };
 
 export type TemperaturePointLayerTier = {
-  circleLayerId: string;
   labelLayerId: string;
   maxPopulationRank: number;
   minZoom: number;
@@ -89,21 +88,20 @@ type ZoomValueExpression = [
   number,
 ];
 
-export type TemperaturePointCircleLayer = TemperaturePointLayer<'circle'> & {
-  paint: {
-    'circle-color': string;
-    'circle-radius': ZoomValueExpression;
-    'circle-stroke-color': string;
-    'circle-stroke-width': ZoomValueExpression;
-  };
-};
-
 export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
   layout: {
+    'icon-image': string;
+    'icon-optional': false;
+    'text-optional': false;
+    'icon-allow-overlap': false;
+    'icon-ignore-placement': false;
+    'icon-padding': number;
+    'text-padding': number;
     'symbol-sort-key': ['get', 'populationRank'];
     'text-allow-overlap': boolean;
     'text-field': ['get', 'temperatureLabel'];
     'text-ignore-placement': boolean;
+    'text-anchor': 'left';
     'text-offset': [number, number];
     'text-size': ZoomValueExpression;
   };
@@ -116,12 +114,16 @@ export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
 };
 
 export type TemperaturePointMapOperations = {
+  hasImage(id: string): boolean;
+  addImage(
+    id: string,
+    image: { width: number; height: number; data: Uint8Array },
+    options: { pixelRatio: number },
+  ): unknown;
   getSource(sourceId: string): unknown;
   addSource(
     sourceId: string,
     source: TemperaturePointSourceSpecification,
   ): unknown;
-  addLayer(
-    layer: TemperaturePointCircleLayer | TemperaturePointLabelLayer,
-  ): unknown;
+  addLayer(layer: TemperaturePointLabelLayer): unknown;
 };

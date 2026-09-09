@@ -1,9 +1,11 @@
 # Dependencies
 node_modules/
+.pnpm-store/
 
 # Compiled output
 dist/
 dist-workers/
+.wrangler/
 
 # Test coverage
 coverage/

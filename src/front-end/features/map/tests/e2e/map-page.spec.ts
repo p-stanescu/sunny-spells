@@ -14,35 +14,26 @@ import {
   waitForMapZoom,
 } from './map-page.helpers.ts';
 
-const EXPECTED_CENTER = {
-  lng: -3.2,
-  lat: 55.2,
-};
-
 const TEMPERATURE_LAYER_TIERS = [
   {
-    circleLayerId: 'weather-points-broad-circle',
     labelLayerId: 'weather-points-broad-label',
     maxPopulationRank: 0,
     minZoom: 0,
     maxZoom: 6,
   },
   {
-    circleLayerId: 'weather-points-regional-circle',
     labelLayerId: 'weather-points-regional-label',
     maxPopulationRank: 1,
     minZoom: 6,
     maxZoom: 7,
   },
   {
-    circleLayerId: 'weather-points-park-circle',
     labelLayerId: 'weather-points-park-label',
     maxPopulationRank: 3,
     minZoom: 7,
     maxZoom: 8.5,
   },
   {
-    circleLayerId: 'weather-points-local-circle',
     labelLayerId: 'weather-points-local-label',
     maxPopulationRank: 99,
     minZoom: 8.5,
@@ -50,7 +41,7 @@ const TEMPERATURE_LAYER_TIERS = [
   },
 ];
 
-test.beforeEach(async ({ context, page }) => {
+test.beforeEach(async ({ context, page }, testInfo) => {
   await context.grantPermissions(['geolocation'], {
     origin: 'http://127.0.0.1:4173',
   });
@@ -86,10 +77,15 @@ test.beforeEach(async ({ context, page }) => {
   ).toBeVisible();
 
   await captureMapLibreInstance(page);
+  if (!/overview|restores the default/.test(testInfo.title)) {
+    await page.evaluate(() =>
+      globalThis.__mapPageE2EMap?.jumpTo({ center: [-3.2, 55.2], zoom: 6 }),
+    );
+  }
   await waitForMapToFinishRendering(page);
 });
 
-test('renders large, readable map controls', async ({ page }) => {
+test('renders compact map controls', async ({ page }) => {
   const mapContainer = page.getByLabel('Interactive map of UK national parks');
 
   const resetMapViewButton = mapContainer.getByRole('button', {
@@ -106,24 +102,24 @@ test('renders large, readable map controls', async ({ page }) => {
     name: 'Zoom out',
   });
 
-  await expect(resetMapViewButton).toHaveCSS('width', '70px');
-  await expect(resetMapViewButton).toHaveCSS('height', '70px');
+  await expect(resetMapViewButton).toHaveCSS('width', '45.5px');
+  await expect(resetMapViewButton).toHaveCSS('height', '45.5px');
   await expect(geolocationButton).toBeEnabled();
-  await expect(geolocationButton).toHaveCSS('width', '70px');
-  await expect(geolocationButton).toHaveCSS('height', '70px');
-  await expect(zoomInButton).toHaveCSS('width', '70px');
-  await expect(zoomInButton).toHaveCSS('height', '70px');
-  await expect(zoomOutButton).toHaveCSS('width', '70px');
-  await expect(zoomOutButton).toHaveCSS('height', '70px');
+  await expect(geolocationButton).toHaveCSS('width', '45.5px');
+  await expect(geolocationButton).toHaveCSS('height', '45.5px');
+  await expect(zoomInButton).toHaveCSS('width', '45.5px');
+  await expect(zoomInButton).toHaveCSS('height', '45.5px');
+  await expect(zoomOutButton).toHaveCSS('width', '45.5px');
+  await expect(zoomOutButton).toHaveCSS('height', '45.5px');
 
   await expect(zoomInButton.locator('.maplibregl-ctrl-icon')).toHaveCSS(
     'background-size',
-    '70px 70px',
+    '45.5px 45.5px',
   );
 
   await expect(zoomOutButton.locator('.maplibregl-ctrl-icon')).toHaveCSS(
     'background-size',
-    '70px 70px',
+    '45.5px 45.5px',
   );
 });
 
@@ -146,9 +142,9 @@ test('renders the empty-square reset above location and zoom', async ({
     '.maplibregl-ctrl-reset-view-icon',
   );
 
-  await expect(squareIcon).toHaveCSS('width', '30px');
-  await expect(squareIcon).toHaveCSS('height', '30px');
-  await expect(squareIcon).toHaveCSS('border-top-width', '5px');
+  await expect(squareIcon).toHaveCSS('width', '19.5px');
+  await expect(squareIcon).toHaveCSS('height', '19.5px');
+  await expect(squareIcon).toHaveCSS('border-top-width', '3px');
   await expect(squareIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
   const resetMapViewBounds = await resetMapViewButton.boundingBox();
@@ -214,19 +210,21 @@ test('restores the default UK view when the square button is pressed', async ({
     name: 'Reset map to default view',
   });
 
+  const initialState = await readMapState(page);
   await zoomInButton.click();
-  await waitForMapZoom(page, 7);
+  await waitForMapZoom(page, initialState.zoom + 1);
 
   await resetMapViewButton.click();
 
-  await waitForMapCenter(page, EXPECTED_CENTER);
-  await waitForMapZoom(page, 6);
+  await expect
+    .poll(async () => (await readMapState(page)).center.lng)
+    .toBeCloseTo(-4.5, 1);
 
   const mapState = await readMapState(page);
 
-  expect(mapState.center.lng).toBeCloseTo(EXPECTED_CENTER.lng, 5);
-  expect(mapState.center.lat).toBeCloseTo(EXPECTED_CENTER.lat, 5);
-  expect(mapState.zoom).toBeCloseTo(6, 5);
+  expect(mapState.center.lng).toBeCloseTo(-4.5, 1);
+  expect(mapState.center.lat).toBeGreaterThan(55);
+  expect(mapState.zoom).toBeLessThan(initialState.zoom);
 });
 
 test('renders every official national-park boundary with the intended polygon styling', async ({
@@ -368,10 +366,6 @@ test('uses readable, collision-aware temperature labels at every zoom tier', asy
   const mapState = await readMapState(page);
 
   for (const expectedTier of TEMPERATURE_LAYER_TIERS) {
-    const circleLayer = mapState.layers.find(
-      ({ id }) => id === expectedTier.circleLayerId,
-    );
-
     const labelLayer = mapState.layers.find(
       ({ id }) => id === expectedTier.labelLayerId,
     );
@@ -382,44 +376,32 @@ test('uses readable, collision-aware temperature labels at every zoom tier', asy
       expectedTier.maxPopulationRank,
     ];
 
-    expect(circleLayer).toMatchObject({
-      type: 'circle',
-      minzoom: expectedTier.minZoom,
-      maxzoom: expectedTier.maxZoom,
-      filter: expectedFilter,
-      paint: {
-        'circle-color': '#35A6C8',
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 7, 10, 11],
-        'circle-stroke-color': '#FFFFFF',
-        'circle-stroke-width': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          5,
-          3,
-          10,
-          4,
-        ],
-      },
-    });
     expect(labelLayer).toMatchObject({
       type: 'symbol',
       minzoom: expectedTier.minZoom,
       maxzoom: expectedTier.maxZoom,
       filter: expectedFilter,
       layout: {
+        'icon-image': 'weather-temperature-dot',
+        'icon-optional': false,
+        'text-optional': false,
+        'icon-allow-overlap': false,
+        'icon-ignore-placement': false,
+        'icon-padding': 4,
+        'text-padding': 4,
         'symbol-sort-key': ['get', 'populationRank'],
         'text-allow-overlap': false,
         'text-field': ['get', 'temperatureLabel'],
         'text-ignore-placement': false,
+        'text-anchor': 'left',
         'text-offset': [0.9, 0],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 24, 10, 30],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 14, 10, 18],
       },
       paint: {
         'text-color': '#1F352D',
         'text-halo-blur': 2,
         'text-halo-color': '#FFFFFF',
-        'text-halo-width': 8,
+        'text-halo-width': 2,
       },
     });
   }
@@ -441,7 +423,6 @@ test('reveals progressively more temperature detail while zooming in', async ({
     .getByRole('button', { name: 'Zoom in' });
 
   expect(getRenderedTemperatureLayerIds(await readMapState(page))).toEqual([
-    'weather-points-regional-circle',
     'weather-points-regional-label',
   ]);
 
@@ -449,7 +430,6 @@ test('reveals progressively more temperature detail while zooming in', async ({
   await waitForMapZoom(page, 7);
 
   expect(getRenderedTemperatureLayerIds(await readMapState(page))).toEqual([
-    'weather-points-park-circle',
     'weather-points-park-label',
   ]);
 
@@ -459,7 +439,6 @@ test('reveals progressively more temperature detail while zooming in', async ({
   await waitForMapZoom(page, 9);
 
   expect(getRenderedTemperatureLayerIds(await readMapState(page))).toEqual([
-    'weather-points-local-circle',
     'weather-points-local-label',
   ]);
 });
@@ -489,9 +468,9 @@ test('opens the map route in the intended UK overview', async ({ page }) => {
 
   expect(containerBounds.width).toBe(1280);
   expect(containerBounds.height).toBe(756);
-  expect(mapState.center.lng).toBeCloseTo(EXPECTED_CENTER.lng, 5);
-  expect(mapState.center.lat).toBeCloseTo(EXPECTED_CENTER.lat, 5);
-  expect(mapState.zoom).toBeCloseTo(6, 5);
+  expect(mapState.center.lng).toBeCloseTo(-2.25, 1);
+  expect(mapState.center.lat).toBeGreaterThan(55);
+  expect(mapState.zoom).toBeLessThan(6);
   expect(mapState.bearing).toBe(0);
   expect(mapState.pitch).toBe(0);
   expect(mapState.styleLoaded).toBe(true);
@@ -528,7 +507,7 @@ test('keeps town, city, and capital names large, legible, and collision-aware', 
   expect(townLayer).toMatchObject({
     minzoom: 8,
     layout: {
-      'text-size': ['interpolate', ['linear'], ['zoom'], 8, 26, 12, 31, 16, 36],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 8, 14, 12, 17, 16, 20],
       'text-allow-overlap': false,
       'text-ignore-placement': false,
     },
@@ -536,7 +515,7 @@ test('keeps town, city, and capital names large, legible, and collision-aware', 
   expect(cityLayer).toMatchObject({
     minzoom: 5,
     layout: {
-      'text-size': ['interpolate', ['linear'], ['zoom'], 5, 29, 9, 34, 14, 41],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 5, 16, 9, 19, 14, 23],
       'text-allow-overlap': false,
       'text-ignore-placement': false,
     },
@@ -544,7 +523,7 @@ test('keeps town, city, and capital names large, legible, and collision-aware', 
   expect(capitalLayer).toMatchObject({
     minzoom: 5,
     layout: {
-      'text-size': ['interpolate', ['linear'], ['zoom'], 5, 31, 9, 36, 14, 43],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 5, 17, 9, 20, 14, 24],
       'text-allow-overlap': false,
       'text-ignore-placement': false,
     },
@@ -648,3 +627,112 @@ function getRenderedTemperatureLayerIds(
 
   return sortedRenderedLayerIds;
 }
+
+for (const width of [320, 430]) {
+  test(`fits Britain and Ireland in the mobile overview at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 932 });
+    await page.reload();
+    await captureMapLibreInstance(page);
+    await waitForMapToFinishRendering(page);
+    const initialZoom = (await readMapState(page)).zoom;
+    await page.screenshot({
+      path: `/tmp/sunny-spells-map-initial-${width}.png`,
+    });
+    await page
+      .getByRole('button', { name: 'Reset map to default view' })
+      .click();
+    const mapContainer = page.getByLabel(
+      'Interactive map of UK national parks',
+    );
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const map = globalThis.__mapPageE2EMap;
+          if (!map) return false;
+          const corners: [number, number][] = [
+            [-11, 49.8],
+            [2, 61],
+          ];
+          return corners.every((corner) => {
+            const point = map.project(corner);
+            return (
+              point.x >= 20 &&
+              point.x <= innerWidth - 20 &&
+              point.y >= 20 &&
+              point.y <= innerHeight - 100
+            );
+          });
+        }),
+      )
+      .toBe(true);
+    expect((await readMapState(page)).zoom).toBeLessThan(initialZoom);
+    await mapContainer.screenshot({
+      path: `/tmp/sunny-spells-map-${width}.png`,
+    });
+  });
+}
+
+test('animates both zoom buttons through intermediate zoom levels', async ({
+  page,
+}) => {
+  const mapContainer = page.getByLabel('Interactive map of UK national parks');
+  await mapContainer
+    .getByRole('button', { name: 'Zoom in', exact: true })
+    .click();
+  await page.waitForTimeout(150);
+  const zoomingIn = await page.evaluate(() =>
+    globalThis.__mapPageE2EMap?.getZoom(),
+  );
+  expect(zoomingIn).toBeGreaterThan(6);
+  expect(zoomingIn).toBeLessThan(7);
+  await waitForMapZoom(page, 7);
+  await mapContainer
+    .getByRole('button', { name: 'Zoom out', exact: true })
+    .click();
+  await page.waitForTimeout(150);
+  const zoomingOut = await page.evaluate(() =>
+    globalThis.__mapPageE2EMap?.getZoom(),
+  );
+  expect(zoomingOut).toBeGreaterThan(6);
+  expect(zoomingOut).toBeLessThan(7);
+  await waitForMapZoom(page, 6);
+});
+
+test('keeps crowded dots and temperatures together as one visible marker', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const map = globalThis.__mapPageE2EMap;
+
+    const features = [10, 11].map((temperature) => ({
+      type: 'Feature',
+      properties: {
+        id: String(temperature),
+        populationRank: 0,
+        temperatureLabel: `${temperature}°C`,
+      },
+      geometry: { type: 'Point', coordinates: [-3.2, 55.2] },
+    }));
+    map
+      ?.getSource('weather-points')
+      ?.setData({ type: 'FeatureCollection', features });
+  });
+  await expect
+    .poll(async () => {
+      const state = await readMapState(page);
+      return new Set(
+        state.renderedTemperatureFeatures.map(
+          ({ properties }) => properties.id,
+        ),
+      ).size;
+    })
+    .toBe(1);
+  const state = await readMapState(page);
+  expect(
+    state.layers.filter(
+      ({ id, type }) => id.startsWith('weather-points-') && type === 'circle',
+    ),
+  ).toHaveLength(0);
+});

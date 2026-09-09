@@ -16,6 +16,9 @@ export const content = style({
   paddingBottom: '9rem',
 
   '@media': {
+    '(max-width: 600px)': {
+      paddingBottom: 'calc(5rem + env(safe-area-inset-bottom))',
+    },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       paddingBottom: 0,
       paddingLeft: '4rem',
@@ -49,6 +52,9 @@ export const navigationList = style({
   listStyle: 'none',
 
   '@media': {
+    '(max-width: 600px)': {
+      padding: '0.25rem 0 calc(0.25rem + env(safe-area-inset-bottom))',
+    },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       height: '100%',
       gridTemplateColumns: '1fr',
@@ -93,6 +99,12 @@ export const navigationLink = style({
   textDecoration: 'none',
 
   '@media': {
+    '(max-width: 600px)': {
+      gridTemplateRows: '2rem auto',
+      gap: '0.25rem',
+      padding: '0.5rem 0.25rem',
+      minHeight: '4.5rem',
+    },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       gridTemplateRows: '1fr',
       alignItems: 'center',
@@ -112,6 +124,7 @@ export const navigationIcon = style({
   fontSize: '4.8rem',
 
   '@media': {
+    '(max-width: 600px)': { width: '2rem', height: '2rem', fontSize: '2rem' },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       width: '2rem',
       height: '2rem',
@@ -157,6 +170,7 @@ export const navigationLabel = style({
   fontWeight: 600,
 
   '@media': {
+    '(max-width: 600px)': { fontSize: '0.875rem', lineHeight: 1.25 },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       display: 'none',
     },

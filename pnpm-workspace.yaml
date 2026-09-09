@@ -3,3 +3,8 @@
 allowBuilds:
   esbuild: true
   lefthook: true
+  workerd: true
+
+# Patch the image-processing dependency used by Wrangler's local runtime.
+overrides:
+  'miniflare>sharp': 0.35.4

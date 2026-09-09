@@ -1,7 +1,8 @@
 import {
-  createTemperaturePointCircleLayer,
-  createTemperaturePointLabelLayer,
-} from './createTemperaturePointLayers.ts';
+  createTemperatureMarkerImage,
+  TEMPERATURE_MARKER_IMAGE_ID,
+} from './createTemperatureMarkerImage.ts';
+import { createTemperaturePointLabelLayer } from './createTemperaturePointLayers.ts';
 import {
   TEMPERATURE_POINT_LAYER_TIERS,
   TEMPERATURE_POINTS_SOURCE_ID,
@@ -90,14 +91,16 @@ export function applyTemperaturePoints(
     data: temperaturePointFeatureCollection,
   };
 
+  if (!map.hasImage(TEMPERATURE_MARKER_IMAGE_ID)) {
+    map.addImage(TEMPERATURE_MARKER_IMAGE_ID, createTemperatureMarkerImage(), {
+      pixelRatio: 2,
+    });
+  }
   map.addSource(TEMPERATURE_POINTS_SOURCE_ID, sourceSpecification);
 
   for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
-    const circleLayer = createTemperaturePointCircleLayer(layerTier);
-
     const labelLayer = createTemperaturePointLabelLayer(layerTier);
 
-    map.addLayer(circleLayer);
     map.addLayer(labelLayer);
   }
 }

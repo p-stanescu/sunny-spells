@@ -21,11 +21,11 @@
     "typecheck:frontend": "tsc -p tsconfig.frontend.json",
     "typecheck:backend": "tsc -p tsconfig.backend.json",
     "typecheck:watch": "tsc -p tsconfig.frontend.json --watch",
-    "test": "vitest run",
+    "test": "vitest run && pnpm test:deployment",
     "test:watch": "vitest watch",
     "test:e2e": "playwright test",
     "test:e2e:update-snapshots": "playwright test --update-snapshots",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage && pnpm test:deployment",
     "test:coverage:source": "vitest run --coverage --coverage.include=\"src/**/*.ts\" --coverage.exclude=\"src/**/*.test.ts\" --coverage.exclude=\"src/front-end/routeTree.gen.ts\" --coverage.reporter=text --coverage.reporter=html",
     "test:coverage:source:watch": "vitest watch --coverage --coverage.include=\"src/**/*.ts\" --coverage.exclude=\"src/**/*.test.ts\" --coverage.exclude=\"src/front-end/routeTree.gen.ts\" --coverage.reporter=text --coverage.reporter=html",
     "test:mutation": "stryker run",
@@ -37,7 +37,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "format:debug": "prettier . --debug-check",
-    "format:list-different": "prettier . --list-different"
+    "format:list-different": "prettier . --list-different",
+    "build:app:production": "node util-scripts/deploy-frontend.mjs build",
+    "deploy:app": "node util-scripts/deploy-frontend.mjs deploy",
+    "test:deployment": "node --test util-scripts/tests/*.test.mjs",
+    "test:e2e:mobile:production": "pnpm build:app:production && TEST_PRODUCTION_BUILD=1 playwright test mobile-layout.spec.ts"
   },
   "author": "p-stanescu",
   "license": "ISC",
@@ -56,8 +60,8 @@
     "@typescript-eslint/parser": "8.61.1",
     "@vanilla-extract/vite-plugin": "^5.2.3",
     "@vitejs/plugin-react": "^6.0.2",
-    "@vitest/coverage-v8": "4.1.9",
-    "@vitest/ui": "4.1.9",
+    "@vitest/coverage-v8": "4.1.11",
+    "@vitest/ui": "4.1.11",
     "esbuild": "0.28.1",
     "eslint": "10.5.0",
     "eslint-config-prettier": "10.1.8",
@@ -74,7 +78,8 @@
     "typescript-eslint": "8.61.1",
     "vite": "8.0.16",
     "vite-plugin-pwa": "^1.3.0",
-    "vitest": "4.1.9"
+    "vitest": "4.1.11",
+    "wrangler": "4.130.0"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.101.0",
@@ -84,7 +89,7 @@
     "axios": "^1.18.0",
     "dotenv": "17.4.2",
     "hono": "^4.13.7",
-    "maplibre-gl": "^5.24.0",
+    "maplibre-gl": "^6.4.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "zod": "4.4.3"

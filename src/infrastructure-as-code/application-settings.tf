@@ -1,4 +1,5 @@
 locals {
+  frontend_origin         = "https://${cloudflare_pages_project.frontend.subdomain}"
   api_base_url            = "${var.api_origin}/sunny-spells"
   api_worker_name         = split(".", trimprefix(var.api_origin, "https://"))[0]
   worker_bundle_directory = "${path.module}/../../dist-workers"
@@ -8,7 +9,7 @@ locals {
   ])
 
   api_public_bindings = {
-    FRONTEND_ORIGIN          = var.frontend_origin
+    FRONTEND_ORIGIN          = local.frontend_origin
     CLOUDFLARE_ACCOUNT_ID    = var.cloudflare_account_id
     WEATHER_DATA_BUCKET_NAME = cloudflare_r2_bucket.weather_data.name
   }

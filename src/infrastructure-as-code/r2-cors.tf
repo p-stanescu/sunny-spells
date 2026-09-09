@@ -9,7 +9,7 @@ resource "restful_resource" "weather_data_cors" {
     rules = [{
       id = "frontend-read"
       allowed = {
-        origins = [var.frontend_origin]
+        origins = [local.frontend_origin]
         methods = ["GET"]
       }
     }]

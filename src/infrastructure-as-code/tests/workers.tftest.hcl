@@ -1,4 +1,10 @@
-mock_provider "cloudflare" {}
+mock_provider "cloudflare" {
+  mock_resource "cloudflare_pages_project" {
+    defaults = {
+      subdomain = "test-frontend-assigned.pages.dev"
+    }
+  }
+}
 mock_provider "restful" {}
 
 variables {
@@ -6,12 +12,22 @@ variables {
   cloudflare_api_token  = "test-placeholder"
   r2_access_key_id      = "test-placeholder"
   r2_secret_access_key  = "test-placeholder"
-  frontend_origin       = "https://test-frontend.pages.dev"
   api_origin            = "https://test-api.test-account.workers.dev"
 }
 
 run "worker_configuration" {
-  command = plan
+  # Both providers are mocked; apply resolves assigned domains without API calls.
+  command = apply
+
+  assert {
+    condition     = output.frontend_origin == "https://test-frontend-assigned.pages.dev" && local.api_public_bindings.FRONTEND_ORIGIN == output.frontend_origin
+    error_message = "The API must allow the assigned Pages domain, including any availability suffix."
+  }
+
+  assert {
+    condition     = cloudflare_pages_project.frontend.name == var.pages_project_name && cloudflare_pages_project.frontend.production_branch == var.pages_production_branch && length(cloudflare_pages_project.frontend.source) == 0
+    error_message = "The Pages project must use direct uploads and the configured production branch."
+  }
 
   assert {
     condition     = restful_resource.worker_subdomain["api"].body.enabled && !restful_resource.worker_subdomain["weather_cache"].body.enabled && !restful_resource.worker_subdomain["weather_cache"].body.previews_enabled && !restful_resource.worker_subdomain["api"].body.previews_enabled
@@ -34,7 +50,7 @@ run "worker_configuration" {
   }
 
   assert {
-    condition     = restful_resource.weather_data_cors.body.rules[0].allowed.origins == [var.frontend_origin] && restful_resource.weather_data_cors.body.rules[0].allowed.methods == ["GET"]
+    condition     = restful_resource.weather_data_cors.body.rules[0].allowed.origins == ["https://test-frontend-assigned.pages.dev"] && restful_resource.weather_data_cors.body.rules[0].allowed.methods == ["GET"]
     error_message = "Bucket CORS must allow only GET from the configured frontend."
   }
 
@@ -42,6 +58,22 @@ run "worker_configuration" {
     condition     = cloudflare_workers_script.api.name == "test-api" && output.api_base_url == "${var.api_origin}/sunny-spells"
     error_message = "The deployed API name and frontend URL must agree."
   }
+}
+
+run "reject_invalid_pages_name" {
+  command = plan
+  variables {
+    pages_project_name = "Invalid_Name"
+  }
+  expect_failures = [var.pages_project_name]
+}
+
+run "reject_empty_deployment_token" {
+  command = plan
+  variables {
+    cloudflare_api_token = " "
+  }
+  expect_failures = [var.cloudflare_api_token]
 }
 
 run "reject_ambiguous_hour" {

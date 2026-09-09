@@ -49,3 +49,29 @@ test('does not show the splash when the home route is opened directly', async ({
     }),
   ).toBeVisible();
 });
+
+for (const viewport of [
+  { width: 320, height: 700 },
+  { width: 430, height: 932 },
+  { width: 844, height: 390 },
+]) {
+  test(`keeps splash artwork within ${viewport.width} by ${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const artwork = page.locator('main section img');
+    await expect(artwork).toBeVisible();
+    const bounds = await artwork.boundingBox();
+    expect(bounds).not.toBeNull();
+    if (bounds) {
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
+    }
+    await page.screenshot({
+      path: `/tmp/sunny-spells-splash-${viewport.width}.png`,
+    });
+  });
+}

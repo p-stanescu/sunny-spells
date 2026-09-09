@@ -5,6 +5,7 @@ globalStyle('*, *::before, *::after', {
 });
 
 globalStyle('body', {
+  fontFamily: 'system-ui, sans-serif',
   margin: 0,
 });
 

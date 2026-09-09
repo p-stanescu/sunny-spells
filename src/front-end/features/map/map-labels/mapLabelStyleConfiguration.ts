@@ -11,37 +11,37 @@ import type { MapLabelStyle } from './mapLabelTypes.ts';
 export const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
   label_other: {
     minZoom: 14,
-    textSize: ['interpolate', ['linear'], ['zoom'], 14, 24, 17, 34],
+    textSize: ['interpolate', ['linear'], ['zoom'], 14, 13, 17, 19],
   },
 
   label_village: {
     minZoom: 11,
-    textSize: ['interpolate', ['linear'], ['zoom'], 11, 24, 14, 29, 17, 34],
+    textSize: ['interpolate', ['linear'], ['zoom'], 11, 13, 14, 16, 17, 19],
   },
 
   label_town: {
     minZoom: 8,
-    textSize: ['interpolate', ['linear'], ['zoom'], 8, 26, 12, 31, 16, 36],
+    textSize: ['interpolate', ['linear'], ['zoom'], 8, 14, 12, 17, 16, 20],
   },
 
   label_city: {
     minZoom: 5,
-    textSize: ['interpolate', ['linear'], ['zoom'], 5, 29, 9, 34, 14, 41],
+    textSize: ['interpolate', ['linear'], ['zoom'], 5, 16, 9, 19, 14, 23],
   },
 
   label_city_capital: {
     minZoom: 5,
-    textSize: ['interpolate', ['linear'], ['zoom'], 5, 31, 9, 36, 14, 43],
+    textSize: ['interpolate', ['linear'], ['zoom'], 5, 17, 9, 20, 14, 24],
   },
 
   'highway-name-path': {
     minZoom: 15,
-    textSize: ['interpolate', ['linear'], ['zoom'], 15, 20, 17, 28, 19, 34],
+    textSize: ['interpolate', ['linear'], ['zoom'], 15, 11, 17, 15, 19, 19],
   },
 
   'highway-name-minor': {
     minZoom: 13,
-    textSize: ['interpolate', ['linear'], ['zoom'], 13, 20, 16, 29, 19, 34],
+    textSize: ['interpolate', ['linear'], ['zoom'], 13, 11, 16, 16, 19, 19],
   },
 
   'highway-name-major': {
@@ -63,25 +63,25 @@ export const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
 
   poi_transit: {
     minZoom: 15,
-    textSize: ['interpolate', ['linear'], ['zoom'], 15, 18, 18, 24],
+    textSize: ['interpolate', ['linear'], ['zoom'], 15, 11, 18, 13],
     iconSize: ['interpolate', ['linear'], ['zoom'], 15, 1.4, 18, 1.8],
   },
 
   poi_r1: {
     minZoom: 16,
-    textSize: ['interpolate', ['linear'], ['zoom'], 16, 18, 19, 24],
+    textSize: ['interpolate', ['linear'], ['zoom'], 16, 11, 19, 13],
     iconSize: ['interpolate', ['linear'], ['zoom'], 16, 1.4, 19, 1.8],
   },
 
   poi_r7: {
     minZoom: 17,
-    textSize: ['interpolate', ['linear'], ['zoom'], 17, 18, 20, 24],
+    textSize: ['interpolate', ['linear'], ['zoom'], 17, 11, 20, 13],
     iconSize: ['interpolate', ['linear'], ['zoom'], 17, 1.4, 20, 1.8],
   },
 
   poi_r20: {
     minZoom: 18,
-    textSize: ['interpolate', ['linear'], ['zoom'], 18, 18, 21, 24],
+    textSize: ['interpolate', ['linear'], ['zoom'], 18, 11, 21, 13],
     iconSize: ['interpolate', ['linear'], ['zoom'], 18, 1.4, 21, 1.8],
   },
 };

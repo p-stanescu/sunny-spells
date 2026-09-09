@@ -22,6 +22,8 @@ const initializedMap = {
   getSource: vi.fn(),
   addSource: vi.fn(),
   addLayer: vi.fn(),
+  hasImage: vi.fn(),
+  addImage: vi.fn(),
 };
 
 describe('useDisplayTemperaturePoints', () => {

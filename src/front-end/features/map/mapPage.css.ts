@@ -9,6 +9,9 @@ export const page = style({
   minHeight: 0,
 
   '@media': {
+    '(max-width: 600px)': {
+      height: 'calc(100dvh - 5rem - env(safe-area-inset-bottom))',
+    },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       height: '100dvh',
     },
@@ -21,12 +24,14 @@ export const map = style({
 });
 
 globalStyle(`${map} .maplibregl-ctrl-group button`, {
-  width: '70px',
-  height: '70px',
+  '@media': { '(max-width: 600px)': { width: '28.6px', height: '28.6px' } },
+  width: '45.5px',
+  height: '45.5px',
 });
 
 globalStyle(`${map} .maplibregl-ctrl-group button .maplibregl-ctrl-icon`, {
-  backgroundSize: '70px 70px',
+  backgroundSize: '45.5px 45.5px',
+  '@media': { '(max-width: 600px)': { backgroundSize: '20.8px 20.8px' } },
 });
 
 globalStyle(`${map} .maplibregl-ctrl-reset-view`, {
@@ -36,8 +41,8 @@ globalStyle(`${map} .maplibregl-ctrl-reset-view`, {
 
 globalStyle(`${map} .maplibregl-ctrl-reset-view-icon`, {
   boxSizing: 'border-box',
-  width: '30px',
-  height: '30px',
-  border: '5px solid #333333',
+  width: '19.5px',
+  height: '19.5px',
+  border: '3.25px solid #333333',
   backgroundColor: '#00000000',
 });

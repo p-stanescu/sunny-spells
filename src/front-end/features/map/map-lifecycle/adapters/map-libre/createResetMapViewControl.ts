@@ -1,14 +1,15 @@
 export type MapView = {
-  center: [number, number];
-  zoom: number;
+  bounds: [[number, number], [number, number]];
+  padding: number;
 };
 
-type AnimatedMapView = MapView & {
+type AnimatedMapView = {
+  padding: number;
   speed: number;
 };
 
 type ResettableMap = {
-  flyTo: (mapView: AnimatedMapView) => unknown;
+  fitBounds: (bounds: MapView['bounds'], options: AnimatedMapView) => unknown;
 };
 
 export type ResetMapViewControl = {
@@ -20,10 +21,10 @@ export type ResetMapViewControl = {
  * Creates a MapLibre-compatible control that restores a supplied map view.
  *
  * The control owns a button with a square icon. Pressing the button asks the
- * map port to animate back to the injected center and zoom, keeping the
+ * map port to animate back to the injected bounds and padding, keeping the
  * control independent from a concrete MapLibre constructor.
  *
- * @param defaultMapView - The center and zoom restored by the control.
+ * @param defaultMapView - The bounds and padding restored by the control.
  * @param animationSpeed - The fly-to speed measured in screenfuls per second.
  * @returns A control that MapLibre can mount and remove.
  */
@@ -43,11 +44,11 @@ export function createResetMapViewControl(
     }
 
     const animatedDefaultMapView = {
-      ...defaultMapView,
+      padding: defaultMapView.padding,
       speed: animationSpeed,
     };
 
-    map.flyTo(animatedDefaultMapView);
+    map.fitBounds(defaultMapView.bounds, animatedDefaultMapView);
   };
 
   const onAdd = (initializedMap: ResettableMap): HTMLElement => {

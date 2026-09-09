@@ -54,28 +54,6 @@ export function CarouselCard({
             {formatTemperature(temperatureCelsius)}
           </p>
         </div>
-
-        <dl className={styles.conditions}>
-          <div className={styles.condition}>
-            <dt className={styles.conditionLabel}>Conditions</dt>
-            <dd className={styles.conditionValue}>Overcast</dd>
-          </div>
-
-          <div className={styles.condition}>
-            <dt className={styles.conditionLabel}>Sunset</dt>
-            <dd className={styles.conditionValue}>20:48</dd>
-          </div>
-
-          <div className={styles.condition}>
-            <dt className={styles.conditionLabel}>Wind</dt>
-            <dd className={styles.conditionValue}>9 mph</dd>
-          </div>
-
-          <div className={styles.condition}>
-            <dt className={styles.conditionLabel}>Rain</dt>
-            <dd className={styles.conditionValue}>10%</dd>
-          </div>
-        </dl>
       </div>
     </article>
   );

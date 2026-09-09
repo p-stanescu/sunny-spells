@@ -40,8 +40,7 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
       }
 
       const mapLibreModule = await import(moduleUrl);
-      const mapLibreDefaultExport = mapLibreModule.default;
-      const mapConstructor = mapLibreDefaultExport.Map;
+      const mapConstructor = mapLibreModule.Map;
       const mapPrototype = mapConstructor.prototype;
 
       return mapPrototype;

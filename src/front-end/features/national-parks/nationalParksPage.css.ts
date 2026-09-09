@@ -8,6 +8,11 @@ export const page = style({
   overscrollBehaviorY: 'contain',
   scrollbarGutter: 'stable',
   WebkitOverflowScrolling: 'touch',
+  '@media': {
+    '(max-width: 600px)': {
+      height: 'calc(100dvh - 5rem - env(safe-area-inset-bottom))',
+    },
+  },
 });
 
 export const pageContent = style({
@@ -27,4 +32,7 @@ export const heading = style({
   fontWeight: 400,
   lineHeight: 1,
   letterSpacing: '-0.035em',
+  '@media': {
+    '(max-width: 600px)': { fontSize: '2.25rem' },
+  },
 });

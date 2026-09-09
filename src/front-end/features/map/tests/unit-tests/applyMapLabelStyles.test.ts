@@ -32,11 +32,11 @@ describe('applyMapLabelStyles', () => {
       ['linear'],
       ['zoom'],
       5,
-      29,
+      16,
       9,
-      34,
+      19,
       14,
-      41,
+      23,
     ]);
     expect(setLayoutProperty).toHaveBeenCalledWith(
       'label_city',
