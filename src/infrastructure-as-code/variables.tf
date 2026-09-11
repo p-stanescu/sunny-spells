@@ -1,6 +1,3 @@
-# Backend authentication is configured before Terraform input variables are read.
-# Supply TF_HTTP_USERNAME (GitLab username) and TF_HTTP_PASSWORD (GitLab state token)
-# with Terraform State Create, Read and Lock permissions; see backend.tf for endpoints.
 variable "pages_project_name" {
   description = "Name of the Pages project for frontend uploads."
   type        = string
