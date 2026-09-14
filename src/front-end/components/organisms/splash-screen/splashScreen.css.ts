@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+const artworkWidth = 'min(92vw, 50dvh, 40rem)';
+
 export const splash = style({
   position: 'fixed',
   inset: 0,
@@ -50,7 +52,7 @@ export const overlay = style({
   top: '50%',
   zIndex: -1,
   display: 'block',
-  width: 'min(92vw, 50dvh, 40rem)',
+  width: artworkWidth,
   height: 'auto',
   pointerEvents: 'none',
   userSelect: 'none',
@@ -90,5 +92,7 @@ export const textStack = style({
   display: 'grid',
   justifyItems: 'center',
   gap: 'min(2rem, 3dvh)',
-  transform: 'translateY(-4dvh)',
+  // The circle is centred at y=556 in the SVG's 810 × 1440 viewBox.
+  // Align the whole text group with it, accounting for the empty space below.
+  transform: `translateY(calc(${artworkWidth} * -0.2024691358))`,
 });
