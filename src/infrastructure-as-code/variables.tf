@@ -23,7 +23,7 @@ variable "pages_production_branch" {
 }
 
 variable "api_origin" {
-  description = "Exact production Worker origin, for example https://your-worker.your-account.workers.dev. No path or trailing slash. This is public configuration."
+  description = "Production Worker origin, for example https://your-worker.your-account.workers.dev. No path or trailing slash. This is public configuration."
   type        = string
   nullable    = false
 
