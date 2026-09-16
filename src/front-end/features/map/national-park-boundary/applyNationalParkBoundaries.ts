@@ -1,5 +1,7 @@
+import { NATIONAL_PARK_LABEL_POINTS } from './nationalParkLabelPoints.ts';
 import {
   NATIONAL_PARK_BOUNDARY_FILL_LAYER,
+  NATIONAL_PARK_BOUNDARY_LABEL_LAYER,
   NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER,
   NATIONAL_PARK_BOUNDARY_SOURCE_ID,
 } from './nationalParkBoundaryLayerConfiguration.ts';
@@ -36,4 +38,9 @@ export function applyNationalParkBoundaries(
   });
   map.addLayer(NATIONAL_PARK_BOUNDARY_FILL_LAYER);
   map.addLayer(NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER);
+  map.addSource('national-park-labels', {
+    type: 'geojson',
+    data: NATIONAL_PARK_LABEL_POINTS,
+  });
+  map.addLayer(NATIONAL_PARK_BOUNDARY_LABEL_LAYER);
 }

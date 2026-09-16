@@ -44,9 +44,21 @@ export type NationalParkBoundaryFeature = GeoJsonFeature<
 export type NationalParkBoundaryFeatureCollection =
   GeoJsonFeatureCollection<NationalParkBoundaryFeature>;
 
+export type NationalParkLabelFeatureCollection = GeoJsonFeatureCollection<
+  GeoJsonFeature<
+    {
+      type: 'Point';
+      coordinates: [number, number];
+    },
+    { id: string; name: string; label: string; minZoom: number }
+  >
+>;
+
 export type NationalParkBoundaries = {
   type: 'geojson';
-  data: NationalParkBoundaryFeatureCollection;
+  data:
+    | NationalParkBoundaryFeatureCollection
+    | NationalParkLabelFeatureCollection;
 };
 
 type NationalParkBoundaryLayer<LayerType extends string> = {
@@ -84,6 +96,29 @@ export type NationalParkBoundaryOutlineLayer =
     };
   };
 
+export type NationalParkBoundaryLabelLayer =
+  NationalParkBoundaryLayer<'symbol'> & {
+    minzoom: number;
+    filter: ['>=', ['zoom'], ['get', 'minZoom']];
+    layout: {
+      'text-field': ['get', 'label'];
+      'text-font': string[];
+      'text-size': number;
+      'text-max-width': number;
+      'text-padding': number;
+      'text-variable-anchor': Array<
+        'center' | 'top' | 'bottom' | 'left' | 'right'
+      >;
+      'text-allow-overlap': false;
+      'text-ignore-placement': false;
+    };
+    paint: {
+      'text-color': string;
+      'text-halo-color': string;
+      'text-halo-width': number;
+    };
+  };
+
 /**
  * The map instance used to display national-park boundaries.
  *
@@ -97,6 +132,9 @@ export type MapInstance = {
     nationalParkBoundaries: NationalParkBoundaries,
   ): unknown;
   addLayer(
-    layer: NationalParkBoundaryFillLayer | NationalParkBoundaryOutlineLayer,
+    layer:
+      | NationalParkBoundaryFillLayer
+      | NationalParkBoundaryOutlineLayer
+      | NationalParkBoundaryLabelLayer,
   ): unknown;
 };

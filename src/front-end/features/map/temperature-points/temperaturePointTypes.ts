@@ -124,6 +124,7 @@ export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
 };
 
 export type TemperaturePointMapOperations = {
+  getLayer?(id: string): unknown;
   hasImage(id: string): boolean;
   addImage(
     id: string,
@@ -139,5 +140,5 @@ export type TemperaturePointMapOperations = {
     sourceId: string,
     source: TemperaturePointSourceSpecification,
   ): unknown;
-  addLayer(layer: TemperaturePointLabelLayer): unknown;
+  addLayer(layer: TemperaturePointLabelLayer, beforeId?: string): unknown;
 };

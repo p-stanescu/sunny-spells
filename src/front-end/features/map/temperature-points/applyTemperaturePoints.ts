@@ -103,6 +103,11 @@ export function applyTemperaturePoints(
   for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
     const labelLayer = createTemperaturePointLabelLayer(layerTier);
 
-    map.addLayer(labelLayer);
+    // Keep park names above weather pills in the symbol placement priority.
+    if (map.getLayer?.('national-park-boundaries-label')) {
+      map.addLayer(labelLayer, 'national-park-boundaries-label');
+    } else {
+      map.addLayer(labelLayer);
+    }
   }
 }

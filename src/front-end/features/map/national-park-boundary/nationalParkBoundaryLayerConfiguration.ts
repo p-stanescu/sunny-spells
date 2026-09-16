@@ -1,5 +1,6 @@
 import type {
   NationalParkBoundaryFillLayer,
+  NationalParkBoundaryLabelLayer,
   NationalParkBoundaryOutlineLayer,
 } from './nationalParkBoundaryTypes.ts';
 
@@ -8,6 +9,31 @@ import type {
  * updates.
  */
 export const NATIONAL_PARK_BOUNDARY_SOURCE_ID = 'national-park-boundaries';
+
+/** Blue park names appear progressively, with thresholds based on park size. */
+export const NATIONAL_PARK_BOUNDARY_LABEL_LAYER: NationalParkBoundaryLabelLayer =
+  {
+    id: 'national-park-boundaries-label',
+    type: 'symbol',
+    source: 'national-park-labels',
+    minzoom: 5,
+    filter: ['>=', ['zoom'], ['get', 'minZoom']],
+    layout: {
+      'text-field': ['get', 'label'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': 16,
+      'text-max-width': 100,
+      'text-padding': 6,
+      'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'],
+      'text-allow-overlap': false,
+      'text-ignore-placement': false,
+    },
+    paint: {
+      'text-color': '#245A9C',
+      'text-halo-color': '#F6F8EF',
+      'text-halo-width': 1.5,
+    },
+  };
 
 /**
  * A translucent green fill keeps the underlying map details visible through

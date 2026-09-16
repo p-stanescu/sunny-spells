@@ -227,6 +227,32 @@ test('restores the default UK view when the square button is pressed', async ({
   expect(mapState.zoom).toBeLessThan(initialState.zoom);
 });
 
+test('shows park names when their labels fit inside the boundaries', async ({
+  page,
+}) => {
+  const labelId = 'national-park-boundaries-label';
+
+  const before = await page.evaluate(
+    (id) => globalThis.__mapPageE2EMap?.queryRenderedFeatures({ layers: [id] }),
+    labelId,
+  );
+  expect(before?.map(({ properties }) => properties.name)).not.toContain(
+    'North York Moors',
+  );
+  await page.evaluate(() =>
+    globalThis.__mapPageE2EMap?.jumpTo({ center: [-0.9, 54.35], zoom: 8 }),
+  );
+  await waitForMapToFinishRendering(page);
+  const names = await page.evaluate(
+    (id) =>
+      globalThis.__mapPageE2EMap
+        ?.queryRenderedFeatures({ layers: [id] })
+        .map(({ properties }) => properties.name),
+    labelId,
+  );
+  expect(names).toContain('North York Moors');
+});
+
 test('renders every official national-park boundary with the intended polygon styling', async ({
   page,
 }) => {
@@ -573,6 +599,12 @@ test('keeps names and temperatures inside pills in the detailed mobile view', as
     globalThis.__mapPageE2EMap?.jumpTo({ center: [-0.9, 54.35], zoom: 9 }),
   );
   await waitForMapToFinishRendering(page);
+  const parkNames = await page.evaluate(() =>
+    globalThis.__mapPageE2EMap
+      ?.queryRenderedFeatures({ layers: ['national-park-boundaries-label'] })
+      .map(({ properties }) => properties.name),
+  );
+  expect(parkNames).toContain('North York Moors');
   await expect(
     page.getByLabel('Interactive map of UK national parks'),
   ).toHaveScreenshot('named-weather-pills.png', { caret: 'hide' });
