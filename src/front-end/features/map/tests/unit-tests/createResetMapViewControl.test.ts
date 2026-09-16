@@ -6,7 +6,7 @@ import {
 } from '../../map-lifecycle/adapters/map-libre/createResetMapViewControl.ts';
 
 describe('createResetMapViewControl', () => {
-  it('renders an accessible square-icon button that restores the default view', () => {
+  it('renders an accessible outward-arrow button that restores the default view', () => {
     const defaultMapView: MapView = {
       bounds: [
         [-11, 49.8],
@@ -27,13 +27,13 @@ describe('createResetMapViewControl', () => {
 
     const resetButton = container.querySelector('button');
 
-    const squareIcon = container.querySelector(
+    const resetIcon = container.querySelector(
       '.maplibregl-ctrl-reset-view-icon',
     );
 
     expect(container.className).toBe('maplibregl-ctrl maplibregl-ctrl-group');
     expect(resetButton).not.toBeNull();
-    expect(squareIcon).not.toBeNull();
+    expect(resetIcon).not.toBeNull();
     expect(resetButton?.getAttribute('aria-label')).toBe(
       'Reset map to default view',
     );

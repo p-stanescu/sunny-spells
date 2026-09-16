@@ -123,7 +123,7 @@ test('renders compact map controls', async ({ page }) => {
   );
 });
 
-test('renders the empty-square reset above location and zoom', async ({
+test('renders the outward-arrow reset above location and zoom', async ({
   page,
 }) => {
   const mapContainer = page.getByLabel('Interactive map of UK national parks');
@@ -138,14 +138,14 @@ test('renders the empty-square reset above location and zoom', async ({
 
   const zoomInButton = mapContainer.getByRole('button', { name: 'Zoom in' });
 
-  const squareIcon = resetMapViewButton.locator(
+  const resetIcon = resetMapViewButton.locator(
     '.maplibregl-ctrl-reset-view-icon',
   );
 
-  await expect(squareIcon).toHaveCSS('width', '19.5px');
-  await expect(squareIcon).toHaveCSS('height', '19.5px');
-  await expect(squareIcon).toHaveCSS('border-top-width', '3px');
-  await expect(squareIcon).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(resetIcon).toHaveCSS('width', '19.5px');
+  await expect(resetIcon).toHaveCSS('height', '19.5px');
+  await expect(resetIcon).toHaveCSS('mask-size', 'contain');
+  await expect(resetIcon).toHaveCSS('background-color', 'rgb(51, 51, 51)');
 
   const resetMapViewBounds = await resetMapViewButton.boundingBox();
 

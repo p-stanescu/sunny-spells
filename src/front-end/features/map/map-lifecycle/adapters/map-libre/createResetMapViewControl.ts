@@ -20,7 +20,7 @@ export type ResetMapViewControl = {
 /**
  * Creates a MapLibre-compatible control that restores a supplied map view.
  *
- * The control owns a button with a square icon. Pressing the button asks the
+ * The control owns a button with an outward-arrow icon. Pressing the button asks the
  * map port to animate back to the injected bounds and padding, keeping the
  * control independent from a concrete MapLibre constructor.
  *
@@ -64,11 +64,11 @@ export function createResetMapViewControl(
     resetButton.setAttribute('aria-label', 'Reset map to default view');
     resetButton.addEventListener('click', resetMapToDefaultView);
 
-    const squareIcon = document.createElement('span');
-    squareIcon.className = 'maplibregl-ctrl-reset-view-icon';
-    squareIcon.setAttribute('aria-hidden', 'true');
+    const resetIcon = document.createElement('span');
+    resetIcon.className = 'maplibregl-ctrl-reset-view-icon';
+    resetIcon.setAttribute('aria-hidden', 'true');
 
-    resetButton.append(squareIcon);
+    resetButton.append(resetIcon);
     container.append(resetButton);
 
     return container;

@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
+import resetMapViewIcon from '../../assets/icons/reset-map-view.svg';
 
 import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/tools/mediaQueries.ts';
 
@@ -43,6 +44,9 @@ globalStyle(`${map} .maplibregl-ctrl-reset-view-icon`, {
   boxSizing: 'border-box',
   width: '19.5px',
   height: '19.5px',
-  border: '3.25px solid #333333',
-  backgroundColor: '#00000000',
+  backgroundColor: '#333333',
+  maskImage: `url("${resetMapViewIcon}")`,
+  maskSize: 'contain',
+  maskPosition: 'center',
+  maskRepeat: 'no-repeat',
 });
