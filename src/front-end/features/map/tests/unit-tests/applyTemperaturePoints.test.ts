@@ -41,9 +41,9 @@ describe('applyTemperaturePoints', () => {
       data: temperaturePointFeatureCollection,
     });
     expect(map.addImage).toHaveBeenCalledWith(
-      'weather-temperature-dot',
-      { width: 24, height: 24, data: expect.any(Uint8Array) },
-      { pixelRatio: 2 },
+      'weather-temperature-pill',
+      { width: 64, height: 48, data: expect.any(Uint8Array) },
+      { pixelRatio: 2, stretchX: [[32, 40]], content: [32, 0, 44, 48] },
     );
     expect(map.addLayer).toHaveBeenCalledTimes(4);
 

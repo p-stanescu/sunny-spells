@@ -1,5 +1,7 @@
 import type { MapLabelStyle } from './mapLabelTypes.ts';
 
+export const TOWN_LABEL_MIN_ZOOM = 8;
+
 /**
  * Defines the visibility and readable sizing rules for labels in the base map.
  * Each interpolation expression contains zoom-level and pixel-size pairs.
@@ -20,7 +22,7 @@ export const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
   },
 
   label_town: {
-    minZoom: 8,
+    minZoom: TOWN_LABEL_MIN_ZOOM,
     textSize: ['interpolate', ['linear'], ['zoom'], 8, 14, 12, 17, 16, 20],
   },
 

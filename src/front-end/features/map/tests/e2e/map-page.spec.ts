@@ -382,7 +382,7 @@ test('uses readable, collision-aware temperature labels at every zoom tier', asy
       maxzoom: expectedTier.maxZoom,
       filter: expectedFilter,
       layout: {
-        'icon-image': 'weather-temperature-dot',
+        'icon-image': 'weather-temperature-pill',
         'icon-optional': false,
         'text-optional': false,
         'icon-allow-overlap': false,
@@ -391,17 +391,27 @@ test('uses readable, collision-aware temperature labels at every zoom tier', asy
         'text-padding': 4,
         'symbol-sort-key': ['get', 'populationRank'],
         'text-allow-overlap': false,
-        'text-field': ['get', 'temperatureLabel'],
+        'text-field': [
+          'step',
+          ['zoom'],
+          ['get', 'temperatureLabel'],
+          8,
+          ['concat', ['get', 'name'], '  ', ['get', 'temperatureLabel']],
+        ],
         'text-ignore-placement': false,
-        'text-anchor': 'left',
-        'text-offset': [0.9, 0],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 14, 10, 18],
+        'text-anchor': 'center',
+        'text-font': ['Noto Sans Regular'],
+        'text-offset': [0, 0],
+        'text-max-width': 100,
+        'icon-text-fit': 'width',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 10, 1],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 12],
       },
       paint: {
-        'text-color': '#1F352D',
-        'text-halo-blur': 2,
+        'text-color': '#203454',
+        'text-halo-blur': 0,
         'text-halo-color': '#FFFFFF',
-        'text-halo-width': 2,
+        'text-halo-width': 0,
       },
     });
   }
@@ -553,6 +563,19 @@ test('matches the current readable map presentation', async ({ page }) => {
   ).toHaveScreenshot('uk-map.png', {
     caret: 'hide',
   });
+});
+
+test('keeps names and temperatures inside pills in the detailed mobile view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() =>
+    globalThis.__mapPageE2EMap?.jumpTo({ center: [-0.9, 54.35], zoom: 9 }),
+  );
+  await waitForMapToFinishRendering(page);
+  await expect(
+    page.getByLabel('Interactive map of UK national parks'),
+  ).toHaveScreenshot('named-weather-pills.png', { caret: 'hide' });
 });
 
 function expectFeaturesToHaveNames(

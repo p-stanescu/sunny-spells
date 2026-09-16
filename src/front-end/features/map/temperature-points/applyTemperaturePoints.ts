@@ -94,6 +94,8 @@ export function applyTemperaturePoints(
   if (!map.hasImage(TEMPERATURE_MARKER_IMAGE_ID)) {
     map.addImage(TEMPERATURE_MARKER_IMAGE_ID, createTemperatureMarkerImage(), {
       pixelRatio: 2,
+      stretchX: [[32, 40]],
+      content: [32, 0, 44, 48],
     });
   }
   map.addSource(TEMPERATURE_POINTS_SOURCE_ID, sourceSpecification);

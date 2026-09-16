@@ -99,9 +99,19 @@ export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
     'text-padding': number;
     'symbol-sort-key': ['get', 'populationRank'];
     'text-allow-overlap': boolean;
-    'text-field': ['get', 'temperatureLabel'];
+    'text-field': [
+      'step',
+      ['zoom'],
+      ['get', 'temperatureLabel'],
+      number,
+      ['concat', ['get', 'name'], string, ['get', 'temperatureLabel']],
+    ];
     'text-ignore-placement': boolean;
-    'text-anchor': 'left';
+    'text-anchor': 'center';
+    'text-max-width': number;
+    'text-font': string[];
+    'icon-text-fit': 'width';
+    'icon-size': ZoomValueExpression;
     'text-offset': [number, number];
     'text-size': ZoomValueExpression;
   };
@@ -118,7 +128,11 @@ export type TemperaturePointMapOperations = {
   addImage(
     id: string,
     image: { width: number; height: number; data: Uint8Array },
-    options: { pixelRatio: number },
+    options: {
+      pixelRatio: number;
+      stretchX: [number, number][];
+      content: [number, number, number, number];
+    },
   ): unknown;
   getSource(sourceId: string): unknown;
   addSource(
