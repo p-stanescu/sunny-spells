@@ -34,7 +34,7 @@ variable "api_origin" {
 }
 
 variable "cloudflare_account_id" {
-  description = "The Cloudflare account that owns the Sunny Spells infrastructure."
+  description = "The Cloudflare account for the Sunny Spells infrastructure."
   type        = string
 
   validation {
