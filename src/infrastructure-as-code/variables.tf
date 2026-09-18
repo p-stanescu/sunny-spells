@@ -92,7 +92,7 @@ variable "worker_compatibility_date" {
 
 # Supply credentials through environment variables. Sensitive values may be stored in state and plan files.
 variable "cloudflare_api_token" {
-  description = "Cloudflare deployment token with Pages Edit, Workers Scripts Edit, and Workers R2 Storage Edit for the target account."
+  description = "Cloudflare deployment token"
   type        = string
   sensitive   = true
   nullable    = false
