@@ -1,0 +1,69 @@
+import axios from 'axios';
+
+import { logger } from '../../../logger-utils/createLogger.ts';
+import { failure, success, type Result } from '../../../result-utils/result.ts';
+import { validate } from '../../../validation-utils/validate.ts';
+import {
+  type GetTemperaturesForCoordinatesResult,
+  TemperaturesForCoordinatesResponseSchema,
+} from './validation-schemas/TemperaturesForCoordinatesResponseSchema.ts';
+
+import type { GetTemperaturesForCoordinatesArgs } from './types/temperaturesForCoordinatesTypes.ts';
+
+export async function getTemperaturesForCoordinates({
+  coordinates,
+}: GetTemperaturesForCoordinatesArgs): Promise<
+  Result<GetTemperaturesForCoordinatesResult, unknown>
+> {
+  try {
+    if (coordinates.length === 0) {
+      const error = new Error(
+        'At least one coordinate is required to get temperatures',
+      );
+
+      logger.error(error.message, {
+        error,
+      });
+      return failure(error);
+    }
+
+    const response = await axios.get('https://api.open-meteo.com/v1/forecast', {
+      params: {
+        latitude: coordinates.map(({ lat }) => lat).join(','),
+        longitude: coordinates.map(({ lon }) => lon).join(','),
+        // Temperature is measured 2 metres above the ground as standard
+        current: 'temperature_2m',
+      },
+    });
+
+    const temperaturesValidationResult = validate(
+      TemperaturesForCoordinatesResponseSchema,
+      response.data,
+    );
+
+    if (temperaturesValidationResult.ok === false) {
+      logger.error(
+        'Response failed validation against TemperaturesForCoordinatesResponseSchema',
+        {
+          error: temperaturesValidationResult.error.message,
+        },
+      );
+
+      return failure(temperaturesValidationResult.error);
+    }
+
+    const temperatures = temperaturesValidationResult.value;
+
+    logger.info('Successfully retrieved temperatures from Open Meteo API', {
+      coordinateCount: coordinates.length,
+    });
+
+    return success(temperatures);
+  } catch (error: unknown) {
+    logger.error('Unexpected error in getTemperaturesForCoordinates', {
+      error,
+    });
+
+    return failure(error);
+  }
+}

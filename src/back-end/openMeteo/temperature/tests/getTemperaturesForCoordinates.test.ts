@@ -2,7 +2,7 @@ import axios from 'axios';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
-import { getCurrentTemperaturesForCoordinates } from '../getCurrentTemperaturesForCoordinates.ts';
+import { getTemperaturesForCoordinates } from '../getTemperaturesForCoordinates.ts';
 
 vi.mock('axios', () => ({
   default: {
@@ -17,13 +17,13 @@ vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   },
 }));
 
-describe('getCurrentTemperaturesForCoordinates unit test cases', () => {
+describe('getTemperaturesForCoordinates unit test cases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   describe('success test case', () => {
-    it('should return current temperatures when the response is valid', async () => {
+    it('should return temperatures when the response is valid', async () => {
       const openMeteoApiResponse = [
         {
           latitude: 54.25,
@@ -70,7 +70,7 @@ describe('getCurrentTemperaturesForCoordinates unit test cases', () => {
         data: openMeteoApiResponse,
       });
 
-      const result = await getCurrentTemperaturesForCoordinates({
+      const result = await getTemperaturesForCoordinates({
         coordinates: [
           { lat: 54.35857, lon: -0.66999 },
           { lat: 54.4877, lon: -0.6149 },
@@ -95,7 +95,7 @@ describe('getCurrentTemperaturesForCoordinates unit test cases', () => {
       );
 
       expect(logger.info).toHaveBeenCalledWith(
-        'Successfully retrieved current temperatures from Open Meteo API',
+        'Successfully retrieved temperatures from Open Meteo API',
         {
           coordinateCount: 2,
         },
@@ -105,20 +105,20 @@ describe('getCurrentTemperaturesForCoordinates unit test cases', () => {
 
   describe('failure test cases', () => {
     it('should return a failure result when no coordinates are provided', async () => {
-      const result = await getCurrentTemperaturesForCoordinates({
+      const result = await getTemperaturesForCoordinates({
         coordinates: [],
       });
 
       assert(result.ok === false && result.error instanceof Error);
 
       expect(result.error.message).toBe(
-        'At least one coordinate is required to get current temperatures',
+        'At least one coordinate is required to get temperatures',
       );
 
       expect(axios.get).not.toHaveBeenCalled();
 
       expect(logger.error).toHaveBeenCalledWith(
-        'At least one coordinate is required to get current temperatures',
+        'At least one coordinate is required to get temperatures',
         {
           error: result.error,
         },
@@ -130,7 +130,7 @@ describe('getCurrentTemperaturesForCoordinates unit test cases', () => {
 
       vi.mocked(axios.get).mockRejectedValue(error);
 
-      const result = await getCurrentTemperaturesForCoordinates({
+      const result = await getTemperaturesForCoordinates({
         coordinates: [
           { lat: 54.35857, lon: -0.66999 },
           { lat: 54.4877, lon: -0.6149 },
@@ -144,7 +144,7 @@ describe('getCurrentTemperaturesForCoordinates unit test cases', () => {
       expect(axios.get).toHaveBeenCalledTimes(1);
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Unexpected error in getCurrentTemperaturesForCoordinates',
+        'Unexpected error in getTemperaturesForCoordinates',
         { error },
       );
     });
@@ -171,7 +171,7 @@ describe('getCurrentTemperaturesForCoordinates unit test cases', () => {
         data: openMeteoApiResponse,
       });
 
-      const result = await getCurrentTemperaturesForCoordinates({
+      const result = await getTemperaturesForCoordinates({
         coordinates: [
           { lat: 54.35857, lon: -0.66999 },
           { lat: 54.4877, lon: -0.6149 },
@@ -183,7 +183,7 @@ describe('getCurrentTemperaturesForCoordinates unit test cases', () => {
       expect(axios.get).toHaveBeenCalledTimes(1);
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Response failed validation against CurrentTemperaturesResponseSchema',
+        'Response failed validation against TemperaturesForCoordinatesResponseSchema',
         {
           error: result.error.message,
         },

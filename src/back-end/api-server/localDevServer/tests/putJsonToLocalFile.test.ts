@@ -9,7 +9,7 @@ import { geoLocationData } from '../../../application/geo-location-data/geoLocat
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
 import { extractCoordinates } from '../../../application/weather-data-cache/extractCoordinates.ts';
 import { extractGeoLocationPoints } from '../../../application/weather-data-cache/extractGeoLocationPoints.ts';
-import { getCurrentTemperaturesForCoordinates } from '../../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
+import type { GetTemperaturesForCoordinates } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
 import { putJsonToLocalFile } from '../localDevCacheStorage/putJsonToLocalFile.ts';
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
@@ -20,12 +20,7 @@ vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   },
 }));
 
-vi.mock(
-  '../../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts',
-  () => ({
-    getCurrentTemperaturesForCoordinates: vi.fn(),
-  }),
-);
+const getTemperaturesForCoordinates = vi.fn<GetTemperaturesForCoordinates>();
 
 let testWeatherDataCacheDirectory = '';
 
@@ -35,12 +30,12 @@ const weatherCoordinates = extractCoordinates(
   extractGeoLocationPoints(geoLocationData),
 );
 
-const currentTemperatureValues = weatherCoordinates.map(
+const temperatureValues = weatherCoordinates.map(
   (_coordinate, index) => 14.1 + index / 10,
 );
 
 const fylingdalesTemperatureValue =
-  currentTemperatureValues[
+  temperatureValues[
     weatherCoordinates.findIndex(
       (coordinate) =>
         coordinate.lat === 54.35857 && coordinate.lon === -0.66999,
@@ -100,12 +95,13 @@ describe('putJsonToLocalFile integration test cases', () => {
 
   describe('success test case', () => {
     it('should create the weather data cache and write it to the local weather data cache file', async () => {
-      vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
+      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
         ok: true,
-        value: currentTemperatureValues,
+        value: temperatureValues,
       });
 
       const weatherDataCache = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage: putJsonToTestFile,
       });
 
@@ -157,9 +153,9 @@ describe('putJsonToLocalFile integration test cases', () => {
     });
 
     it('should overwrite the existing file with newly generated weather data', async () => {
-      const firstTemperatureValues = currentTemperatureValues;
+      const firstTemperatureValues = temperatureValues;
 
-      const secondTemperatureValues = currentTemperatureValues.map(
+      const secondTemperatureValues = temperatureValues.map(
         (temperature) => temperature + 1,
       );
 
@@ -171,7 +167,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       const secondFylingdalesTemperatureValue =
         secondTemperatureValues[fylingdalesCoordinateIndex];
 
-      vi.mocked(getCurrentTemperaturesForCoordinates)
+      vi.mocked(getTemperaturesForCoordinates)
         .mockResolvedValueOnce({
           ok: true,
           value: firstTemperatureValues,
@@ -184,6 +180,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
 
       const firstResult = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage: putJsonToTestFile,
       });
 
@@ -192,6 +189,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       vi.setSystemTime(new Date('2026-06-14T12:01:00.000Z'));
 
       const secondResult = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage: putJsonToTestFile,
       });
 
@@ -218,12 +216,13 @@ describe('putJsonToLocalFile integration test cases', () => {
     it('should not write the local weather data cache file when creating weather data fails', async () => {
       const error = new Error('Open Meteo failed');
 
-      vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
+      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
         ok: false,
         error,
       });
 
       const result = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage: putJsonToTestFile,
       });
 
@@ -234,7 +233,7 @@ describe('putJsonToLocalFile integration test cases', () => {
       await expect(access(testWeatherDataCacheFilePath)).rejects.toThrow();
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Failed to get current temperatures for coordinates',
+        'Failed to get temperatures for coordinates',
         {
           coordinateCount: weatherCoordinates.length,
           error,

@@ -12,12 +12,12 @@ import type {
 export function createWeatherData({
   geoLocationData,
   geoLocationPoints,
-  currentTemperatures,
+  temperatures,
   generatedAt,
 }: {
   geoLocationData: GeoLocationData;
   geoLocationPoints: GeoLocationPoint[];
-  currentTemperatures: number[];
+  temperatures: number[];
   generatedAt: string;
 }): GeoLocationWeatherData {
   const weatherDataPoints: WeatherDataPoint[] = [];
@@ -25,7 +25,7 @@ export function createWeatherData({
   for (let index = 0; index < geoLocationPoints.length; index++) {
     const geoLocationPoint = geoLocationPoints[index];
 
-    const temperature = currentTemperatures[index];
+    const temperature = temperatures[index];
 
     const weatherDataPoint: WeatherDataPoint = {
       ...geoLocationPoint,

@@ -2,10 +2,10 @@ import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
 import { geoLocationData } from '../../geo-location-data/geoLocationData.ts';
-import { getCurrentTemperaturesForCoordinates } from '../../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../createWeatherDataCache.ts';
 import { extractCoordinates } from '../extractCoordinates.ts';
 import { extractGeoLocationPoints } from '../extractGeoLocationPoints.ts';
+import type { GetTemperaturesForCoordinates } from '../types/createWeatherDataCacheTypes.ts';
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   logger: {
@@ -15,23 +15,18 @@ vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   },
 }));
 
-vi.mock(
-  '../../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts',
-  () => ({
-    getCurrentTemperaturesForCoordinates: vi.fn(),
-  }),
-);
+const getTemperaturesForCoordinates = vi.fn<GetTemperaturesForCoordinates>();
 
 const weatherCoordinates = extractCoordinates(
   extractGeoLocationPoints(geoLocationData),
 );
 
-const currentTemperatureValues = weatherCoordinates.map(
+const temperatureValues = weatherCoordinates.map(
   (_coordinate, index) => 14.1 + index / 10,
 );
 
 const fylingdalesTemperatureValue =
-  currentTemperatureValues[
+  temperatureValues[
     weatherCoordinates.findIndex(
       (coordinate) =>
         coordinate.lat === 54.35857 && coordinate.lon === -0.66999,
@@ -54,20 +49,21 @@ describe('createWeatherDataCache unit test cases', () => {
         value: null,
       });
 
-      vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
+      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
         ok: true,
-        value: currentTemperatureValues,
+        value: temperatureValues,
       });
 
       const result = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage,
       });
 
       assert(result.ok === true);
 
-      expect(getCurrentTemperaturesForCoordinates).toHaveBeenCalledTimes(1);
+      expect(getTemperaturesForCoordinates).toHaveBeenCalledTimes(1);
 
-      expect(getCurrentTemperaturesForCoordinates).toHaveBeenCalledWith({
+      expect(getTemperaturesForCoordinates).toHaveBeenCalledWith({
         coordinates: weatherCoordinates,
       });
 
@@ -110,17 +106,18 @@ describe('createWeatherDataCache unit test cases', () => {
   });
 
   describe('failure test cases', () => {
-    it('should return a failure result when getting current temperatures fails', async () => {
+    it('should return a failure result when getting temperatures fails', async () => {
       const putToStorage = vi.fn();
 
       const error = new Error('Open Meteo failed');
 
-      vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
+      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
         ok: false,
         error,
       });
 
       const result = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage,
       });
 
@@ -134,28 +131,29 @@ describe('createWeatherDataCache unit test cases', () => {
     it('should return a failure result when the number of temperatures does not match the number of coordinates', async () => {
       const putToStorage = vi.fn();
 
-      vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
+      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
         ok: true,
         value: [14.1],
       });
 
       const result = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage,
       });
 
       assert(result.ok === false && result.error instanceof Error);
 
       expect(result.error.message).toBe(
-        'The number of current temperatures does not match the number of geographic coordinates',
+        'The number of temperatures does not match the number of geographic coordinates',
       );
 
       expect(putToStorage).not.toHaveBeenCalled();
 
       expect(logger.error).toHaveBeenCalledWith(
-        'The number of current temperatures does not match the number of geographic coordinates',
+        'The number of temperatures does not match the number of geographic coordinates',
         {
           coordinateCount: weatherCoordinates.length,
-          currentTemperatureCount: 1,
+          temperatureCount: 1,
           error: result.error,
         },
       );
@@ -164,16 +162,17 @@ describe('createWeatherDataCache unit test cases', () => {
     it('should return a failure result when the generated weather data is invalid', async () => {
       const putToStorage = vi.fn();
 
-      const invalidTemperatureValues = [...currentTemperatureValues];
+      const invalidTemperatureValues = [...temperatureValues];
 
       invalidTemperatureValues[0] = Number.NaN;
 
-      vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
+      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
         ok: true,
         value: invalidTemperatureValues,
       });
 
       const result = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage,
       });
 
@@ -197,12 +196,13 @@ describe('createWeatherDataCache unit test cases', () => {
         error,
       });
 
-      vi.mocked(getCurrentTemperaturesForCoordinates).mockResolvedValue({
+      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
         ok: true,
-        value: currentTemperatureValues,
+        value: temperatureValues,
       });
 
       const result = await createWeatherDataCache({
+        getTemperaturesForCoordinates,
         putToStorage,
       });
 

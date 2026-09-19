@@ -3,6 +3,7 @@ import { createWeatherDataCache } from '../application/weather-data-cache/create
 import type { PutJsonToStorage } from '../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
 import { putJsonToR2 } from '../object-storage/r2/putJsonToR2.ts';
 import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../object-storage/weatherDataCacheObjectKey.ts';
+import { getTemperaturesForCoordinates } from '../openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { isWeatherCacheRunTime } from './isWeatherCacheRunTime.ts';
 import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJobTypes.ts';
 
@@ -55,6 +56,7 @@ export async function weatherDataCacheWorker(
     });
 
   const weatherDataCacheResult = await createWeatherDataCache({
+    getTemperaturesForCoordinates,
     putToStorage,
   });
 

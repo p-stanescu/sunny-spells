@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '../../../logger-utils/createLogger.ts';
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import { putJsonToR2 } from '../../object-storage/r2/putJsonToR2.ts';
+import { getTemperaturesForCoordinates } from '../../openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import cloudflareWeatherDataCacheWorker, {
   weatherDataCacheWorker,
 } from '../weatherDataCacheWorker.ts';
@@ -82,6 +83,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
       expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
 
       expect(createWeatherDataCache).toHaveBeenCalledWith({
+        getTemperaturesForCoordinates,
         putToStorage: expect.any(Function),
       });
 
@@ -158,6 +160,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
       expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
 
       expect(createWeatherDataCache).toHaveBeenCalledWith({
+        getTemperaturesForCoordinates,
         putToStorage: expect.any(Function),
       });
 

@@ -6,13 +6,13 @@ import type { CreateWeatherDataCacheArgs } from './types/createWeatherDataCacheT
 import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
 import { GeoLocationWeatherDataSchema } from './validation-schemas/weatherDataCacheValidationSchemas.ts';
 
-import { getCurrentTemperaturesForCoordinates } from '../../openMeteo/temperature/getCurrentTemperaturesForCoordinates.ts';
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
 import { createWeatherData } from './createWeatherData.ts';
 import { extractCoordinates } from './extractCoordinates.ts';
 import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
 export async function createWeatherDataCache({
+  getTemperaturesForCoordinates,
   putToStorage,
 }: CreateWeatherDataCacheArgs): Promise<
   Result<GeoLocationWeatherData, unknown>
@@ -21,14 +21,14 @@ export async function createWeatherDataCache({
 
   const coordinates = extractCoordinates(geoLocationPoints);
   try {
-    const currentTemperatures = await getCurrentTemperaturesForCoordinates({
+    const temperaturesResult = await getTemperaturesForCoordinates({
       coordinates,
     });
 
-    if (currentTemperatures.ok === false) {
-      const error = currentTemperatures.error;
+    if (temperaturesResult.ok === false) {
+      const error = temperaturesResult.error;
 
-      logger.error('Failed to get current temperatures for coordinates', {
+      logger.error('Failed to get temperatures for coordinates', {
         coordinateCount: coordinates.length,
         error,
       });
@@ -36,16 +36,16 @@ export async function createWeatherDataCache({
       return failure(error);
     }
 
-    const { value: currentTemperatureValues } = currentTemperatures;
+    const { value: temperatures } = temperaturesResult;
 
-    if (coordinates.length !== currentTemperatureValues.length) {
+    if (coordinates.length !== temperatures.length) {
       const error = new Error(
-        'The number of current temperatures does not match the number of geographic coordinates',
+        'The number of temperatures does not match the number of geographic coordinates',
       );
 
       logger.error(error.message, {
         coordinateCount: coordinates.length,
-        currentTemperatureCount: currentTemperatureValues.length,
+        temperatureCount: temperatures.length,
         error,
       });
 
@@ -57,7 +57,7 @@ export async function createWeatherDataCache({
     const weatherData = createWeatherData({
       geoLocationData,
       geoLocationPoints,
-      currentTemperatures: currentTemperatureValues,
+      temperatures,
       generatedAt,
     });
 

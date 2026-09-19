@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { getTemperaturesForCoordinates } from '../../openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { putJsonToLocalFile } from '../localDevServer/localDevCacheStorage/putJsonToLocalFile.ts';
 import { localServer } from '../localDevServer/localServer.ts';
 
@@ -78,6 +79,7 @@ describe('GET /dev/weather-cache', () => {
     expect(await response.json()).toStrictEqual(firstGeneratedWeatherData);
     expect(createWeatherDataCache).toHaveBeenCalledOnce();
     expect(createWeatherDataCache).toHaveBeenCalledWith({
+      getTemperaturesForCoordinates,
       putToStorage: putJsonToLocalFile,
     });
     expect(fsMocks.readFile).not.toHaveBeenCalled();
