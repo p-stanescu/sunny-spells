@@ -145,13 +145,6 @@ describe('createWeatherDataCache unit test cases', () => {
       assert(result.ok === false && result.error instanceof Error);
 
       expect(putToStorage).not.toHaveBeenCalled();
-
-      expect(logger.error).toHaveBeenCalledWith(
-        'Weather data creation failed validation',
-        {
-          error: result.error.message,
-        },
-      );
     });
 
     it('should return a failure result when storing weather data fails', async () => {

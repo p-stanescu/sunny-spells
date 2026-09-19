@@ -1,9 +1,22 @@
-import { describe, expect, it } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { logger } from '../../../../logger-utils/createLogger.ts';
 import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 import { createWeatherData } from '../createWeatherData.ts';
 
-describe('createGeoLocationWeatherData unit test cases', () => {
+vi.mock('../../../../logger-utils/createLogger.ts', () => ({
+  logger: {
+    info: vi.fn(),
+    error: vi.fn(),
+    warn: vi.fn(),
+  },
+}));
+
+describe('createWeatherData unit test cases', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   describe('success test case', () => {
     it('should create weather data for geographic locations using temperatures in point order', () => {
       const geoLocationData = {
@@ -73,7 +86,9 @@ describe('createGeoLocationWeatherData unit test cases', () => {
         generatedAt,
       });
 
-      expect(result).toEqual({
+      assert(result.ok === true);
+
+      expect(result.value).toEqual({
         generatedAt,
         nationalParks: {
           northYorkMoors: {
@@ -143,6 +158,75 @@ describe('createGeoLocationWeatherData unit test cases', () => {
           },
         },
       });
+
+      expect(logger.error).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('failure test cases', () => {
+    it('should log and return a failure when the created weather data is invalid', () => {
+      const geoLocationData = {
+        nationalParks: {
+          northYorkMoors: {
+            id: 'north-york-moors',
+            name: 'North York Moors',
+            designation: 'national-park',
+            points: [
+              {
+                id: 'fylingdales',
+                name: 'Fylingdales',
+                coordinate: {
+                  lat: 54.35857,
+                  lon: -0.66999,
+                },
+                type: 'metoffice-auto-weather-station',
+                zone: 'north-east',
+                populationRank: 0,
+              },
+            ],
+          },
+        },
+      } as unknown as GeoLocationData;
+
+      const result = createWeatherData({
+        geoLocationData,
+        temperatures: [Number.NaN],
+        generatedAt: '2026-06-14T12:00:00.000Z',
+      });
+
+      assert(result.ok === false && result.error instanceof Error);
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Weather data creation failed validation',
+        {
+          error: result.error.message,
+        },
+      );
+    });
+
+    it('should log and return a failure when weather data creation throws', () => {
+      const error = new Error('Unable to read geographic location data');
+
+      const geoLocationData = Object.defineProperty({}, 'nationalParks', {
+        get() {
+          throw error;
+        },
+      }) as GeoLocationData;
+
+      const result = createWeatherData({
+        geoLocationData,
+        temperatures: [],
+        generatedAt: '2026-06-14T12:00:00.000Z',
+      });
+
+      assert(result.ok === false);
+
+      expect(result.error).toBe(error);
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Unexpected error while creating weather data',
+        { error },
+      );
     });
   });
 });

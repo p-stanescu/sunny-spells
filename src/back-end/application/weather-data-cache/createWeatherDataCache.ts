@@ -1,10 +1,8 @@
 import { logger } from '../../../logger-utils/createLogger.ts';
 
 import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { validate } from '../../../validation-utils/validate.ts';
 import type { CreateWeatherDataCacheArgs } from './types/createWeatherDataCacheTypes.ts';
 import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
-import { GeoLocationWeatherDataSchema } from './validation-schemas/weatherDataCacheValidationSchemas.ts';
 
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
 import { createWeatherData } from './createWeatherData.ts';
@@ -30,29 +28,20 @@ export async function createWeatherDataCache({
 
     const generatedAt = new Date().toISOString();
 
-    const weatherData = createWeatherData({
+    const weatherDataResult = createWeatherData({
       geoLocationData,
       temperatures,
       generatedAt,
     });
 
-    const weatherDataValidationResult = validate(
-      GeoLocationWeatherDataSchema,
-      weatherData,
-    );
-
-    if (weatherDataValidationResult.ok === false) {
-      logger.error('Weather data creation failed validation', {
-        error: weatherDataValidationResult.error.message,
-      });
-
-      return failure(weatherDataValidationResult.error);
+    if (weatherDataResult.ok === false) {
+      return failure(weatherDataResult.error);
     }
 
-    const { value: validatedWeatherData } = weatherDataValidationResult;
+    const { value: weatherData } = weatherDataResult;
 
     const putToStorageResult = await putToStorage({
-      objectData: validatedWeatherData,
+      objectData: weatherData,
     });
 
     if (putToStorageResult.ok === false) {
@@ -64,8 +53,11 @@ export async function createWeatherDataCache({
       coordinateCount: coordinates.length,
     });
 
-    return success(validatedWeatherData);
+    return success(weatherData);
   } catch (error: unknown) {
+    // Expected operation failures are logged where they are identified, then
+    // returned and propagated as Results. This catch logs only unexpected
+    // errors thrown by the orchestration itself.
     logger.error('Unexpected error in createWeatherDataCache', { error });
 
     return failure(error);
