@@ -2,7 +2,7 @@ import { AwsClient } from 'aws4fetch';
 
 import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../../object-storage/weatherDataCacheObjectKey.ts';
+import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../../object-storage/r2/weatherDataCacheObjectKey.ts';
 import { createExpiryDate } from './createExpiryDate.ts';
 import { formatToAwsDate } from './formatToAwsDate.ts';
 import {
