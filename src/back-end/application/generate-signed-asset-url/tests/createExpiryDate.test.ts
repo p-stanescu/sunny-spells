@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { getExpiryDate } from '../getExpiryDate.ts';
+import { createExpiryDate } from '../createExpiryDate.ts';
 
-describe('getExpiryDate', () => {
+describe('createExpiryDate', () => {
   it('should add the lifetime in seconds to the issue date', () => {
-    const expiresAt = getExpiryDate({
+    const expiresAt = createExpiryDate({
       issuedAt: new Date('2026-08-13T12:00:00.000Z'),
       expiresInSeconds: 21_600,
     });
@@ -15,7 +15,7 @@ describe('getExpiryDate', () => {
   it('should not modify the issue date', () => {
     const issuedAt = new Date('2026-08-13T12:00:00.000Z');
 
-    getExpiryDate({
+    createExpiryDate({
       issuedAt,
       expiresInSeconds: 21_600,
     });

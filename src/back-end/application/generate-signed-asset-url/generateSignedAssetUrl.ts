@@ -3,8 +3,8 @@ import { AwsClient } from 'aws4fetch';
 import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
 import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../../object-storage/weatherDataCacheObjectKey.ts';
+import { createExpiryDate } from './createExpiryDate.ts';
 import { formatToAwsDate } from './formatToAwsDate.ts';
-import { getExpiryDate } from './getExpiryDate.ts';
 import {
   type GenerateSignedAssetUrlEnvironment,
   type GenerateSignedAssetUrlResult,
@@ -42,7 +42,7 @@ export async function generateSignedAssetUrl({
       SIGNED_URL_EXPIRY_IN_SECONDS.toString(),
     );
 
-    const expiresAt = getExpiryDate({
+    const expiresAt = createExpiryDate({
       issuedAt,
       expiresInSeconds: SIGNED_URL_EXPIRY_IN_SECONDS,
     });

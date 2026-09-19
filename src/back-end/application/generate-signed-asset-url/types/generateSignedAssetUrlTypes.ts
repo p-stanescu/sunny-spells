@@ -32,7 +32,7 @@ export type FormatToAwsDateArgs = Readonly<{
   issuedAt: Date;
 }>;
 
-export type GetExpiryDateArgs = Readonly<{
+export type CreateExpiryDateArgs = Readonly<{
   issuedAt: Date;
   expiresInSeconds: number;
 }>;
