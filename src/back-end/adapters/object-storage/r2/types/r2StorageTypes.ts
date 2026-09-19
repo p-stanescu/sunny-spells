@@ -1,4 +1,4 @@
-import type { GeoLocationWeatherData } from '../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { GeoLocationWeatherData } from '../../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
 export type R2ObjectData = GeoLocationWeatherData;
 

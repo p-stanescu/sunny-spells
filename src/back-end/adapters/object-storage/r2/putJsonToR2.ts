@@ -1,5 +1,9 @@
-import { logger } from '../../../logger-utils/createLogger.ts';
-import { failure, success, type Result } from '../../../result-utils/result.ts';
+import { logger } from '../../../../logger-utils/createLogger.ts';
+import {
+  failure,
+  success,
+  type Result,
+} from '../../../../result-utils/result.ts';
 
 import type { PutJsonToR2Args } from './types/r2StorageTypes.ts';
 

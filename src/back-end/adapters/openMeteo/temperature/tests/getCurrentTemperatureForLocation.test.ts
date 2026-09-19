@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
-import { logger } from '../../../../logger-utils/createLogger.ts';
+import { logger } from '../../../../../logger-utils/createLogger.ts';
 import { getCurrentTemperatureForLocation } from '../getCurrentTemperatureForLocation.ts';
 
 vi.mock('axios', () => ({
@@ -9,7 +9,7 @@ vi.mock('axios', () => ({
   },
 }));
 
-vi.mock('../../../../logger-utils/createLogger.ts', () => ({
+vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),

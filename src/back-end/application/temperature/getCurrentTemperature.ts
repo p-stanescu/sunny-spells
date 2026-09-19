@@ -1,6 +1,6 @@
 import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, type Result, success } from '../../../result-utils/result.ts';
-import { getCurrentTemperatureForLocation } from '../../openMeteo/temperature/getCurrentTemperatureForLocation.ts';
+import { getCurrentTemperatureForLocation } from '../../adapters/openMeteo/temperature/getCurrentTemperatureForLocation.ts';
 
 import type { GetCurrentTemperatureArgs } from './types/getCurrentTemperatureTypes.ts';
 

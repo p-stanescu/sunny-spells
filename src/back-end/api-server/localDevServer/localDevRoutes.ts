@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { getTemperaturesForCoordinates } from '../../openMeteo/temperature/getTemperaturesForCoordinates.ts';
+import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { putJsonToLocalFile } from './localDevCacheStorage/putJsonToLocalFile.ts';
 
 export const localDevRouter = new Hono();

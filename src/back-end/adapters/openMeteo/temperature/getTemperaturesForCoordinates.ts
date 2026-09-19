@@ -1,8 +1,12 @@
 import axios from 'axios';
 
-import { logger } from '../../../logger-utils/createLogger.ts';
-import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { validate } from '../../../validation-utils/validate.ts';
+import { logger } from '../../../../logger-utils/createLogger.ts';
+import {
+  failure,
+  success,
+  type Result,
+} from '../../../../result-utils/result.ts';
+import { validate } from '../../../../validation-utils/validate.ts';
 import {
   type GetTemperaturesForCoordinatesResult,
   TemperaturesForCoordinatesResponseSchema,

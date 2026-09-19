@@ -1,5 +1,3 @@
-// src/back-end/object-storage/local/putJsonToLocalFile.ts
-
 import { mkdir, writeFile } from 'node:fs/promises';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
