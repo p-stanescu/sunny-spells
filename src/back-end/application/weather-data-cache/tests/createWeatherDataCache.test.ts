@@ -4,7 +4,6 @@ import { logger } from '../../../../logger-utils/createLogger.ts';
 import { geoLocationData } from '../../geo-location-data/geoLocationData.ts';
 import { createWeatherDataCache } from '../createWeatherDataCache.ts';
 import { extractCoordinates } from '../extractCoordinates.ts';
-import { extractGeoLocationPoints } from '../extractGeoLocationPoints.ts';
 import type { GetTemperaturesForCoordinates } from '../types/createWeatherDataCacheTypes.ts';
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
@@ -17,9 +16,7 @@ vi.mock('../../../../logger-utils/createLogger.ts', () => ({
 
 const getTemperaturesForCoordinates = vi.fn<GetTemperaturesForCoordinates>();
 
-const weatherCoordinates = extractCoordinates(
-  extractGeoLocationPoints(geoLocationData),
-);
+const weatherCoordinates = extractCoordinates(geoLocationData);
 
 const temperatureValues = weatherCoordinates.map(
   (_coordinate, index) => 14.1 + index / 10,

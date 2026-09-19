@@ -67,14 +67,8 @@ describe('createGeoLocationWeatherData unit test cases', () => {
 
       const generatedAt = '2026-06-14T12:00:00.000Z';
 
-      const geoLocationPoints = [
-        ...geoLocationData.nationalParks.northYorkMoors.points,
-        ...geoLocationData.nationalParks.broads.points,
-      ];
-
       const result = createWeatherData({
         geoLocationData,
-        geoLocationPoints,
         temperatures,
         generatedAt,
       });

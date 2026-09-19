@@ -9,7 +9,6 @@ import { GeoLocationWeatherDataSchema } from './validation-schemas/weatherDataCa
 import { geoLocationData } from '../geo-location-data/geoLocationData.ts';
 import { createWeatherData } from './createWeatherData.ts';
 import { extractCoordinates } from './extractCoordinates.ts';
-import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
 export async function createWeatherDataCache({
   getTemperaturesForCoordinates,
@@ -17,9 +16,7 @@ export async function createWeatherDataCache({
 }: CreateWeatherDataCacheArgs): Promise<
   Result<GeoLocationWeatherData, unknown>
 > {
-  const geoLocationPoints = extractGeoLocationPoints(geoLocationData);
-
-  const coordinates = extractCoordinates(geoLocationPoints);
+  const coordinates = extractCoordinates(geoLocationData);
   try {
     const temperaturesResult = await getTemperaturesForCoordinates({
       coordinates,
@@ -56,7 +53,6 @@ export async function createWeatherDataCache({
 
     const weatherData = createWeatherData({
       geoLocationData,
-      geoLocationPoints,
       temperatures,
       generatedAt,
     });

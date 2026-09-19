@@ -1,17 +1,27 @@
 import type {
+  GeoLocationData,
   GeoLocationPoint,
   GeographicCoordinate,
+  NationalParkKey,
 } from '../geo-location-data/types/geoLocationDataTypes.ts';
 
 export function extractCoordinates(
-  geoLocationPoints: readonly GeoLocationPoint[],
+  geoLocationData: GeoLocationData,
 ): GeographicCoordinate[] {
+  const geoLocationPoints: GeoLocationPoint[] = [];
+
+  const { nationalParks } = geoLocationData;
+
+  for (const nationalParkKey in nationalParks) {
+    const nationalPark = nationalParks[nationalParkKey as NationalParkKey];
+
+    geoLocationPoints.push(...nationalPark.points);
+  }
+
   const coordinates: GeographicCoordinate[] = [];
 
   for (const geoLocationPoint of geoLocationPoints) {
-    const { coordinate } = geoLocationPoint;
-
-    coordinates.push(coordinate);
+    coordinates.push(geoLocationPoint.coordinate);
   }
 
   return coordinates;

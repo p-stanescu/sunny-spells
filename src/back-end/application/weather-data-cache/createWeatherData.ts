@@ -11,37 +11,13 @@ import type {
 
 export function createWeatherData({
   geoLocationData,
-  geoLocationPoints,
   temperatures,
   generatedAt,
 }: {
   geoLocationData: GeoLocationData;
-  geoLocationPoints: GeoLocationPoint[];
   temperatures: number[];
   generatedAt: string;
 }): GeoLocationWeatherData {
-  const weatherDataPoints: WeatherDataPoint[] = [];
-
-  for (let index = 0; index < geoLocationPoints.length; index++) {
-    const geoLocationPoint = geoLocationPoints[index];
-
-    const temperature = temperatures[index];
-
-    const weatherDataPoint: WeatherDataPoint = {
-      ...geoLocationPoint,
-      weather: {
-        temperature: {
-          value: temperature,
-          unit: 'celsius',
-        },
-      },
-    };
-
-    weatherDataPoints.push(weatherDataPoint);
-  }
-
-  const nationalParks: WeatherDataNationalParks = {};
-
   const { nationalParks: geoLocationNationalParks } = geoLocationData;
 
   const geoLocationNationalParksByKey: Record<
@@ -49,12 +25,38 @@ export function createWeatherData({
     GeoLocationData['nationalParks'][keyof GeoLocationData['nationalParks']]
   > = geoLocationNationalParks;
 
+  const geoLocationPoints: GeoLocationPoint[] = [];
+
   for (const nationalParkKey in geoLocationNationalParksByKey) {
     const nationalPark = geoLocationNationalParksByKey[nationalParkKey];
 
-    const numberOfPointsInNationalPark = nationalPark.points.length;
+    geoLocationPoints.push(...nationalPark.points);
+  }
 
-    const points = weatherDataPoints.splice(0, numberOfPointsInNationalPark);
+  const weatherDataPoints: WeatherDataPoint[] = [];
+
+  for (let index = 0; index < geoLocationPoints.length; index++) {
+    const geoLocationPoint = geoLocationPoints[index];
+
+    const temperature = temperatures[index];
+
+    weatherDataPoints.push({
+      ...geoLocationPoint,
+      weather: {
+        temperature: {
+          value: temperature,
+          unit: 'celsius',
+        },
+      },
+    });
+  }
+
+  const nationalParks: WeatherDataNationalParks = {};
+
+  for (const nationalParkKey in geoLocationNationalParksByKey) {
+    const nationalPark = geoLocationNationalParksByKey[nationalParkKey];
+
+    const points = weatherDataPoints.splice(0, nationalPark.points.length);
 
     nationalParks[nationalParkKey] = {
       id: nationalPark.id,

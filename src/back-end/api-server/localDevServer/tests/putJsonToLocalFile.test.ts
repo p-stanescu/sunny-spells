@@ -8,7 +8,6 @@ import { logger } from '../../../../logger-utils/createLogger.ts';
 import { geoLocationData } from '../../../application/geo-location-data/geoLocationData.ts';
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
 import { extractCoordinates } from '../../../application/weather-data-cache/extractCoordinates.ts';
-import { extractGeoLocationPoints } from '../../../application/weather-data-cache/extractGeoLocationPoints.ts';
 import type { GetTemperaturesForCoordinates } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
 import { putJsonToLocalFile } from '../localDevCacheStorage/putJsonToLocalFile.ts';
 
@@ -26,9 +25,7 @@ let testWeatherDataCacheDirectory = '';
 
 let testWeatherDataCacheFilePath = '';
 
-const weatherCoordinates = extractCoordinates(
-  extractGeoLocationPoints(geoLocationData),
-);
+const weatherCoordinates = extractCoordinates(geoLocationData);
 
 const temperatureValues = weatherCoordinates.map(
   (_coordinate, index) => 14.1 + index / 10,
