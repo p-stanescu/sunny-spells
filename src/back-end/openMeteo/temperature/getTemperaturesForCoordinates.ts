@@ -36,14 +36,22 @@ export async function getTemperaturesForCoordinates({
       },
     });
 
+    const responseSchema = TemperaturesForCoordinatesResponseSchema.length(
+      coordinates.length,
+      {
+        error:
+          'The number of temperatures does not match the number of geographic coordinates',
+      },
+    );
+
     const temperaturesValidationResult = validate(
-      TemperaturesForCoordinatesResponseSchema,
+      responseSchema,
       response.data,
     );
 
     if (temperaturesValidationResult.ok === false) {
       logger.error(
-        'Response failed validation against TemperaturesForCoordinatesResponseSchema',
+        'Open Meteo response failed validation for temperature data shape or coordinate count',
         {
           error: temperaturesValidationResult.error.message,
         },

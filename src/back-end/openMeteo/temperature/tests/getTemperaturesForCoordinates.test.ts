@@ -125,6 +125,42 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
       );
     });
 
+    it('should return a failure result when the number of temperatures does not match the number of coordinates', async () => {
+      vi.mocked(axios.get).mockResolvedValue({
+        data: [
+          {
+            current: {
+              time: '2026-06-14T11:30',
+              interval: 900,
+              temperature_2m: 14.5,
+            },
+          },
+        ],
+      });
+
+      const coordinates = [
+        { lat: 54.35857, lon: -0.66999 },
+        { lat: 54.4877, lon: -0.6149 },
+      ];
+
+      const result = await getTemperaturesForCoordinates({ coordinates });
+
+      assert(result.ok === false && result.error instanceof Error);
+
+      expect(result.error.message).toContain(
+        'The number of temperatures does not match the number of geographic coordinates',
+      );
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Open Meteo response failed validation for temperature data shape or coordinate count',
+        {
+          error: result.error.message,
+        },
+      );
+
+      expect(logger.info).not.toHaveBeenCalled();
+    });
+
     it('should return a failure result when axios throws', async () => {
       const error = new Error('Open Meteo network error');
 
@@ -183,7 +219,7 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
       expect(axios.get).toHaveBeenCalledTimes(1);
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Response failed validation against TemperaturesForCoordinatesResponseSchema',
+        'Open Meteo response failed validation for temperature data shape or coordinate count',
         {
           error: result.error.message,
         },

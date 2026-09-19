@@ -229,13 +229,7 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       await expect(access(testWeatherDataCacheFilePath)).rejects.toThrow();
 
-      expect(logger.error).toHaveBeenCalledWith(
-        'Failed to get temperatures for coordinates',
-        {
-          coordinateCount: weatherCoordinates.length,
-          error,
-        },
-      );
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 });

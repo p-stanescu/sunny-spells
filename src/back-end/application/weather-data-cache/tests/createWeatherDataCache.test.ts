@@ -125,37 +125,6 @@ describe('createWeatherDataCache unit test cases', () => {
       expect(putToStorage).not.toHaveBeenCalled();
     });
 
-    it('should return a failure result when the number of temperatures does not match the number of coordinates', async () => {
-      const putToStorage = vi.fn();
-
-      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
-        ok: true,
-        value: [14.1],
-      });
-
-      const result = await createWeatherDataCache({
-        getTemperaturesForCoordinates,
-        putToStorage,
-      });
-
-      assert(result.ok === false && result.error instanceof Error);
-
-      expect(result.error.message).toBe(
-        'The number of temperatures does not match the number of geographic coordinates',
-      );
-
-      expect(putToStorage).not.toHaveBeenCalled();
-
-      expect(logger.error).toHaveBeenCalledWith(
-        'The number of temperatures does not match the number of geographic coordinates',
-        {
-          coordinateCount: weatherCoordinates.length,
-          temperatureCount: 1,
-          error: result.error,
-        },
-      );
-    });
-
     it('should return a failure result when the generated weather data is invalid', async () => {
       const putToStorage = vi.fn();
 

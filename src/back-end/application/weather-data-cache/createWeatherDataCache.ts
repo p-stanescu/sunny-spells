@@ -23,31 +23,10 @@ export async function createWeatherDataCache({
     });
 
     if (temperaturesResult.ok === false) {
-      const error = temperaturesResult.error;
-
-      logger.error('Failed to get temperatures for coordinates', {
-        coordinateCount: coordinates.length,
-        error,
-      });
-
-      return failure(error);
+      return failure(temperaturesResult.error);
     }
 
     const { value: temperatures } = temperaturesResult;
-
-    if (coordinates.length !== temperatures.length) {
-      const error = new Error(
-        'The number of temperatures does not match the number of geographic coordinates',
-      );
-
-      logger.error(error.message, {
-        coordinateCount: coordinates.length,
-        temperatureCount: temperatures.length,
-        error,
-      });
-
-      return failure(error);
-    }
 
     const generatedAt = new Date().toISOString();
 
