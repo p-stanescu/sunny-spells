@@ -61,10 +61,6 @@ export async function weatherDataCacheWorker(
   });
 
   if (weatherDataCacheResult.ok === false) {
-    logger.error('Weather data cache job failed', {
-      error: weatherDataCacheResult.error,
-    });
-
     throw weatherDataCacheResult.error;
   }
 

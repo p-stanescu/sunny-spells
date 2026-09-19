@@ -69,7 +69,7 @@ describe('getCurrentTemperature unit test cases', () => {
   });
 
   describe('failure test cases', () => {
-    it('should log and return a failure when the adapter returns a failure result', async () => {
+    it('should propagate an adapter failure without logging it again', async () => {
       const openMeteoGeocodingResponseWithNoResults = {
         results: [],
       };
@@ -85,9 +85,13 @@ describe('getCurrentTemperature unit test cases', () => {
 
       assert(result.ok === false && result.error instanceof Error);
 
+      expect(logger.error).toHaveBeenCalledTimes(1);
+
       expect(logger.error).toHaveBeenCalledWith(
-        'Failed to get current temperature from getCurrentTemperatureForLocation',
-        { error: result.error },
+        'Response failed validation against GeocodingResponseSchema',
+        {
+          error: result.error.message,
+        },
       );
     });
   });

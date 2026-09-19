@@ -28,25 +28,25 @@ export async function generateSignedAssetUrl({
 }: GenerateSignedAssetUrlEnvironment): Promise<
   Result<GenerateSignedAssetUrlResult, unknown>
 > {
-  const SIGNED_URL_EXPIRY_IN_SECONDS = 6 * 60 * 60;
-
-  const issuedAt = new Date();
-
-  const objectUrl = new URL(
-    `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${WEATHER_DATA_CACHE_OBJECT_KEY}`,
-  );
-
-  objectUrl.searchParams.set(
-    'X-Amz-Expires',
-    SIGNED_URL_EXPIRY_IN_SECONDS.toString(),
-  );
-
-  const expiresAt = getExpiryDate({
-    issuedAt,
-    expiresInSeconds: SIGNED_URL_EXPIRY_IN_SECONDS,
-  });
-
   try {
+    const SIGNED_URL_EXPIRY_IN_SECONDS = 6 * 60 * 60;
+
+    const issuedAt = new Date();
+
+    const objectUrl = new URL(
+      `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${WEATHER_DATA_CACHE_OBJECT_KEY}`,
+    );
+
+    objectUrl.searchParams.set(
+      'X-Amz-Expires',
+      SIGNED_URL_EXPIRY_IN_SECONDS.toString(),
+    );
+
+    const expiresAt = getExpiryDate({
+      issuedAt,
+      expiresInSeconds: SIGNED_URL_EXPIRY_IN_SECONDS,
+    });
+
     const r2Client = new AwsClient({
       accessKeyId,
       secretAccessKey,

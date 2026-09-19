@@ -14,13 +14,23 @@ const LOCAL_WEATHER_DATA_CACHE_FILE_PATH =
 
 const LOCAL_WEATHER_DATA_CACHE_URL = '/sunny-spells/weather-cache';
 
+function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
+  return (
+    error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT'
+  );
+}
+
 async function fileExists(filePath: string): Promise<boolean> {
   try {
     await access(filePath);
 
     return true;
-  } catch {
-    return false;
+  } catch (error: unknown) {
+    if (isFileNotFoundError(error)) {
+      return false;
+    }
+
+    throw error;
   }
 }
 

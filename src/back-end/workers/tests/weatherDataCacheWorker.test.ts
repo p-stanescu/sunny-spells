@@ -130,7 +130,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
       ).rejects.toThrow('WEATHER_DATA_BUCKET binding is required.');
       expect(createWeatherDataCache).not.toHaveBeenCalled();
     });
-    it('should log and throw when creating the weather data cache fails', async () => {
+    it('should throw a weather data cache failure without logging it again', async () => {
       const bucket = {
         put: vi.fn(),
       } as unknown as R2Bucket;
@@ -164,13 +164,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
         putToStorage: expect.any(Function),
       });
 
-      expect(logger.error).toHaveBeenCalledWith(
-        'Weather data cache job failed',
-        {
-          error,
-        },
-      );
-
+      expect(logger.error).not.toHaveBeenCalled();
       expect(logger.info).not.toHaveBeenCalled();
     });
   });

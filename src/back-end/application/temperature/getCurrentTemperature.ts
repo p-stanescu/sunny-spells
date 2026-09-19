@@ -23,13 +23,6 @@ export async function getCurrentTemperature({
     });
 
     if (currentTemperature.ok === false) {
-      logger.error(
-        'Failed to get current temperature from getCurrentTemperatureForLocation',
-        {
-          error: currentTemperature.error,
-        },
-      );
-
       return currentTemperature;
     }
 

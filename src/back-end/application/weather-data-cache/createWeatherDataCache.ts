@@ -14,8 +14,9 @@ export async function createWeatherDataCache({
 }: CreateWeatherDataCacheArgs): Promise<
   Result<GeoLocationWeatherData, unknown>
 > {
-  const coordinates = extractCoordinates(geoLocationData);
   try {
+    const coordinates = extractCoordinates(geoLocationData);
+
     const temperaturesResult = await getTemperaturesForCoordinates({
       coordinates,
     });

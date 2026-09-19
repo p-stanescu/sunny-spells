@@ -84,7 +84,7 @@ describe('API CORS', () => {
     );
   });
 
-  it('keeps server errors readable without exposing configuration', async () => {
+  it('keeps signed URL failures readable without exposing configuration', async () => {
     const response = await server.request(
       `${path}?asset=weather-data-cache`,
       {
@@ -102,7 +102,7 @@ describe('API CORS', () => {
     );
     expect(await response.json()).toEqual({
       ok: false,
-      error: 'Internal server error',
+      error: 'A signed URL could not be generated',
     });
   });
 
