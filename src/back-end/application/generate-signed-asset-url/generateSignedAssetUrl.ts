@@ -11,14 +11,12 @@ import {
 } from './types/generateSignedAssetUrlTypes.ts';
 
 /**
- * Generates a temporary GET URL for one object through Cloudflare R2's
- * S3-compatible API.
- *
- * Signing is performed locally with the supplied read-only R2 credentials. It
- * does not fetch the object or make a network request to R2.
- *
- * @param args - The R2 object location, signing credentials and URL lifetime.
- * @returns A result containing the signed URL and its absolute expiry time.
+ Generates a temporary GET URL for one object through Cloudflare R2's
+ S3-compatible API.
+
+ Signing is performed locally with the supplied read-only R2 credentials.
+ @param args - The R2 object location, signing credentials and URL lifetime.
+ @returns A result containing the signed URL and the expiry time.
  */
 export async function generateSignedAssetUrl({
   CLOUDFLARE_ACCOUNT_ID: accountId,
