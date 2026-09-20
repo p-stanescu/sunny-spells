@@ -3,6 +3,7 @@ import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../../logger-utils/createLogger.ts';
 import { getTemperaturesForCoordinates } from '../getTemperaturesForCoordinates.ts';
+import { openMeteoApiTestResponse } from './openMeteoApiTestData.ts';
 
 vi.mock('axios', () => ({
   default: {
@@ -17,6 +18,11 @@ vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
   },
 }));
 
+const coordinates = [
+  { lat: 54.35857, lon: -0.66999 },
+  { lat: 54.4877, lon: -0.6149 },
+] as const;
+
 describe('getTemperaturesForCoordinates unit test cases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -24,58 +30,11 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
 
   describe('success test case', () => {
     it('should return temperatures when the response is valid', async () => {
-      const openMeteoApiResponse = [
-        {
-          latitude: 54.25,
-          longitude: -0.75,
-          generationtime_ms: 0.03349781036376953,
-          utc_offset_seconds: 3600,
-          timezone: 'Europe/London',
-          timezone_abbreviation: 'GMT+1',
-          elevation: 259.0,
-          current_units: {
-            time: 'iso8601',
-            interval: 'seconds',
-            temperature_2m: '°C',
-          },
-          current: {
-            time: '2026-06-14T11:30',
-            interval: 900,
-            temperature_2m: 14.5,
-          },
-        },
-        {
-          latitude: 54.5,
-          longitude: -0.75,
-          generationtime_ms: 0.018715858459472656,
-          utc_offset_seconds: 3600,
-          timezone: 'Europe/London',
-          timezone_abbreviation: 'GMT+1',
-          elevation: 9.0,
-          location_id: 1,
-          current_units: {
-            time: 'iso8601',
-            interval: 'seconds',
-            temperature_2m: '°C',
-          },
-          current: {
-            time: '2026-06-14T11:30',
-            interval: 900,
-            temperature_2m: 15.4,
-          },
-        },
-      ];
-
       vi.mocked(axios.get).mockResolvedValue({
-        data: openMeteoApiResponse,
+        data: openMeteoApiTestResponse,
       });
 
-      const result = await getTemperaturesForCoordinates({
-        coordinates: [
-          { lat: 54.35857, lon: -0.66999 },
-          { lat: 54.4877, lon: -0.6149 },
-        ],
-      });
+      const result = await getTemperaturesForCoordinates({ coordinates });
 
       assert(result.ok === true);
 
@@ -138,11 +97,6 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
         ],
       });
 
-      const coordinates = [
-        { lat: 54.35857, lon: -0.66999 },
-        { lat: 54.4877, lon: -0.6149 },
-      ];
-
       const result = await getTemperaturesForCoordinates({ coordinates });
 
       assert(result.ok === false && result.error instanceof Error);
@@ -166,12 +120,7 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
 
       vi.mocked(axios.get).mockRejectedValue(error);
 
-      const result = await getTemperaturesForCoordinates({
-        coordinates: [
-          { lat: 54.35857, lon: -0.66999 },
-          { lat: 54.4877, lon: -0.6149 },
-        ],
-      });
+      const result = await getTemperaturesForCoordinates({ coordinates });
 
       assert(result.ok === false);
 
@@ -207,12 +156,7 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
         data: openMeteoApiResponse,
       });
 
-      const result = await getTemperaturesForCoordinates({
-        coordinates: [
-          { lat: 54.35857, lon: -0.66999 },
-          { lat: 54.4877, lon: -0.6149 },
-        ],
-      });
+      const result = await getTemperaturesForCoordinates({ coordinates });
 
       assert(result.ok === false && result.error instanceof Error);
 
