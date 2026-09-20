@@ -3,6 +3,7 @@ import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '../../../../../logger-utils/createLogger.ts';
 import type { GeoLocationWeatherData } from '../../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { putJsonToR2 } from '../putJsonToR2.ts';
+import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../weatherDataCacheObjectKey.ts';
 
 vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
   logger: {
@@ -29,7 +30,7 @@ describe('putJsonToR2 unit test cases', () => {
 
       const result = await putJsonToR2({
         bucket,
-        key: 'weather/geo-location-weather-data.json',
+        key: WEATHER_DATA_CACHE_OBJECT_KEY,
         objectData: weatherData,
       });
 
@@ -40,7 +41,7 @@ describe('putJsonToR2 unit test cases', () => {
       expect(bucket.put).toHaveBeenCalledTimes(1);
 
       expect(bucket.put).toHaveBeenCalledWith(
-        'weather/geo-location-weather-data.json',
+        WEATHER_DATA_CACHE_OBJECT_KEY,
         JSON.stringify(weatherData),
         {
           httpMetadata: {
@@ -52,7 +53,7 @@ describe('putJsonToR2 unit test cases', () => {
       expect(logger.info).toHaveBeenCalledWith(
         'Successfully put JSON object to R2',
         {
-          key: 'weather/geo-location-weather-data.json',
+          key: WEATHER_DATA_CACHE_OBJECT_KEY,
         },
       );
     });
@@ -60,7 +61,7 @@ describe('putJsonToR2 unit test cases', () => {
 
   describe('failure test cases', () => {
     it('should return a failure result when R2 throws', async () => {
-      const error = new Error('R2 put failed');
+      const error = new Error('Test R2 put failed error');
 
       const bucket = {
         put: vi.fn().mockRejectedValue(error),
@@ -68,7 +69,7 @@ describe('putJsonToR2 unit test cases', () => {
 
       const result = await putJsonToR2({
         bucket,
-        key: 'weather/geo-location-weather-data.json',
+        key: WEATHER_DATA_CACHE_OBJECT_KEY,
         objectData: weatherData,
       });
 
@@ -82,7 +83,7 @@ describe('putJsonToR2 unit test cases', () => {
         'Unexpected error in putJsonToR2',
         {
           error,
-          key: 'weather/geo-location-weather-data.json',
+          key: WEATHER_DATA_CACHE_OBJECT_KEY,
         },
       );
     });
