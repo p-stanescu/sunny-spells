@@ -3,7 +3,7 @@ import { cors } from 'hono/cors';
 
 import { logger } from '../../logger-utils/createLogger.ts';
 import { getFrontendOrigin } from './getFrontendOrigin.ts';
-import { router } from './routes.ts';
+import { sunnySpellsRouter } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 
 export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
@@ -22,7 +22,7 @@ server.use(
   }),
 );
 
-server.route('/sunny-spells', router);
+server.route('/sunny-spells', sunnySpellsRouter);
 
 /*
 Final safety net for unexpected errors thrown during Hono request processing.

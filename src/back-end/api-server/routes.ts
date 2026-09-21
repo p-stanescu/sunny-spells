@@ -5,9 +5,11 @@ import { generateR2SignedUrl } from '../adapters/object-storage/r2/generateR2Sig
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 import { SignedAssetUrlReqSchema } from './validation-schemas/SignedAssetUrlReqSchema.ts';
 
-export const router = new Hono<{ Bindings: ApiServerEnvironment }>();
+export const sunnySpellsRouter = new Hono<{
+  Bindings: ApiServerEnvironment;
+}>();
 
-router.get('/signed-asset-url', async (context) => {
+sunnySpellsRouter.get('/signed-asset-url', async (context) => {
   const { req, env } = context;
 
   context.header('Cache-Control', 'no-store');
