@@ -1,10 +1,9 @@
+import { Hono } from 'hono';
 import { access, readFile } from 'node:fs/promises';
 
-import { Hono } from 'hono';
-
+import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { putJsonToLocalFile } from './localDevCacheStorage/putJsonToLocalFile.ts';
 
 export const localDevRouter = new Hono();
@@ -34,8 +33,8 @@ async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
-localDevRouter.get('/weather-cache', async (c) => {
-  c.header('Cache-Control', 'no-store');
+localDevRouter.get('/weather-cache', async (context) => {
+  context.header('Cache-Control', 'no-store');
 
   const cacheHit = await fileExists(LOCAL_WEATHER_DATA_CACHE_FILE_PATH);
 
@@ -49,7 +48,7 @@ localDevRouter.get('/weather-cache', async (c) => {
       fileContents,
     ) as GeoLocationWeatherData;
 
-    return c.json(cachedWeatherData);
+    return context.json(cachedWeatherData);
   }
 
   const result = await createWeatherDataCache({
@@ -58,7 +57,7 @@ localDevRouter.get('/weather-cache', async (c) => {
   });
 
   if (result.ok === false) {
-    return c.json(
+    return context.json(
       {
         ok: false,
         error: 'Local weather data cache could not be created',
@@ -67,11 +66,11 @@ localDevRouter.get('/weather-cache', async (c) => {
     );
   }
 
-  return c.json(result.value);
+  return context.json(result.value);
 });
 
-localDevRouter.get('/signed-asset-url', (c) => {
-  c.header('Cache-Control', 'no-store');
+localDevRouter.get('/signed-asset-url', (context) => {
+  context.header('Cache-Control', 'no-store');
 
-  return c.json({ url: LOCAL_WEATHER_DATA_CACHE_URL });
+  return context.json({ url: LOCAL_WEATHER_DATA_CACHE_URL });
 });
