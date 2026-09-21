@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { access, readFile } from 'node:fs/promises';
+import fileSystem from 'node:fs/promises';
 
 import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
@@ -18,7 +18,7 @@ function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
 
 async function checkFileExists(filePath: string): Promise<boolean> {
   try {
-    await access(filePath);
+    await fileSystem.access(filePath);
 
     return true;
   } catch (error: unknown) {
@@ -38,7 +38,7 @@ localDevRouter.get('/weather-cache', async (context) => {
   );
 
   if (cacheHit) {
-    const fileContents = await readFile(
+    const fileContents = await fileSystem.readFile(
       'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json',
       'utf-8',
     );

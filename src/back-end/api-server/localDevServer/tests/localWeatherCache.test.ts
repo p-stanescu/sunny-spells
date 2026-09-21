@@ -1,22 +1,26 @@
+import fileSystem from 'node:fs/promises';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
+import { getTemperaturesForCoordinates } from '../../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { getTemperaturesForCoordinates } from '../../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { putJsonToLocalFile } from '../localDevCacheStorage/putJsonToLocalFile.ts';
 import { localServer } from '../localServer.ts';
 
-const fsMocks = vi.hoisted(() => ({
-  access: vi.fn(),
-  readFile: vi.fn(),
-  mkdir: vi.fn(),
-  writeFile: vi.fn(),
-}));
+vi.mock('node:fs/promises', () => {
+  const access = vi.fn();
 
-vi.mock('node:fs/promises', () => ({
-  default: fsMocks,
-  ...fsMocks,
+  const readFile = vi.fn();
+
+  return {
+    default: { access, readFile },
+  };
+});
+
+vi.mock('../localDevCacheStorage/putJsonToLocalFile.ts', () => ({
+  putJsonToLocalFile: vi.fn(),
 }));
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
@@ -61,8 +65,8 @@ describe('GET /dev/weather-cache', () => {
       },
     };
 
-    vi.mocked(fsMocks.access).mockResolvedValue(undefined);
-    vi.mocked(fsMocks.readFile).mockResolvedValue(
+    vi.mocked(fileSystem.access).mockResolvedValue(undefined);
+    vi.mocked(fileSystem.readFile).mockResolvedValue(
       JSON.stringify(cachedWeatherData),
     );
 
@@ -71,7 +75,7 @@ describe('GET /dev/weather-cache', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(await response.json()).toStrictEqual(cachedWeatherData);
-    expect(fsMocks.readFile).toHaveBeenCalledWith(
+    expect(fileSystem.readFile).toHaveBeenCalledWith(
       'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json',
       'utf-8',
     );
@@ -79,7 +83,7 @@ describe('GET /dev/weather-cache', () => {
   });
 
   it('generates, writes, and returns weather data when the local file is missing', async () => {
-    vi.mocked(fsMocks.access).mockRejectedValue(
+    vi.mocked(fileSystem.access).mockRejectedValue(
       createFileSystemError('ENOENT'),
     );
     vi.mocked(createWeatherDataCache).mockResolvedValue({
@@ -97,11 +101,11 @@ describe('GET /dev/weather-cache', () => {
       getTemperaturesForCoordinates,
       putToStorage: putJsonToLocalFile,
     });
-    expect(fsMocks.readFile).not.toHaveBeenCalled();
+    expect(fileSystem.readFile).not.toHaveBeenCalled();
   });
 
   it('returns a 500 response when generating the local weather file fails', async () => {
-    vi.mocked(fsMocks.access).mockRejectedValue(
+    vi.mocked(fileSystem.access).mockRejectedValue(
       createFileSystemError('ENOENT'),
     );
     vi.mocked(createWeatherDataCache).mockResolvedValue({
@@ -122,7 +126,7 @@ describe('GET /dev/weather-cache', () => {
   it('returns a 500 response when checking the cache file fails unexpectedly', async () => {
     const error = createFileSystemError('EACCES');
 
-    vi.mocked(fsMocks.access).mockRejectedValue(error);
+    vi.mocked(fileSystem.access).mockRejectedValue(error);
 
     const response = await localServer.request('/dev/weather-cache');
 
