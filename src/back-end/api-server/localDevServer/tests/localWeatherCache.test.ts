@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../../../logger-utils/createLogger.ts';
-import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
-import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
-import { putJsonToLocalFile } from '../localDevServer/localDevCacheStorage/putJsonToLocalFile.ts';
-import { localServer } from '../localDevServer/localServer.ts';
+import { logger } from '../../../../logger-utils/createLogger.ts';
+import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
+import type { GeoLocationWeatherData } from '../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { getTemperaturesForCoordinates } from '../../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
+import { putJsonToLocalFile } from '../localDevCacheStorage/putJsonToLocalFile.ts';
+import { localServer } from '../localServer.ts';
 
 const fsMocks = vi.hoisted(() => ({
   access: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock('node:fs/promises', () => ({
   ...fsMocks,
 }));
 
-vi.mock('../../../logger-utils/createLogger.ts', () => ({
+vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),
@@ -28,7 +28,7 @@ vi.mock('../../../logger-utils/createLogger.ts', () => ({
 }));
 
 vi.mock(
-  '../../application/weather-data-cache/createWeatherDataCache.ts',
+  '../../../application/weather-data-cache/createWeatherDataCache.ts',
   () => ({
     createWeatherDataCache: vi.fn(),
   }),
