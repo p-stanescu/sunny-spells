@@ -1,0 +1,15 @@
+import { describe, expect, it } from 'vitest';
+
+import { localServer } from '../localServer.ts';
+
+describe('GET /dev/signed-asset-url', () => {
+  it('returns the local weather-cache URL', async () => {
+    const response = await localServer.request('/dev/signed-asset-url');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toStrictEqual({
+      url: '/sunny-spells/weather-cache',
+    });
+  });
+});
