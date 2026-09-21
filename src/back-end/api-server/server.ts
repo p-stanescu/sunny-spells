@@ -14,7 +14,6 @@ server.use(
       origin === context.env.FRONTEND_ORIGIN ? origin : null,
     allowMethods: ['GET'],
     allowHeaders: ['Accept'],
-    maxAge: 600,
   }),
 );
 
