@@ -55,9 +55,12 @@ async function removeLocalWeatherDataCache(): Promise<void> {
 function putJsonToTestFile(
   args: Parameters<typeof putJsonToLocalFile>[0],
 ): ReturnType<typeof putJsonToLocalFile> {
-  return putJsonToLocalFile(args, {
-    cacheDirectory: testWeatherDataCacheDirectory,
-    cacheFilePath: testWeatherDataCacheFilePath,
+  return putJsonToLocalFile({
+    ...args,
+    localCachePaths: {
+      cacheDirectory: testWeatherDataCacheDirectory,
+      cacheFilePath: testWeatherDataCacheFilePath,
+    },
   });
 }
 

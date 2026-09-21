@@ -7,39 +7,27 @@ import {
   type Result,
 } from '../../../../result-utils/result.ts';
 
-import type { PutJsonToStorageArgs } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
-import type { LocalFileStoragePathTypes } from './types/LocalFileStoragePathTypes.ts';
+import type {
+  LocalCachePaths,
+  PutJsonToLocalFileArgs,
+} from './types/localFileStorageTypes.ts';
 
 const LOCAL_WEATHER_DATA_CACHE_DIRECTORY =
   'src/back-end/api-server/localDevServer/localWeatherDataCache';
 
 const LOCAL_WEATHER_DATA_CACHE_FILE_PATH = `${LOCAL_WEATHER_DATA_CACHE_DIRECTORY}/weatherDataCache.json`;
 
-const localFileStorageDependencies: LocalFileStoragePathTypes = {
+const localFileStoragePath: LocalCachePaths = {
   cacheDirectory: LOCAL_WEATHER_DATA_CACHE_DIRECTORY,
   cacheFilePath: LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
 };
 
-/**
- * Writes the generated weather data cache to a local JSON file.
- *
- * This storage adapter is intended for local development only. It mimics the
- * R2 storage flow so the local API server can read and serve cached weather
- * data without writing to, fetching from, or otherwise using the real R2 bucket.
- *
- * This is useful for debugging, testing and avoiding unnecessary Cloudflare R2
- * usage or costs during development.
- *
- * Do not import or include this adapter in the Cloudflare API Worker. Production
- * Worker code should use the R2 storage adapter instead.
- */
-
-export async function putJsonToLocalFile(
-  { objectData }: PutJsonToStorageArgs,
-  dependencies: LocalFileStoragePathTypes = localFileStorageDependencies,
-): Promise<Result<null, unknown>> {
+export async function putJsonToLocalFile({
+  objectData,
+  localCachePaths = localFileStoragePath,
+}: PutJsonToLocalFileArgs): Promise<Result<null, unknown>> {
   try {
-    const { cacheDirectory, cacheFilePath } = dependencies;
+    const { cacheDirectory, cacheFilePath } = localCachePaths;
 
     await mkdir(cacheDirectory, { recursive: true });
 
