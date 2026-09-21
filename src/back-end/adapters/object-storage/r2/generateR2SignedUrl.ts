@@ -1,14 +1,18 @@
 import { AwsClient } from 'aws4fetch';
 
-import { logger } from '../../../logger-utils/createLogger.ts';
-import { failure, success, type Result } from '../../../result-utils/result.ts';
-import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../../adapters/object-storage/r2/weatherDataCacheObjectKey.ts';
+import { logger } from '../../../../logger-utils/createLogger.ts';
+import {
+  failure,
+  success,
+  type Result,
+} from '../../../../result-utils/result.ts';
 import { createExpiryDate } from './createExpiryDate.ts';
 import { formatToAwsDate } from './formatToAwsDate.ts';
-import {
-  type GenerateSignedAssetUrlEnvironment,
-  type GenerateSignedAssetUrlResult,
-} from './types/generateSignedAssetUrlTypes.ts';
+import type {
+  GenerateR2SignedUrlEnvironment,
+  GenerateR2SignedUrlResult,
+} from './types/r2StorageTypes.ts';
+import { WEATHER_DATA_CACHE_OBJECT_KEY } from './weatherDataCacheObjectKey.ts';
 
 /**
  Generates a temporary GET URL for one object through Cloudflare R2's
@@ -18,13 +22,13 @@ import {
  @param args - The R2 object location, signing credentials and URL lifetime.
  @returns A result containing the signed URL and the expiry time.
  */
-export async function generateSignedAssetUrl({
+export async function generateR2SignedUrl({
   CLOUDFLARE_ACCOUNT_ID: accountId,
   R2_ACCESS_KEY_ID: accessKeyId,
   R2_SECRET_ACCESS_KEY: secretAccessKey,
   WEATHER_DATA_BUCKET_NAME: bucketName,
-}: GenerateSignedAssetUrlEnvironment): Promise<
-  Result<GenerateSignedAssetUrlResult, unknown>
+}: GenerateR2SignedUrlEnvironment): Promise<
+  Result<GenerateR2SignedUrlResult, unknown>
 > {
   try {
     const SIGNED_URL_EXPIRY_IN_SECONDS = 6 * 60 * 60;
@@ -71,7 +75,7 @@ export async function generateSignedAssetUrl({
       expiresAt,
     });
   } catch (error: unknown) {
-    logger.error('Unexpected error in generateSignedAssetUrl', { error });
+    logger.error('Unexpected error in generateR2SignedUrl', { error });
 
     return failure(error);
   }

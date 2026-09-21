@@ -24,6 +24,10 @@ server.use(
 
 server.route('/sunny-spells', router);
 
+/*
+Final safety net for unexpected errors thrown during Hono request processing.
+Expected failures should be handled by the route before reaching this boundary.
+*/
 server.onError((error, context) => {
   logger.error('Unexpected API server error', { error });
 

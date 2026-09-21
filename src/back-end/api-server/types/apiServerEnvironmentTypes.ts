@@ -1,7 +1,7 @@
-import type { GenerateSignedAssetUrlEnvironment } from '../../application/generate-signed-asset-url/types/generateSignedAssetUrlTypes.ts';
+import type { GenerateR2SignedUrlEnvironment } from '../../adapters/object-storage/r2/types/r2StorageTypes.ts';
 
 /**
  * Cloudflare Worker variables and secrets used by the API server.
  */
-export type ApiServerEnvironment = GenerateSignedAssetUrlEnvironment &
+export type ApiServerEnvironment = GenerateR2SignedUrlEnvironment &
   Readonly<{ FRONTEND_ORIGIN: string }>;

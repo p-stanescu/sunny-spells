@@ -1,4 +1,4 @@
-import type { FormatToAwsDateArgs } from './types/generateSignedAssetUrlTypes.ts';
+import type { FormatToAwsDateArgs } from './types/r2StorageTypes.ts';
 
 /**
  * Formats an issue date for an AWS Signature Version 4 request.

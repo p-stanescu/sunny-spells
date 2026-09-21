@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 
 import { validate } from '../../validation-utils/validate.ts';
-import { generateSignedAssetUrl } from '../application/generate-signed-asset-url/generateSignedAssetUrl.ts';
+import { generateR2SignedUrl } from '../adapters/object-storage/r2/generateR2SignedUrl.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 import { SignedAssetUrlReqSchema } from './validation-schemas/SignedAssetUrlReqSchema.ts';
 
@@ -27,7 +27,7 @@ router.get('/signed-asset-url', async (context) => {
     );
   }
 
-  const signedAssetUrlResult = await generateSignedAssetUrl(env);
+  const signedAssetUrlResult = await generateR2SignedUrl(env);
 
   if (signedAssetUrlResult.ok === false) {
     return context.json(

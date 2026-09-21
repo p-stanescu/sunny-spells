@@ -1,9 +1,9 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../../../../logger-utils/createLogger.ts';
-import { generateSignedAssetUrl } from '../generateSignedAssetUrl.ts';
+import { logger } from '../../../../../logger-utils/createLogger.ts';
+import { generateR2SignedUrl } from '../generateR2SignedUrl.ts';
 
-vi.mock('../../../../logger-utils/createLogger.ts', () => ({
+vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),
@@ -11,13 +11,13 @@ vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   },
 }));
 
-describe('generateSignedAssetUrl', () => {
+describe('generateR2SignedUrl', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('should generate a temporary signed GET URL for an R2 object', async () => {
-    const result = await generateSignedAssetUrl({
+    const result = await generateR2SignedUrl({
       CLOUDFLARE_ACCOUNT_ID: 'test-account-id',
       R2_ACCESS_KEY_ID: 'test-access-key-id',
       R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
@@ -49,7 +49,7 @@ describe('generateSignedAssetUrl', () => {
   });
 
   it('should log and return a failure when URL construction throws', async () => {
-    const result = await generateSignedAssetUrl({
+    const result = await generateR2SignedUrl({
       CLOUDFLARE_ACCOUNT_ID: '%',
       R2_ACCESS_KEY_ID: 'test-access-key-id',
       R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
@@ -59,7 +59,7 @@ describe('generateSignedAssetUrl', () => {
     assert(result.ok === false);
 
     expect(logger.error).toHaveBeenCalledWith(
-      'Unexpected error in generateSignedAssetUrl',
+      'Unexpected error in generateR2SignedUrl',
       { error: result.error },
     );
   });

@@ -1,4 +1,4 @@
-import type { CreateExpiryDateArgs } from './types/generateSignedAssetUrlTypes.ts';
+import type { CreateExpiryDateArgs } from './types/r2StorageTypes.ts';
 
 /**
  * Calculates an absolute expiry date from an issue date and a lifetime in
