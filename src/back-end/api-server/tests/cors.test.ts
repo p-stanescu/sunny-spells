@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { getFrontendOrigin } from '../getFrontendOrigin.ts';
 import { server } from '../server.ts';
 import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
 
@@ -113,25 +112,5 @@ describe('API CORS', () => {
 
     expect(response.status).toBe(500);
     expect(response.headers.has('Access-Control-Allow-Origin')).toBe(false);
-  });
-});
-
-describe('frontend origin configuration', () => {
-  it.each([frontendOrigin, 'http://localhost:5173'])('accepts %s', (origin) => {
-    expect(getFrontendOrigin(origin)).toBe(origin);
-  });
-
-  it.each([
-    undefined,
-    '',
-    '*',
-    'null',
-    'http://example.com',
-    'https://example.com/path',
-    'https://example.com/',
-    'https://user:pass@example.com',
-    'https://example.com?q=1',
-  ])('rejects an invalid origin %s', (origin) => {
-    expect(() => getFrontendOrigin(origin)).toThrow('FRONTEND_ORIGIN must be');
   });
 });

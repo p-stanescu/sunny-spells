@@ -2,7 +2,6 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 
 import { logger } from '../../logger-utils/createLogger.ts';
-import { getFrontendOrigin } from './getFrontendOrigin.ts';
 import { sunnySpellsRouter } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 
@@ -11,11 +10,8 @@ export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
 server.use(
   '/sunny-spells/*',
   cors({
-    origin: (origin, context) => {
-      const frontendOrigin = getFrontendOrigin(context.env?.FRONTEND_ORIGIN);
-
-      return origin === frontendOrigin ? frontendOrigin : undefined;
-    },
+    origin: (origin, context) =>
+      origin === context.env.FRONTEND_ORIGIN ? origin : null,
     allowMethods: ['GET'],
     allowHeaders: ['Accept'],
     maxAge: 600,
