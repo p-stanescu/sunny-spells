@@ -20,7 +20,7 @@ import { WEATHER_DATA_CACHE_OBJECT_KEY } from './weatherDataCacheObjectKey.ts';
 
  Signing is performed locally with the supplied read-only R2 credentials.
  @param args - The R2 object location, signing credentials and URL lifetime.
- @returns A result containing the signed URL and the expiry time.
+ @returns A result containing the R2 signed URL and the expiry time.
  */
 export async function generateR2SignedUrl({
   CLOUDFLARE_ACCOUNT_ID: accountId,
@@ -64,7 +64,7 @@ export async function generateR2SignedUrl({
       },
     });
 
-    logger.info('Successfully generated signed R2 asset URL', {
+    logger.info('Successfully generated R2 signed URL', {
       bucketName,
       objectKey: WEATHER_DATA_CACHE_OBJECT_KEY,
       expiresAt,

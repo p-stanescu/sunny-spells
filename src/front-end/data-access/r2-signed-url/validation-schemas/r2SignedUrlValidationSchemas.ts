@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const signedAssetUrlResponseSchema = z.object({
+export const r2SignedUrlResponseSchema = z.object({
   url: z.string(),
   expiresAt: z.string().optional(),
 });

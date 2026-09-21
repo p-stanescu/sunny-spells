@@ -68,7 +68,7 @@ localDevRouter.get('/weather-cache', async (context) => {
   return context.json(result.value);
 });
 
-localDevRouter.get('/signed-asset-url', (context) => {
+localDevRouter.get('/r2-signed-url', (context) => {
   context.header('Cache-Control', 'no-store');
 
   return context.json({ url: '/sunny-spells/weather-cache' });

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { localServer } from '../localServer.ts';
 
-describe('GET /dev/signed-asset-url', () => {
+describe('GET /dev/r2-signed-url', () => {
   it('returns the local weather-cache URL', async () => {
-    const response = await localServer.request('/dev/signed-asset-url');
+    const response = await localServer.request('/dev/r2-signed-url');
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');

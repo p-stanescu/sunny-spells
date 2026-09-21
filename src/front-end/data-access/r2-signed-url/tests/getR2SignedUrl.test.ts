@@ -2,7 +2,7 @@ import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { failure, success } from '../../../../result-utils/result.ts';
-import { getSignedAssetUrl } from '../getSignedAssetUrl.ts';
+import { getR2SignedUrl } from '../getR2SignedUrl.ts';
 
 vi.mock('axios', () => ({
   default: {
@@ -10,7 +10,7 @@ vi.mock('axios', () => ({
   },
 }));
 
-describe('getSignedAssetUrl', () => {
+describe('getR2SignedUrl', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('VITE_API_BASE_URL', '/sunny-spells');
@@ -27,11 +27,11 @@ describe('getSignedAssetUrl', () => {
       data: { url: '/dev/weather-cache' },
     });
 
-    const result = await getSignedAssetUrl();
+    const result = await getR2SignedUrl();
 
     expect(result).toStrictEqual(success('/dev/weather-cache'));
     expect(axios.get).toHaveBeenCalledOnce();
-    expect(axios.get).toHaveBeenCalledWith('/sunny-spells/signed-asset-url', {
+    expect(axios.get).toHaveBeenCalledWith('/sunny-spells/r2-signed-url', {
       params: { asset: 'weather-data-cache' },
     });
   });
@@ -49,7 +49,7 @@ describe('getSignedAssetUrl', () => {
       },
     });
 
-    const result = await getSignedAssetUrl();
+    const result = await getR2SignedUrl();
 
     expect(result).toStrictEqual(
       success(
@@ -57,7 +57,7 @@ describe('getSignedAssetUrl', () => {
       ),
     );
     expect(axios.get).toHaveBeenCalledWith(
-      'https://api.sunny-spells.example.com/sunny-spells/signed-asset-url',
+      'https://api.sunny-spells.example.com/sunny-spells/r2-signed-url',
       { params: { asset: 'weather-data-cache' } },
     );
   });
@@ -65,7 +65,7 @@ describe('getSignedAssetUrl', () => {
   it('fails without making a request when the API base URL is unset', async () => {
     vi.stubEnv('VITE_API_BASE_URL', undefined);
 
-    expect(await getSignedAssetUrl()).toStrictEqual(
+    expect(await getR2SignedUrl()).toStrictEqual(
       failure(new Error('VITE_API_BASE_URL must be configured')),
     );
     expect(axios.get).not.toHaveBeenCalled();
@@ -76,7 +76,7 @@ describe('getSignedAssetUrl', () => {
       data: { url: '/dev/weather-cache' },
     });
 
-    const result = await getSignedAssetUrl();
+    const result = await getR2SignedUrl();
 
     expect(result).toStrictEqual(success('/dev/weather-cache'));
   });
@@ -86,10 +86,10 @@ describe('getSignedAssetUrl', () => {
       data: { url: 123 },
     });
 
-    const result = await getSignedAssetUrl();
+    const result = await getR2SignedUrl();
 
     expect(result).toStrictEqual(
-      failure(new Error('Signed asset URL response was invalid')),
+      failure(new Error('R2 signed URL response was invalid')),
     );
   });
 
@@ -98,7 +98,7 @@ describe('getSignedAssetUrl', () => {
 
     vi.mocked(axios.get).mockRejectedValue(requestError);
 
-    const result = await getSignedAssetUrl();
+    const result = await getR2SignedUrl();
 
     expect(result).toStrictEqual(failure(requestError));
   });

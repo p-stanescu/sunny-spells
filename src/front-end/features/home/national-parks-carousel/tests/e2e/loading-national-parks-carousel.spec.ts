@@ -2,7 +2,7 @@ import { expect, test, type Locator } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.route(
-    '**/signed-asset-url?asset=weather-data-cache',
+    '**/r2-signed-url?asset=weather-data-cache',
     async (route) => {
       await route.fulfill({
         status: 200,

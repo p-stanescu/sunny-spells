@@ -5,7 +5,7 @@ import cloudflareApiWorker, { apiWorker } from '../apiWorker.ts';
 describe('apiWorker unit test cases', () => {
   it('should pass requests to the Sunny Spells API server', async () => {
     const response = await apiWorker(
-      new Request('https://example.com/sunny-spells/signed-asset-url'),
+      new Request('https://example.com/sunny-spells/r2-signed-url'),
       { FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev' } as Parameters<
         typeof apiWorker
       >[1],
@@ -15,7 +15,7 @@ describe('apiWorker unit test cases', () => {
     expect(response.status).toBe(400);
     expect(await response.json()).toStrictEqual({
       ok: false,
-      error: 'Invalid signed asset URL request',
+      error: 'Invalid R2 signed URL request',
     });
   });
 

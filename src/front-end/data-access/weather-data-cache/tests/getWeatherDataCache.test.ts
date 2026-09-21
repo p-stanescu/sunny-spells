@@ -11,7 +11,7 @@ vi.mock('axios', () => ({
   },
 }));
 
-const SIGNED_ASSET_URL_RESPONSE = {
+const R2_SIGNED_URL_RESPONSE = {
   data: { url: '/sunny-spells/weather-cache' },
 };
 
@@ -27,7 +27,7 @@ describe('getWeatherDataCache', () => {
 
   it('returns one validated weather-data snapshot', async () => {
     vi.mocked(axios.get)
-      .mockResolvedValueOnce(SIGNED_ASSET_URL_RESPONSE)
+      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockResolvedValueOnce({ data: weatherData });
 
     const result = await getWeatherDataCache();
@@ -36,7 +36,7 @@ describe('getWeatherDataCache', () => {
     expect(axios.get).toHaveBeenCalledTimes(2);
     expect(axios.get).toHaveBeenNthCalledWith(
       1,
-      '/sunny-spells/signed-asset-url',
+      '/sunny-spells/r2-signed-url',
       { params: { asset: 'weather-data-cache' } },
     );
     expect(axios.get).toHaveBeenNthCalledWith(2, '/sunny-spells/weather-cache');
@@ -44,7 +44,7 @@ describe('getWeatherDataCache', () => {
 
   it('rejects an invalid temperature', async () => {
     vi.mocked(axios.get)
-      .mockResolvedValueOnce(SIGNED_ASSET_URL_RESPONSE)
+      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockResolvedValueOnce({
         data: {
           ...weatherData,
@@ -76,7 +76,7 @@ describe('getWeatherDataCache', () => {
 
   it('rejects a response missing required top-level fields', async () => {
     vi.mocked(axios.get)
-      .mockResolvedValueOnce(SIGNED_ASSET_URL_RESPONSE)
+      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockResolvedValueOnce({
         data: {
           nationalParks: weatherData.nationalParks,
@@ -90,7 +90,7 @@ describe('getWeatherDataCache', () => {
     );
   });
 
-  it('returns a failure when the signed asset URL request rejects', async () => {
+  it('returns a failure when the R2 signed URL request rejects', async () => {
     const requestError = new Error('Request failed with status code 503');
 
     vi.mocked(axios.get).mockRejectedValueOnce(requestError);
@@ -104,7 +104,7 @@ describe('getWeatherDataCache', () => {
     const requestError = new Error('Request failed with status code 503');
 
     vi.mocked(axios.get)
-      .mockResolvedValueOnce(SIGNED_ASSET_URL_RESPONSE)
+      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockRejectedValueOnce(requestError);
 
     const result = await getWeatherDataCache();

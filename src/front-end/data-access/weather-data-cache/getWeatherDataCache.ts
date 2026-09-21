@@ -4,25 +4,25 @@ import type { GeoLocationWeatherData } from '../../../back-end/application/weath
 import { GeoLocationWeatherDataSchema } from '../../../back-end/application/weather-data-cache/validation-schemas/weatherDataCacheValidationSchemas.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
 import { validate } from '../../../validation-utils/validate.ts';
-import { getSignedAssetUrl } from '../signed-asset-url/getSignedAssetUrl.ts';
+import { getR2SignedUrl } from '../r2-signed-url/getR2SignedUrl.ts';
 
 /**
  * Retrieves and validates the shared temperature-data snapshot.
  *
  * @returns A result containing the validated weather data, or an `Error`
- * when the signed asset URL or the weather data response is invalid.
+ * when the R2 signed URL or the weather data response is invalid.
  */
 export async function getWeatherDataCache(): Promise<
   Result<GeoLocationWeatherData, unknown>
 > {
   try {
-    const signedAssetUrlResult = await getSignedAssetUrl();
+    const r2SignedUrlResult = await getR2SignedUrl();
 
-    if (signedAssetUrlResult.ok === false) {
-      return failure(signedAssetUrlResult.error);
+    if (r2SignedUrlResult.ok === false) {
+      return failure(r2SignedUrlResult.error);
     }
 
-    const response = await axios.get<unknown>(signedAssetUrlResult.value);
+    const response = await axios.get<unknown>(r2SignedUrlResult.value);
 
     const validationResult = validate(
       GeoLocationWeatherDataSchema,

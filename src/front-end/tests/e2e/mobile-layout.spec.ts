@@ -7,7 +7,7 @@ for (const width of [320, 390, 430]) {
     await page.setViewportSize({ width, height: 932 });
     await context.grantPermissions(['geolocation']);
     await context.setGeolocation({ latitude: 53.35, longitude: -1.83 });
-    await page.route('**/signed-asset-url?asset=weather-data-cache', (route) =>
+    await page.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
       route.fulfill({ json: { url: '/test-weather-cache' } }),
     );
     await page.route('**/test-weather-cache', (route) =>

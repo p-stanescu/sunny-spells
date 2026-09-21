@@ -11,10 +11,10 @@ const validEnvironment: ApiServerEnvironment = {
   WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
 };
 
-describe('GET /sunny-spells/signed-asset-url', () => {
+describe('GET /sunny-spells/r2-signed-url', () => {
   it('should reject a request without an asset', async () => {
     const response = await server.request(
-      '/sunny-spells/signed-asset-url',
+      '/sunny-spells/r2-signed-url',
       undefined,
       validEnvironment,
     );
@@ -23,13 +23,13 @@ describe('GET /sunny-spells/signed-asset-url', () => {
 
     expect(await response.json()).toStrictEqual({
       ok: false,
-      error: 'Invalid signed asset URL request',
+      error: 'Invalid R2 signed URL request',
     });
   });
 
   it('should reject an unknown asset', async () => {
     const response = await server.request(
-      '/sunny-spells/signed-asset-url?asset=unknown-asset',
+      '/sunny-spells/r2-signed-url?asset=unknown-asset',
       undefined,
       validEnvironment,
     );
@@ -38,13 +38,13 @@ describe('GET /sunny-spells/signed-asset-url', () => {
 
     expect(await response.json()).toStrictEqual({
       ok: false,
-      error: 'Invalid signed asset URL request',
+      error: 'Invalid R2 signed URL request',
     });
   });
 
   it('should generate a signed URL for the weather data cache asset', async () => {
     const response = await server.request(
-      '/sunny-spells/signed-asset-url?asset=weather-data-cache',
+      '/sunny-spells/r2-signed-url?asset=weather-data-cache',
       undefined,
       validEnvironment,
     );
@@ -68,7 +68,7 @@ describe('GET /sunny-spells/signed-asset-url', () => {
 
   it('should return an internal error when an unexpected exception occurs', async () => {
     const response = await server.request(
-      '/sunny-spells/signed-asset-url?asset=weather-data-cache',
+      '/sunny-spells/r2-signed-url?asset=weather-data-cache',
     );
 
     expect(response.status).toBe(500);
