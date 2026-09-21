@@ -8,18 +8,14 @@ import {
 } from '../../../../result-utils/result.ts';
 
 import type { PutJsonToStorageArgs } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
+import type { LocalFileStoragePathTypes } from './types/LocalFileStoragePathTypes.ts';
 
 const LOCAL_WEATHER_DATA_CACHE_DIRECTORY =
   'src/back-end/api-server/localDevServer/localWeatherDataCache';
 
 const LOCAL_WEATHER_DATA_CACHE_FILE_PATH = `${LOCAL_WEATHER_DATA_CACHE_DIRECTORY}/weatherDataCache.json`;
 
-type LocalFileStorageDependencies = {
-  cacheDirectory: string;
-  cacheFilePath: string;
-};
-
-const localFileStorageDependencies: LocalFileStorageDependencies = {
+const localFileStorageDependencies: LocalFileStoragePathTypes = {
   cacheDirectory: LOCAL_WEATHER_DATA_CACHE_DIRECTORY,
   cacheFilePath: LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
 };
@@ -40,7 +36,7 @@ const localFileStorageDependencies: LocalFileStorageDependencies = {
 
 export async function putJsonToLocalFile(
   { objectData }: PutJsonToStorageArgs,
-  dependencies: LocalFileStorageDependencies = localFileStorageDependencies,
+  dependencies: LocalFileStoragePathTypes = localFileStorageDependencies,
 ): Promise<Result<null, unknown>> {
   try {
     const { cacheDirectory, cacheFilePath } = dependencies;
