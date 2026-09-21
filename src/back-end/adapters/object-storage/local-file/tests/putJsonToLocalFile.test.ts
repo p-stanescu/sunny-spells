@@ -4,14 +4,14 @@ import { join } from 'node:path';
 
 import { afterAll, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../../../../logger-utils/createLogger.ts';
-import { geoLocationData } from '../../../application/geo-location-data/geoLocationData.ts';
-import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
-import { extractCoordinates } from '../../../application/weather-data-cache/extractCoordinates.ts';
-import type { GetTemperaturesForCoordinates } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
-import { putJsonToLocalFile } from '../localDevCacheStorage/putJsonToLocalFile.ts';
+import { logger } from '../../../../../logger-utils/createLogger.ts';
+import { geoLocationData } from '../../../../application/geo-location-data/geoLocationData.ts';
+import { createWeatherDataCache } from '../../../../application/weather-data-cache/createWeatherDataCache.ts';
+import { extractCoordinates } from '../../../../application/weather-data-cache/extractCoordinates.ts';
+import type { GetTemperaturesForCoordinates } from '../../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
+import { putJsonToLocalFile } from '../putJsonToLocalFile.ts';
 
-vi.mock('../../../../logger-utils/createLogger.ts', () => ({
+vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),

@@ -1,34 +1,13 @@
 import { Hono } from 'hono';
 import fileSystem from 'node:fs/promises';
 
+import { putJsonToLocalFile } from '../../adapters/object-storage/local-file/putJsonToLocalFile.ts';
 import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { putJsonToLocalFile } from './localDevCacheStorage/putJsonToLocalFile.ts';
+import { checkFileExists } from './utils/checkFileExists.ts';
 
 export const localDevRouter = new Hono();
-
-function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
-  const fileSystemError = error as NodeJS.ErrnoException;
-
-  const isFileNotFound = fileSystemError.code === 'ENOENT';
-
-  return isFileNotFound;
-}
-
-async function checkFileExists(filePath: string): Promise<boolean> {
-  try {
-    await fileSystem.access(filePath);
-
-    return true;
-  } catch (error: unknown) {
-    if (isFileNotFoundError(error)) {
-      return false;
-    }
-
-    throw error;
-  }
-}
 
 localDevRouter.get('/weather-cache', async (context) => {
   context.header('Cache-Control', 'no-store');
