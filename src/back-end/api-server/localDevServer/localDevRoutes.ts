@@ -8,18 +8,15 @@ import { putJsonToLocalFile } from './localDevCacheStorage/putJsonToLocalFile.ts
 
 export const localDevRouter = new Hono();
 
-const LOCAL_WEATHER_DATA_CACHE_FILE_PATH =
-  'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json';
-
-const LOCAL_WEATHER_DATA_CACHE_URL = '/sunny-spells/weather-cache';
-
 function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
-  return (
-    error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT'
-  );
+  const fileSystemError = error as NodeJS.ErrnoException;
+
+  const isFileNotFound = fileSystemError.code === 'ENOENT';
+
+  return isFileNotFound;
 }
 
-async function fileExists(filePath: string): Promise<boolean> {
+async function checkFileExists(filePath: string): Promise<boolean> {
   try {
     await access(filePath);
 
@@ -36,11 +33,13 @@ async function fileExists(filePath: string): Promise<boolean> {
 localDevRouter.get('/weather-cache', async (context) => {
   context.header('Cache-Control', 'no-store');
 
-  const cacheHit = await fileExists(LOCAL_WEATHER_DATA_CACHE_FILE_PATH);
+  const cacheHit = await checkFileExists(
+    'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json',
+  );
 
   if (cacheHit) {
     const fileContents = await readFile(
-      LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
+      'src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json',
       'utf-8',
     );
 
@@ -72,5 +71,5 @@ localDevRouter.get('/weather-cache', async (context) => {
 localDevRouter.get('/signed-asset-url', (context) => {
   context.header('Cache-Control', 'no-store');
 
-  return context.json({ url: LOCAL_WEATHER_DATA_CACHE_URL });
+  return context.json({ url: '/sunny-spells/weather-cache' });
 });
