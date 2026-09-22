@@ -25,11 +25,7 @@ describe('generateR2SignedUrl', () => {
         WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
       });
 
-      expect(result.ok).toBe(true);
-
-      if (result.ok === false) {
-        return;
-      }
+      assert(result.ok === true);
 
       const signedUrl = new URL(result.value.url);
 
