@@ -1,7 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { logger } from '../../../logger-utils/createLogger.ts';
 import { server } from '../server.ts';
 import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
+
+vi.mock('../../../logger-utils/createLogger.ts', () => ({
+  logger: {
+    info: vi.fn(),
+    error: vi.fn(),
+    warn: vi.fn(),
+  },
+}));
 
 const validEnvironment: ApiServerEnvironment = {
   FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev',
@@ -12,6 +21,10 @@ const validEnvironment: ApiServerEnvironment = {
 };
 
 describe('GET /sunny-spells/r2-signed-url', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('should reject a request without an asset', async () => {
     const response = await server.request(
       '/sunny-spells/r2-signed-url',
@@ -25,6 +38,11 @@ describe('GET /sunny-spells/r2-signed-url', () => {
       ok: false,
       error: 'Invalid R2 signed URL request',
     });
+
+    expect(logger.error).toHaveBeenCalledWith(
+      'R2 signed URL request failed validation',
+      { error: expect.any(Error) },
+    );
   });
 
   it('should reject an unknown asset', async () => {
@@ -64,6 +82,11 @@ describe('GET /sunny-spells/r2-signed-url', () => {
       '/test-weather-data/geo-location-weather-data.json',
     );
     expect(signedUrl.searchParams.get('X-Amz-Expires')).toBe('21600');
+
+    expect(logger.info).toHaveBeenCalledWith(
+      'Successfully handled R2 signed URL request',
+      { asset: 'weather-data-cache' },
+    );
   });
 
   it('should return an internal error when an unexpected exception occurs', async () => {

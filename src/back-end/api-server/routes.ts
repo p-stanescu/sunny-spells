@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 
+import { logger } from '../../logger-utils/createLogger.ts';
 import { validate } from '../../validation-utils/validate.ts';
 import { generateR2SignedUrl } from '../adapters/object-storage/r2/generateR2SignedUrl.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
@@ -20,6 +21,10 @@ sunnySpellsRouter.get('/r2-signed-url', async (context) => {
   );
 
   if (r2SignedUrlReqValidationResult.ok === false) {
+    logger.error('R2 signed URL request failed validation', {
+      error: r2SignedUrlReqValidationResult.error,
+    });
+
     return context.json(
       {
         ok: false,
@@ -40,6 +45,10 @@ sunnySpellsRouter.get('/r2-signed-url', async (context) => {
       500,
     );
   }
+
+  logger.info('Successfully handled R2 signed URL request', {
+    asset: r2SignedUrlReqValidationResult.value.asset,
+  });
 
   return context.json(r2SignedUrlResult.value);
 });

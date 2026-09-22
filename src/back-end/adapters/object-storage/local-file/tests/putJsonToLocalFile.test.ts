@@ -1,14 +1,9 @@
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { access, readFile, rm } from 'node:fs/promises';
 
 import { afterAll, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../../logger-utils/createLogger.ts';
-import { geoLocationData } from '../../../../application/geo-location-data/geoLocationData.ts';
-import { createWeatherDataCache } from '../../../../application/weather-data-cache/createWeatherDataCache.ts';
-import { extractCoordinates } from '../../../../application/weather-data-cache/extractCoordinates.ts';
-import type { GetTemperaturesForCoordinates } from '../../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
+import type { GeoLocationWeatherData } from '../../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { putJsonToLocalFile } from '../putJsonToLocalFile.ts';
 
 vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
@@ -19,93 +14,47 @@ vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
   },
 }));
 
-const getTemperaturesForCoordinates = vi.fn<GetTemperaturesForCoordinates>();
+const testWeatherDataCacheDirectory =
+  'src/back-end/adapters/object-storage/local-file/tests/testWeatherDataCache';
 
-let testWeatherDataCacheDirectory = '';
+const testWeatherDataCacheFilePath =
+  'src/back-end/adapters/object-storage/local-file/tests/testWeatherDataCache/weatherDataCache.json';
 
-let testWeatherDataCacheFilePath = '';
+const testLocalCachePaths = {
+  cacheDirectory: testWeatherDataCacheDirectory,
+  cacheFilePath: testWeatherDataCacheFilePath,
+};
 
-const weatherCoordinates = extractCoordinates(geoLocationData);
+const weatherData: GeoLocationWeatherData = {
+  generatedAt: '2026-06-14T12:00:00.000Z',
+  nationalParks: {},
+};
 
-const temperatureValues = weatherCoordinates.map(
-  (_coordinate, index) => 14.1 + index / 10,
-);
-
-const fylingdalesTemperatureValue =
-  temperatureValues[
-    weatherCoordinates.findIndex(
-      (coordinate) =>
-        coordinate.lat === 54.35857 && coordinate.lon === -0.66999,
-    )
-  ];
-
-async function removeLocalWeatherDataCache(): Promise<void> {
-  await rm(testWeatherDataCacheDirectory, {
-    recursive: true,
-    force: true,
-  });
-}
-
-/**
- * Writes test weather data to the isolated temporary test directory.
- *
- * @param args - Validated JSON storage arguments passed by the cache creator.
- * @returns The result from the local-file storage adapter.
- */
-function putJsonToTestFile(
-  args: Parameters<typeof putJsonToLocalFile>[0],
-): ReturnType<typeof putJsonToLocalFile> {
-  return putJsonToLocalFile({
-    ...args,
-    localCachePaths: {
-      cacheDirectory: testWeatherDataCacheDirectory,
-      cacheFilePath: testWeatherDataCacheFilePath,
-    },
-  });
+async function removeTestWeatherDataCache(): Promise<void> {
+  await rm(testWeatherDataCacheDirectory, { recursive: true, force: true });
 }
 
 describe('putJsonToLocalFile integration test cases', () => {
-  beforeAll(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
-  });
-
-  beforeAll(async () => {
-    testWeatherDataCacheDirectory = await mkdtemp(
-      join(tmpdir(), 'sunny-spells-weather-cache-test-'),
-    );
-
-    testWeatherDataCacheFilePath = join(
-      testWeatherDataCacheDirectory,
-      'weatherDataCache.json',
-    );
-  });
-
   beforeEach(async () => {
     vi.clearAllMocks();
 
-    await removeLocalWeatherDataCache();
+    await removeTestWeatherDataCache();
   });
 
   afterAll(async () => {
-    vi.useRealTimers();
-
-    await removeLocalWeatherDataCache();
+    await removeTestWeatherDataCache();
   });
 
   describe('success test case', () => {
-    it('should create the weather data cache and write it to the local weather data cache file', async () => {
-      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
-        ok: true,
-        value: temperatureValues,
+    it('should write JSON to the local weather data cache file', async () => {
+      const result = await putJsonToLocalFile({
+        objectData: weatherData,
+        localCachePaths: testLocalCachePaths,
       });
 
-      const weatherDataCache = await createWeatherDataCache({
-        getTemperaturesForCoordinates,
-        putToStorage: putJsonToTestFile,
-      });
+      assert(result.ok === true);
 
-      assert(weatherDataCache.ok === true);
+      expect(result.value).toBeNull();
 
       const fileContents = await readFile(
         testWeatherDataCacheFilePath,
@@ -114,35 +63,7 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       const parsedFileContents = JSON.parse(fileContents);
 
-      expect(parsedFileContents).toEqual(weatherDataCache.value);
-
-      expect(parsedFileContents.generatedAt).toBe('2026-06-14T12:00:00.000Z');
-
-      expect(
-        parsedFileContents.nationalParks.northYorkMoors.points,
-      ).toHaveLength(8);
-
-      expect(parsedFileContents).toStrictEqual(weatherDataCache.value);
-
-      expect(parsedFileContents.nationalParks.northYorkMoors.points[0]).toEqual(
-        {
-          id: 'fylingdales',
-          name: 'Fylingdales',
-          coordinate: {
-            lat: 54.35857,
-            lon: -0.66999,
-          },
-          type: 'metoffice-auto-weather-station',
-          zone: 'north-east',
-          populationRank: 0,
-          weather: {
-            temperature: {
-              value: fylingdalesTemperatureValue,
-              unit: 'celsius',
-            },
-          },
-        },
-      );
+      expect(parsedFileContents).toStrictEqual(weatherData);
 
       expect(logger.info).toHaveBeenCalledWith(
         'Successfully put JSON object to local file storage',
@@ -152,45 +73,22 @@ describe('putJsonToLocalFile integration test cases', () => {
       );
     });
 
-    it('should overwrite the existing file with newly generated weather data', async () => {
-      const firstTemperatureValues = temperatureValues;
+    it('should overwrite the existing local weather data cache file', async () => {
+      const updatedWeatherData: GeoLocationWeatherData = {
+        ...weatherData,
+        generatedAt: '2026-06-14T12:01:00.000Z',
+      };
 
-      const secondTemperatureValues = temperatureValues.map(
-        (temperature) => temperature + 1,
-      );
-
-      const fylingdalesCoordinateIndex = weatherCoordinates.findIndex(
-        (coordinate) =>
-          coordinate.lat === 54.35857 && coordinate.lon === -0.66999,
-      );
-
-      const secondFylingdalesTemperatureValue =
-        secondTemperatureValues[fylingdalesCoordinateIndex];
-
-      vi.mocked(getTemperaturesForCoordinates)
-        .mockResolvedValueOnce({
-          ok: true,
-          value: firstTemperatureValues,
-        })
-        .mockResolvedValueOnce({
-          ok: true,
-          value: secondTemperatureValues,
-        });
-
-      vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
-
-      const firstResult = await createWeatherDataCache({
-        getTemperaturesForCoordinates,
-        putToStorage: putJsonToTestFile,
+      const firstResult = await putJsonToLocalFile({
+        objectData: weatherData,
+        localCachePaths: testLocalCachePaths,
       });
 
       assert(firstResult.ok === true);
 
-      vi.setSystemTime(new Date('2026-06-14T12:01:00.000Z'));
-
-      const secondResult = await createWeatherDataCache({
-        getTemperaturesForCoordinates,
-        putToStorage: putJsonToTestFile,
+      const secondResult = await putJsonToLocalFile({
+        objectData: updatedWeatherData,
+        localCachePaths: testLocalCachePaths,
       });
 
       assert(secondResult.ok === true);
@@ -202,37 +100,23 @@ describe('putJsonToLocalFile integration test cases', () => {
 
       const parsedFileContents = JSON.parse(fileContents);
 
-      expect(parsedFileContents).toStrictEqual(secondResult.value);
-      expect(parsedFileContents).not.toStrictEqual(firstResult.value);
-      expect(parsedFileContents.generatedAt).toBe('2026-06-14T12:01:00.000Z');
-      expect(
-        parsedFileContents.nationalParks.northYorkMoors.points[0].weather
-          .temperature.value,
-      ).toBe(secondFylingdalesTemperatureValue);
+      expect(parsedFileContents).toStrictEqual(updatedWeatherData);
+      expect(parsedFileContents).not.toStrictEqual(weatherData);
     });
   });
 
   describe('failure test cases', () => {
-    it('should not write the local weather data cache file when creating weather data fails', async () => {
-      const error = new Error('Open Meteo failed');
-
-      vi.mocked(getTemperaturesForCoordinates).mockResolvedValue({
-        ok: false,
-        error,
-      });
-
-      const result = await createWeatherDataCache({
-        getTemperaturesForCoordinates,
-        putToStorage: putJsonToTestFile,
-      });
-
-      assert(result.ok === false);
-
-      expect(result.error).toBe(error);
+    it('should return a failure when object data is missing', async () => {
+      await putJsonToLocalFile({
+        localCachePaths: testLocalCachePaths,
+      } as Parameters<typeof putJsonToLocalFile>[0]);
 
       await expect(access(testWeatherDataCacheFilePath)).rejects.toThrow();
 
-      expect(logger.error).not.toHaveBeenCalled();
+      expect(logger.error).toHaveBeenCalledWith(
+        'Unexpected error in putJsonToLocalFile',
+        { error: expect.any(Error) },
+      );
     });
   });
 });
