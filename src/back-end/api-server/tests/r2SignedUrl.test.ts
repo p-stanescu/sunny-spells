@@ -25,80 +25,90 @@ describe('GET /sunny-spells/r2-signed-url', () => {
     vi.clearAllMocks();
   });
 
-  it('should reject a request without an asset', async () => {
-    const response = await server.request(
-      '/sunny-spells/r2-signed-url',
-      undefined,
-      validEnvironment,
-    );
+  describe('success test case', () => {
+    it('should generate a signed URL for the weather data cache asset', async () => {
+      const response = await server.request(
+        '/sunny-spells/r2-signed-url?asset=weather-data-cache',
+        undefined,
+        validEnvironment,
+      );
 
-    expect(response.status).toBe(400);
+      const responseBody = (await response.json()) as {
+        url: string;
+        expiresAt: string;
+      };
 
-    expect(await response.json()).toStrictEqual({
-      ok: false,
-      error: 'Invalid R2 signed URL request',
-    });
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
 
-    expect(logger.error).toHaveBeenCalledWith(
-      'R2 signed URL request failed validation',
-      { error: expect.any(Error) },
-    );
-  });
+      const signedUrl = new URL(responseBody.url);
 
-  it('should reject an unknown asset', async () => {
-    const response = await server.request(
-      '/sunny-spells/r2-signed-url?asset=unknown-asset',
-      undefined,
-      validEnvironment,
-    );
+      expect(responseBody.expiresAt).toEqual(expect.any(String));
+      expect(signedUrl.pathname).toBe(
+        '/test-weather-data/geo-location-weather-data.json',
+      );
+      expect(signedUrl.searchParams.get('X-Amz-Expires')).toBe('21600');
 
-    expect(response.status).toBe(400);
-
-    expect(await response.json()).toStrictEqual({
-      ok: false,
-      error: 'Invalid R2 signed URL request',
+      expect(logger.info).toHaveBeenCalledWith(
+        'Successfully handled R2 signed URL request',
+        { asset: 'weather-data-cache' },
+      );
     });
   });
 
-  it('should generate a signed URL for the weather data cache asset', async () => {
-    const response = await server.request(
-      '/sunny-spells/r2-signed-url?asset=weather-data-cache',
-      undefined,
-      validEnvironment,
-    );
+  describe('failure test cases', () => {
+    it('should reject a request without an asset', async () => {
+      const response = await server.request(
+        '/sunny-spells/r2-signed-url',
+        undefined,
+        validEnvironment,
+      );
 
-    expect(response.status).toBe(200);
-    expect(response.headers.get('Cache-Control')).toBe('no-store');
+      const responseBody = await response.json();
 
-    const responseBody = (await response.json()) as {
-      url: string;
-      expiresAt: string;
-    };
+      expect(response.status).toBe(400);
 
-    const signedUrl = new URL(responseBody.url);
+      expect(responseBody).toStrictEqual({
+        ok: false,
+        error: 'Invalid R2 signed URL request',
+      });
 
-    expect(responseBody.expiresAt).toEqual(expect.any(String));
-    expect(signedUrl.pathname).toBe(
-      '/test-weather-data/geo-location-weather-data.json',
-    );
-    expect(signedUrl.searchParams.get('X-Amz-Expires')).toBe('21600');
+      expect(logger.error).toHaveBeenCalledWith(
+        'R2 signed URL request failed validation',
+        { error: expect.any(Error) },
+      );
+    });
 
-    expect(logger.info).toHaveBeenCalledWith(
-      'Successfully handled R2 signed URL request',
-      { asset: 'weather-data-cache' },
-    );
-  });
+    it('should reject an unknown asset', async () => {
+      const response = await server.request(
+        '/sunny-spells/r2-signed-url?asset=unknown-asset',
+        undefined,
+        validEnvironment,
+      );
 
-  it('should return an internal error when an unexpected exception occurs', async () => {
-    const response = await server.request(
-      '/sunny-spells/r2-signed-url?asset=weather-data-cache',
-    );
+      const responseBody = await response.json();
 
-    expect(response.status).toBe(500);
+      expect(response.status).toBe(400);
 
-    expect(await response.json()).toStrictEqual({
-      ok: false,
-      error: 'Internal server error',
+      expect(responseBody).toStrictEqual({
+        ok: false,
+        error: 'Invalid R2 signed URL request',
+      });
+    });
+
+    it('should return an internal error when an unexpected exception occurs', async () => {
+      const response = await server.request(
+        '/sunny-spells/r2-signed-url?asset=weather-data-cache',
+      );
+
+      const responseBody = await response.json();
+
+      expect(response.status).toBe(500);
+
+      expect(responseBody).toStrictEqual({
+        ok: false,
+        error: 'Internal server error',
+      });
     });
   });
 });

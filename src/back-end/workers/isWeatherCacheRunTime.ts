@@ -3,7 +3,9 @@ export function isWeatherCacheRunTime(
   scheduledTime: number,
   configuredHour: string,
 ): boolean {
-  if (!/^(?:[2-9]|1[0-9]|2[0-3])$/.test(configuredHour)) {
+  const localHour = Number(configuredHour);
+
+  if (!Number.isInteger(localHour) || localHour < 2 || localHour > 23) {
     throw new Error(
       'WEATHER_CACHE_LOCAL_HOUR must be an integer from 2 to 23.',
     );
@@ -20,5 +22,5 @@ export function isWeatherCacheRunTime(
     hourCycle: 'h23',
   }).format(new Date(scheduledTime));
 
-  return time === `${configuredHour.padStart(2, '0')}:00`;
+  return time === `${localHour.toString().padStart(2, '0')}:00`;
 }

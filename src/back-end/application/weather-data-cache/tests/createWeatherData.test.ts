@@ -3,6 +3,10 @@ import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '../../../../logger-utils/createLogger.ts';
 import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 import { createWeatherData } from '../createWeatherData.ts';
+import {
+  geoLocationDataStub,
+  invalidGeoLocationDataStub,
+} from './testdata/geoLocationTestData.ts';
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   logger: {
@@ -19,69 +23,12 @@ describe('createWeatherData unit test cases', () => {
 
   describe('success test case', () => {
     it('should create weather data for geographic locations using temperatures in point order', () => {
-      const geoLocationData = {
-        nationalParks: {
-          northYorkMoors: {
-            id: 'north-york-moors',
-            name: 'North York Moors',
-            designation: 'national-park',
-            points: [
-              {
-                id: 'fylingdales',
-                name: 'Fylingdales',
-                coordinate: {
-                  lat: 54.35857,
-                  lon: -0.66999,
-                },
-                type: 'metoffice-auto-weather-station',
-                zone: 'north-east',
-                populationRank: 0,
-              },
-              {
-                id: 'whitby',
-                name: 'Whitby',
-                coordinate: {
-                  lat: 54.4877,
-                  lon: -0.6149,
-                },
-                type: 'settlement',
-                zone: 'north-east',
-                populationRank: 1,
-              },
-            ],
-          },
-          broads: {
-            id: 'broads',
-            name: 'The Broads',
-            designation: 'national-park',
-            points: [
-              {
-                id: 'wroxham',
-                name: 'Wroxham',
-                coordinate: {
-                  lat: 52.706,
-                  lon: 1.409,
-                },
-                type: 'settlement',
-                zone: 'central',
-                populationRank: 1,
-              },
-            ],
-          },
-        },
-        /*
-      Using casting here because the test mock fixture only includes the national
-      parks needed for this test. The production function accepts GeoLocationData,
-      which requires every national park key.
-      */
-      } as unknown as GeoLocationData;
-
       const temperatures = [14.1, 15, 16.2];
 
       const generatedAt = '2026-06-14T12:00:00.000Z';
 
       const result = createWeatherData({
-        geoLocationData,
+        geoLocationData: geoLocationDataStub,
         temperatures,
         generatedAt,
       });
@@ -165,31 +112,8 @@ describe('createWeatherData unit test cases', () => {
 
   describe('failure test cases', () => {
     it('should log and return a failure when the created weather data is invalid', () => {
-      const geoLocationData = {
-        nationalParks: {
-          northYorkMoors: {
-            id: 'north-york-moors',
-            name: 'North York Moors',
-            designation: 'national-park',
-            points: [
-              {
-                id: 'fylingdales',
-                name: 'Fylingdales',
-                coordinate: {
-                  lat: 54.35857,
-                  lon: -0.66999,
-                },
-                type: 'metoffice-auto-weather-station',
-                zone: 'north-east',
-                populationRank: 0,
-              },
-            ],
-          },
-        },
-      } as unknown as GeoLocationData;
-
       const result = createWeatherData({
-        geoLocationData,
+        geoLocationData: invalidGeoLocationDataStub,
         temperatures: [Number.NaN],
         generatedAt: '2026-06-14T12:00:00.000Z',
       });
