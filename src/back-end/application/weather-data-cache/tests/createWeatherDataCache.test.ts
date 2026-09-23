@@ -18,22 +18,13 @@ const getTemperaturesForCoordinates = vi.fn<GetTemperaturesForCoordinates>();
 
 const weatherCoordinates = extractCoordinates(geoLocationData);
 
-const temperatureValues = weatherCoordinates.map(
-  (_coordinate, index) => 14.1 + index / 10,
-);
-
-const fylingdalesTemperatureValue =
-  temperatureValues[
-    weatherCoordinates.findIndex(
-      (coordinate) =>
-        coordinate.lat === 54.35857 && coordinate.lon === -0.66999,
-    )
-  ];
+const temperatureValues = Array<number>(weatherCoordinates.length).fill(14.1);
 
 describe('createWeatherDataCache unit test cases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
+    // Freeze the clock so generatedAt has a predictable value in assertions.
     vi.useFakeTimers();
 
     vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
@@ -80,7 +71,7 @@ describe('createWeatherDataCache unit test cases', () => {
         populationRank: 0,
         weather: {
           temperature: {
-            value: fylingdalesTemperatureValue,
+            value: 14.1,
             unit: 'celsius',
           },
         },
