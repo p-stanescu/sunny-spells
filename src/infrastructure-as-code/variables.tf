@@ -66,18 +66,6 @@ variable "weather_cache_worker_name" {
   }
 }
 
-variable "weather_cache_local_hour" {
-  description = "Daily run hour in Europe/London; UTC cron triggers are derived automatically."
-  type        = number
-  default     = 7
-  nullable    = false
-
-  validation {
-    condition     = var.weather_cache_local_hour == floor(var.weather_cache_local_hour) && var.weather_cache_local_hour >= 2 && var.weather_cache_local_hour <= 23
-    error_message = "weather_cache_local_hour must be an integer from 2 to 23 to avoid the UK clock-change hour."
-  }
-}
-
 variable "worker_compatibility_date" {
   description = "Compatibility date for both Workers."
   type        = string

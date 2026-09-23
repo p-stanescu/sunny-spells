@@ -33,20 +33,6 @@ describe('weatherDataCacheWorker unit test cases', () => {
   });
 
   describe('success test cases', () => {
-    it('skips the other UTC trigger without fetching or writing data', async () => {
-      await weatherDataCacheWorker(
-        {
-          scheduledTime: Date.parse('2026-06-20T07:00:00Z'),
-        } as ScheduledController,
-        {
-          WEATHER_DATA_BUCKET: { put: vi.fn() } as unknown as R2Bucket,
-          WEATHER_CACHE_LOCAL_HOUR: '7',
-        },
-        {} as ExecutionContext,
-      );
-      expect(createWeatherDataCache).not.toHaveBeenCalled();
-      expect(putJsonToR2).not.toHaveBeenCalled();
-    });
     it('should create the weather data cache and log success', async () => {
       const bucket = {
         put: vi.fn(),
@@ -54,7 +40,6 @@ describe('weatherDataCacheWorker unit test cases', () => {
 
       const env = {
         WEATHER_DATA_BUCKET: bucket,
-        WEATHER_CACHE_LOCAL_HOUR: '7',
       };
 
       const weatherData = {
@@ -123,7 +108,6 @@ describe('weatherDataCacheWorker unit test cases', () => {
           } as ScheduledController,
           {
             WEATHER_DATA_BUCKET: undefined as unknown as R2Bucket,
-            WEATHER_CACHE_LOCAL_HOUR: '7',
           },
           {} as ExecutionContext,
         ),
@@ -137,7 +121,6 @@ describe('weatherDataCacheWorker unit test cases', () => {
 
       const env = {
         WEATHER_DATA_BUCKET: bucket,
-        WEATHER_CACHE_LOCAL_HOUR: '7',
       };
 
       const error = new Error('Weather data cache failed');

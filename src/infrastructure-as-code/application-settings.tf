@@ -3,10 +3,8 @@ locals {
   api_base_url            = "${var.api_origin}/sunny-spells"
   api_worker_name         = split(".", trimprefix(var.api_origin, "https://"))[0]
   worker_bundle_directory = "${path.module}/../../dist-workers"
-  weather_cache_cron_schedules = toset([
-    "0 ${var.weather_cache_local_hour - 1} * * *",
-    "0 ${var.weather_cache_local_hour} * * *",
-  ])
+  # Run once daily at 07:00 UTC; this intentionally does not follow UK daylight saving time.
+  weather_cache_cron_schedules = toset(["0 7 * * *"])
 
   api_public_bindings = {
     FRONTEND_ORIGIN          = local.frontend_origin

@@ -41,6 +41,6 @@ output "api_base_url" {
 }
 
 output "weather_cache_cron_schedules" {
-  description = "UTC triggers filtered by the Worker to the configured UK hour."
+  description = "Daily weather-cache trigger in UTC."
   value       = local.weather_cache_cron_schedules
 }

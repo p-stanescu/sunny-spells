@@ -9,5 +9,4 @@
  */
 export type WeatherDataCacheJobEnvironment = {
   readonly WEATHER_DATA_BUCKET: R2Bucket;
-  readonly WEATHER_CACHE_LOCAL_HOUR: string;
 };

@@ -42,11 +42,6 @@ resource "cloudflare_workers_script" "weather_cache" {
     name        = "WEATHER_DATA_BUCKET"
     bucket_name = cloudflare_r2_bucket.weather_data.name
   }
-
-  plain_text_binding {
-    name = "WEATHER_CACHE_LOCAL_HOUR"
-    text = tostring(var.weather_cache_local_hour)
-  }
 }
 
 resource "cloudflare_workers_cron_trigger" "weather_cache" {

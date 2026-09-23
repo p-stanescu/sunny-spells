@@ -4,7 +4,6 @@ import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../adapters/object-storage/r2/wea
 import { getTemperaturesForCoordinates } from '../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../application/weather-data-cache/createWeatherDataCache.ts';
 import type { PutJsonToStorage } from '../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
-import { isWeatherCacheRunTime } from './isWeatherCacheRunTime.ts';
 import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJobTypes.ts';
 
 /**
@@ -12,7 +11,7 @@ import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJob
  * Cloudflare scheduled Worker handler.
  *
  * Cloudflare calls this function automatically when the cron trigger
- * configured in Terraform runs. Only the configured UK local hour does work.
+ * configured in Terraform runs each day at 07:00 UTC.
  *
  * The `controller`, `env` and `ctx` arguments are passed in by the
  * Cloudflare Workers runtime:
@@ -25,22 +24,12 @@ import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJob
  *
  */
 export async function weatherDataCacheWorker(
-  controller: ScheduledController,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  _controller: ScheduledController,
   env: WeatherDataCacheJobEnvironment,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _ctx: ExecutionContext,
 ): Promise<void> {
-  if (
-    !isWeatherCacheRunTime(
-      controller.scheduledTime,
-      env.WEATHER_CACHE_LOCAL_HOUR,
-    )
-  ) {
-    logger.info('Weather data cache job skipped outside its UK schedule');
-
-    return;
-  }
-
   if (
     !env.WEATHER_DATA_BUCKET ||
     typeof env.WEATHER_DATA_BUCKET.put !== 'function'
