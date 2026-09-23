@@ -1,4 +1,8 @@
-import type { GeoLocationData } from '../../../geo-location-data/types/geoLocationDataTypes.ts';
+import type { NationalPark } from '../../../geo-location-data/types/geoLocationDataTypes.ts';
+
+type GeoLocationDataStub = Readonly<{
+  nationalParks: Record<string, NationalPark>;
+}>;
 
 export const geoLocationDataStub = {
   nationalParks: {
@@ -50,7 +54,7 @@ export const geoLocationDataStub = {
       ],
     },
   },
-} as unknown as GeoLocationData;
+} satisfies GeoLocationDataStub;
 
 export const invalidGeoLocationDataStub = {
   nationalParks: {
@@ -73,4 +77,4 @@ export const invalidGeoLocationDataStub = {
       ],
     },
   },
-} as unknown as GeoLocationData;
+} satisfies GeoLocationDataStub;

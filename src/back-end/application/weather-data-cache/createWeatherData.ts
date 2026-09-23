@@ -3,8 +3,8 @@ import { failure, success, type Result } from '../../../result-utils/result.ts';
 import { validate } from '../../../validation-utils/validate.ts';
 
 import type {
-  GeoLocationData,
   GeoLocationPoint,
+  NationalPark,
 } from '../geo-location-data/types/geoLocationDataTypes.ts';
 
 import type {
@@ -19,22 +19,19 @@ export function createWeatherData({
   temperatures,
   generatedAt,
 }: {
-  geoLocationData: GeoLocationData;
+  geoLocationData: Readonly<{
+    nationalParks: Record<string, NationalPark>;
+  }>;
   temperatures: number[];
   generatedAt: string;
 }): Result<GeoLocationWeatherData, unknown> {
   try {
     const { nationalParks: geoLocationNationalParks } = geoLocationData;
 
-    const geoLocationNationalParksByKey: Record<
-      string,
-      GeoLocationData['nationalParks'][keyof GeoLocationData['nationalParks']]
-    > = geoLocationNationalParks;
-
     const geoLocationPoints: GeoLocationPoint[] = [];
 
-    for (const nationalParkKey in geoLocationNationalParksByKey) {
-      const nationalPark = geoLocationNationalParksByKey[nationalParkKey];
+    for (const nationalParkKey in geoLocationNationalParks) {
+      const nationalPark = geoLocationNationalParks[nationalParkKey];
 
       geoLocationPoints.push(...nationalPark.points);
     }
@@ -59,8 +56,8 @@ export function createWeatherData({
 
     const nationalParks: WeatherDataNationalParks = {};
 
-    for (const nationalParkKey in geoLocationNationalParksByKey) {
-      const nationalPark = geoLocationNationalParksByKey[nationalParkKey];
+    for (const nationalParkKey in geoLocationNationalParks) {
+      const nationalPark = geoLocationNationalParks[nationalParkKey];
 
       const points = weatherDataPoints.splice(0, nationalPark.points.length);
 
