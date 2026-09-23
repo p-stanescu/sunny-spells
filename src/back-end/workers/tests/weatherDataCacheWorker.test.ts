@@ -75,15 +75,15 @@ describe('weatherDataCacheWorker unit test cases', () => {
       const { putToStorage } = vi.mocked(createWeatherDataCache).mock
         .calls[0][0];
 
-      await putToStorage({
-        objectData: weatherData,
-      });
+      await putToStorage(weatherData);
 
-      expect(putJsonToR2).toHaveBeenCalledWith({
-        bucket,
-        key: 'geo-location-weather-data.json',
-        objectData: weatherData,
-      });
+      expect(putJsonToR2).toHaveBeenCalledWith(
+        {
+          bucket,
+          key: 'geo-location-weather-data.json',
+        },
+        weatherData,
+      );
 
       expect(logger.info).toHaveBeenCalledWith(
         'Weather data cache job completed successfully',
@@ -100,7 +100,9 @@ describe('weatherDataCacheWorker unit test cases', () => {
   });
 
   describe('failure test cases', () => {
-    it('rejects a missing storage binding before fetching data', async () => {
+    it('logs and rejects a missing storage binding before fetching data', async () => {
+      const error = new Error('WEATHER_DATA_BUCKET binding is required.');
+
       await expect(
         weatherDataCacheWorker(
           {
@@ -111,10 +113,18 @@ describe('weatherDataCacheWorker unit test cases', () => {
           },
           {} as ExecutionContext,
         ),
-      ).rejects.toThrow('WEATHER_DATA_BUCKET binding is required.');
+      ).rejects.toStrictEqual(error);
+
       expect(createWeatherDataCache).not.toHaveBeenCalled();
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Weather data cache job failed',
+        { error },
+      );
+
+      expect(logger.info).not.toHaveBeenCalled();
     });
-    it('should throw a weather data cache failure without logging it again', async () => {
+    it('should log and throw a weather data cache failure', async () => {
       const bucket = {
         put: vi.fn(),
       } as unknown as R2Bucket;
@@ -147,7 +157,10 @@ describe('weatherDataCacheWorker unit test cases', () => {
         putToStorage: expect.any(Function),
       });
 
-      expect(logger.error).not.toHaveBeenCalled();
+      expect(logger.error).toHaveBeenCalledWith(
+        'Weather data cache job failed',
+        { error },
+      );
       expect(logger.info).not.toHaveBeenCalled();
     });
   });

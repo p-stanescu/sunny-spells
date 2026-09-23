@@ -7,10 +7,8 @@ import {
   type Result,
 } from '../../../../result-utils/result.ts';
 
-import type {
-  LocalCachePaths,
-  PutJsonToLocalFileArgs,
-} from './types/localFileStorageTypes.ts';
+import type { LocalCachePaths } from './types/localFileStorageTypes.ts';
+import type { GeoLocationWeatherData } from '../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
 const LOCAL_WEATHER_DATA_CACHE_DIRECTORY =
   'src/back-end/api-server/localDevServer/localWeatherDataCache';
@@ -22,10 +20,10 @@ const localFileStoragePath: LocalCachePaths = {
   cacheFilePath: LOCAL_WEATHER_DATA_CACHE_FILE_PATH,
 };
 
-export async function putJsonToLocalFile({
-  objectData,
-  localCachePaths = localFileStoragePath,
-}: PutJsonToLocalFileArgs): Promise<Result<null, unknown>> {
+export async function putJsonToLocalFile(
+  objectData: GeoLocationWeatherData,
+  localCachePaths: LocalCachePaths = localFileStoragePath,
+): Promise<Result<null, unknown>> {
   try {
     const { cacheDirectory, cacheFilePath } = localCachePaths;
 

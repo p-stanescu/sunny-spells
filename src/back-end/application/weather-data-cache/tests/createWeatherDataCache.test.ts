@@ -79,9 +79,7 @@ describe('createWeatherDataCache unit test cases', () => {
 
       expect(putToStorage).toHaveBeenCalledTimes(1);
 
-      expect(putToStorage).toHaveBeenCalledWith({
-        objectData: result.value,
-      });
+      expect(putToStorage).toHaveBeenCalledWith(result.value);
 
       expect(logger.info).toHaveBeenCalledWith(
         'Successfully created and stored weather data cache',

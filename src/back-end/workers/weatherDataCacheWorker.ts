@@ -1,5 +1,6 @@
 import { logger } from '../../logger-utils/createLogger.ts';
 import { putJsonToR2 } from '../adapters/object-storage/r2/putJsonToR2.ts';
+import type { R2ObjectLocation } from '../adapters/object-storage/r2/types/r2StorageTypes.ts';
 import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../adapters/object-storage/r2/weatherDataCacheObjectKey.ts';
 import { getTemperaturesForCoordinates } from '../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../application/weather-data-cache/createWeatherDataCache.ts';
@@ -24,36 +25,46 @@ import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJob
  *
  */
 export async function weatherDataCacheWorker(
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _controller: ScheduledController,
   env: WeatherDataCacheJobEnvironment,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _ctx: ExecutionContext,
 ): Promise<void> {
-  if (
-    !env.WEATHER_DATA_BUCKET ||
-    typeof env.WEATHER_DATA_BUCKET.put !== 'function'
-  ) {
-    throw new Error('WEATHER_DATA_BUCKET binding is required.');
-  }
+  try {
+    if (
+      env.WEATHER_DATA_BUCKET === undefined ||
+      env.WEATHER_DATA_BUCKET === null
+    ) {
+      throw new Error('WEATHER_DATA_BUCKET binding is required.');
+    }
 
-  const putToStorage: PutJsonToStorage = ({ objectData }) =>
-    putJsonToR2({
+    const r2ObjectLocation: R2ObjectLocation = {
       bucket: env.WEATHER_DATA_BUCKET,
       key: WEATHER_DATA_CACHE_OBJECT_KEY,
-      objectData,
+    };
+
+    /*
+    Bind the R2-specific location here so the application storage contract
+    only needs the weather data and remains independent of Cloudflare R2.
+    */
+    const putToStorage: PutJsonToStorage = (objectData) =>
+      putJsonToR2(r2ObjectLocation, objectData);
+
+    const weatherDataCacheResult = await createWeatherDataCache({
+      getTemperaturesForCoordinates,
+      putToStorage,
     });
 
-  const weatherDataCacheResult = await createWeatherDataCache({
-    getTemperaturesForCoordinates,
-    putToStorage,
-  });
+    if (weatherDataCacheResult.ok === false) {
+      throw weatherDataCacheResult.error;
+    }
 
-  if (weatherDataCacheResult.ok === false) {
-    throw weatherDataCacheResult.error;
+    logger.info('Weather data cache job completed successfully');
+  } catch (error: unknown) {
+    logger.error('Weather data cache job failed', { error });
+
+    throw error;
   }
-
-  logger.info('Weather data cache job completed successfully');
 }
 
 /**

@@ -41,9 +41,7 @@ export async function createWeatherDataCache({
 
     const { value: weatherData } = weatherDataResult;
 
-    const putToStorageResult = await putToStorage({
-      objectData: weatherData,
-    });
+    const putToStorageResult = await putToStorage(weatherData);
 
     if (putToStorageResult.ok === false) {
       return failure(putToStorageResult.error);

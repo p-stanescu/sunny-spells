@@ -47,10 +47,7 @@ describe('putJsonToLocalFile integration test cases', () => {
 
   describe('success test case', () => {
     it('should write JSON to the local weather data cache file', async () => {
-      const result = await putJsonToLocalFile({
-        objectData: weatherData,
-        localCachePaths: testLocalCachePaths,
-      });
+      const result = await putJsonToLocalFile(weatherData, testLocalCachePaths);
 
       assert(result.ok === true);
 
@@ -79,17 +76,17 @@ describe('putJsonToLocalFile integration test cases', () => {
         generatedAt: '2026-06-14T12:01:00.000Z',
       };
 
-      const firstResult = await putJsonToLocalFile({
-        objectData: weatherData,
-        localCachePaths: testLocalCachePaths,
-      });
+      const firstResult = await putJsonToLocalFile(
+        weatherData,
+        testLocalCachePaths,
+      );
 
       assert(firstResult.ok === true);
 
-      const secondResult = await putJsonToLocalFile({
-        objectData: updatedWeatherData,
-        localCachePaths: testLocalCachePaths,
-      });
+      const secondResult = await putJsonToLocalFile(
+        updatedWeatherData,
+        testLocalCachePaths,
+      );
 
       assert(secondResult.ok === true);
 
@@ -107,9 +104,10 @@ describe('putJsonToLocalFile integration test cases', () => {
 
   describe('failure test cases', () => {
     it('should return a failure when object data is missing', async () => {
-      await putJsonToLocalFile({
-        localCachePaths: testLocalCachePaths,
-      } as Parameters<typeof putJsonToLocalFile>[0]);
+      await putJsonToLocalFile(
+        undefined as unknown as Parameters<typeof putJsonToLocalFile>[0],
+        testLocalCachePaths,
+      );
 
       await expect(access(testWeatherDataCacheFilePath)).rejects.toThrow();
 

@@ -13,12 +13,8 @@ export type GetTemperaturesForCoordinates = (
   args: GetTemperaturesForCoordinatesArgs,
 ) => Promise<Result<number[], unknown>>;
 
-export type PutJsonToStorageArgs = Readonly<{
-  objectData: GeoLocationWeatherData;
-}>;
-
 export type PutJsonToStorage = (
-  args: PutJsonToStorageArgs,
+  objectData: GeoLocationWeatherData,
 ) => Promise<Result<null, unknown>>;
 
 export type CreateWeatherDataCacheArgs = Readonly<{

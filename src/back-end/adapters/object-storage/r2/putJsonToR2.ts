@@ -5,13 +5,12 @@ import {
   type Result,
 } from '../../../../result-utils/result.ts';
 
-import type { PutJsonToR2Args } from './types/r2StorageTypes.ts';
+import type { R2ObjectData, R2ObjectLocation } from './types/r2StorageTypes.ts';
 
-export async function putJsonToR2({
-  bucket,
-  key,
-  objectData,
-}: PutJsonToR2Args): Promise<Result<null, unknown>> {
+export async function putJsonToR2(
+  { bucket, key }: R2ObjectLocation,
+  objectData: R2ObjectData,
+): Promise<Result<null, unknown>> {
   try {
     const jsonData = JSON.stringify(objectData);
 

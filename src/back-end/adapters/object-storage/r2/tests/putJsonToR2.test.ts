@@ -28,11 +28,13 @@ describe('putJsonToR2 unit test cases', () => {
         put: vi.fn().mockResolvedValue(undefined),
       } as unknown as R2Bucket;
 
-      const result = await putJsonToR2({
-        bucket,
-        key: WEATHER_DATA_CACHE_OBJECT_KEY,
-        objectData: weatherData,
-      });
+      const result = await putJsonToR2(
+        {
+          bucket,
+          key: WEATHER_DATA_CACHE_OBJECT_KEY,
+        },
+        weatherData,
+      );
 
       assert(result.ok === true);
 
@@ -67,11 +69,13 @@ describe('putJsonToR2 unit test cases', () => {
         put: vi.fn().mockRejectedValue(error),
       } as unknown as R2Bucket;
 
-      const result = await putJsonToR2({
-        bucket,
-        key: WEATHER_DATA_CACHE_OBJECT_KEY,
-        objectData: weatherData,
-      });
+      const result = await putJsonToR2(
+        {
+          bucket,
+          key: WEATHER_DATA_CACHE_OBJECT_KEY,
+        },
+        weatherData,
+      );
 
       assert(result.ok === false);
 

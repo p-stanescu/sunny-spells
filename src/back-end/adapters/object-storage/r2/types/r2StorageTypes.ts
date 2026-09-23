@@ -1,14 +1,13 @@
 import type { GeoLocationWeatherData } from '../../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
 /**
-The dependencies and data required to store the weather cache as JSON in R2.
+The R2 location where an object is stored.
 
-The adapter serializes objectData as JSON and stores it in R2 with JSON content-type metadata.
+An R2 object is uniquely identified by its bucket and key.
 */
-export type PutJsonToR2Args = Readonly<{
+export type R2ObjectLocation = Readonly<{
   bucket: R2Bucket;
   key: string;
-  objectData: R2ObjectData;
 }>;
 
 /**
