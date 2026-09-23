@@ -21,7 +21,7 @@ vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
 const coordinates = [
   { lat: 54.35857, lon: -0.66999 },
   { lat: 54.4877, lon: -0.6149 },
-] as const;
+];
 
 describe('getTemperaturesForCoordinates unit test cases', () => {
   beforeEach(() => {

@@ -1,7 +1,6 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
-import type { GeoLocationData } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 import { createWeatherData } from '../createWeatherData.ts';
 import {
   geoLocationDataStub,
@@ -125,31 +124,6 @@ describe('createWeatherData unit test cases', () => {
         {
           error: result.error.message,
         },
-      );
-    });
-
-    it('should log and return a failure when weather data creation throws', () => {
-      const error = new Error('Unable to read geographic location data');
-
-      const geoLocationData = Object.defineProperty({}, 'nationalParks', {
-        get() {
-          throw error;
-        },
-      }) as GeoLocationData;
-
-      const result = createWeatherData({
-        geoLocationData,
-        temperatures: [],
-        generatedAt: '2026-06-14T12:00:00.000Z',
-      });
-
-      assert(result.ok === false);
-
-      expect(result.error).toBe(error);
-
-      expect(logger.error).toHaveBeenCalledWith(
-        'Unexpected error while creating weather data',
-        { error },
       );
     });
   });

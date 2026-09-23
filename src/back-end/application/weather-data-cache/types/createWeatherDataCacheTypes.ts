@@ -5,9 +5,13 @@ import type { GeoLocationWeatherData } from './weatherDataCacheTypes.ts';
 /**
  * Retrieves one temperature for each coordinate, preserving coordinate order.
  */
-export type GetTemperaturesForCoordinates = (args: {
-  readonly coordinates: readonly GeographicCoordinate[];
-}) => Promise<Result<number[], unknown>>;
+export type GetTemperaturesForCoordinatesArgs = Readonly<{
+  coordinates: GeographicCoordinate[];
+}>;
+
+export type GetTemperaturesForCoordinates = (
+  args: GetTemperaturesForCoordinatesArgs,
+) => Promise<Result<number[], unknown>>;
 
 export type PutJsonToStorageArgs = Readonly<{
   objectData: GeoLocationWeatherData;

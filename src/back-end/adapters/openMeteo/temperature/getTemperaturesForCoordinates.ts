@@ -7,12 +7,11 @@ import {
   type Result,
 } from '../../../../result-utils/result.ts';
 import { validate } from '../../../../validation-utils/validate.ts';
+import type { GetTemperaturesForCoordinatesArgs } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
 import {
   type GetTemperaturesForCoordinatesResult,
   TemperaturesForCoordinatesResponseSchema,
 } from './validation-schemas/TemperaturesForCoordinatesResponseSchema.ts';
-
-import type { GetTemperaturesForCoordinatesArgs } from './types/temperaturesForCoordinatesTypes.ts';
 
 export async function getTemperaturesForCoordinates({
   coordinates,
