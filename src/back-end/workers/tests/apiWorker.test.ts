@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import cloudflareApiWorker, { apiWorker } from '../apiWorker.ts';
+import { server } from '../../api-server/server.ts';
+import cloudflareApiWorker from '../apiWorker.ts';
 
 describe('apiWorker unit test cases', () => {
   it('should pass requests to the Sunny Spells API server', async () => {
-    const response = await apiWorker(
+    const response = await cloudflareApiWorker.fetch(
       new Request('https://example.com/sunny-spells/r2-signed-url'),
-      { FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev' } as Parameters<
-        typeof apiWorker
-      >[1],
+      { FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev' },
       {} as ExecutionContext,
     );
 
@@ -19,7 +18,7 @@ describe('apiWorker unit test cases', () => {
     });
   });
 
-  it('should expose the fetch handler as the default Cloudflare Worker export', () => {
-    expect(cloudflareApiWorker.fetch).toBe(apiWorker);
+  it('should expose the Hono server as the default Cloudflare Worker export', () => {
+    expect(cloudflareApiWorker).toBe(server);
   });
 });
