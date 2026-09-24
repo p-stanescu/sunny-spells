@@ -1,6 +1,6 @@
 import { access, readFile, rm } from 'node:fs/promises';
 
-import { afterAll, assert, beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../../logger-utils/createLogger.ts';
 import { createWeatherDataTestData } from '../../../../../test-utils/createWeatherDataTestData.ts';
@@ -35,10 +35,6 @@ describe('putJsonToLocalFile integration test cases', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
 
-    await removeTestWeatherDataCache();
-  });
-
-  afterAll(async () => {
     await removeTestWeatherDataCache();
   });
 
