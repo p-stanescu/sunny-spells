@@ -37,6 +37,10 @@ sunnySpellsRouter.get('/r2-signed-url', async (context) => {
   const r2SignedUrlResult = await generateR2SignedUrl(env);
 
   if (r2SignedUrlResult.ok === false) {
+    logger.error('R2 signed URL generation failed', {
+      error: r2SignedUrlResult.error,
+    });
+
     return context.json(
       {
         ok: false,

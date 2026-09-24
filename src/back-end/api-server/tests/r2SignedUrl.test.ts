@@ -96,6 +96,33 @@ describe('GET /sunny-spells/r2-signed-url', () => {
       });
     });
 
+    it('should log and return an internal error when signed URL generation fails', async () => {
+      const invalidEnvironment = {
+        ...validEnvironment,
+        CLOUDFLARE_ACCOUNT_ID: 'invalid account ID',
+      };
+
+      const response = await server.request(
+        '/sunny-spells/r2-signed-url?asset=weather-data-cache',
+        undefined,
+        invalidEnvironment,
+      );
+
+      const responseBody = await response.json();
+
+      expect(response.status).toBe(500);
+
+      expect(responseBody).toStrictEqual({
+        ok: false,
+        error: 'An R2 signed URL could not be generated',
+      });
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'R2 signed URL generation failed',
+        { error: expect.any(Error) },
+      );
+    });
+
     it('should return an internal error when an unexpected exception occurs', async () => {
       const response = await server.request(
         '/sunny-spells/r2-signed-url?asset=weather-data-cache',
