@@ -72,12 +72,14 @@ export function createWeatherData({
       const weatherDataPointEndIndex =
         weatherDataPointStartIndex + nationalPark.points.length;
 
+      const nationalParkWeatherDataPoints = weatherDataPoints.slice(
+        weatherDataPointStartIndex,
+        weatherDataPointEndIndex,
+      );
+
       nationalParks[nationalParkKey] = {
         ...nationalPark,
-        points: weatherDataPoints.slice(
-          weatherDataPointStartIndex,
-          weatherDataPointEndIndex,
-        ),
+        points: nationalParkWeatherDataPoints,
       };
 
       weatherDataPointStartIndex = weatherDataPointEndIndex;

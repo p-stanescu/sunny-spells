@@ -8,6 +8,7 @@ import {
 } from '../../../../result-utils/result.ts';
 import { validate } from '../../../../validation-utils/validate.ts';
 import type { GetTemperaturesForCoordinatesArgs } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
+import { formatCoordinatesForQueryParameters } from './formatCoordinatesForQueryParameters.ts';
 import {
   type GetTemperaturesForCoordinatesResult,
   TemperaturesForCoordinatesResponseSchema,
@@ -19,7 +20,9 @@ export async function getTemperaturesForCoordinates({
   Result<GetTemperaturesForCoordinatesResult, unknown>
 > {
   try {
-    if (coordinates.length === 0) {
+    const coordinateCount = coordinates.length;
+
+    if (coordinateCount === 0) {
       const error = new Error(
         'At least one coordinate is required to get temperatures',
       );
@@ -30,17 +33,20 @@ export async function getTemperaturesForCoordinates({
       return failure(error);
     }
 
+    const [latitudeQueryParameter, longitudeQueryParameter] =
+      formatCoordinatesForQueryParameters(coordinates);
+
     const response = await axios.get('https://api.open-meteo.com/v1/forecast', {
       params: {
-        latitude: coordinates.map(({ lat }) => lat).join(','),
-        longitude: coordinates.map(({ lon }) => lon).join(','),
+        latitude: latitudeQueryParameter,
+        longitude: longitudeQueryParameter,
         // Temperature is measured 2 metres above the ground as standard
         current: 'temperature_2m',
       },
     });
 
     const responseSchema = TemperaturesForCoordinatesResponseSchema.length(
-      coordinates.length,
+      coordinateCount,
       {
         error:
           'The number of temperatures does not match the number of geographic coordinates',
@@ -66,7 +72,7 @@ export async function getTemperaturesForCoordinates({
     const temperatures = temperaturesValidationResult.value;
 
     logger.info('Successfully retrieved temperatures from Open Meteo API', {
-      coordinateCount: coordinates.length,
+      coordinateCount,
     });
 
     return success(temperatures);
