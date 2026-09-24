@@ -1,12 +1,32 @@
 import { z } from 'zod';
 
-import {
-  areaDesignations,
-  geoLocationPointTypes,
-  geoLocationZones,
-  nationalParkIds,
-  nationalParkKeys,
-} from '../../geo-location-data/geoLocationDataValues.ts';
+import { nationalParks } from '../../geo-location-data/national-parks/nationalParks.ts';
+import type { GeoLocationPoint } from '../../geo-location-data/types/geoLocationDataTypes.ts';
+
+/*
+Object.keys returns string[] because TypeScript cannot assume an object has no
+additional runtime keys. These keys come directly from the closed authored
+nationalParks object, so the assertion restores its exact key union for Zod.
+*/
+const nationalParkKeys = Object.keys(nationalParks) as Array<
+  keyof typeof nationalParks
+>;
+
+const nationalParkValues = Object.values(nationalParks);
+
+const nationalParkIds = nationalParkValues.map(({ id }) => id);
+
+const areaDesignations = nationalParkValues.map(
+  ({ designation }) => designation,
+);
+
+const geoLocationPoints = nationalParkValues.flatMap<GeoLocationPoint>(
+  ({ points }) => points,
+);
+
+const geoLocationPointTypes = geoLocationPoints.map(({ type }) => type);
+
+const geoLocationZones = geoLocationPoints.map(({ zone }) => zone);
 
 const NationalParkIdSchema = z.enum(nationalParkIds);
 

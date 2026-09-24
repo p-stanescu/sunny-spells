@@ -1,9 +1,9 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../logger-utils/createLogger.ts';
-import { extractGeoLocationPoints } from '../../geo-location-data/extractGeoLocationPoints.ts';
 import { geoLocationData } from '../../geo-location-data/geoLocationData.ts';
 import { createWeatherData } from '../createWeatherData.ts';
+import { extractGeoLocationPoints } from '../extractGeoLocationPoints.ts';
 
 vi.mock('../../../../logger-utils/createLogger.ts', () => ({
   logger: {

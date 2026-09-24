@@ -2,7 +2,7 @@ import type {
   GeoLocationData,
   GeographicCoordinate,
 } from '../geo-location-data/types/geoLocationDataTypes.ts';
-import { extractGeoLocationPoints } from '../geo-location-data/extractGeoLocationPoints.ts';
+import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 
 export function extractCoordinates(
   geoLocationData: GeoLocationData,

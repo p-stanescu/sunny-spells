@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractGeoLocationPoints } from '../../geo-location-data/extractGeoLocationPoints.ts';
 import { geoLocationData } from '../../geo-location-data/geoLocationData.ts';
+import { extractGeoLocationPoints } from '../extractGeoLocationPoints.ts';
 
 describe('extractGeoLocationPoints unit test cases', () => {
   describe('success test case', () => {

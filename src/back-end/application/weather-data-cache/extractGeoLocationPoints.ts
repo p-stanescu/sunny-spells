@@ -1,7 +1,7 @@
 import type {
   GeoLocationData,
   GeoLocationPoint,
-} from './types/geoLocationDataTypes.ts';
+} from '../geo-location-data/types/geoLocationDataTypes.ts';
 
 export function extractGeoLocationPoints(
   geoLocationData: GeoLocationData,

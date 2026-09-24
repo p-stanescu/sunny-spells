@@ -2,9 +2,9 @@ import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
 import { validate } from '../../../validation-utils/validate.ts';
 
-import { extractGeoLocationPoints } from '../geo-location-data/extractGeoLocationPoints.ts';
 import type { GeoLocationData } from '../geo-location-data/types/geoLocationDataTypes.ts';
 
+import { extractGeoLocationPoints } from './extractGeoLocationPoints.ts';
 import type {
   GeoLocationWeatherData,
   WeatherDataNationalPark,
