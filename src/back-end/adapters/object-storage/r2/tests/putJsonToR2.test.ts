@@ -1,7 +1,7 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../../logger-utils/createLogger.ts';
-import type { GeoLocationWeatherData } from '../../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { createWeatherDataTestData } from '../../../../../test-utils/createWeatherDataTestData.ts';
 import { putJsonToR2 } from '../putJsonToR2.ts';
 import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../weatherDataCacheObjectKey.ts';
 
@@ -12,10 +12,7 @@ vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
   },
 }));
 
-const weatherData: GeoLocationWeatherData = {
-  generatedAt: '2026-08-15T12:00:00.000Z',
-  nationalParks: {},
-};
+const weatherData = createWeatherDataTestData('2026-08-15T12:00:00.000Z');
 
 describe('putJsonToR2 unit test cases', () => {
   beforeEach(() => {

@@ -3,7 +3,7 @@ import { access, readFile, rm } from 'node:fs/promises';
 import { afterAll, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../../logger-utils/createLogger.ts';
-import type { GeoLocationWeatherData } from '../../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { createWeatherDataTestData } from '../../../../../test-utils/createWeatherDataTestData.ts';
 import { putJsonToLocalFile } from '../putJsonToLocalFile.ts';
 
 vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
@@ -25,10 +25,7 @@ const testLocalCachePaths = {
   cacheFilePath: testWeatherDataCacheFilePath,
 };
 
-const weatherData: GeoLocationWeatherData = {
-  generatedAt: '2026-06-14T12:00:00.000Z',
-  nationalParks: {},
-};
+const weatherData = createWeatherDataTestData();
 
 async function removeTestWeatherDataCache(): Promise<void> {
   await rm(testWeatherDataCacheDirectory, { recursive: true, force: true });
@@ -71,7 +68,7 @@ describe('putJsonToLocalFile integration test cases', () => {
     });
 
     it('should overwrite the existing local weather data cache file', async () => {
-      const updatedWeatherData: GeoLocationWeatherData = {
+      const updatedWeatherData = {
         ...weatherData,
         generatedAt: '2026-06-14T12:01:00.000Z',
       };

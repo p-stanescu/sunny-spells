@@ -3,6 +3,7 @@ import {
   geoLocationPointTypes,
   geoLocationZones,
   nationalParkIds,
+  nationalParkKeys,
 } from '../geoLocationDataValues.ts';
 
 /**
@@ -109,22 +110,7 @@ export type NationalPark = Readonly<{
  * the NationalParks collection. It is separate from NationalParkId,
  * which identifies the real-world park as data.
  */
-export type NationalParkKey =
-  | 'bannauBrycheiniog'
-  | 'broads'
-  | 'cairngorms'
-  | 'dartmoor'
-  | 'eryri'
-  | 'exmoor'
-  | 'lakeDistrict'
-  | 'lochLomondAndTheTrossachs'
-  | 'newForest'
-  | 'northYorkMoors'
-  | 'northumberland'
-  | 'peakDistrict'
-  | 'pembrokeshireCoast'
-  | 'southDowns'
-  | 'yorkshireDales';
+export type NationalParkKey = (typeof nationalParkKeys)[number];
 
 /**
  * A collection of National Park areas.

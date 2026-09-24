@@ -6,7 +6,7 @@ import { logger } from '../../../../logger-utils/createLogger.ts';
 import { putJsonToLocalFile } from '../../../adapters/object-storage/local-file/putJsonToLocalFile.ts';
 import { getTemperaturesForCoordinates } from '../../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
-import type { GeoLocationWeatherData } from '../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { createWeatherDataTestData } from '../../../../test-utils/createWeatherDataTestData.ts';
 import { localServer } from '../localServer.ts';
 
 vi.mock('node:fs/promises', () => {
@@ -41,10 +41,9 @@ vi.mock(
   }),
 );
 
-const firstGeneratedWeatherData: GeoLocationWeatherData = {
-  generatedAt: '2026-06-21T11:25:21.636Z',
-  nationalParks: {},
-};
+const firstGeneratedWeatherData = createWeatherDataTestData(
+  '2026-06-21T11:25:21.636Z',
+);
 
 function createFileSystemError(code: string): NodeJS.ErrnoException {
   return Object.assign(new Error(`File system error: ${code}`), { code });
@@ -56,17 +55,9 @@ describe('GET /dev/weather-cache', () => {
   });
 
   it('returns the cached weather data when the local file exists', async () => {
-    const cachedWeatherData: GeoLocationWeatherData = {
-      generatedAt: '2026-06-21T11:25:21.636Z',
-      nationalParks: {
-        northYorkMoors: {
-          id: 'north-york-moors',
-          name: 'North York Moors',
-          designation: 'national-park',
-          points: [],
-        },
-      },
-    };
+    const cachedWeatherData = createWeatherDataTestData(
+      '2026-06-21T11:25:21.636Z',
+    );
 
     vi.mocked(fileSystem.access).mockResolvedValue(undefined);
     vi.mocked(fileSystem.readFile).mockResolvedValue(

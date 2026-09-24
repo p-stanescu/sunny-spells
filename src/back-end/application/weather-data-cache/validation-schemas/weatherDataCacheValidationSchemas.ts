@@ -5,6 +5,7 @@ import {
   geoLocationPointTypes,
   geoLocationZones,
   nationalParkIds,
+  nationalParkKeys,
 } from '../../geo-location-data/geoLocationDataValues.ts';
 
 const NationalParkIdSchema = z.enum(nationalParkIds);
@@ -45,7 +46,7 @@ const WeatherDataNationalParkSchema = z.object({
 });
 
 const WeatherDataNationalParksSchema = z.record(
-  z.string(),
+  z.enum(nationalParkKeys),
   WeatherDataNationalParkSchema,
 );
 

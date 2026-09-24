@@ -47,8 +47,11 @@ function createNationalPark(
 }
 
 function createWeatherData(
-  nationalParks: GeoLocationWeatherData['nationalParks'],
-): GeoLocationWeatherData {
+  nationalParks: Partial<GeoLocationWeatherData['nationalParks']>,
+): Readonly<{
+  generatedAt: string;
+  nationalParks: Partial<GeoLocationWeatherData['nationalParks']>;
+}> {
   return {
     generatedAt: '2026-08-05T12:00:00.000Z',
     nationalParks,

@@ -3,11 +3,11 @@ import { failure, success, type Result } from '../../../result-utils/result.ts';
 import { validate } from '../../../validation-utils/validate.ts';
 
 import { extractGeoLocationPoints } from '../geo-location-data/extractGeoLocationPoints.ts';
-import type { NationalPark } from '../geo-location-data/types/geoLocationDataTypes.ts';
+import type { GeoLocationData } from '../geo-location-data/types/geoLocationDataTypes.ts';
 
 import type {
   GeoLocationWeatherData,
-  WeatherDataNationalParks,
+  WeatherDataNationalPark,
   WeatherDataPoint,
 } from './types/weatherDataCacheTypes.ts';
 import { GeoLocationWeatherDataSchema } from './validation-schemas/weatherDataCacheValidationSchemas.ts';
@@ -17,9 +17,7 @@ export function createWeatherData({
   temperatures,
   generatedAt,
 }: {
-  geoLocationData: Readonly<{
-    nationalParks: Record<string, NationalPark>;
-  }>;
+  geoLocationData: GeoLocationData;
   temperatures: number[];
   generatedAt: string;
 }): Result<GeoLocationWeatherData, unknown> {
@@ -62,7 +60,7 @@ export function createWeatherData({
       }),
     );
 
-    const nationalParks: WeatherDataNationalParks = {};
+    const nationalParks: Record<string, WeatherDataNationalPark> = {};
     let weatherDataPointStartIndex = 0;
 
     for (const [

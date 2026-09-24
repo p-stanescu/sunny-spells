@@ -35,3 +35,21 @@ export const nationalParkIds = [
   'south-downs',
   'yorkshire-dales',
 ] as const;
+
+export const nationalParkKeys = [
+  'bannauBrycheiniog',
+  'broads',
+  'cairngorms',
+  'dartmoor',
+  'eryri',
+  'exmoor',
+  'lakeDistrict',
+  'lochLomondAndTheTrossachs',
+  'newForest',
+  'northumberland',
+  'northYorkMoors',
+  'peakDistrict',
+  'pembrokeshireCoast',
+  'southDowns',
+  'yorkshireDales',
+] as const;

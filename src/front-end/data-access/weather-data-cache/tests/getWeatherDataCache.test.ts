@@ -49,6 +49,7 @@ describe('getWeatherDataCache', () => {
         data: {
           ...weatherData,
           nationalParks: {
+            ...weatherData.nationalParks,
             northYorkMoors: {
               ...weatherData.nationalParks.northYorkMoors,
               points: [
@@ -80,6 +81,29 @@ describe('getWeatherDataCache', () => {
       .mockResolvedValueOnce({
         data: {
           nationalParks: weatherData.nationalParks,
+        },
+      });
+
+    const result = await getWeatherDataCache();
+
+    expect(result).toStrictEqual(
+      failure(new Error('Weather data cache response was invalid')),
+    );
+  });
+
+  it('rejects a response missing an authored national park', async () => {
+    const incompleteNationalParks: Partial<typeof weatherData.nationalParks> = {
+      ...weatherData.nationalParks,
+    };
+
+    delete incompleteNationalParks.northYorkMoors;
+
+    vi.mocked(axios.get)
+      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
+      .mockResolvedValueOnce({
+        data: {
+          ...weatherData,
+          nationalParks: incompleteNationalParks,
         },
       });
 

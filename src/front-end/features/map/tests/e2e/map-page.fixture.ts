@@ -1,9 +1,9 @@
 import type { NationalPark } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
-  GeoLocationWeatherData,
   WeatherDataNationalPark,
   WeatherDataPoint,
 } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { GeoLocationWeatherDataSchema } from '../../../../../back-end/application/weather-data-cache/validation-schemas/weatherDataCacheValidationSchemas.ts';
 import { nationalParks } from '../../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 
 const STARTING_TEMPERATURE = 10;
@@ -25,10 +25,10 @@ const weatherNationalParkEntries = nationalParkEntries.map(
 
 const weatherNationalParks = Object.fromEntries(weatherNationalParkEntries);
 
-export const mapWeatherData = {
+export const mapWeatherData = GeoLocationWeatherDataSchema.parse({
   generatedAt: '2026-08-01T12:00:00.000Z',
   nationalParks: weatherNationalParks,
-} satisfies GeoLocationWeatherData;
+});
 
 /**
  * Adds deterministic weather readings to every authored point in one park.

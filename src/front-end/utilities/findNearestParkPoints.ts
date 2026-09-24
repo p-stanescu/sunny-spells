@@ -7,6 +7,10 @@ export type Coordinate = {
 
 type NationalParks = GeoLocationWeatherData['nationalParks'];
 
+type WeatherDataSubset = Readonly<{
+  nationalParks: Partial<NationalParks>;
+}>;
+
 type NationalParkWeatherData = NationalParks[keyof NationalParks];
 
 type WeatherPoint = NationalParkWeatherData['points'][number];
@@ -19,7 +23,7 @@ export type NearestParkPoint = {
 
 type FindNearestParkPointsOptions = {
   userCoordinate: Coordinate;
-  weatherData: GeoLocationWeatherData;
+  weatherData: WeatherDataSubset;
   limit?: number;
 };
 

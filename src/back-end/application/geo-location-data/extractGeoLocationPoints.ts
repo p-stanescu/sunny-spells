@@ -1,12 +1,10 @@
 import type {
+  GeoLocationData,
   GeoLocationPoint,
-  NationalPark,
 } from './types/geoLocationDataTypes.ts';
 
 export function extractGeoLocationPoints(
-  geoLocationData: Readonly<{
-    nationalParks: Record<string, NationalPark>;
-  }>,
+  geoLocationData: GeoLocationData,
 ): GeoLocationPoint[] {
   const geoLocationPoints = Object.values(
     geoLocationData.nationalParks,

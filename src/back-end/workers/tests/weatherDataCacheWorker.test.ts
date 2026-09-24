@@ -4,6 +4,7 @@ import { logger } from '../../../logger-utils/createLogger.ts';
 import { putJsonToR2 } from '../../adapters/object-storage/r2/putJsonToR2.ts';
 import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
+import { createWeatherDataTestData } from '../../../test-utils/createWeatherDataTestData.ts';
 import cloudflareWeatherDataCacheWorker, {
   weatherDataCacheWorker,
 } from '../weatherDataCacheWorker.ts';
@@ -42,10 +43,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
         WEATHER_DATA_BUCKET: bucket,
       };
 
-      const weatherData = {
-        generatedAt: '2026-06-20T12:00:00.000Z',
-        nationalParks: {},
-      };
+      const weatherData = createWeatherDataTestData('2026-06-20T12:00:00.000Z');
 
       vi.mocked(createWeatherDataCache).mockResolvedValue({
         ok: true,
