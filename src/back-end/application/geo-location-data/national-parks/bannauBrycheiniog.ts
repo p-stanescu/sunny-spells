@@ -1,5 +1,3 @@
-import type { NationalPark } from '../types/geoLocationDataTypes.ts';
-
 export const bannauBrycheiniog = {
   id: 'bannau-brycheiniog',
   name: 'Bannau Brycheiniog',
@@ -105,4 +103,4 @@ export const bannauBrycheiniog = {
       populationRank: 8,
     },
   ],
-} as const satisfies NationalPark;
+} as const;

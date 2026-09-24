@@ -1,5 +1,3 @@
-import type { NationalPark } from '../types/geoLocationDataTypes.ts';
-
 export const yorkshireDales = {
   id: 'yorkshire-dales',
   name: 'Yorkshire Dales',
@@ -94,4 +92,4 @@ export const yorkshireDales = {
       populationRank: 7,
     },
   ],
-} as const satisfies NationalPark;
+} as const;

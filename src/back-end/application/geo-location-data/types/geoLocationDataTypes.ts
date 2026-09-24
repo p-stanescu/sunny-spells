@@ -1,10 +1,4 @@
-import {
-  areaDesignations,
-  geoLocationPointTypes,
-  geoLocationZones,
-  nationalParkIds,
-  nationalParkKeys,
-} from '../geoLocationDataValues.ts';
+import type { nationalParks } from '../national-parks/nationalParks.ts';
 
 /**
  * Latitude in decimal degrees.
@@ -41,7 +35,7 @@ export type GeographicCoordinate = Readonly<{
  * The coordinate describes where the feature is located; this type
  * describes what the feature is.
  */
-export type GeoLocationPointType = (typeof geoLocationPointTypes)[number];
+export type GeoLocationPointType = GeoLocationPoint['type'];
 
 /**
  * A directional zone within a larger geographic area.
@@ -51,7 +45,7 @@ export type GeoLocationPointType = (typeof geoLocationPointTypes)[number];
  * is assigned to one of these zones to describe which part of the
  * larger area it belongs.
  */
-export type GeoLocationZone = (typeof geoLocationZones)[number];
+export type GeoLocationZone = GeoLocationPoint['zone'];
 
 /**
  * A named geographic point.
@@ -63,14 +57,7 @@ export type GeoLocationZone = (typeof geoLocationZones)[number];
  * Multiple points are associated with a larger designated area such
  * as a National Park.
  */
-export type GeoLocationPoint = Readonly<{
-  id: string;
-  name: string;
-  coordinate: GeographicCoordinate;
-  type: GeoLocationPointType;
-  zone: GeoLocationZone;
-  populationRank: number;
-}>;
+export type GeoLocationPoint = NationalPark['points'][number];
 
 /**
  * The formal designation of a larger geographic area.
@@ -78,7 +65,7 @@ export type GeoLocationPoint = Readonly<{
  * This describes what kind of recognised area the object represents.
  * At present this is limited to National Parks.
  */
-export type AreaDesignation = (typeof areaDesignations)[number];
+export type AreaDesignation = NationalPark['designation'];
 
 /**
  * Stable geographic identifier for a National Park.
@@ -87,7 +74,7 @@ export type AreaDesignation = (typeof areaDesignations)[number];
  * display name and from the NationalParkKey used to reference the park
  * inside the authored collection.
  */
-export type NationalParkId = (typeof nationalParkIds)[number];
+export type NationalParkId = NationalPark['id'];
 
 /**
  * A National Park as a named designated geographic area.
@@ -96,12 +83,7 @@ export type NationalParkId = (typeof nationalParkIds)[number];
  * name, formal designation and a collection of GeoLocationPoints.
  *
  */
-export type NationalPark = Readonly<{
-  id: NationalParkId;
-  name: string;
-  designation: AreaDesignation;
-  points: ReadonlyArray<GeoLocationPoint>;
-}>;
+export type NationalPark = NationalParks[NationalParkKey];
 
 /**
  * A named reference to one National Park in the authored collection.
@@ -110,7 +92,7 @@ export type NationalPark = Readonly<{
  * the NationalParks collection. It is separate from NationalParkId,
  * which identifies the real-world park as data.
  */
-export type NationalParkKey = (typeof nationalParkKeys)[number];
+export type NationalParkKey = keyof NationalParks;
 
 /**
  * A collection of National Park areas.
@@ -119,7 +101,7 @@ export type NationalParkKey = (typeof nationalParkKeys)[number];
  * references, so each park can be addressed as one complete designated
  * geographic area.
  */
-export type NationalParks = Readonly<Record<NationalParkKey, NationalPark>>;
+export type NationalParks = typeof nationalParks;
 
 /**
  * Root collection of authored geographic location points.

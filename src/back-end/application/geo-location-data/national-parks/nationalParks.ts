@@ -1,5 +1,3 @@
-import type { NationalParks } from '../types/geoLocationDataTypes.ts';
-
 import { bannauBrycheiniog } from './bannauBrycheiniog.ts';
 import { broads } from './broads.ts';
 import { cairngorms } from './cairngorms.ts';
@@ -32,4 +30,4 @@ export const nationalParks = {
   pembrokeshireCoast,
   southDowns,
   yorkshireDales,
-} as const satisfies NationalParks;
+} as const;

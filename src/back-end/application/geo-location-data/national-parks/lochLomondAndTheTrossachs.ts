@@ -1,5 +1,3 @@
-import type { NationalPark } from '../types/geoLocationDataTypes.ts';
-
 export const lochLomondAndTheTrossachs = {
   id: 'loch-lomond-and-the-trossachs',
   name: 'Loch Lomond & The Trossachs',
@@ -105,4 +103,4 @@ export const lochLomondAndTheTrossachs = {
       populationRank: 8,
     },
   ],
-} as const satisfies NationalPark;
+} as const;

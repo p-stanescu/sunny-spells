@@ -1,55 +1,23 @@
-export const geoLocationPointTypes = [
-  'metoffice-auto-weather-station',
-  'metoffice-manual-weather-station',
-  'settlement',
-] as const;
+import type { GeoLocationPoint } from './types/geoLocationDataTypes.ts';
 
-export const geoLocationZones = [
-  'north',
-  'north-east',
-  'east',
-  'south-east',
-  'south',
-  'south-west',
-  'west',
-  'north-west',
-  'central',
-] as const;
+import { nationalParks } from './national-parks/nationalParks.ts';
 
-export const areaDesignations = ['national-park'] as const;
+export const nationalParkKeys = Object.keys(nationalParks) as Array<
+  keyof typeof nationalParks
+>;
 
-export const nationalParkIds = [
-  'bannau-brycheiniog',
-  'broads',
-  'cairngorms',
-  'dartmoor',
-  'eryri',
-  'exmoor',
-  'lake-district',
-  'loch-lomond-and-the-trossachs',
-  'new-forest',
-  'north-york-moors',
-  'northumberland',
-  'peak-district',
-  'pembrokeshire-coast',
-  'south-downs',
-  'yorkshire-dales',
-] as const;
+const nationalParkValues = Object.values(nationalParks);
 
-export const nationalParkKeys = [
-  'bannauBrycheiniog',
-  'broads',
-  'cairngorms',
-  'dartmoor',
-  'eryri',
-  'exmoor',
-  'lakeDistrict',
-  'lochLomondAndTheTrossachs',
-  'newForest',
-  'northumberland',
-  'northYorkMoors',
-  'peakDistrict',
-  'pembrokeshireCoast',
-  'southDowns',
-  'yorkshireDales',
-] as const;
+export const nationalParkIds = nationalParkValues.map(({ id }) => id);
+
+export const areaDesignations = nationalParkValues.map(
+  ({ designation }) => designation,
+);
+
+const geoLocationPoints = nationalParkValues.flatMap<GeoLocationPoint>(
+  ({ points }) => points,
+);
+
+export const geoLocationPointTypes = geoLocationPoints.map(({ type }) => type);
+
+export const geoLocationZones = geoLocationPoints.map(({ zone }) => zone);

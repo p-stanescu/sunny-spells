@@ -8,7 +8,7 @@ export function extractGeoLocationPoints(
 ): GeoLocationPoint[] {
   const geoLocationPoints = Object.values(
     geoLocationData.nationalParks,
-  ).flatMap((nationalPark) => nationalPark.points);
+  ).flatMap<GeoLocationPoint>((nationalPark) => nationalPark.points);
 
   return geoLocationPoints;
 }

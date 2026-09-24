@@ -1,5 +1,3 @@
-import type { NationalPark } from '../types/geoLocationDataTypes.ts';
-
 export const cairngorms = {
   id: 'cairngorms',
   name: 'Cairngorms',
@@ -94,4 +92,4 @@ export const cairngorms = {
       populationRank: 7,
     },
   ],
-} as const satisfies NationalPark;
+} as const;

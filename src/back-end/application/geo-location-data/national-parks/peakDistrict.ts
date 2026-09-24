@@ -1,5 +1,3 @@
-import type { NationalPark } from '../types/geoLocationDataTypes.ts';
-
 export const peakDistrict = {
   id: 'peak-district',
   name: 'Peak District',
@@ -105,4 +103,4 @@ export const peakDistrict = {
       populationRank: 8,
     },
   ],
-} as const satisfies NationalPark;
+} as const;

@@ -1,5 +1,3 @@
-import type { NationalPark } from '../types/geoLocationDataTypes.ts';
-
 export const northYorkMoors = {
   id: 'north-york-moors',
   name: 'North York Moors',
@@ -94,4 +92,4 @@ export const northYorkMoors = {
       populationRank: 7,
     },
   ],
-} as const satisfies NationalPark;
+} as const;

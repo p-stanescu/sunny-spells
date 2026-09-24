@@ -1,5 +1,3 @@
-import type { NationalPark } from '../types/geoLocationDataTypes.ts';
-
 export const pembrokeshireCoast = {
   id: 'pembrokeshire-coast',
   name: 'Pembrokeshire Coast',
@@ -105,4 +103,4 @@ export const pembrokeshireCoast = {
       populationRank: 8,
     },
   ],
-} as const satisfies NationalPark;
+} as const;

@@ -1,5 +1,3 @@
-import type { NationalPark } from '../types/geoLocationDataTypes.ts';
-
 export const northumberland = {
   id: 'northumberland',
   name: 'Northumberland',
@@ -94,4 +92,4 @@ export const northumberland = {
       populationRank: 7,
     },
   ],
-} as const satisfies NationalPark;
+} as const;
