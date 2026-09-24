@@ -2,10 +2,8 @@ import { logger } from '../../../logger-utils/createLogger.ts';
 import { failure, success, type Result } from '../../../result-utils/result.ts';
 import { validate } from '../../../validation-utils/validate.ts';
 
-import type {
-  GeoLocationPoint,
-  NationalPark,
-} from '../geo-location-data/types/geoLocationDataTypes.ts';
+import { extractGeoLocationPoints } from '../geo-location-data/extractGeoLocationPoints.ts';
+import type { NationalPark } from '../geo-location-data/types/geoLocationDataTypes.ts';
 
 import type {
   GeoLocationWeatherData,
@@ -28,45 +26,61 @@ export function createWeatherData({
   try {
     const { nationalParks: geoLocationNationalParks } = geoLocationData;
 
-    const geoLocationPoints: GeoLocationPoint[] = [];
+    const geoLocationNationalParkEntries = Object.entries(
+      geoLocationNationalParks,
+    );
 
-    for (const nationalParkKey in geoLocationNationalParks) {
-      const nationalPark = geoLocationNationalParks[nationalParkKey];
+    const geoLocationPoints = extractGeoLocationPoints(geoLocationData);
 
-      geoLocationPoints.push(...nationalPark.points);
+    const geoLocationPointCount = geoLocationPoints.length;
+
+    const temperatureCount = temperatures.length;
+
+    if (temperatureCount !== geoLocationPointCount) {
+      const error = new Error(
+        'The number of temperatures does not match the number of geographic points',
+      );
+
+      logger.error(error.message, {
+        error: error.message,
+        geoLocationPointCount,
+        temperatureCount,
+      });
+
+      return failure(error);
     }
 
-    const weatherDataPoints: WeatherDataPoint[] = [];
-
-    for (let index = 0; index < geoLocationPoints.length; index++) {
-      const geoLocationPoint = geoLocationPoints[index];
-
-      const temperature = temperatures[index];
-
-      weatherDataPoints.push({
+    const weatherDataPoints: WeatherDataPoint[] = geoLocationPoints.map(
+      (geoLocationPoint, temperatureIndex) => ({
         ...geoLocationPoint,
         weather: {
           temperature: {
-            value: temperature,
+            value: temperatures[temperatureIndex],
             unit: 'celsius',
           },
         },
-      });
-    }
+      }),
+    );
 
     const nationalParks: WeatherDataNationalParks = {};
+    let weatherDataPointStartIndex = 0;
 
-    for (const nationalParkKey in geoLocationNationalParks) {
-      const nationalPark = geoLocationNationalParks[nationalParkKey];
-
-      const points = weatherDataPoints.splice(0, nationalPark.points.length);
+    for (const [
+      nationalParkKey,
+      nationalPark,
+    ] of geoLocationNationalParkEntries) {
+      const weatherDataPointEndIndex =
+        weatherDataPointStartIndex + nationalPark.points.length;
 
       nationalParks[nationalParkKey] = {
-        id: nationalPark.id,
-        name: nationalPark.name,
-        designation: nationalPark.designation,
-        points,
+        ...nationalPark,
+        points: weatherDataPoints.slice(
+          weatherDataPointStartIndex,
+          weatherDataPointEndIndex,
+        ),
       };
+
+      weatherDataPointStartIndex = weatherDataPointEndIndex;
     }
 
     const geoLocationWeatherData = {

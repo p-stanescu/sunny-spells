@@ -110,6 +110,38 @@ describe('createWeatherData unit test cases', () => {
   });
 
   describe('failure test cases', () => {
+    it.each([
+      {
+        temperatureCountDescription: 'too few',
+        temperatures: [14.1, 15],
+      },
+      {
+        temperatureCountDescription: 'too many',
+        temperatures: [14.1, 15, 16.2, 17],
+      },
+    ])(
+      'should log and return a failure when there are $temperatureCountDescription temperatures',
+      ({ temperatures }) => {
+        const result = createWeatherData({
+          geoLocationData: geoLocationDataStub,
+          temperatures,
+          generatedAt: '2026-06-14T12:00:00.000Z',
+        });
+
+        assert(result.ok === false && result.error instanceof Error);
+
+        expect(result.error.message).toBe(
+          'The number of temperatures does not match the number of geographic points',
+        );
+
+        expect(logger.error).toHaveBeenCalledWith(result.error.message, {
+          error: result.error.message,
+          geoLocationPointCount: 3,
+          temperatureCount: temperatures.length,
+        });
+      },
+    );
+
     it('should log and return a failure when the created weather data is invalid', () => {
       const result = createWeatherData({
         geoLocationData: invalidGeoLocationDataStub,
