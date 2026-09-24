@@ -24,7 +24,7 @@ describe('createWeatherDataCache unit test cases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    // Freeze the clock so generatedAt has a predictable value in assertions.
+    // Freeze the system clock so generatedAt has a predictable value in assertions.
     vi.useFakeTimers();
 
     vi.setSystemTime(new Date('2026-06-14T12:00:00.000Z'));
@@ -134,6 +134,13 @@ describe('createWeatherDataCache unit test cases', () => {
       assert(result.ok === false && result.error instanceof Error);
 
       expect(putToStorage).not.toHaveBeenCalled();
+
+      expect(logger.error).toHaveBeenCalledWith(
+        'Weather data creation failed validation',
+        {
+          error: result.error.message,
+        },
+      );
     });
 
     it('should return a failure result when storing weather data fails', async () => {
