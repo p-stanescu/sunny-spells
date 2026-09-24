@@ -1,3 +1,10 @@
+import {
+  areaDesignations,
+  geoLocationPointTypes,
+  geoLocationZones,
+  nationalParkIds,
+} from '../geoLocationDataValues.ts';
+
 /**
  * Latitude in decimal degrees.
  *
@@ -33,10 +40,7 @@ export type GeographicCoordinate = Readonly<{
  * The coordinate describes where the feature is located; this type
  * describes what the feature is.
  */
-export type GeoLocationPointType =
-  | 'metoffice-auto-weather-station'
-  | 'metoffice-manual-weather-station'
-  | 'settlement';
+export type GeoLocationPointType = (typeof geoLocationPointTypes)[number];
 
 /**
  * A directional zone within a larger geographic area.
@@ -46,16 +50,7 @@ export type GeoLocationPointType =
  * is assigned to one of these zones to describe which part of the
  * larger area it belongs.
  */
-export type GeoLocationZone =
-  | 'north'
-  | 'north-east'
-  | 'east'
-  | 'south-east'
-  | 'south'
-  | 'south-west'
-  | 'west'
-  | 'north-west'
-  | 'central';
+export type GeoLocationZone = (typeof geoLocationZones)[number];
 
 /**
  * A named geographic point.
@@ -82,7 +77,7 @@ export type GeoLocationPoint = Readonly<{
  * This describes what kind of recognised area the object represents.
  * At present this is limited to National Parks.
  */
-export type AreaDesignation = 'national-park';
+export type AreaDesignation = (typeof areaDesignations)[number];
 
 /**
  * Stable geographic identifier for a National Park.
@@ -91,22 +86,7 @@ export type AreaDesignation = 'national-park';
  * display name and from the NationalParkKey used to reference the park
  * inside the authored collection.
  */
-export type NationalParkId =
-  | 'bannau-brycheiniog'
-  | 'broads'
-  | 'cairngorms'
-  | 'dartmoor'
-  | 'eryri'
-  | 'exmoor'
-  | 'lake-district'
-  | 'loch-lomond-and-the-trossachs'
-  | 'new-forest'
-  | 'north-york-moors'
-  | 'northumberland'
-  | 'peak-district'
-  | 'pembrokeshire-coast'
-  | 'south-downs'
-  | 'yorkshire-dales';
+export type NationalParkId = (typeof nationalParkIds)[number];
 
 /**
  * A National Park as a named designated geographic area.
