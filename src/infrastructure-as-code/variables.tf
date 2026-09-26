@@ -78,7 +78,6 @@ variable "worker_compatibility_date" {
   }
 }
 
-# Supply credentials through environment variables. Sensitive values may be stored in state and plan files.
 variable "cloudflare_api_token" {
   description = "Cloudflare deployment token"
   type        = string
