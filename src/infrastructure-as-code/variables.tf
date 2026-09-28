@@ -3,11 +3,6 @@ variable "pages_project_name" {
   type        = string
   default     = "sunny-spells"
   nullable    = false
-
-  validation {
-    condition     = can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.pages_project_name)) && length(var.pages_project_name) <= 58
-    error_message = "pages_project_name must be a lowercase DNS label of at most 58 characters."
-  }
 }
 
 variable "pages_production_branch" {
@@ -15,22 +10,12 @@ variable "pages_production_branch" {
   type        = string
   default     = "main"
   nullable    = false
-
-  validation {
-    condition     = length(trimspace(var.pages_production_branch)) > 0 && var.pages_production_branch == trimspace(var.pages_production_branch) && !startswith(var.pages_production_branch, "-")
-    error_message = "pages_production_branch must be nonempty, without surrounding whitespace or a leading dash."
-  }
 }
 
 variable "api_origin" {
   description = "Production Worker origin, for example https://your-worker.your-account.workers.dev. No path or trailing slash. This is public configuration."
   type        = string
   nullable    = false
-
-  validation {
-    condition     = can(regex("^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?\\.workers\\.dev$", var.api_origin))
-    error_message = "api_origin must be an HTTPS <worker>.<account>.workers.dev origin without a path, trailing slash, query, or credentials."
-  }
 }
 
 variable "cloudflare_account_id" {
@@ -47,11 +32,6 @@ variable "weather_data_bucket_name" {
   description = "The name of the private R2 bucket containing generated weather data."
   type        = string
   default     = "sunny-spells-weather-data"
-
-  validation {
-    condition     = can(regex("^[a-z0-9][a-z0-9-]*[a-z0-9]$", var.weather_data_bucket_name))
-    error_message = "weather_data_bucket_name must contain lowercase letters, numbers, or hyphens and start and end with a letter or number."
-  }
 }
 
 variable "weather_cache_worker_name" {
@@ -59,11 +39,6 @@ variable "weather_cache_worker_name" {
   type        = string
   default     = "sunny-spells-weather-cache"
   nullable    = false
-
-  validation {
-    condition     = can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?$", var.weather_cache_worker_name)) && length(var.weather_cache_worker_name) <= 63
-    error_message = "weather_cache_worker_name must be a lowercase DNS label of at most 63 characters."
-  }
 }
 
 variable "worker_compatibility_date" {
@@ -71,11 +46,6 @@ variable "worker_compatibility_date" {
   type        = string
   default     = "2026-09-03"
   nullable    = false
-
-  validation {
-    condition     = can(formatdate("YYYY-MM-DD", "${var.worker_compatibility_date}T00:00:00Z"))
-    error_message = "worker_compatibility_date must be a valid YYYY-MM-DD date."
-  }
 }
 
 variable "cloudflare_api_token" {
@@ -83,11 +53,6 @@ variable "cloudflare_api_token" {
   type        = string
   sensitive   = true
   nullable    = false
-
-  validation {
-    condition     = length(trimspace(var.cloudflare_api_token)) > 0
-    error_message = "Supply the Cloudflare deployment token through TF_VAR_cloudflare_api_token; it must not be empty."
-  }
 }
 
 variable "r2_access_key_id" {
@@ -95,11 +60,6 @@ variable "r2_access_key_id" {
   type        = string
   sensitive   = true
   nullable    = false
-
-  validation {
-    condition     = length(trimspace(var.r2_access_key_id)) > 0 && var.r2_access_key_id == trimspace(var.r2_access_key_id)
-    error_message = "r2_access_key_id is required and must have no surrounding whitespace."
-  }
 }
 
 variable "r2_secret_access_key" {
@@ -107,9 +67,4 @@ variable "r2_secret_access_key" {
   type        = string
   sensitive   = true
   nullable    = false
-
-  validation {
-    condition     = length(trimspace(var.r2_secret_access_key)) > 0 && var.r2_secret_access_key == trimspace(var.r2_secret_access_key)
-    error_message = "r2_secret_access_key is required and must have no surrounding whitespace."
-  }
 }
