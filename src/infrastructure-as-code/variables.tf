@@ -1,8 +1,9 @@
 variable "pages_project_name" {
   description = "Name of the Pages project for frontend uploads."
   type        = string
-  default     = "sunny-spells"
   nullable    = false
+
+  default     = "sunny-spells"
 }
 
 variable "api_origin" {
@@ -14,24 +15,21 @@ variable "api_origin" {
 variable "cloudflare_account_id" {
   description = "The Cloudflare account for the Sunny Spells infrastructure."
   type        = string
-
-  validation {
-    condition     = can(regex("^[0-9a-f]{32}$", var.cloudflare_account_id))
-    error_message = "cloudflare_account_id must be a 32-character lowercase hexadecimal Cloudflare account ID."
-  }
 }
 
 variable "weather_data_bucket_name" {
   description = "The name of the private R2 bucket containing generated weather data."
   type        = string
+
   default     = "sunny-spells-weather-data"
 }
 
 variable "weather_cache_worker_name" {
   description = "Name of the scheduled Worker."
   type        = string
-  default     = "sunny-spells-weather-cache"
   nullable    = false
+
+  default     = "sunny-spells-weather-cache"
 }
 
 variable "cloudflare_api_token" {
