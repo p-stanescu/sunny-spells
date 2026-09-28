@@ -17,11 +17,10 @@ output "frontend_origin" {
 output "frontend_deployment" {
   description = "Public settings for building and uploading the frontend."
   value = {
-    account_id        = var.cloudflare_account_id
-    project_name      = cloudflare_pages_project.frontend.name
-    production_branch = cloudflare_pages_project.frontend.production_branch
-    frontend_origin   = local.frontend_origin
-    api_base_url      = local.api_base_url
+    account_id      = var.cloudflare_account_id
+    project_name    = cloudflare_pages_project.frontend.name
+    frontend_origin = local.frontend_origin
+    api_base_url    = local.api_base_url
   }
 }
 

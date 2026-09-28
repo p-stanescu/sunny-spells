@@ -8,7 +8,6 @@ import {
 const settings = {
   account_id: '0'.repeat(32),
   project_name: 'test-frontend',
-  production_branch: 'release',
   frontend_origin: 'https://test-frontend-assigned.pages.dev',
   api_base_url: 'https://test-api.test-account.workers.dev/sunny-spells',
 };
@@ -40,8 +39,6 @@ test('builds and uploads without Terraform or GitLab, overriding stale environme
     'dist',
     '--project-name',
     'test-frontend',
-    '--branch',
-    'release',
   ]);
   assert.equal(calls[1][2].env.CLOUDFLARE_API_TOKEN, 'test-placeholder');
   assert.equal(calls[1][2].env.CLOUDFLARE_ACCOUNT_ID, settings.account_id);
@@ -101,7 +98,6 @@ test('rejects missing settings, local API addresses and credential-bearing URLs'
       api_base_url: 'https://secret@example.workers.dev/sunny-spells',
     },
     { ...settings, frontend_origin: 'https://example.com' },
-    { ...settings, production_branch: '' },
   ]) {
     assert.throws(
       () => validateDeploymentSettings(invalid),

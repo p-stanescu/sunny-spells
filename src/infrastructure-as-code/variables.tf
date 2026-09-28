@@ -5,15 +5,8 @@ variable "pages_project_name" {
   nullable    = false
 }
 
-variable "pages_production_branch" {
-  description = "Branch label used for production frontend uploads."
-  type        = string
-  default     = "main"
-  nullable    = false
-}
-
 variable "api_origin" {
-  description = "Production Worker origin, for example https://your-worker.your-account.workers.dev. No path or trailing slash. This is public configuration."
+  description = "Production Worker origin, for example https://your-worker.your-account.workers.dev. This is public configuration."
   type        = string
   nullable    = false
 }
@@ -38,13 +31,6 @@ variable "weather_cache_worker_name" {
   description = "Name of the scheduled Worker."
   type        = string
   default     = "sunny-spells-weather-cache"
-  nullable    = false
-}
-
-variable "worker_compatibility_date" {
-  description = "Compatibility date for both Workers."
-  type        = string
-  default     = "2026-09-03"
   nullable    = false
 }
 

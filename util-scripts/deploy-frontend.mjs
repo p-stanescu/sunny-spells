@@ -29,10 +29,6 @@ export function validateDeploymentSettings(settings) {
     !/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/.test(
       settings.project_name ?? '',
     ) ||
-    typeof settings.production_branch !== 'string' ||
-    !settings.production_branch.trim() ||
-    settings.production_branch !== settings.production_branch.trim() ||
-    settings.production_branch.startsWith('-') ||
     !/^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.pages\.dev$/.test(
       settings.frontend_origin ?? '',
     ) ||
@@ -82,8 +78,6 @@ export function deployFrontend(
         'dist',
         '--project-name',
         settings.project_name,
-        '--branch',
-        settings.production_branch,
       ],
       {
         env: {
