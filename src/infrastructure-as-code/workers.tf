@@ -14,7 +14,6 @@ locals {
 
   # Run once daily at 07:00 UTC; this intentionally does not follow UK daylight saving time.
   weather_cache_cron_schedules = toset(["0 7 * * *"])
-
 }
 
 resource "cloudflare_workers_script" "api" {
