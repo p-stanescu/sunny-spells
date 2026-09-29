@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const deploymentSettings = JSON.parse(
-  readFileSync(new URL('../frontend-deployment.json', import.meta.url), 'utf8'),
+const deploymentSettingsUrl = new URL(
+  '../frontend-deployment.json',
+  import.meta.url,
 );
 
 const repositoryDirectory = fileURLToPath(new URL('../', import.meta.url));
@@ -43,11 +44,15 @@ export function validateDeploymentSettings(settings) {
   return settings;
 }
 
+function readDeploymentSettings() {
+  return JSON.parse(readFileSync(deploymentSettingsUrl, 'utf8'));
+}
+
 export function deployFrontend(
   mode,
   environment = process.env,
   execute = run,
-  configuration = deploymentSettings,
+  configuration = readDeploymentSettings(),
 ) {
   if (!['build', 'deploy'].includes(mode)) {
     throw new Error('Choose build or deploy.');

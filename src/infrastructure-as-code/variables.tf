@@ -43,8 +43,8 @@ variable "r2_secret_access_key" {
 }
 
 # API Worker variables
-variable "api_worker_origin" {
-  description = "Production API Worker origin, for example https://your-worker.your-account.workers.dev"
+variable "workers_dev_subdomain" {
+  description = "Account-specific workers.dev subdomain, for example petru-38e"
   type        = string
   nullable    = false
 }

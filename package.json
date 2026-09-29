@@ -38,6 +38,7 @@
     "format:check": "prettier --check .",
     "format:debug": "prettier . --debug-check",
     "format:list-different": "prettier . --list-different",
+    "generate:frontend-deployment": "node util-scripts/generate-frontend-deployment.mjs",
     "build:app:production": "node util-scripts/deploy-frontend.mjs build",
     "deploy:app": "node util-scripts/deploy-frontend.mjs deploy",
     "test:deployment": "node --test util-scripts/tests/*.test.mjs",

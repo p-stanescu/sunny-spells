@@ -1,6 +1,8 @@
 locals {
-  api_worker_name                         = "sunny-spells-api"
-  api_worker_compatibility_date           = "2026-09-03"
+  api_worker_name               = "sunny-spells-api"
+  api_worker_origin             = "https://${local.api_worker_name}.${var.workers_dev_subdomain}.workers.dev"
+  api_worker_base_url           = "${local.api_worker_origin}/sunny-spells"
+  api_worker_compatibility_date = "2026-09-03"
   api_worker_public_bindings = {
     FRONTEND_ORIGIN          = local.frontend_origin
     CLOUDFLARE_ACCOUNT_ID    = var.cloudflare_account_id
@@ -10,7 +12,7 @@ locals {
   weather_cache_worker_name               = "sunny-spells-weather-cache"
   weather_cache_worker_compatibility_date = "2026-09-03"
 
-  worker_bundle_directory                 = "${path.module}/../../dist-workers"
+  worker_bundle_directory = "${path.module}/../../dist-workers"
 
   # Run once daily at 07:00 UTC; this intentionally does not follow UK daylight saving time.
   weather_cache_cron_schedules = toset(["0 7 * * *"])
