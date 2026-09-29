@@ -1,3 +1,7 @@
+locals {
+  frontend_origin = "https://${cloudflare_pages_project.sunny_spells_frontend.subdomain}"
+}
+
 # Source is omitted because assets are built and uploaded from the laptop.
 resource "cloudflare_pages_project" "sunny_spells_frontend" {
   account_id        = var.cloudflare_account_id
