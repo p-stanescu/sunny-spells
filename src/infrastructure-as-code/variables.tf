@@ -6,8 +6,8 @@ variable "pages_project_name" {
   default = "sunny-spells"
 }
 
-variable "api_origin" {
-  description = "Production Worker origin, for example https://your-worker.your-account.workers.dev. This is public configuration."
+variable "api_worker_origin" {
+  description = "Production API Worker origin, for example https://your-worker.your-account.workers.dev"
   type        = string
   nullable    = false
 }

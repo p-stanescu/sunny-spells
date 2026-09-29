@@ -1,5 +1,5 @@
 locals {
-  api_worker_name                         = split(".", trimprefix(var.api_origin, "https://"))[0]
+  api_worker_name                         = split(".", trimprefix(var.api_worker_origin, "https://"))[0]
   api_worker_compatibility_date           = "2026-09-03"
   weather_cache_worker_compatibility_date = "2026-09-03"
   worker_bundle_directory                 = "${path.module}/../../dist-workers"
