@@ -9,7 +9,8 @@ const settings = {
   account_id: '0'.repeat(32),
   pages_project_name: 'test-frontend',
   frontend_origin: 'https://test-frontend-assigned.pages.dev',
-  api_base_url: 'https://test-api.test-account.workers.dev/sunny-spells',
+  api_worker_base_url:
+    'https://test-api.test-account.workers.dev/sunny-spells',
 };
 
 test('builds and uploads without Terraform or GitLab, overriding stale environment settings', () => {
@@ -30,7 +31,7 @@ test('builds and uploads without Terraform or GitLab, overriding stale environme
   );
   assert.equal(calls.length, 2);
   assert.ok(calls.every(([command]) => command === 'pnpm'));
-  assert.equal(calls[0][2].env.VITE_API_BASE_URL, settings.api_base_url);
+  assert.equal(calls[0][2].env.VITE_API_BASE_URL, settings.api_worker_base_url);
   assert.deepEqual(calls[1][1], [
     'exec',
     'wrangler',
@@ -92,10 +93,11 @@ test('rejects missing settings, local API addresses and credential-bearing URLs'
   for (const invalid of [
     null,
     {},
-    { ...settings, api_base_url: '/sunny-spells' },
+    { ...settings, api_worker_base_url: '/sunny-spells' },
     {
       ...settings,
-      api_base_url: 'https://secret@example.workers.dev/sunny-spells',
+      api_worker_base_url:
+        'https://secret@example.workers.dev/sunny-spells',
     },
     { ...settings, frontend_origin: 'https://example.com' },
   ]) {

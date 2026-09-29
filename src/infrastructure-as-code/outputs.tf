@@ -19,16 +19,19 @@ output "frontend_origin" {
 output "frontend_deployment" {
   description = "Public settings for building and uploading the frontend."
   value = {
-    account_id         = var.cloudflare_account_id
-    pages_project_name = cloudflare_pages_project.sunny_spells_frontend.name
-    frontend_origin    = local.frontend_origin
-    api_base_url       = local.api_base_url
+    account_id          = var.cloudflare_account_id
+    pages_project_name  = cloudflare_pages_project.sunny_spells_frontend.name
+    frontend_origin     = local.frontend_origin
+    api_worker_base_url = local.api_worker_base_url
   }
 }
 
 output "frontend_build_environment_variables" {
   description = "Public environment variables to set before building the frontend locally."
-  value       = local.frontend_build_environment_variables
+  # Vite reads this at build time before dist/ is uploaded to Pages.
+  value = {
+    VITE_API_BASE_URL = local.api_worker_base_url
+  }
 }
 
 # API Worker outputs
@@ -38,8 +41,8 @@ output "api_worker_public_bindings" {
 }
 
 output "api_worker_base_url" {
-  description = "API base URL embedded into the frontend build."
-  value       = local.api_base_url
+  description = "API Worker base URL embedded into the frontend build."
+  value       = local.api_worker_base_url
 }
 
 # Weather-cache Worker outputs

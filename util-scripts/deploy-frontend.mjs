@@ -33,7 +33,7 @@ export function validateDeploymentSettings(settings) {
       settings.frontend_origin ?? '',
     ) ||
     !/^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.workers\.dev\/sunny-spells$/.test(
-      settings.api_base_url ?? '',
+      settings.api_worker_base_url ?? '',
     )
   ) {
     throw new Error(
@@ -63,7 +63,7 @@ export function deployFrontend(
   const settings = validateDeploymentSettings(configuration);
   const buildEnvironment = {
     ...environment,
-    VITE_API_BASE_URL: settings.api_base_url,
+    VITE_API_BASE_URL: settings.api_worker_base_url,
   };
   execute('pnpm', ['build:app'], { env: buildEnvironment, stdio: 'inherit' });
 
