@@ -1,17 +1,20 @@
 locals {
-  api_worker_name                         = split(".", trimprefix(var.api_worker_origin, "https://"))[0]
+  api_worker_name                         = "sunny-spells-api"
   api_worker_compatibility_date           = "2026-09-03"
-  weather_cache_worker_compatibility_date = "2026-09-03"
-  worker_bundle_directory                 = "${path.module}/../../dist-workers"
-
-  # Run once daily at 07:00 UTC; this intentionally does not follow UK daylight saving time.
-  weather_cache_cron_schedules = toset(["0 7 * * *"])
-
   api_worker_public_bindings = {
     FRONTEND_ORIGIN          = local.frontend_origin
     CLOUDFLARE_ACCOUNT_ID    = var.cloudflare_account_id
     WEATHER_DATA_BUCKET_NAME = cloudflare_r2_bucket.weather_data.name
   }
+
+  weather_cache_worker_name               = "sunny-spells-weather-cache"
+  weather_cache_worker_compatibility_date = "2026-09-03"
+
+  worker_bundle_directory                 = "${path.module}/../../dist-workers"
+
+  # Run once daily at 07:00 UTC; this intentionally does not follow UK daylight saving time.
+  weather_cache_cron_schedules = toset(["0 7 * * *"])
+
 }
 
 resource "cloudflare_workers_script" "api" {
@@ -39,17 +42,11 @@ resource "cloudflare_workers_script" "api" {
     text = var.r2_secret_access_key
   }
 
-  lifecycle {
-    precondition {
-      condition     = local.api_worker_name != var.weather_cache_worker_name
-      error_message = "The two Workers must have different names."
-    }
-  }
 }
 
 resource "cloudflare_workers_script" "weather_cache" {
   account_id         = var.cloudflare_account_id
-  name               = var.weather_cache_worker_name
+  name               = local.weather_cache_worker_name
   content            = file("${local.worker_bundle_directory}/weather-data-cache-worker.mjs")
   module             = true
   compatibility_date = local.weather_cache_worker_compatibility_date
