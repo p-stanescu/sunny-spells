@@ -1,14 +1,16 @@
-# Applying this output writes the initial state without creating cloud resources.
-output "project_name" {
+# Application outputs
+output "application_name" {
   description = "The application managed by this Terraform state."
   value       = "sunny-spells"
 }
 
+# R2 weather-data bucket outputs
 output "weather_data_bucket_name" {
   description = "The R2 bucket used by the weather-data workers."
   value       = cloudflare_r2_bucket.weather_data.name
 }
 
+# Cloudflare Pages frontend project outputs
 output "frontend_origin" {
   description = "Production frontend origin."
   value       = local.frontend_origin
@@ -17,28 +19,30 @@ output "frontend_origin" {
 output "frontend_deployment" {
   description = "Public settings for building and uploading the frontend."
   value = {
-    account_id      = var.cloudflare_account_id
-    project_name    = cloudflare_pages_project.sunny_spells_frontend.name
-    frontend_origin = local.frontend_origin
-    api_base_url    = local.api_base_url
+    account_id         = var.cloudflare_account_id
+    pages_project_name = cloudflare_pages_project.sunny_spells_frontend.name
+    frontend_origin    = local.frontend_origin
+    api_base_url       = local.api_base_url
   }
 }
 
-output "api_public_bindings" {
-  description = "Public API Worker settings."
-  value       = local.api_public_bindings
-}
-
-output "frontend_build_environment" {
+output "frontend_build_environment_variables" {
   description = "Public environment variables to set before building the frontend locally."
-  value       = local.frontend_build_environment
+  value       = local.frontend_build_environment_variables
 }
 
-output "api_base_url" {
-  description = "API base URL for the frontend build."
+# API Worker outputs
+output "api_worker_public_bindings" {
+  description = "Public API Worker settings."
+  value       = local.api_worker_public_bindings
+}
+
+output "api_worker_base_url" {
+  description = "API base URL embedded into the frontend build."
   value       = local.api_base_url
 }
 
+# Weather-cache Worker outputs
 output "weather_cache_cron_schedules" {
   description = "Daily weather-cache trigger in UTC."
   value       = local.weather_cache_cron_schedules

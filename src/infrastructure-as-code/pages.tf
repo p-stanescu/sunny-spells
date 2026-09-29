@@ -1,7 +1,7 @@
 locals {
   # Vite reads this at build time on the laptop before uploading dist/ to Pages.
   # A Pages runtime environment variable cannot change an already built bundle.
-  frontend_build_environment = {
+  frontend_build_environment_variables = {
     VITE_API_BASE_URL = local.api_base_url
   }
 }

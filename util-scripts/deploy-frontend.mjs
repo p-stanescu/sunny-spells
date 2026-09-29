@@ -27,7 +27,7 @@ export function validateDeploymentSettings(settings) {
     !settings ||
     !/^[0-9a-f]{32}$/.test(settings.account_id ?? '') ||
     !/^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/.test(
-      settings.project_name ?? '',
+      settings.pages_project_name ?? '',
     ) ||
     !/^https:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.pages\.dev$/.test(
       settings.frontend_origin ?? '',
@@ -77,7 +77,7 @@ export function deployFrontend(
         'deploy',
         'dist',
         '--project-name',
-        settings.project_name,
+        settings.pages_project_name,
       ],
       {
         env: {

@@ -7,7 +7,7 @@ locals {
   # Run once daily at 07:00 UTC; this intentionally does not follow UK daylight saving time.
   weather_cache_cron_schedules = toset(["0 7 * * *"])
 
-  api_public_bindings = {
+  api_worker_public_bindings = {
     FRONTEND_ORIGIN          = local.frontend_origin
     CLOUDFLARE_ACCOUNT_ID    = var.cloudflare_account_id
     WEATHER_DATA_BUCKET_NAME = cloudflare_r2_bucket.weather_data.name
@@ -22,7 +22,7 @@ resource "cloudflare_workers_script" "api" {
   compatibility_date = local.api_worker_compatibility_date
 
   dynamic "plain_text_binding" {
-    for_each = local.api_public_bindings
+    for_each = local.api_worker_public_bindings
     content {
       name = plain_text_binding.key
       text = plain_text_binding.value

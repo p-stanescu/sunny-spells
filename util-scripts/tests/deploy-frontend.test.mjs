@@ -7,7 +7,7 @@ import {
 
 const settings = {
   account_id: '0'.repeat(32),
-  project_name: 'test-frontend',
+  pages_project_name: 'test-frontend',
   frontend_origin: 'https://test-frontend-assigned.pages.dev',
   api_base_url: 'https://test-api.test-account.workers.dev/sunny-spells',
 };

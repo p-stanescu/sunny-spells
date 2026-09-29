@@ -3,7 +3,7 @@ variable "pages_project_name" {
   type        = string
   nullable    = false
 
-  default     = "sunny-spells"
+  default = "sunny-spells"
 }
 
 variable "api_origin" {
@@ -21,7 +21,7 @@ variable "weather_data_bucket_name" {
   description = "The name of the private R2 bucket containing generated weather data."
   type        = string
 
-  default     = "sunny-spells-weather-data"
+  default = "sunny-spells-weather-data"
 }
 
 variable "weather_cache_worker_name" {
@@ -29,7 +29,7 @@ variable "weather_cache_worker_name" {
   type        = string
   nullable    = false
 
-  default     = "sunny-spells-weather-cache"
+  default = "sunny-spells-weather-cache"
 }
 
 variable "cloudflare_api_token" {
