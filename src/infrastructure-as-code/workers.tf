@@ -14,7 +14,7 @@ locals {
 
   worker_bundle_directory = "${path.module}/../../dist-workers"
 
-  # Run once daily at 07:00 UTC; this intentionally does not follow UK daylight saving time.
+  # Run once daily at 07:00 UTC
   weather_cache_cron_schedules = toset(["0 7 * * *"])
 }
 
