@@ -1,6 +1,11 @@
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 
+/*
+Bundles one of the TypeScript Cloudflare Worker entry points into a single
+JavaScript module. Terraform reads the generated module from dist-workers and
+uploads it to Cloudflare as part of the infrastructure deployment.
+*/
 const workers = {
   api: {
     entry: 'src/back-end/workers/apiWorker.ts',
