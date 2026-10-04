@@ -19,12 +19,11 @@ if [ -f "$infrastructure_secrets" ]; then
   source "$infrastructure_secrets"
 fi
 
-source deployment.env
+source public.deployment.vars.env
 set +a
 
 # --------------// Terraform variables \\----------------
 
-export TF_VAR_cloudflare_account_id="$CLOUDFLARE_ACCOUNT_ID"
 export TF_VAR_pages_project_name="$PAGES_PROJECT_NAME"
 export TF_VAR_workers_dev_subdomain="$WORKERS_DEV_SUBDOMAIN"
 export TF_VAR_sunny_spells_api_worker_name="$SUNNY_SPELLS_API_WORKER_NAME"

@@ -2,7 +2,8 @@
 
 set -euo pipefail
 
-source deployment.env
+source src/infrastructure-as-code/.env
+source public.deployment.vars.env
 
 # --------------// Frontend build \\----------------
 
@@ -11,7 +12,7 @@ util-scripts/build/frontend.sh
 # --------------// Cloudflare Pages deployment \\----------------
 
 export CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-${TF_VAR_cloudflare_api_token:-}}"
-export CLOUDFLARE_ACCOUNT_ID
+export CLOUDFLARE_ACCOUNT_ID="$TF_VAR_cloudflare_account_id"
 export WRANGLER_SEND_METRICS="false"
 export CI="true"
 
