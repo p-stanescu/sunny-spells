@@ -9,7 +9,7 @@ confirm() {
     return 0
   else
     printf "⏭️  Cancelled.\n\n"
-    exit 0
+    exit 1
   fi
 }
 
