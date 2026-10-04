@@ -16,8 +16,7 @@ variable "pages_project_name" {
   description = "Name of the Pages project for frontend uploads"
   type        = string
   nullable    = false
-
-  default = "sunny-spells"
+  default     = "sunny-spells"
 }
 
 # R2 weather-data bucket variables
@@ -42,9 +41,23 @@ variable "r2_secret_access_key" {
   nullable    = false
 }
 
-# API Worker variables
+# Cloudflare Worker variables
 variable "workers_dev_subdomain" {
   description = "Account-specific workers.dev subdomain"
   type        = string
   nullable    = false
+}
+
+variable "sunny_spells_api_worker_name" {
+  description = "Name of the public API Worker"
+  type        = string
+  nullable    = false
+  default     = "sunny-spells-api-worker"
+}
+
+variable "sunny_spells_weather_cache_worker_name" {
+  description = "Name of the scheduled weather-cache Worker"
+  type        = string
+  nullable    = false
+  default     = "sunny-spells-weather-cache-worker"
 }

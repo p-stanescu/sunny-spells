@@ -1,7 +1,4 @@
 locals {
-  api_worker_name               = "sunny-spells-api"
-  api_worker_origin             = "https://${local.api_worker_name}.${var.workers_dev_subdomain}.workers.dev"
-  api_worker_base_url           = "${local.api_worker_origin}/sunny-spells"
   api_worker_compatibility_date = "2026-09-03"
   api_worker_public_bindings = {
     FRONTEND_ORIGIN          = local.frontend_origin
@@ -9,7 +6,6 @@ locals {
     WEATHER_DATA_BUCKET_NAME = cloudflare_r2_bucket.weather_data.name
   }
 
-  weather_cache_worker_name               = "sunny-spells-weather-cache"
   weather_cache_worker_compatibility_date = "2026-09-03"
 
   worker_bundle_directory = "${path.module}/../../dist-workers"
@@ -20,7 +16,7 @@ locals {
 
 resource "cloudflare_workers_script" "api" {
   account_id         = var.cloudflare_account_id
-  name               = local.api_worker_name
+  name               = var.sunny_spells_api_worker_name
   content            = file("${local.worker_bundle_directory}/api-worker.mjs")
   module             = true
   compatibility_date = local.api_worker_compatibility_date
@@ -47,7 +43,7 @@ resource "cloudflare_workers_script" "api" {
 
 resource "cloudflare_workers_script" "weather_cache" {
   account_id         = var.cloudflare_account_id
-  name               = local.weather_cache_worker_name
+  name               = var.sunny_spells_weather_cache_worker_name
   content            = file("${local.worker_bundle_directory}/weather-data-cache-worker.mjs")
   module             = true
   compatibility_date = local.weather_cache_worker_compatibility_date
