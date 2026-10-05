@@ -64,22 +64,13 @@ export function NationalParksCarousel({
         {slides.map((_, index) => {
           const isActiveSlide = index === activeSlideIndex;
 
-          let dotClassName = styles.paginationDot;
-
-          let ariaCurrent: 'true' | undefined;
-
-          if (isActiveSlide) {
-            dotClassName += ` ${styles.activePaginationDot}`;
-            ariaCurrent = 'true';
-          }
-
           return (
             <button
               key={index}
               type="button"
-              className={dotClassName}
+              className={styles.paginationDot}
               aria-label={`Show slide ${index + 1}`}
-              aria-current={ariaCurrent}
+              aria-current={isActiveSlide}
               onClick={() => handleSlideDotClick(index)}
             />
           );

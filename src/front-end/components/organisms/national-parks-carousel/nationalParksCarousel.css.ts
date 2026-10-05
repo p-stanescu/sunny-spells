@@ -147,12 +147,11 @@ export const paginationDot = style({
       outline: '0.1875rem solid #F6F8EF',
       outlineOffset: '0.1875rem',
     },
+    '&[aria-current="true"]': {
+      backgroundColor: '#243C32',
+    },
   },
   '@media': {
     '(max-width: 600px)': { width: '0.85rem', height: '0.85rem' },
   },
-});
-
-export const activePaginationDot = style({
-  backgroundColor: '#243C32',
 });
