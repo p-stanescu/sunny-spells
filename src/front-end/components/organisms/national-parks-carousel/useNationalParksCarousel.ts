@@ -1,7 +1,7 @@
 import { type UIEvent, useRef, useState } from 'react';
 
-import { getActiveSlideIndex } from './carouselBehaviour.ts';
-import { getSlidePositions } from './carouselViewportAdapter.ts';
+import { getActiveSlideIndex } from './getActiveSlideIndex.ts';
+import { getSlidePositions } from './getSlidePositions.ts';
 import type { UseNationalParksCarouselReturn } from './types/NationalParksCarouselHookTypes.ts';
 
 export function useNationalParksCarousel(): UseNationalParksCarouselReturn {

@@ -1,8 +1,4 @@
-export type SlidePositions = {
-  firstSlidePosition: number;
-  secondSlidePosition: number | null;
-  thirdSlidePosition: number | null;
-};
+import type { SlidePositions } from './getSlidePositions.ts';
 
 export function getActiveSlideIndex(
   slidePositions: SlidePositions,
