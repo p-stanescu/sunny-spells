@@ -76,7 +76,7 @@ export const viewport = style({
   },
 });
 
-export const track = style({
+export const slidesContainer = style({
   display: 'flex',
   gap: '2rem',
   width: '100%',

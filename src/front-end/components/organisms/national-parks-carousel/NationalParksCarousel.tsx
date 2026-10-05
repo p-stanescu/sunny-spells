@@ -14,12 +14,21 @@ export function NationalParksCarousel({
 }: NationalParksCarouselProps): ReactNode {
   const slides = Children.toArray(children);
 
-  const { viewportRef, activeSlideIndex, scrollToSlide, handleScroll } =
-    useNationalParksCarousel({
-      slideCount: slides.length,
-    });
+  const slideCount = slides.length;
 
-  if (slides.length === 0) {
+  if (slideCount > 3) {
+    throw new Error('NationalParksCarousel supports at most three slides');
+  }
+
+  const {
+    viewportRef,
+    slidesContainerRef,
+    activeSlideIndex,
+    scrollToSlide,
+    handleScroll,
+  } = useNationalParksCarousel({ slideCount });
+
+  if (slideCount === 0) {
     return null;
   }
 
@@ -34,14 +43,14 @@ export function NationalParksCarousel({
         className={styles.viewport}
         onScroll={handleScroll}
       >
-        <div className={styles.track}>
+        <div ref={slidesContainerRef} className={styles.slidesContainer}>
           {slides.map((slide, index) => (
             <div
               key={index}
               className={styles.slide}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${index + 1} of ${slides.length}`}
+              aria-label={`${index + 1} of ${slideCount}`}
             >
               {slide}
             </div>
@@ -52,23 +61,29 @@ export function NationalParksCarousel({
       <div className={styles.cardEdgeShadow} aria-hidden="true" />
 
       <div className={styles.pagination} aria-label="Choose carousel slide">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            type="button"
-            className={[
-              styles.paginationDot,
-              index === activeSlideIndex
-                ? styles.activePaginationDot
-                : undefined,
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            aria-label={`Show slide ${index + 1}`}
-            aria-current={index === activeSlideIndex ? 'true' : undefined}
-            onClick={scrollToSlide.bind(null, index)}
-          />
-        ))}
+        {slides.map((_, index) => {
+          const isActiveSlide = index === activeSlideIndex;
+
+          let dotClassName = styles.paginationDot;
+
+          let ariaCurrent: 'true' | undefined;
+
+          if (isActiveSlide) {
+            dotClassName += ` ${styles.activePaginationDot}`;
+            ariaCurrent = 'true';
+          }
+
+          return (
+            <button
+              key={index}
+              type="button"
+              className={dotClassName}
+              aria-label={`Show slide ${index + 1}`}
+              aria-current={ariaCurrent}
+              onClick={() => scrollToSlide(index)}
+            />
+          );
+        })}
       </div>
     </section>
   );

@@ -1,41 +1,22 @@
 import { type UIEvent, useLayoutEffect, useRef, useState } from 'react';
 
+import { getActiveSlideIndex } from './carouselBehavior.ts';
+import {
+  observeViewportResize,
+  getSlidePositions,
+  scrollViewportToSlide,
+} from './carouselViewportAdapter.ts';
 import type {
   UseNationalParksCarouselOptions,
   UseNationalParksCarouselReturn,
 } from './types/NationalParksCarouselHookTypes.ts';
 
-function scrollViewportToSlide(
-  viewport: HTMLDivElement | null,
-  index: number,
-  slideCount: number,
-  behavior: ScrollBehavior = 'smooth',
-): void {
-  if (!viewport || index < 0 || index >= slideCount) {
-    return;
-  }
-
-  const slides = viewport.firstElementChild?.children;
-
-  const firstSlide = slides?.item(0);
-
-  const targetSlide = slides?.item(index);
-
-  const targetScrollPosition =
-    firstSlide instanceof HTMLElement && targetSlide instanceof HTMLElement
-      ? targetSlide.offsetLeft - firstSlide.offsetLeft
-      : viewport.clientWidth * index;
-
-  viewport.scrollTo({
-    left: targetScrollPosition,
-    behavior,
-  });
-}
-
 export function useNationalParksCarousel({
   slideCount,
 }: UseNationalParksCarouselOptions): UseNationalParksCarouselReturn {
   const viewportRef = useRef<HTMLDivElement>(null);
+
+  const slidesContainerRef = useRef<HTMLDivElement>(null);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
@@ -46,49 +27,75 @@ export function useNationalParksCarousel({
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
 
-    if (!viewport) {
+    const slidesContainer = slidesContainerRef.current;
+
+    if (!viewport || !slidesContainer) {
       return;
     }
 
+    const lastSlideIndex = Math.max(0, slideCount - 1);
+
+    const availableIndex = Math.min(
+      activeSlideIndexRef.current,
+      lastSlideIndex,
+    );
+
+    activeSlideIndexRef.current = availableIndex;
+    setActiveSlideIndex(availableIndex);
+
     const alignActiveSlide = (): void => {
-      scrollViewportToSlide(
-        viewport,
-        activeSlideIndexRef.current,
-        slideCount,
-        'auto',
-      );
+      const currentIndex = activeSlideIndexRef.current;
+
+      const slidePositions = getSlidePositions(slidesContainer);
+
+      scrollViewportToSlide(viewport, slidePositions, currentIndex, 'auto');
     };
 
     alignActiveSlide();
 
-    if (typeof ResizeObserver === 'undefined') {
-      return;
-    }
-
-    const resizeObserver = new ResizeObserver(alignActiveSlide);
-
-    resizeObserver.observe(viewport);
-
-    return (): void => {
-      resizeObserver.disconnect();
-    };
+    return observeViewportResize(viewport, alignActiveSlide);
   }, [slideCount]);
 
   const scrollToSlide = (index: number): void => {
-    scrollViewportToSlide(viewportRef.current, index, slideCount);
+    const viewport = viewportRef.current;
+
+    const slidesContainer = slidesContainerRef.current;
+
+    if (!viewport || !slidesContainer) {
+      return;
+    }
+
+    const slidePositions = getSlidePositions(slidesContainer);
+
+    scrollViewportToSlide(viewport, slidePositions, index);
   };
 
   const handleScroll = (event: UIEvent<HTMLDivElement>): void => {
-    const { clientWidth, scrollLeft } = event.currentTarget;
+    const viewport = event.currentTarget;
 
-    const nextSlideIndex =
-      clientWidth === 0 ? 0 : Math.round(scrollLeft / clientWidth);
+    let nextSlideIndex = 0;
 
+    if (viewport.clientWidth > 0) {
+      const slidesContainer = slidesContainerRef.current;
+
+      if (!slidesContainer) {
+        return;
+      }
+
+      const slidePositions = getSlidePositions(slidesContainer);
+
+      const viewportLeft = viewport.scrollLeft;
+
+      nextSlideIndex = getActiveSlideIndex(slidePositions, viewportLeft);
+    }
+
+    activeSlideIndexRef.current = nextSlideIndex;
     setActiveSlideIndex(nextSlideIndex);
   };
 
   return {
     viewportRef,
+    slidesContainerRef,
     activeSlideIndex,
     scrollToSlide,
     handleScroll,

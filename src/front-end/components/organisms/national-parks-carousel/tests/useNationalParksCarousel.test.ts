@@ -30,6 +30,20 @@ function createScrollEvent(viewport: HTMLDivElement): UIEvent<HTMLDivElement> {
   } as UIEvent<HTMLDivElement>;
 }
 
+function createSlidesContainer(offsets: number[]): HTMLDivElement {
+  const slidesContainer = document.createElement('div');
+
+  for (const offset of offsets) {
+    const slide = document.createElement('div');
+
+    Object.defineProperty(slide, 'offsetLeft', { value: offset });
+
+    slidesContainer.append(slide);
+  }
+
+  return slidesContainer;
+}
+
 describe('useNationalParksCarousel', (): void => {
   it('starts on the first slide', (): void => {
     const { result } = renderHook(() =>
@@ -42,11 +56,15 @@ describe('useNationalParksCarousel', (): void => {
   it('scrolls to the requested slide without immediately changing the active slide', (): void => {
     const viewport = createViewport();
 
+    const slidesContainer = createSlidesContainer([0, 500, 1000]);
+
     const { result } = renderHook(() =>
       useNationalParksCarousel({ slideCount: 3 }),
     );
 
     result.current.viewportRef.current = viewport;
+
+    result.current.slidesContainerRef.current = slidesContainer;
 
     act((): void => {
       result.current.scrollToSlide(2);
@@ -63,28 +81,17 @@ describe('useNationalParksCarousel', (): void => {
   it('includes the gap between slides when calculating the scroll position', (): void => {
     const viewport = createViewport();
 
-    const track = document.createElement('div');
+    const slidesContainer = createSlidesContainer([32, 564, 1096]);
 
-    const slides = Array.from({ length: 3 }, () =>
-      document.createElement('div'),
-    );
-
-    slides.forEach((slide, index) => {
-      Object.defineProperty(slide, 'offsetLeft', {
-        configurable: true,
-        value: 32 + index * 532,
-      });
-
-      track.append(slide);
-    });
-
-    viewport.append(track);
+    viewport.append(document.createElement('div'), slidesContainer);
 
     const { result } = renderHook(() =>
       useNationalParksCarousel({ slideCount: 3 }),
     );
 
     result.current.viewportRef.current = viewport;
+
+    result.current.slidesContainerRef.current = slidesContainer;
 
     act((): void => {
       result.current.scrollToSlide(2);
@@ -99,11 +106,15 @@ describe('useNationalParksCarousel', (): void => {
   it('does not scroll to an invalid slide index', (): void => {
     const viewport = createViewport();
 
+    const slidesContainer = createSlidesContainer([0, 500, 1000]);
+
     const { result } = renderHook(() =>
       useNationalParksCarousel({ slideCount: 3 }),
     );
 
     result.current.viewportRef.current = viewport;
+
+    result.current.slidesContainerRef.current = slidesContainer;
 
     act((): void => {
       result.current.scrollToSlide(3);
@@ -116,6 +127,8 @@ describe('useNationalParksCarousel', (): void => {
   it('updates the active slide when the viewport scrolls', (): void => {
     const viewport = createViewport();
 
+    const slidesContainer = createSlidesContainer([0, 500, 1000]);
+
     Object.defineProperty(viewport, 'scrollLeft', {
       configurable: true,
       writable: true,
@@ -126,6 +139,8 @@ describe('useNationalParksCarousel', (): void => {
       useNationalParksCarousel({ slideCount: 3 }),
     );
 
+    result.current.slidesContainerRef.current = slidesContainer;
+
     act((): void => {
       result.current.handleScroll(createScrollEvent(viewport));
     });
@@ -133,8 +148,12 @@ describe('useNationalParksCarousel', (): void => {
     expect(result.current.activeSlideIndex).toBe(1);
   });
 
-  it('rounds to the nearest slide while scrolling', (): void => {
+  it('uses slide offsets to find the nearest slide when there is a gap', (): void => {
     const viewport = createViewport();
+
+    const slidesContainer = createSlidesContainer([0, 532, 1064]);
+
+    viewport.append(slidesContainer);
 
     Object.defineProperty(viewport, 'scrollLeft', {
       configurable: true,
@@ -146,11 +165,46 @@ describe('useNationalParksCarousel', (): void => {
       useNationalParksCarousel({ slideCount: 3 }),
     );
 
+    result.current.slidesContainerRef.current = slidesContainer;
+
+    act((): void => {
+      result.current.handleScroll(createScrollEvent(viewport));
+    });
+
+    expect(result.current.activeSlideIndex).toBe(1);
+  });
+
+  it('keeps the active slide in range when the slide count shrinks', (): void => {
+    const viewport = createViewport();
+
+    const slidesContainer = createSlidesContainer([0, 500, 1000]);
+
+    const { result, rerender } = renderHook(
+      ({ slideCount }) => useNationalParksCarousel({ slideCount }),
+      { initialProps: { slideCount: 3 } },
+    );
+
+    result.current.viewportRef.current = viewport;
+
+    result.current.slidesContainerRef.current = slidesContainer;
+
+    viewport.scrollLeft = 1000;
+
     act((): void => {
       result.current.handleScroll(createScrollEvent(viewport));
     });
 
     expect(result.current.activeSlideIndex).toBe(2);
+
+    slidesContainer.lastElementChild?.remove();
+
+    rerender({ slideCount: 2 });
+
+    expect(result.current.activeSlideIndex).toBe(1);
+    expect(viewport.scrollTo).toHaveBeenCalledWith({
+      left: 500,
+      behavior: 'auto',
+    });
   });
 
   it('returns the first slide when the viewport has no width', (): void => {
