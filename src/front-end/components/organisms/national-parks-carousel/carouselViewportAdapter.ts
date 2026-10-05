@@ -1,7 +1,7 @@
 import {
   getClickedSlidePosition,
   type SlidePositions,
-} from './carouselBehavior.ts';
+} from './carouselBehaviour.ts';
 
 export function getSlidePositions(
   slidesContainer: HTMLDivElement,
