@@ -1,70 +1,48 @@
-import { type UIEvent, useLayoutEffect, useRef, useState } from 'react';
+import { type UIEvent, useRef, useState } from 'react';
 
 import { getActiveSlideIndex } from './carouselBehavior.ts';
 import { getSlidePositions, scrollSlide } from './carouselViewportAdapter.ts';
-import type {
-  UseNationalParksCarouselOptions,
-  UseNationalParksCarouselReturn,
-} from './types/NationalParksCarouselHookTypes.ts';
+import type { UseNationalParksCarouselReturn } from './types/NationalParksCarouselHookTypes.ts';
 
-export function useNationalParksCarousel({
-  slideCount,
-}: UseNationalParksCarouselOptions): UseNationalParksCarouselReturn {
+export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
   const viewportRef = useRef<HTMLDivElement>(null);
 
   const slidesContainerRef = useRef<HTMLDivElement>(null);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
-  useLayoutEffect(() => {
-    const lastSlideIndex = Math.max(0, slideCount - 1);
+  const handleSlideDotClick = (clickedSlideIndex: number): void => {
+    const viewport = viewportRef.current!;
 
-    setActiveSlideIndex((currentIndex) =>
-      Math.min(currentIndex, lastSlideIndex),
-    );
-  }, [slideCount]);
-
-  const scrollToSlide = (index: number): void => {
-    const viewport = viewportRef.current;
-
-    const slidesContainer = slidesContainerRef.current;
-
-    if (!viewport || !slidesContainer) {
-      return;
-    }
+    const slidesContainer = slidesContainerRef.current!;
 
     const slidePositions = getSlidePositions(slidesContainer);
 
-    scrollSlide(viewport, slidePositions, index);
+    scrollSlide(viewport, slidePositions, clickedSlideIndex);
   };
 
-  const handleScroll = (event: UIEvent<HTMLDivElement>): void => {
+  const handleSlideScroll = (event: UIEvent<HTMLDivElement>): void => {
     const viewport = event.currentTarget;
 
-    let nextSlideIndex = 0;
+    const slidesContainer = slidesContainerRef.current!;
 
-    if (viewport.clientWidth > 0) {
-      const slidesContainer = slidesContainerRef.current;
+    const slidePositions = getSlidePositions(slidesContainer);
 
-      if (!slidesContainer) {
-        return;
-      }
+    const viewportLeft = viewport.scrollLeft;
 
-      const slidePositions = getSlidePositions(slidesContainer);
+    const nextActiveSlideIndex = getActiveSlideIndex(
+      slidePositions,
+      viewportLeft,
+    );
 
-      const viewportLeft = viewport.scrollLeft;
-
-      nextSlideIndex = getActiveSlideIndex(slidePositions, viewportLeft);
-    }
-
-    setActiveSlideIndex(nextSlideIndex);
+    setActiveSlideIndex(nextActiveSlideIndex);
   };
 
   return {
     viewportRef,
     slidesContainerRef,
     activeSlideIndex,
-    scrollToSlide,
-    handleScroll,
+    handleSlideDotClick,
+    handleScroll: handleSlideScroll,
   };
 }

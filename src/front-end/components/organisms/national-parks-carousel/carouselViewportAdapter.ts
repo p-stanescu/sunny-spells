@@ -42,9 +42,12 @@ export function getSlidePositions(
 export function scrollSlide(
   viewport: HTMLDivElement,
   slidePositions: SlidePositions,
-  slideIndex: number,
+  clickedSlideIndex: number,
 ): void {
-  const slidePosition = getClickedSlidePosition(slidePositions, slideIndex);
+  const slidePosition = getClickedSlidePosition(
+    slidePositions,
+    clickedSlideIndex,
+  );
 
   if (slidePosition === null) {
     return;

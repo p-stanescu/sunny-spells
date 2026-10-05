@@ -16,9 +16,11 @@ export function getActiveSlideIndex(
 
   let activeSlideIndex = 0;
 
-  let shortestLeftEdgeDifference: number | null = null;
+  let shortestLeftEdgeDifference = Math.abs(
+    slidePositions.firstSlidePosition - viewportLeft,
+  );
 
-  for (let slideIndex = 0; slideIndex < positions.length; slideIndex += 1) {
+  for (let slideIndex = 1; slideIndex < positions.length; slideIndex += 1) {
     const slidePosition = positions[slideIndex];
 
     if (slidePosition === null) {
@@ -27,10 +29,7 @@ export function getActiveSlideIndex(
 
     const leftEdgeDifference = Math.abs(slidePosition - viewportLeft);
 
-    if (
-      shortestLeftEdgeDifference === null ||
-      leftEdgeDifference <= shortestLeftEdgeDifference
-    ) {
+    if (leftEdgeDifference <= shortestLeftEdgeDifference) {
       activeSlideIndex = slideIndex;
       shortestLeftEdgeDifference = leftEdgeDifference;
     }

@@ -24,9 +24,9 @@ export function NationalParksCarousel({
     viewportRef,
     slidesContainerRef,
     activeSlideIndex,
-    scrollToSlide,
+    handleSlideDotClick,
     handleScroll,
-  } = useNationalParksCarousel({ slideCount });
+  } = useNationalParksCarousel();
 
   if (slideCount === 0) {
     return null;
@@ -80,7 +80,7 @@ export function NationalParksCarousel({
               className={dotClassName}
               aria-label={`Show slide ${index + 1}`}
               aria-current={ariaCurrent}
-              onClick={() => scrollToSlide(index)}
+              onClick={() => handleSlideDotClick(index)}
             />
           );
         })}
