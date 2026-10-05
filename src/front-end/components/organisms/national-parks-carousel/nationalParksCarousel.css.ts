@@ -56,6 +56,7 @@ export const viewport = style({
   overflowY: 'hidden',
 
   scrollSnapType: 'x mandatory',
+  scrollBehavior: 'smooth',
   overscrollBehaviorX: 'contain',
   WebkitOverflowScrolling: 'touch',
 

@@ -21,7 +21,6 @@ export function NationalParksCarousel({
   }
 
   const {
-    viewportRef,
     slidesContainerRef,
     activeSlideIndex,
     handleSlideDotClick,
@@ -38,11 +37,7 @@ export function NationalParksCarousel({
       aria-label={ariaLabel}
       aria-roledescription="carousel"
     >
-      <div
-        ref={viewportRef}
-        className={styles.viewport}
-        onScroll={handleScroll}
-      >
+      <div className={styles.viewport} onScroll={handleScroll}>
         <div ref={slidesContainerRef} className={styles.slidesContainer}>
           {slides.map((slide, index) => (
             <div

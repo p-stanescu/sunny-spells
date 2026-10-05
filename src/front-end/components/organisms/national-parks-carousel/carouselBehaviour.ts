@@ -37,18 +37,3 @@ export function getActiveSlideIndex(
 
   return activeSlideIndex;
 }
-
-export function getClickedSlidePosition(
-  slidePositions: SlidePositions,
-  clickedSlideIndex: number,
-): number | null {
-  const positions = [
-    slidePositions.firstSlidePosition,
-    slidePositions.secondSlidePosition,
-    slidePositions.thirdSlidePosition,
-  ];
-
-  const clickedSlidePosition = positions[clickedSlideIndex] ?? null;
-
-  return clickedSlidePosition;
-}

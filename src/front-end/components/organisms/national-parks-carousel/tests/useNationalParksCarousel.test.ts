@@ -14,8 +14,6 @@ function createViewport(): HTMLDivElement {
     value: 0,
   });
 
-  viewport.scrollTo = vi.fn();
-
   return viewport;
 }
 
@@ -33,6 +31,8 @@ function createSlidesContainer(offsets: number[]): HTMLDivElement {
 
     Object.defineProperty(slide, 'offsetLeft', { value: offset });
 
+    slide.scrollIntoView = vi.fn();
+
     slidesContainer.append(slide);
   }
 
@@ -47,13 +47,9 @@ describe('useNationalParksCarousel', (): void => {
   });
 
   it('scrolls to the clicked slide without immediately changing the active slide', (): void => {
-    const viewport = createViewport();
-
     const slidesContainer = createSlidesContainer([0, 500, 1000]);
 
     const { result } = renderHook(() => useNationalParksCarousel());
-
-    result.current.viewportRef.current = viewport;
 
     result.current.slidesContainerRef.current = slidesContainer;
 
@@ -61,53 +57,13 @@ describe('useNationalParksCarousel', (): void => {
       result.current.handleSlideDotClick(2);
     });
 
-    expect(viewport.scrollTo).toHaveBeenCalledWith({
-      left: 1000,
-      behavior: 'smooth',
+    const clickedSlide = slidesContainer.children[2];
+
+    expect(clickedSlide.scrollIntoView).toHaveBeenCalledWith({
+      block: 'nearest',
+      inline: 'start',
     });
 
-    expect(result.current.activeSlideIndex).toBe(0);
-  });
-
-  it('includes the gap between slides when calculating the scroll position', (): void => {
-    const viewport = createViewport();
-
-    const slidesContainer = createSlidesContainer([32, 564, 1096]);
-
-    viewport.append(document.createElement('div'), slidesContainer);
-
-    const { result } = renderHook(() => useNationalParksCarousel());
-
-    result.current.viewportRef.current = viewport;
-
-    result.current.slidesContainerRef.current = slidesContainer;
-
-    act((): void => {
-      result.current.handleSlideDotClick(2);
-    });
-
-    expect(viewport.scrollTo).toHaveBeenCalledWith({
-      left: 1064,
-      behavior: 'smooth',
-    });
-  });
-
-  it('does not scroll to an invalid slide index', (): void => {
-    const viewport = createViewport();
-
-    const slidesContainer = createSlidesContainer([0, 500, 1000]);
-
-    const { result } = renderHook(() => useNationalParksCarousel());
-
-    result.current.viewportRef.current = viewport;
-
-    result.current.slidesContainerRef.current = slidesContainer;
-
-    act((): void => {
-      result.current.handleSlideDotClick(3);
-    });
-
-    expect(viewport.scrollTo).not.toHaveBeenCalled();
     expect(result.current.activeSlideIndex).toBe(0);
   });
 

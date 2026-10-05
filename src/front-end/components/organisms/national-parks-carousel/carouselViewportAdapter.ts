@@ -1,7 +1,4 @@
-import {
-  getClickedSlidePosition,
-  type SlidePositions,
-} from './carouselBehaviour.ts';
+import type { SlidePositions } from './carouselBehaviour.ts';
 
 export function getSlidePositions(
   slidesContainer: HTMLDivElement,
@@ -37,21 +34,4 @@ export function getSlidePositions(
     secondSlidePosition,
     thirdSlidePosition,
   };
-}
-
-export function scrollSlide(
-  viewport: HTMLDivElement,
-  slidePositions: SlidePositions,
-  clickedSlideIndex: number,
-): void {
-  const slidePosition = getClickedSlidePosition(
-    slidePositions,
-    clickedSlideIndex,
-  );
-
-  if (slidePosition === null) {
-    return;
-  }
-
-  viewport.scrollTo({ left: slidePosition, behavior: 'smooth' });
 }
