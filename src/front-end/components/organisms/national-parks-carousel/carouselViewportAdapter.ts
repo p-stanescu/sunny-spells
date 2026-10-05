@@ -1,5 +1,5 @@
 import {
-  getRequestedSlidePosition,
+  getClickedSlidePosition,
   type SlidePositions,
 } from './carouselBehavior.ts';
 
@@ -39,34 +39,16 @@ export function getSlidePositions(
   };
 }
 
-export function scrollViewportToSlide(
+export function scrollSlide(
   viewport: HTMLDivElement,
   slidePositions: SlidePositions,
-  index: number,
-  behavior: ScrollBehavior = 'smooth',
+  slideIndex: number,
 ): void {
-  const position = getRequestedSlidePosition(slidePositions, index);
+  const slidePosition = getClickedSlidePosition(slidePositions, slideIndex);
 
-  if (position === null) {
+  if (slidePosition === null) {
     return;
   }
 
-  viewport.scrollTo({ left: position, behavior });
-}
-
-export function observeViewportResize(
-  viewport: HTMLDivElement,
-  onResize: () => void,
-): () => void {
-  if (typeof ResizeObserver === 'undefined') {
-    return (): void => {};
-  }
-
-  const observer = new ResizeObserver(onResize);
-
-  observer.observe(viewport);
-
-  return (): void => {
-    observer.disconnect();
-  };
+  viewport.scrollTo({ left: slidePosition, behavior: 'smooth' });
 }

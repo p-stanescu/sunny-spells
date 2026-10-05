@@ -39,21 +39,17 @@ export function getActiveSlideIndex(
   return activeSlideIndex;
 }
 
-export function getRequestedSlidePosition(
+export function getClickedSlidePosition(
   slidePositions: SlidePositions,
-  index: number,
+  clickedSlideIndex: number,
 ): number | null {
-  if (index === 0) {
-    return slidePositions.firstSlidePosition;
-  }
+  const positions = [
+    slidePositions.firstSlidePosition,
+    slidePositions.secondSlidePosition,
+    slidePositions.thirdSlidePosition,
+  ];
 
-  if (index === 1) {
-    return slidePositions.secondSlidePosition;
-  }
+  const clickedSlidePosition = positions[clickedSlideIndex] ?? null;
 
-  if (index === 2) {
-    return slidePositions.thirdSlidePosition;
-  }
-
-  return null;
+  return clickedSlidePosition;
 }

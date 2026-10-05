@@ -1,11 +1,7 @@
 import { type UIEvent, useLayoutEffect, useRef, useState } from 'react';
 
 import { getActiveSlideIndex } from './carouselBehavior.ts';
-import {
-  observeViewportResize,
-  getSlidePositions,
-  scrollViewportToSlide,
-} from './carouselViewportAdapter.ts';
+import { getSlidePositions, scrollSlide } from './carouselViewportAdapter.ts';
 import type {
   UseNationalParksCarouselOptions,
   UseNationalParksCarouselReturn,
@@ -20,40 +16,12 @@ export function useNationalParksCarousel({
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
-  const activeSlideIndexRef = useRef(activeSlideIndex);
-
-  activeSlideIndexRef.current = activeSlideIndex;
-
   useLayoutEffect(() => {
-    const viewport = viewportRef.current;
-
-    const slidesContainer = slidesContainerRef.current;
-
-    if (!viewport || !slidesContainer) {
-      return;
-    }
-
     const lastSlideIndex = Math.max(0, slideCount - 1);
 
-    const availableIndex = Math.min(
-      activeSlideIndexRef.current,
-      lastSlideIndex,
+    setActiveSlideIndex((currentIndex) =>
+      Math.min(currentIndex, lastSlideIndex),
     );
-
-    activeSlideIndexRef.current = availableIndex;
-    setActiveSlideIndex(availableIndex);
-
-    const alignActiveSlide = (): void => {
-      const currentIndex = activeSlideIndexRef.current;
-
-      const slidePositions = getSlidePositions(slidesContainer);
-
-      scrollViewportToSlide(viewport, slidePositions, currentIndex, 'auto');
-    };
-
-    alignActiveSlide();
-
-    return observeViewportResize(viewport, alignActiveSlide);
   }, [slideCount]);
 
   const scrollToSlide = (index: number): void => {
@@ -67,7 +35,7 @@ export function useNationalParksCarousel({
 
     const slidePositions = getSlidePositions(slidesContainer);
 
-    scrollViewportToSlide(viewport, slidePositions, index);
+    scrollSlide(viewport, slidePositions, index);
   };
 
   const handleScroll = (event: UIEvent<HTMLDivElement>): void => {
@@ -89,7 +57,6 @@ export function useNationalParksCarousel({
       nextSlideIndex = getActiveSlideIndex(slidePositions, viewportLeft);
     }
 
-    activeSlideIndexRef.current = nextSlideIndex;
     setActiveSlideIndex(nextSlideIndex);
   };
 

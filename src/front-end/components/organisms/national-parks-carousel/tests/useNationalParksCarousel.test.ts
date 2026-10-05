@@ -53,7 +53,7 @@ describe('useNationalParksCarousel', (): void => {
     expect(result.current.activeSlideIndex).toBe(0);
   });
 
-  it('scrolls to the requested slide without immediately changing the active slide', (): void => {
+  it('scrolls to the clicked slide without immediately changing the active slide', (): void => {
     const viewport = createViewport();
 
     const slidesContainer = createSlidesContainer([0, 500, 1000]);
@@ -201,10 +201,7 @@ describe('useNationalParksCarousel', (): void => {
     rerender({ slideCount: 2 });
 
     expect(result.current.activeSlideIndex).toBe(1);
-    expect(viewport.scrollTo).toHaveBeenCalledWith({
-      left: 500,
-      behavior: 'auto',
-    });
+    expect(viewport.scrollTo).not.toHaveBeenCalled();
   });
 
   it('returns the first slide when the viewport has no width', (): void => {
