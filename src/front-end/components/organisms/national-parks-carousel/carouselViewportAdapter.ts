@@ -1,10 +1,7 @@
 import type { SlidePositions } from './carouselBehaviour.ts';
 
-export function getSlidePositions(
-  slidesContainer: HTMLDivElement,
-): SlidePositions {
-  const slides =
-    slidesContainer.querySelectorAll<HTMLDivElement>(':scope > div');
+export function getSlidePositions(viewport: HTMLDivElement): SlidePositions {
+  const slides = viewport.querySelectorAll<HTMLDivElement>(':scope > div');
 
   const firstSlide = slides[0];
 

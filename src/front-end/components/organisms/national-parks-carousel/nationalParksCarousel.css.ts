@@ -48,6 +48,8 @@ export const cardEdgeShadow = style({
 });
 
 export const viewport = style({
+  display: 'flex',
+  gap: '2rem',
   width: 'calc(100% - 4rem)',
   height: '100%',
   marginInline: '2rem',
@@ -75,13 +77,6 @@ export const viewport = style({
       marginInline: 0,
     },
   },
-});
-
-export const slidesContainer = style({
-  display: 'flex',
-  gap: '2rem',
-  width: '100%',
-  height: '100%',
 });
 
 export const slide = style({

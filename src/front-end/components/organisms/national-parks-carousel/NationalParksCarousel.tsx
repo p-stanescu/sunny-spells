@@ -20,12 +20,8 @@ export function NationalParksCarousel({
     throw new Error('NationalParksCarousel supports at most three slides');
   }
 
-  const {
-    slidesContainerRef,
-    activeSlideIndex,
-    handleSlideDotClick,
-    handleScroll,
-  } = useNationalParksCarousel();
+  const { viewportRef, activeSlideIndex, handleSlideDotClick, handleScroll } =
+    useNationalParksCarousel();
 
   if (slideCount === 0) {
     return null;
@@ -37,20 +33,22 @@ export function NationalParksCarousel({
       aria-label={ariaLabel}
       aria-roledescription="carousel"
     >
-      <div className={styles.viewport} onScroll={handleScroll}>
-        <div ref={slidesContainerRef} className={styles.slidesContainer}>
-          {slides.map((slide, index) => (
-            <div
-              key={index}
-              className={styles.slide}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${index + 1} of ${slideCount}`}
-            >
-              {slide}
-            </div>
-          ))}
-        </div>
+      <div
+        ref={viewportRef}
+        className={styles.viewport}
+        onScroll={handleScroll}
+      >
+        {slides.map((slide, index) => (
+          <div
+            key={index}
+            className={styles.slide}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} of ${slideCount}`}
+          >
+            {slide}
+          </div>
+        ))}
       </div>
 
       <div className={styles.cardEdgeShadow} aria-hidden="true" />

@@ -4,7 +4,7 @@ import { getSlidePositions } from '../carouselViewportAdapter.ts';
 
 describe('getSlidePositions', (): void => {
   it('measures each slide from the first slide’s horizontal starting position', (): void => {
-    const slidesContainer = document.createElement('div');
+    const viewport = document.createElement('div');
 
     const slideOffsets = [32, 564, 1096];
 
@@ -13,10 +13,10 @@ describe('getSlidePositions', (): void => {
 
       Object.defineProperty(slide, 'offsetLeft', { value: offsetLeft });
 
-      slidesContainer.append(slide);
+      viewport.append(slide);
     }
 
-    expect(getSlidePositions(slidesContainer)).toEqual({
+    expect(getSlidePositions(viewport)).toEqual({
       firstSlidePosition: 0,
       secondSlidePosition: 532,
       thirdSlidePosition: 1064,

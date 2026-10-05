@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useNationalParksCarousel } from '../useNationalParksCarousel.ts';
 
-function createViewport(): HTMLDivElement {
+function createViewport(offsets: number[]): HTMLDivElement {
   const viewport = document.createElement('div');
 
   Object.defineProperty(viewport, 'scrollLeft', {
@@ -13,6 +13,16 @@ function createViewport(): HTMLDivElement {
     writable: true,
     value: 0,
   });
+
+  for (const offset of offsets) {
+    const slide = document.createElement('div');
+
+    Object.defineProperty(slide, 'offsetLeft', { value: offset });
+
+    slide.scrollIntoView = vi.fn();
+
+    viewport.append(slide);
+  }
 
   return viewport;
 }
@@ -23,22 +33,6 @@ function createScrollEvent(viewport: HTMLDivElement): UIEvent<HTMLDivElement> {
   } as UIEvent<HTMLDivElement>;
 }
 
-function createSlidesContainer(offsets: number[]): HTMLDivElement {
-  const slidesContainer = document.createElement('div');
-
-  for (const offset of offsets) {
-    const slide = document.createElement('div');
-
-    Object.defineProperty(slide, 'offsetLeft', { value: offset });
-
-    slide.scrollIntoView = vi.fn();
-
-    slidesContainer.append(slide);
-  }
-
-  return slidesContainer;
-}
-
 describe('useNationalParksCarousel', (): void => {
   it('starts on the first slide', (): void => {
     const { result } = renderHook(() => useNationalParksCarousel());
@@ -47,17 +41,17 @@ describe('useNationalParksCarousel', (): void => {
   });
 
   it('scrolls to the clicked slide without immediately changing the active slide', (): void => {
-    const slidesContainer = createSlidesContainer([0, 500, 1000]);
+    const viewport = createViewport([0, 500, 1000]);
 
     const { result } = renderHook(() => useNationalParksCarousel());
 
-    result.current.slidesContainerRef.current = slidesContainer;
+    result.current.viewportRef.current = viewport;
 
     act((): void => {
       result.current.handleSlideDotClick(2);
     });
 
-    const clickedSlide = slidesContainer.children[2];
+    const clickedSlide = viewport.children[2];
 
     expect(clickedSlide.scrollIntoView).toHaveBeenCalledWith({
       block: 'nearest',
@@ -68,9 +62,7 @@ describe('useNationalParksCarousel', (): void => {
   });
 
   it('updates the active slide when the viewport scrolls', (): void => {
-    const viewport = createViewport();
-
-    const slidesContainer = createSlidesContainer([0, 500, 1000]);
+    const viewport = createViewport([0, 500, 1000]);
 
     Object.defineProperty(viewport, 'scrollLeft', {
       configurable: true,
@@ -80,8 +72,6 @@ describe('useNationalParksCarousel', (): void => {
 
     const { result } = renderHook(() => useNationalParksCarousel());
 
-    result.current.slidesContainerRef.current = slidesContainer;
-
     act((): void => {
       result.current.handleScroll(createScrollEvent(viewport));
     });
@@ -90,11 +80,7 @@ describe('useNationalParksCarousel', (): void => {
   });
 
   it('uses slide offsets to find the nearest slide when there is a gap', (): void => {
-    const viewport = createViewport();
-
-    const slidesContainer = createSlidesContainer([0, 532, 1064]);
-
-    viewport.append(slidesContainer);
+    const viewport = createViewport([0, 532, 1064]);
 
     Object.defineProperty(viewport, 'scrollLeft', {
       configurable: true,
@@ -103,8 +89,6 @@ describe('useNationalParksCarousel', (): void => {
     });
 
     const { result } = renderHook(() => useNationalParksCarousel());
-
-    result.current.slidesContainerRef.current = slidesContainer;
 
     act((): void => {
       result.current.handleScroll(createScrollEvent(viewport));

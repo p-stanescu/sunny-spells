@@ -5,14 +5,14 @@ import { getSlidePositions } from './carouselViewportAdapter.ts';
 import type { UseNationalParksCarouselReturn } from './types/NationalParksCarouselHookTypes.ts';
 
 export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
-  const slidesContainerRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
   const handleSlideDotClick = (clickedSlideIndex: number): void => {
-    const slidesContainer = slidesContainerRef.current!;
+    const viewport = viewportRef.current!;
 
-    const slides = slidesContainer.children;
+    const slides = viewport.children;
 
     const clickedSlide = slides[clickedSlideIndex];
 
@@ -22,9 +22,7 @@ export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
   const handleSlideScroll = (event: UIEvent<HTMLDivElement>): void => {
     const viewport = event.currentTarget;
 
-    const slidesContainer = slidesContainerRef.current!;
-
-    const slidePositions = getSlidePositions(slidesContainer);
+    const slidePositions = getSlidePositions(viewport);
 
     const viewportLeft = viewport.scrollLeft;
 
@@ -37,7 +35,7 @@ export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
   };
 
   return {
-    slidesContainerRef,
+    viewportRef,
     activeSlideIndex,
     handleSlideDotClick,
     handleScroll: handleSlideScroll,
