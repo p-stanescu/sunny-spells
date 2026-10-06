@@ -5,19 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useNationalParksCarousel } from '../useNationalParksCarousel.ts';
 
-function createViewport(offsets: number[]): HTMLDivElement {
+function createViewport(slideOffsets: number[]): HTMLDivElement {
   const viewport = document.createElement('div');
 
-  Object.defineProperty(viewport, 'scrollLeft', {
-    configurable: true,
-    writable: true,
-    value: 0,
-  });
-
-  for (const offset of offsets) {
+  for (const offsetLeft of slideOffsets) {
     const slide = document.createElement('div');
 
-    Object.defineProperty(slide, 'offsetLeft', { value: offset });
+    Object.defineProperty(slide, 'offsetLeft', { value: offsetLeft });
 
     slide.scrollIntoView = vi.fn();
 
@@ -47,9 +41,7 @@ describe('useNationalParksCarousel', (): void => {
 
     result.current.viewportRef.current = viewport;
 
-    act((): void => {
-      result.current.handleSlideDotClick(2);
-    });
+    result.current.handleSlideDotClick(2);
 
     const clickedSlide = viewport.children[2];
 
@@ -64,11 +56,7 @@ describe('useNationalParksCarousel', (): void => {
   it('updates the active slide when the viewport scrolls', (): void => {
     const viewport = createViewport([0, 500, 1000]);
 
-    Object.defineProperty(viewport, 'scrollLeft', {
-      configurable: true,
-      writable: true,
-      value: 500,
-    });
+    viewport.scrollLeft = 500;
 
     const { result } = renderHook(() => useNationalParksCarousel());
 
@@ -82,11 +70,7 @@ describe('useNationalParksCarousel', (): void => {
   it('uses slide offsets to find the nearest slide when there is a gap', (): void => {
     const viewport = createViewport([0, 532, 1064]);
 
-    Object.defineProperty(viewport, 'scrollLeft', {
-      configurable: true,
-      writable: true,
-      value: 750,
-    });
+    viewport.scrollLeft = 750;
 
     const { result } = renderHook(() => useNationalParksCarousel());
 
