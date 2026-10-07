@@ -34,7 +34,7 @@ describe('useNationalParksCarousel', (): void => {
     expect(result.current.activeSlideIndex).toBe(0);
   });
 
-  it('scrolls to the clicked slide without immediately changing the active slide', (): void => {
+  it('scrolls to the clicked slide without changing the active slide', (): void => {
     const viewport = createViewport([0, 500, 1000]);
 
     const { result } = renderHook(() => useNationalParksCarousel());
