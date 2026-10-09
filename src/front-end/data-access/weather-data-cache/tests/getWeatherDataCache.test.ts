@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ZodError } from 'zod';
 
 import { getWeatherDataCache } from '../getWeatherDataCache.ts';
 import { weatherData } from './weatherDataCacheFixture.ts';
@@ -68,7 +67,9 @@ describe('getWeatherDataCache', () => {
         },
       });
 
-    await expect(getWeatherDataCache()).rejects.toBeInstanceOf(ZodError);
+    await expect(getWeatherDataCache()).rejects.toThrow(
+      'nationalParks.northYorkMoors.points.0.weather.temperature.value',
+    );
   });
 
   it('rejects a response missing required top-level fields', async () => {
@@ -80,7 +81,7 @@ describe('getWeatherDataCache', () => {
         },
       });
 
-    await expect(getWeatherDataCache()).rejects.toBeInstanceOf(ZodError);
+    await expect(getWeatherDataCache()).rejects.toThrow('generatedAt');
   });
 
   it('rejects a response missing an authored national park', async () => {
@@ -99,7 +100,9 @@ describe('getWeatherDataCache', () => {
         },
       });
 
-    await expect(getWeatherDataCache()).rejects.toBeInstanceOf(ZodError);
+    await expect(getWeatherDataCache()).rejects.toThrow(
+      'nationalParks.northYorkMoors',
+    );
   });
 
   it('rejects when the R2 signed URL request fails', async () => {

@@ -2,6 +2,7 @@ import axios from 'axios';
 
 import type { GeoLocationWeatherData } from '../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { GeoLocationWeatherDataSchema } from '../../../back-end/application/weather-data-cache/validation-schemas/weatherDataCacheValidationSchemas.ts';
+import { validate } from '../../../validation-utils/validate.ts';
 import { getR2SignedUrl } from '../r2-signed-url/getR2SignedUrl.ts';
 
 /**
@@ -14,5 +15,11 @@ export async function getWeatherDataCache(): Promise<GeoLocationWeatherData> {
 
   const response = await axios.get<unknown>(signedUrl);
 
-  return GeoLocationWeatherDataSchema.parse(response.data);
+  const validationResult = validate(GeoLocationWeatherDataSchema, response.data);
+
+  if (validationResult.ok === false) {
+    throw validationResult.error;
+  }
+
+  return validationResult.value;
 }
