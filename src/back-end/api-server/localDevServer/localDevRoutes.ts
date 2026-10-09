@@ -50,5 +50,8 @@ localDevRouter.get('/weather-cache', async (context) => {
 localDevRouter.get('/r2-signed-url', (context) => {
   context.header('Cache-Control', 'no-store');
 
-  return context.json({ url: '/sunny-spells/weather-cache' });
+  return context.json({
+    url: '/sunny-spells/weather-cache',
+    expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1_000).toISOString(),
+  });
 });

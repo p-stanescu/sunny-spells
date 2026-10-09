@@ -8,7 +8,12 @@ for (const width of [320, 390, 430]) {
     await context.grantPermissions(['geolocation']);
     await context.setGeolocation({ latitude: 53.35, longitude: -1.83 });
     await page.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
-      route.fulfill({ json: { url: '/test-weather-cache' } }),
+      route.fulfill({
+        json: {
+          url: '/test-weather-cache',
+          expiresAt: '2026-08-17T18:00:00.000Z',
+        },
+      }),
     );
     await page.route('**/test-weather-cache', (route) =>
       route.fulfill({ json: mapWeatherData }),

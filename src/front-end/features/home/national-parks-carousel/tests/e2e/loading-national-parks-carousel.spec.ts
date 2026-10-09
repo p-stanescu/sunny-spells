@@ -7,7 +7,10 @@ test.beforeEach(async ({ page }) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ url: '/sunny-spells/weather-cache' }),
+        body: JSON.stringify({
+          url: '/sunny-spells/weather-cache',
+          expiresAt: '2026-08-17T18:00:00.000Z',
+        }),
       });
     },
   );

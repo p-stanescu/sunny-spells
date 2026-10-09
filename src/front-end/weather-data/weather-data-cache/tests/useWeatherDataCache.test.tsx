@@ -17,6 +17,13 @@ vi.mock('axios', () => ({
   },
 }));
 
+const R2_SIGNED_URL_RESPONSE = {
+  data: {
+    url: '/dev/weather-cache',
+    expiresAt: '2026-08-17T18:00:00.000Z',
+  },
+};
+
 function createWrapper(retry: boolean | number = false) {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -50,7 +57,7 @@ describe('useWeatherDataCache', () => {
 
   it('fetches and returns the weather-data snapshot', async () => {
     vi.mocked(axios.get)
-      .mockResolvedValueOnce({ data: { url: '/dev/weather-cache' } })
+      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockResolvedValueOnce({ data: weatherData });
 
     const { result } = renderHook(() => useWeatherDataCache(), {
@@ -89,7 +96,9 @@ describe('useWeatherDataCache', () => {
   });
 
   it('reports an invalid signed URL response', async () => {
-    vi.mocked(axios.get).mockResolvedValueOnce({ data: { url: 123 } });
+    vi.mocked(axios.get).mockResolvedValueOnce({
+      data: { url: 123, expiresAt: '2026-08-17T18:00:00.000Z' },
+    });
 
     const { result } = renderHook(() => useWeatherDataCache(), {
       wrapper: createWrapper(),
@@ -105,7 +114,7 @@ describe('useWeatherDataCache', () => {
 
   it('reports an invalid weather data response', async () => {
     vi.mocked(axios.get)
-      .mockResolvedValueOnce({ data: { url: '/dev/weather-cache' } })
+      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockResolvedValueOnce({ data: {} });
 
     const { result } = renderHook(() => useWeatherDataCache(), {
@@ -137,7 +146,7 @@ describe('useWeatherDataCache', () => {
 
   it('shares one request and one snapshot between consumers', async () => {
     vi.mocked(axios.get)
-      .mockResolvedValueOnce({ data: { url: '/dev/weather-cache' } })
+      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockResolvedValueOnce({ data: weatherData });
 
     const wrapper = createWrapper();

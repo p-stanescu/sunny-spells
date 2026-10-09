@@ -10,6 +10,7 @@ describe('GET /dev/r2-signed-url', () => {
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(await response.json()).toStrictEqual({
       url: '/sunny-spells/weather-cache',
+      expiresAt: expect.any(String),
     });
   });
 });

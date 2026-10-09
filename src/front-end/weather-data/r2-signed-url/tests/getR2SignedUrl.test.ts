@@ -22,7 +22,10 @@ describe('getR2SignedUrl unit test cases', () => {
   describe('success test case', () => {
     it('should request against the configured relative API base path', async () => {
       vi.mocked(axios.get).mockResolvedValue({
-        data: { url: '/dev/weather-cache' },
+        data: {
+          url: '/dev/weather-cache',
+          expiresAt: '2026-08-17T18:00:00.000Z',
+        },
       });
 
       const result = await getR2SignedUrl();
@@ -71,10 +74,18 @@ describe('getR2SignedUrl unit test cases', () => {
 
     it('should reject an invalid response', async () => {
       vi.mocked(axios.get).mockResolvedValue({
-        data: { url: 123 },
+        data: { url: 123, expiresAt: '2026-08-17T18:00:00.000Z' },
       });
 
       await expect(getR2SignedUrl()).rejects.toThrow('url');
+    });
+
+    it('should reject a response without an expiresAt field', async () => {
+      vi.mocked(axios.get).mockResolvedValue({
+        data: { url: '/dev/weather-cache' },
+      });
+
+      await expect(getR2SignedUrl()).rejects.toThrow('expiresAt');
     });
 
     it('should reject when the backend request fails', async () => {
