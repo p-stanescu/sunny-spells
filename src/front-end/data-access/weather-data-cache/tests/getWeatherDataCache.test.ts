@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZodError } from 'zod';
 
-import { failure, success } from '../../../../result-utils/result.ts';
 import { getWeatherDataCache } from '../getWeatherDataCache.ts';
 import { weatherData } from './weatherDataCacheFixture.ts';
 
@@ -32,7 +32,7 @@ describe('getWeatherDataCache', () => {
 
     const result = await getWeatherDataCache();
 
-    expect(result).toStrictEqual(success(weatherData));
+    expect(result).toStrictEqual(weatherData);
     expect(axios.get).toHaveBeenCalledTimes(2);
     expect(axios.get).toHaveBeenNthCalledWith(
       1,
@@ -68,11 +68,7 @@ describe('getWeatherDataCache', () => {
         },
       });
 
-    const result = await getWeatherDataCache();
-
-    expect(result).toStrictEqual(
-      failure(new Error('Weather data cache response was invalid')),
-    );
+    await expect(getWeatherDataCache()).rejects.toBeInstanceOf(ZodError);
   });
 
   it('rejects a response missing required top-level fields', async () => {
@@ -84,11 +80,7 @@ describe('getWeatherDataCache', () => {
         },
       });
 
-    const result = await getWeatherDataCache();
-
-    expect(result).toStrictEqual(
-      failure(new Error('Weather data cache response was invalid')),
-    );
+    await expect(getWeatherDataCache()).rejects.toBeInstanceOf(ZodError);
   });
 
   it('rejects a response missing an authored national park', async () => {
@@ -107,32 +99,24 @@ describe('getWeatherDataCache', () => {
         },
       });
 
-    const result = await getWeatherDataCache();
-
-    expect(result).toStrictEqual(
-      failure(new Error('Weather data cache response was invalid')),
-    );
+    await expect(getWeatherDataCache()).rejects.toBeInstanceOf(ZodError);
   });
 
-  it('returns a failure when the R2 signed URL request rejects', async () => {
+  it('rejects when the R2 signed URL request fails', async () => {
     const requestError = new Error('Request failed with status code 503');
 
     vi.mocked(axios.get).mockRejectedValueOnce(requestError);
 
-    const result = await getWeatherDataCache();
-
-    expect(result).toStrictEqual(failure(requestError));
+    await expect(getWeatherDataCache()).rejects.toBe(requestError);
   });
 
-  it('returns a failure when the weather-cache request rejects', async () => {
+  it('rejects when the weather-cache request fails', async () => {
     const requestError = new Error('Request failed with status code 503');
 
     vi.mocked(axios.get)
       .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockRejectedValueOnce(requestError);
 
-    const result = await getWeatherDataCache();
-
-    expect(result).toStrictEqual(failure(requestError));
+    await expect(getWeatherDataCache()).rejects.toBe(requestError);
   });
 });

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZodError } from 'zod';
 
-import { failure, success } from '../../../../result-utils/result.ts';
 import { getR2SignedUrl } from '../getR2SignedUrl.ts';
 
 vi.mock('axios', () => ({
@@ -29,7 +29,7 @@ describe('getR2SignedUrl', () => {
 
     const result = await getR2SignedUrl();
 
-    expect(result).toStrictEqual(success('/dev/weather-cache'));
+    expect(result).toBe('/dev/weather-cache');
     expect(axios.get).toHaveBeenCalledOnce();
     expect(axios.get).toHaveBeenCalledWith('/sunny-spells/r2-signed-url', {
       params: { asset: 'weather-data-cache' },
@@ -51,10 +51,8 @@ describe('getR2SignedUrl', () => {
 
     const result = await getR2SignedUrl();
 
-    expect(result).toStrictEqual(
-      success(
-        'https://account-id.r2.cloudflarestorage.com/bucket/geo-location-weather-data.json',
-      ),
+    expect(result).toBe(
+      'https://account-id.r2.cloudflarestorage.com/bucket/geo-location-weather-data.json',
     );
     expect(axios.get).toHaveBeenCalledWith(
       'https://api.sunny-spells.example.com/sunny-spells/r2-signed-url',
@@ -65,8 +63,8 @@ describe('getR2SignedUrl', () => {
   it('fails without making a request when the API base URL is unset', async () => {
     vi.stubEnv('VITE_API_BASE_URL', undefined);
 
-    expect(await getR2SignedUrl()).toStrictEqual(
-      failure(new Error('VITE_API_BASE_URL must be configured')),
+    await expect(getR2SignedUrl()).rejects.toThrow(
+      'VITE_API_BASE_URL must be configured',
     );
     expect(axios.get).not.toHaveBeenCalled();
   });
@@ -78,7 +76,7 @@ describe('getR2SignedUrl', () => {
 
     const result = await getR2SignedUrl();
 
-    expect(result).toStrictEqual(success('/dev/weather-cache'));
+    expect(result).toBe('/dev/weather-cache');
   });
 
   it('rejects an invalid response', async () => {
@@ -86,20 +84,14 @@ describe('getR2SignedUrl', () => {
       data: { url: 123 },
     });
 
-    const result = await getR2SignedUrl();
-
-    expect(result).toStrictEqual(
-      failure(new Error('R2 signed URL response was invalid')),
-    );
+    await expect(getR2SignedUrl()).rejects.toBeInstanceOf(ZodError);
   });
 
-  it('returns a failure when the backend request rejects', async () => {
+  it('rejects when the backend request fails', async () => {
     const requestError = new Error('Request failed with status code 503');
 
     vi.mocked(axios.get).mockRejectedValue(requestError);
 
-    const result = await getR2SignedUrl();
-
-    expect(result).toStrictEqual(failure(requestError));
+    await expect(getR2SignedUrl()).rejects.toBe(requestError);
   });
 });

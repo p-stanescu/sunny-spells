@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZodError } from 'zod';
 
 import {
   useWeatherDataCache,
@@ -64,6 +65,55 @@ describe('useWeatherDataCache', () => {
     });
 
     expect(result.current.data).toStrictEqual(weatherData);
+    expect(axios.get).toHaveBeenCalledTimes(2);
+    expect(axios.get).toHaveBeenNthCalledWith(
+      1,
+      '/sunny-spells/r2-signed-url',
+      { params: { asset: 'weather-data-cache' } },
+    );
+    expect(axios.get).toHaveBeenNthCalledWith(2, '/dev/weather-cache');
+  });
+
+  it('reports a missing API base URL without making a request', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', undefined);
+
+    const { result } = renderHook(() => useWeatherDataCache(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.error).toEqual(
+      new Error('VITE_API_BASE_URL must be configured'),
+    );
+    expect(axios.get).not.toHaveBeenCalled();
+  });
+
+  it('reports an invalid signed URL response', async () => {
+    vi.mocked(axios.get).mockResolvedValueOnce({ data: { url: 123 } });
+
+    const { result } = renderHook(() => useWeatherDataCache(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.error).toBeInstanceOf(ZodError);
+    expect(axios.get).toHaveBeenCalledOnce();
+  });
+
+  it('reports an invalid weather data response', async () => {
+    vi.mocked(axios.get)
+      .mockResolvedValueOnce({ data: { url: '/dev/weather-cache' } })
+      .mockResolvedValueOnce({ data: {} });
+
+    const { result } = renderHook(() => useWeatherDataCache(), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.error).toBeInstanceOf(ZodError);
     expect(axios.get).toHaveBeenCalledTimes(2);
   });
 
