@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ZodError } from 'zod';
 
 import { getR2SignedUrl } from '../getR2SignedUrl.ts';
 
@@ -84,7 +83,7 @@ describe('getR2SignedUrl', () => {
       data: { url: 123 },
     });
 
-    await expect(getR2SignedUrl()).rejects.toBeInstanceOf(ZodError);
+    await expect(getR2SignedUrl()).rejects.toThrow('url');
   });
 
   it('rejects when the backend request fails', async () => {

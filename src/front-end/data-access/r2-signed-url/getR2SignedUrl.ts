@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+import { validate } from '../../../validation-utils/validate.ts';
 import { r2SignedUrlResponseSchema } from './validation-schemas/r2SignedUrlValidationSchemas.ts';
 
 /**
@@ -22,7 +23,11 @@ export async function getR2SignedUrl(): Promise<string> {
     params: { asset: 'weather-data-cache' },
   });
 
-  const { url } = r2SignedUrlResponseSchema.parse(response.data);
+  const validationResult = validate(r2SignedUrlResponseSchema, response.data);
 
-  return url;
+  if (validationResult.ok === false) {
+    throw validationResult.error;
+  }
+
+  return validationResult.value.url;
 }
