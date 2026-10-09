@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { useWeatherDataCache } from '../../data-access/weather-data-cache/useWeatherDataCache.ts';
+import { useWeatherDataCache } from '../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import {
   mountMap,
   unmountMap,

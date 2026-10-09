@@ -7,7 +7,7 @@ import { CarouselCard } from '../../../components/molecules/carousel-card/Carous
 import { ErrorStatusCard } from '../../../components/molecules/error-status-card/ErrorStatusCard.tsx';
 import { LoadingStatusCard } from '../../../components/molecules/loading-status-card/LoadingStatusCard.tsx';
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
-import { useWeatherDataCache } from '../../../data-access/weather-data-cache/useWeatherDataCache.ts';
+import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { findNearestParkPoints } from '../../../utilities/findNearestParkPoints.ts';
 import {
   type UserLocationError,

@@ -43,7 +43,7 @@ const {
 }));
 
 vi.mock(
-  '../../../../data-access/weather-data-cache/useWeatherDataCache.ts',
+  '../../../../weather-data/weather-data-cache/useWeatherDataCache.ts',
   () => ({
     useWeatherDataCache,
   }),

@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ZodError } from 'zod';
 
 import {
   useWeatherDataCache,
@@ -98,7 +97,9 @@ describe('useWeatherDataCache', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
-    expect(result.current.error).toBeInstanceOf(ZodError);
+    expect(result.current.error).toEqual(
+      new Error('url: Invalid input: expected string, received number'),
+    );
     expect(axios.get).toHaveBeenCalledOnce();
   });
 
@@ -113,7 +114,7 @@ describe('useWeatherDataCache', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true));
 
-    expect(result.current.error).toBeInstanceOf(ZodError);
+    expect(result.current.error?.message).toContain('generatedAt');
     expect(axios.get).toHaveBeenCalledTimes(2);
   });
 
