@@ -9,10 +9,8 @@ import { LoadingStatusCard } from '../../../components/molecules/loading-status-
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { findNearestParkPoints } from '../../../utilities/findNearestParkPoints.ts';
-import {
-  type UserLocationError,
-  useUserLocation,
-} from './hooks/useUserLocation.ts';
+import { useUserLocation } from './hooks/useUserLocation.ts';
+import type { UserLocationError } from './types/userLocationTypes.ts';
 
 const LOCATION_ACCESS_OFF_DESCRIPTION =
   "To see which national parks are near you, please grant the app permission to access your location. It's only used to sort the list, and never stored.";
