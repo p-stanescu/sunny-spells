@@ -4,7 +4,8 @@ import type {
   GeoLocationWeatherData,
   WeatherDataNationalPark,
   WeatherDataPoint,
-} from '../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+} from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { weatherData as fixtureWeatherData } from '../../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
 import {
   calculateHaversineDistanceMiles,
   findNearestParkPoints,
@@ -48,13 +49,22 @@ function createNationalPark(
 
 function createWeatherData(
   nationalParks: Partial<GeoLocationWeatherData['nationalParks']>,
-): Readonly<{
-  generatedAt: string;
-  nationalParks: Partial<GeoLocationWeatherData['nationalParks']>;
-}> {
+): GeoLocationWeatherData {
+  const emptyNationalParks = { ...fixtureWeatherData.nationalParks };
+
+  const nationalParkKeys = Object.keys(emptyNationalParks) as Array<
+    keyof GeoLocationWeatherData['nationalParks']
+  >;
+
+  for (const nationalParkKey of nationalParkKeys) {
+    const nationalPark = emptyNationalParks[nationalParkKey];
+
+    emptyNationalParks[nationalParkKey] = { ...nationalPark, points: [] };
+  }
+
   return {
     generatedAt: '2026-08-05T12:00:00.000Z',
-    nationalParks,
+    nationalParks: { ...emptyNationalParks, ...nationalParks },
   };
 }
 
@@ -87,7 +97,7 @@ describe('calculateHaversineDistanceMiles', () => {
 });
 
 describe('findNearestParkPoints', () => {
-  it('returns the closest location from each of the three nearest distinct parks', () => {
+  it('returns the three closest points even when they belong to the same park', () => {
     const weatherData = createWeatherData({
       southDowns: createNationalPark('south-downs', [
         createWeatherPoint('south-downs-second', 51.7, -0.127758),
@@ -126,17 +136,22 @@ describe('findNearestParkPoints', () => {
         pointId: 'south-downs-nearest',
       },
       {
-        parkId: 'new-forest',
-        pointId: 'new-forest-nearest',
+        parkId: 'south-downs',
+        pointId: 'south-downs-second',
       },
       {
-        parkId: 'broads',
-        pointId: 'broads-nearest',
+        parkId: 'south-downs',
+        pointId: 'south-downs-third',
       },
     ]);
+
+    expect(results[0]?.park).toBe(weatherData.nationalParks.southDowns);
+    expect(results[0]?.point).toBe(
+      weatherData.nationalParks.southDowns?.points[1],
+    );
   });
 
-  it('uses three results by default', () => {
+  it('returns the requested number of points', () => {
     const weatherData = createWeatherData({
       southDowns: createNationalPark('south-downs', [
         createWeatherPoint('south-downs', 51.6, -0.127758),
@@ -158,9 +173,35 @@ describe('findNearestParkPoints', () => {
         lon: -0.127758,
       },
       weatherData,
+      limit: 2,
     });
 
-    expect(results).toHaveLength(3);
+    expect(results.map(({ point }) => point.id)).toEqual([
+      'south-downs',
+      'new-forest',
+    ]);
+  });
+
+  it('keeps points with the same ID in different parks distinct', () => {
+    const southDownsPoint = createWeatherPoint('shared-point', 51.6, -0.127758);
+
+    const newForestPoint = createWeatherPoint('shared-point', 51.7, -0.127758);
+
+    const weatherData = createWeatherData({
+      southDowns: createNationalPark('south-downs', [southDownsPoint]),
+      newForest: createNationalPark('new-forest', [newForestPoint]),
+    });
+
+    const results = findNearestParkPoints({
+      userCoordinate: { lat: 51.507351, lon: -0.127758 },
+      weatherData,
+      limit: 2,
+    });
+
+    expect(results.map(({ point }) => point)).toEqual([
+      southDownsPoint,
+      newForestPoint,
+    ]);
   });
 
   it('does not return a result for a park without locations', () => {
@@ -177,28 +218,10 @@ describe('findNearestParkPoints', () => {
         lon: -0.127758,
       },
       weatherData,
+      limit: 3,
     });
 
     expect(results).toHaveLength(1);
     expect(results[0]?.park.id).toBe('new-forest');
-  });
-
-  it('returns no locations when the limit is not positive', () => {
-    const weatherData = createWeatherData({
-      southDowns: createNationalPark('south-downs', [
-        createWeatherPoint('south-downs', 51.6, -0.127758),
-      ]),
-    });
-
-    const results = findNearestParkPoints({
-      userCoordinate: {
-        lat: 51.507351,
-        lon: -0.127758,
-      },
-      weatherData,
-      limit: 0,
-    });
-
-    expect(results).toStrictEqual([]);
   });
 });

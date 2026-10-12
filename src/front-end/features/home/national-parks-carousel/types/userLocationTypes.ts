@@ -1,4 +1,4 @@
-import type { Coordinate } from '../../../../utilities/findNearestParkPoints.ts';
+import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 
 export type DeviceLocationUnsupportedError = 'device-location-unsupported';
 
@@ -12,8 +12,6 @@ export type UserLocationError =
   | LocationPermissionNotGrantedError
   | UserCoordinatesFetchError;
 
-export type UserLocationCoordinates = Coordinate;
-
 export type UserLocationState =
   | {
       coordinate: null;
@@ -26,7 +24,7 @@ export type UserLocationState =
       isUserLocationError: UserLocationError;
     }
   | {
-      coordinate: UserLocationCoordinates;
+      coordinate: GeographicCoordinate;
       isLoadingUserLocation: false;
       isUserLocationError: null;
     };

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import {
   failure,
   type Result,
@@ -8,7 +9,6 @@ import {
 import type {
   DeviceLocationUnsupportedError,
   LocationPermissionNotGrantedError,
-  UserLocationCoordinates,
   UserLocationState,
 } from '../types/userLocationTypes.ts';
 
@@ -93,7 +93,7 @@ async function getUserLocation(
         },
       );
 
-      const coordinates: UserLocationCoordinates = {
+      const coordinates: GeographicCoordinate = {
         lat: position.coords.latitude,
         lon: position.coords.longitude,
       };
