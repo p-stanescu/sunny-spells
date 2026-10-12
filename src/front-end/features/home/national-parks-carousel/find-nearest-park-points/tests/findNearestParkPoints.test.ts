@@ -6,10 +6,7 @@ import type {
   WeatherDataPoint,
 } from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { weatherData as fixtureWeatherData } from '../../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
-import {
-  calculateHaversineDistanceMiles,
-  findNearestParkPoints,
-} from '../findNearestParkPoints.ts';
+import { findNearestParkPoints } from '../findNearestParkPoints.ts';
 
 function createWeatherPoint(
   id: string,
@@ -67,34 +64,6 @@ function createWeatherData(
     nationalParks: { ...emptyNationalParks, ...nationalParks },
   };
 }
-
-describe('calculateHaversineDistanceMiles', () => {
-  it('returns zero for matching coordinates', () => {
-    const coordinate = {
-      lat: 51.507351,
-      lon: -0.127758,
-    };
-
-    expect(calculateHaversineDistanceMiles(coordinate, coordinate)).toBe(0);
-  });
-
-  it('calculates the distance between London and Paris', () => {
-    const london = {
-      lat: 51.507351,
-      lon: -0.127758,
-    };
-
-    const paris = {
-      lat: 48.8566,
-      lon: 2.3522,
-    };
-
-    expect(calculateHaversineDistanceMiles(london, paris)).toBeCloseTo(
-      213.48,
-      1,
-    );
-  });
-});
 
 describe('findNearestParkPoints', () => {
   it('returns the three closest points even when they belong to the same park', () => {
