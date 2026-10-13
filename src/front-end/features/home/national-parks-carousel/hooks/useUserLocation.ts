@@ -62,8 +62,26 @@ export function useUserLocation(): UserLocationState {
     error: null,
   });
 
+  /*
+    Each mount starts a coordinate request and sets up a permission listener.
+    Cleanup stops pending results from updating the hook or adding a listener.
+  */
   useEffect(() => {
-    void getUserCoordinates().then((userCoordinatesResult) => {
+    let isLocationEffectActive = true;
+
+    let permissionStatus: PermissionStatus | null = null;
+
+    /*
+      The initial request and permission change listener both use this function.
+      Ignore coordinates returned after this effect has been cleaned up.
+    */
+    async function requestUserCoordinates(): Promise<void> {
+      const userCoordinatesResult = await getUserCoordinates();
+
+      if (!isLocationEffectActive) {
+        return;
+      }
+
       if (userCoordinatesResult.ok === false) {
         setUserLocation({
           userLocationStatus: 'error',
@@ -79,7 +97,47 @@ export function useUserLocation(): UserLocationState {
           error: null,
         });
       }
-    });
+    }
+
+    void requestUserCoordinates();
+
+    /*
+      The permission query is asynchronous. Attach the listener only if this
+      effect has not been cleaned up while the query was pending.
+    */
+    async function subscribeToPermissionChanges(): Promise<void> {
+      try {
+        const status = await navigator.permissions.query({
+          name: 'geolocation',
+        });
+
+        if (!isLocationEffectActive) {
+          return;
+        }
+
+        permissionStatus = status;
+        status.addEventListener('change', requestUserCoordinates);
+      } catch (error: unknown) {
+        console.warn('Could not monitor geolocation permission changes', error);
+      }
+    }
+
+    /*
+      The first coordinate request still runs when the Permissions API is
+      unavailable. Only the listener setup is skipped.
+    */
+    if (navigator.permissions) {
+      void subscribeToPermissionChanges();
+    }
+
+    /*
+      On unmount, ignore pending coordinate and permission results and remove
+      the listener if it was already attached.
+    */
+    return (): void => {
+      isLocationEffectActive = false;
+      permissionStatus?.removeEventListener('change', requestUserCoordinates);
+    };
   }, []);
 
   return userLocation;
