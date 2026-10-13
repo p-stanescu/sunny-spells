@@ -3,187 +3,84 @@ import { useEffect, useState } from 'react';
 import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import {
   failure,
-  type Result,
   success,
+  type Result,
 } from '../../../../../result-utils/result.ts';
-import type {
-  DeviceLocationUnsupportedError,
-  LocationPermissionNotGrantedError,
-  UserLocationState,
-} from '../types/userLocationTypes.ts';
+import type { UserLocationState } from '../types/userLocationTypes.ts';
 
-/**
- * Checks whether the browser supports device location.
- *
- * @returns Success when geolocation exists, otherwise the unsupported error.
- */
-export function checkDeviceSupportsLocation(): Result<
-  boolean,
-  DeviceLocationUnsupportedError
-> {
-  const deviceLocation = navigator.geolocation;
-
-  if (deviceLocation === undefined || deviceLocation === null) {
-    return failure('device-location-unsupported');
-  }
-
-  return success(true);
-}
-
-/**
- * Checks whether device-location permission is available or can be requested.
- *
- * @returns Success when permission is granted or promptable, otherwise the permission error.
- */
-export async function checkUserLocationPermission(): Promise<
-  Result<boolean, LocationPermissionNotGrantedError>
+/*
+  Requests the user's current coordinates through the browser geolocation API.
+  Returns a success Result with the coordinates, a permission or location
+  failure from the browser, or the caught exception when the API cannot be
+  called or an unexpected exception occurs.
+*/
+async function getUserCoordinates(): Promise<
+  Result<GeographicCoordinate, UserLocationState['error']>
 > {
   try {
-    const locationPermission = await navigator.permissions.query({
-      name: 'geolocation',
+    /*
+      The browser geolocation API uses callbacks, so a Promise provides the result
+      without treating its error callback as an exception.
+    */
+    const positionResult = await new Promise<
+      Result<GeolocationPosition, GeolocationPositionError>
+    >((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => resolve(success(position)),
+        (error) => resolve(failure(error)),
+      );
     });
 
-    if (locationPermission.state === 'denied') {
+    if (
+      positionResult.ok === false &&
+      positionResult.error.code === positionResult.error.PERMISSION_DENIED
+    ) {
       return failure('location-permission-not-granted');
     }
 
-    return success(true);
-  } catch {
-    return failure('location-permission-not-granted');
-  }
-}
-
-/**
- * Runs the asynchronous location checks and updates the user-location state.
- *
- * @param setUserLocationState - Updates the current user-location state.
- * @returns Nothing after the location state has been updated.
- */
-async function getUserLocation(
-  setUserLocationState: (state: UserLocationState) => void,
-): Promise<void> {
-  setUserLocationState({
-    coordinate: null,
-    isLoadingUserLocation: true,
-    isUserLocationError: null,
-  });
-
-  const deviceSupportsLocation = checkDeviceSupportsLocation();
-
-  const userLocationPermission = await checkUserLocationPermission();
-
-  if (!deviceSupportsLocation.ok) {
-    setUserLocationState({
-      coordinate: null,
-      isLoadingUserLocation: false,
-      isUserLocationError: deviceSupportsLocation.error,
-    });
-  } else if (!userLocationPermission.ok) {
-    setUserLocationState({
-      coordinate: null,
-      isLoadingUserLocation: false,
-      isUserLocationError: userLocationPermission.error,
-    });
-  } else {
-    try {
-      // The browser geolocation API is callback-based, so a Promise wrapper is needed to await its result.
-      const position = await new Promise<GeolocationPosition>(
-        (resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(resolve, reject);
-        },
-      );
-
-      const coordinates: GeographicCoordinate = {
-        lat: position.coords.latitude,
-        lon: position.coords.longitude,
-      };
-
-      setUserLocationState({
-        coordinate: coordinates,
-        isLoadingUserLocation: false,
-        isUserLocationError: null,
-      });
-    } catch {
-      setUserLocationState({
-        coordinate: null,
-        isLoadingUserLocation: false,
-        isUserLocationError: 'user-coordinates-fetch-failed',
-      });
+    if (positionResult.ok === false) {
+      return failure('location-unavailable');
     }
+
+    const { value: position } = positionResult;
+
+    const coordinates: GeographicCoordinate = {
+      lat: position.coords.latitude,
+      lon: position.coords.longitude,
+    };
+
+    return success(coordinates);
+  } catch (error: unknown) {
+    return failure(error);
   }
 }
 
-/**
- * Provides the current user-location state.
- *
- * @returns The current user-location state.
- */
 export function useUserLocation(): UserLocationState {
-  const [userLocationState, setUserLocationState] = useState<UserLocationState>(
-    {
-      coordinate: null,
-      isLoadingUserLocation: true,
-      isUserLocationError: null,
-    },
-  );
-
-  /*
-  Think about refactoring to use the query permission at the top level instead of reassigning it
-  to remove some of the condition logic:
-
-   const locationPermissionQuery = navigator.permissions.query({
-    name: 'geolocation',
+  const [userLocation, setUserLocation] = useState<UserLocationState>({
+    userLocationStatus: 'loading',
+    coordinate: null,
+    error: null,
   });
-  */
 
   useEffect(() => {
-    let locationPermission: PermissionStatus | null = null;
+    void getUserCoordinates().then((userCoordinatesResult) => {
+      if (userCoordinatesResult.ok === false) {
+        setUserLocation({
+          userLocationStatus: 'error',
+          coordinate: null,
+          error: userCoordinatesResult.error,
+        });
+      } else {
+        const { value: coordinate } = userCoordinatesResult;
 
-    let isComponentMounted = true;
-
-    /**
-     * Reloads the user location after the browser permission changes.
-     *
-     * @returns Nothing after the user-location state has been updated.
-     */
-    async function handleLocationPermissionChange(): Promise<void> {
-      await getUserLocation(setUserLocationState);
-    }
-
-    /**
-     * Starts listening for browser geolocation permission changes.
-     *
-     * @returns Nothing after the permission listener has been registered.
-     */
-    async function registerLocationPermissionChangeListener(): Promise<void> {
-      const currentLocationPermission = await navigator.permissions.query({
-        name: 'geolocation',
-      });
-
-      if (isComponentMounted === true) {
-        locationPermission = currentLocationPermission;
-        locationPermission.addEventListener(
-          'change',
-          handleLocationPermissionChange,
-        );
+        setUserLocation({
+          userLocationStatus: 'success',
+          coordinate,
+          error: null,
+        });
       }
-    }
-
-    // Load the current location immediately, then listen separately for future permission changes.
-    getUserLocation(setUserLocationState);
-    registerLocationPermissionChangeListener();
-
-    return (): void => {
-      isComponentMounted = false;
-
-      if (locationPermission !== null) {
-        locationPermission.removeEventListener(
-          'change',
-          handleLocationPermissionChange,
-        );
-      }
-    };
+    });
   }, []);
 
-  return userLocationState;
+  return userLocation;
 }

@@ -17,6 +17,25 @@ vi.mock('../hooks/useUserLocation.ts', () => ({
   useUserLocation: vi.fn(),
 }));
 
+vi.mock('../../../../components/atoms/error-icon/errorIcon.css.ts', () => ({
+  icon: 'icon',
+}));
+
+vi.mock(
+  '../../../../components/atoms/location-services-disabled-icon/locationServicesDisabledIcon.css.ts',
+  () => ({ icon: 'icon' }),
+);
+
+vi.mock(
+  '../../../../components/molecules/error-status-card/errorStatusCard.css.ts',
+  () => ({
+    card: 'card',
+    description: 'description',
+    heading: 'heading',
+    message: 'message',
+  }),
+);
+
 vi.mock(
   '../../../../components/molecules/carousel-card/carouselCard.css.ts',
   () => ({
@@ -51,9 +70,9 @@ const successfulWeatherQuery = {
 } as ReturnType<typeof useWeatherDataCache>;
 
 const readyLocation = {
+  userLocationStatus: 'success',
   coordinate: { lat: 51.507351, lon: -0.127758 },
-  isLoadingUserLocation: false,
-  isUserLocationError: null,
+  error: null,
 } as const;
 
 describe('NationalParksCarouselContainer unit test cases', () => {
@@ -80,9 +99,9 @@ describe('NationalParksCarouselContainer unit test cases', () => {
   describe('failure test cases', () => {
     it('should render nothing while location is loading', () => {
       vi.mocked(useUserLocation).mockReturnValue({
+        userLocationStatus: 'loading',
         coordinate: null,
-        isLoadingUserLocation: true,
-        isUserLocationError: null,
+        error: null,
       });
 
       const { container } = render(<NationalParksCarouselContainer />);
@@ -90,16 +109,59 @@ describe('NationalParksCarouselContainer unit test cases', () => {
       expect(container.childElementCount).toBe(0);
     });
 
-    it('should render nothing when location fails', () => {
+    it('should display permission guidance when location access is denied', () => {
       vi.mocked(useUserLocation).mockReturnValue({
+        userLocationStatus: 'error',
         coordinate: null,
-        isLoadingUserLocation: false,
-        isUserLocationError: 'location-permission-not-granted',
+        error: 'location-permission-not-granted',
       });
 
-      const { container } = render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer />);
 
-      expect(container.childElementCount).toBe(0);
+      expect(
+        screen.getByRole('alert', { name: 'Location access is off' }),
+      ).toBeDefined();
+      expect(
+        screen.getByText(
+          'Allow location access for this site in your browser settings, then reload the page to see nearby national parks.',
+        ),
+      ).toBeDefined();
+    });
+
+    it('should display the location error card when the geolocation API cannot get coordinates', () => {
+      vi.mocked(useUserLocation).mockReturnValue({
+        userLocationStatus: 'error',
+        coordinate: null,
+        error: 'location-unavailable',
+      });
+
+      render(<NationalParksCarouselContainer />);
+
+      expect(
+        screen.getByRole('alert', { name: 'Location is unavailable' }),
+      ).toBeDefined();
+      expect(
+        screen.getByText('Your device could not provide its current location.'),
+      ).toBeDefined();
+    });
+
+    it('should display the general error card for an unexpected location exception', () => {
+      vi.mocked(useUserLocation).mockReturnValue({
+        userLocationStatus: 'error',
+        coordinate: null,
+        error: new Error('Unexpected geolocation failure'),
+      });
+
+      render(<NationalParksCarouselContainer />);
+
+      expect(
+        screen.getByRole('alert', { name: 'Nearby parks are unavailable' }),
+      ).toBeDefined();
+      expect(
+        screen.getByText(
+          "We couldn't load the information needed to show nearby parks.",
+        ),
+      ).toBeDefined();
     });
 
     it('should render nothing while weather data is loading', () => {
@@ -114,7 +176,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
       expect(container.childElementCount).toBe(0);
     });
 
-    it('should render nothing when weather data fails', () => {
+    it('should display the general error card when weather data fails', () => {
       vi.mocked(useWeatherDataCache).mockReturnValue({
         isSuccess: false,
         isError: true,
@@ -122,9 +184,11 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         data: undefined,
       } as ReturnType<typeof useWeatherDataCache>);
 
-      const { container } = render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer />);
 
-      expect(container.childElementCount).toBe(0);
+      expect(
+        screen.getByRole('alert', { name: 'Nearby parks are unavailable' }),
+      ).toBeDefined();
     });
   });
 });

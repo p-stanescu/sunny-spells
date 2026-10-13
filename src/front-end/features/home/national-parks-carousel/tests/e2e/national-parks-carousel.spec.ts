@@ -50,7 +50,7 @@ test.describe('NationalParksCarouselContainer test cases', () => {
   });
 
   test.describe('failure test cases', () => {
-    test('displays no carousel when location permission is denied', async ({
+    test('displays permission guidance when location permission is denied', async ({
       context,
       page,
     }) => {
@@ -62,6 +62,9 @@ test.describe('NationalParksCarouselContainer test cases', () => {
 
       await expect(
         page.getByRole('heading', { name: 'National parks near you' }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('alert', { name: 'Location access is off' }),
       ).toBeVisible();
       await expect(carousel(page)).not.toBeAttached();
     });
