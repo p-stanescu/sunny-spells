@@ -9,7 +9,6 @@ type UseNationalParkSearchResult = Readonly<{
   filteredParks: ReadonlyArray<NationalParkSummary>;
 }>;
 
-/** Keeps search state and derived park results together. */
 export function useNationalParkSearch(
   parks: ReadonlyArray<NationalParkSummary>,
 ): UseNationalParkSearchResult {
