@@ -3,6 +3,7 @@ import { ErrorIcon } from '../../../components/atoms/error-icon/ErrorIcon.tsx';
 import { LocationServicesDisabledIcon } from '../../../components/atoms/location-services-disabled-icon/LocationServicesDisabledIcon.tsx';
 import { CarouselCard } from '../../../components/molecules/carousel-card/CarouselCard.tsx';
 import { ErrorStatusCard } from '../../../components/molecules/error-status-card/ErrorStatusCard.tsx';
+import { LoadingStatusCard } from '../../../components/molecules/loading-status-card/LoadingStatusCard.tsx';
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
@@ -11,16 +12,22 @@ import { useUserLocation } from './hooks/useUserLocation.ts';
 /**
  * Displays nearby parks when both location and weather data are available.
  *
- * @returns The nearby-parks carousel, an error card, or nothing while data is loading.
+ * @returns The nearby-parks carousel, a loading card, or an error card.
  */
 export function NationalParksCarouselContainer() {
-  const weatherQuery = useWeatherDataCache();
+  const {
+    data: weatherData,
+    isError: isWeatherError,
+    isPending: isWeatherPending,
+  } = useWeatherDataCache();
 
-  const userLocation = useUserLocation();
+  const {
+    coordinate,
+    userLocationStatus,
+    error: userLocationError,
+  } = useUserLocation();
 
-  const { coordinate, userLocationStatus, error } = userLocation;
-
-  if (error === 'location-permission-not-granted') {
+  if (userLocationError === 'location-permission-not-granted') {
     return (
       <ErrorStatusCard
         heading="Location access is off"
@@ -30,7 +37,7 @@ export function NationalParksCarouselContainer() {
     );
   }
 
-  if (error === 'location-unavailable') {
+  if (userLocationError === 'location-unavailable') {
     return (
       <ErrorStatusCard
         heading="Location is unavailable"
@@ -40,7 +47,7 @@ export function NationalParksCarouselContainer() {
     );
   }
 
-  if (userLocationStatus === 'error' || weatherQuery.isError) {
+  if (userLocationStatus === 'error' || isWeatherError === true) {
     return (
       <ErrorStatusCard
         heading="Nearby parks are unavailable"
@@ -50,13 +57,18 @@ export function NationalParksCarouselContainer() {
     );
   }
 
-  if (coordinate === null || !weatherQuery.isSuccess) {
-    return null;
+  if (isWeatherPending === true || userLocationStatus === 'loading') {
+    return (
+      <LoadingStatusCard
+        heading="Loading nearby parks"
+        description="Finding your location and the latest park conditions."
+      />
+    );
   }
 
   const nearestParkPoints = findNearestParkPoints({
     userCoordinate: coordinate,
-    weatherData: weatherQuery.data,
+    weatherData,
     limit: 3,
   });
 

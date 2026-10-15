@@ -15,11 +15,6 @@ import { useTemperaturePointFeatureCollection } from './temperature-points/useTe
 
 const MAP_ARIA_LABEL = 'Interactive map of UK national parks';
 
-/**
- * Renders the complete map presentation from the configured map view model.
- *
- * @returns A `ReactElement` containing the page and managed map element.
- */
 export function MapPage(): ReactElement {
   /*
   Connects MapLibre to the React-owned map div, exposes the map after it

@@ -37,6 +37,23 @@ vi.mock(
 );
 
 vi.mock(
+  '../../../../components/molecules/loading-status-card/loadingStatusCard.css.ts',
+  () => ({
+    card: 'card',
+    description: 'description',
+    heading: 'heading',
+    message: 'message',
+  }),
+);
+
+vi.mock(
+  '../../../../components/atoms/loading-spinner/loadingSpinner.css.ts',
+  () => ({
+    spinner: 'spinner',
+  }),
+);
+
+vi.mock(
   '../../../../components/molecules/carousel-card/carouselCard.css.ts',
   () => ({
     card: 'card',
@@ -66,7 +83,10 @@ vi.mock(
 
 const successfulWeatherQuery = {
   isSuccess: true,
+  isError: false,
+  isPending: false,
   data: weatherData,
+  error: null,
 } as ReturnType<typeof useWeatherDataCache>;
 
 const readyLocation = {
@@ -97,16 +117,18 @@ describe('NationalParksCarouselContainer unit test cases', () => {
   });
 
   describe('failure test cases', () => {
-    it('should render nothing while location is loading', () => {
+    it('should display the loading card while location is loading', () => {
       vi.mocked(useUserLocation).mockReturnValue({
         userLocationStatus: 'loading',
         coordinate: null,
         error: null,
       });
 
-      const { container } = render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer />);
 
-      expect(container.childElementCount).toBe(0);
+      expect(
+        screen.getByRole('status', { name: 'Loading nearby parks' }),
+      ).toBeDefined();
     });
 
     it('should display permission guidance when location access is denied', () => {
@@ -164,22 +186,27 @@ describe('NationalParksCarouselContainer unit test cases', () => {
       ).toBeDefined();
     });
 
-    it('should render nothing while weather data is loading', () => {
+    it('should display the loading card while weather data is loading', () => {
       vi.mocked(useWeatherDataCache).mockReturnValue({
         isSuccess: false,
+        isError: false,
         isPending: true,
         data: undefined,
+        error: null,
       } as ReturnType<typeof useWeatherDataCache>);
 
-      const { container } = render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer />);
 
-      expect(container.childElementCount).toBe(0);
+      expect(
+        screen.getByRole('status', { name: 'Loading nearby parks' }),
+      ).toBeDefined();
     });
 
     it('should display the general error card when weather data fails', () => {
       vi.mocked(useWeatherDataCache).mockReturnValue({
         isSuccess: false,
         isError: true,
+        isPending: false,
         error: new Error('Weather data is unavailable'),
         data: undefined,
       } as ReturnType<typeof useWeatherDataCache>);

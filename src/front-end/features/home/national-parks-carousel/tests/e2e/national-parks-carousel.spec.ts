@@ -69,7 +69,7 @@ test.describe('NationalParksCarouselContainer test cases', () => {
       await expect(carousel(page)).not.toBeAttached();
     });
 
-    test('displays no carousel while weather data is pending or after it fails', async ({
+    test('displays loading and error states while weather data is pending and after it fails', async ({
       context,
       page,
     }) => {
@@ -96,6 +96,9 @@ test.describe('NationalParksCarouselContainer test cases', () => {
       });
 
       await page.goto('/home');
+      await expect(
+        page.getByRole('status', { name: 'Loading nearby parks' }),
+      ).toBeVisible();
       await expect(carousel(page)).not.toBeAttached();
 
       const weatherResponse = page.waitForResponse(
@@ -103,6 +106,9 @@ test.describe('NationalParksCarouselContainer test cases', () => {
       );
       finishWeatherRequest();
       await weatherResponse;
+      await expect(
+        page.getByRole('alert', { name: 'Nearby parks are unavailable' }),
+      ).toBeVisible();
       await expect(carousel(page)).not.toBeAttached();
     });
   });
