@@ -36,8 +36,6 @@ export function useMapViewModel<MapInstance>(
     // React assigns the rendered map <div> to current before this effect runs.
     const mapContainer = mapContainerRef.current;
 
-    // There is nowhere to render the map if MapPage did not attach the ref to
-    // its map <div>.
     if (mapContainer === null) {
       return;
     }
