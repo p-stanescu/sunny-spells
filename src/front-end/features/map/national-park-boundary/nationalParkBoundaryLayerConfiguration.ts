@@ -5,8 +5,8 @@ import type {
 } from './nationalParkBoundaryTypes.ts';
 
 /**
- * Stable source identifier shared by boundary creation and later source
- * updates.
+ Stable source identifier shared by boundary creation and later source
+ updates.
  */
 export const NATIONAL_PARK_BOUNDARY_SOURCE_ID = 'national-park-boundaries';
 
