@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createPopulationRankFilter } from '../../temperature-points/utilities/createPopulationRankFilter.ts';
+import { createPopulationRankFilter } from '../../adapters/map-libre/temperatures/utilities/createPopulationRankFilter.ts';
 
 describe('createPopulationRankFilter', () => {
   it('creates a filter using the supplied maximum population rank', () => {

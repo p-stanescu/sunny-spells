@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { applyTemperaturePoints } from '../../temperature-points/applyTemperaturePoints.ts';
-import type { TemperaturePointFeatureCollection } from '../../temperature-points/temperaturePointTypes.ts';
+import { applyTemperaturePoints } from '../../adapters/map-libre/temperatures/applyTemperaturePoints.ts';
+import type { TemperaturePointFeatureCollection } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
 
 const temperaturePointFeatureCollection: TemperaturePointFeatureCollection = {
   type: 'FeatureCollection',

@@ -1,14 +1,32 @@
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTemperaturePointFeatureCollection } from '../../temperature-points/useTemperaturePointFeatureCollection.ts';
-import type { TemperatureData } from '../../temperature-points/temperaturePointTypes.ts';
+import type { TemperatureData } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+
+const { useWeatherDataCache } = vi.hoisted(() => {
+  const weatherQuery = { useWeatherDataCache: vi.fn() };
+
+  return weatherQuery;
+});
+
+vi.mock(
+  '../../../../weather-data/weather-data-cache/useWeatherDataCache.ts',
+  () => {
+    const weatherQuery = { useWeatherDataCache };
+
+    return weatherQuery;
+  },
+);
 
 describe('useTemperaturePointFeatureCollection', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    useWeatherDataCache.mockReturnValue({ data: undefined });
+  });
+
   it('does not create GeoJSON before temperature data arrives', () => {
-    const { result } = renderHook(() =>
-      useTemperaturePointFeatureCollection(undefined),
-    );
+    const { result } = renderHook(() => useTemperaturePointFeatureCollection());
 
     expect(result.current).toBeUndefined();
   });
@@ -19,20 +37,15 @@ describe('useTemperaturePointFeatureCollection', () => {
       nationalParks: {},
     };
 
-    const { rerender, result } = renderHook(
-      ({ data }) => useTemperaturePointFeatureCollection(data),
-      {
-        initialProps: {
-          data: temperatureData,
-        },
-      },
+    useWeatherDataCache.mockReturnValue({ data: temperatureData });
+
+    const { rerender, result } = renderHook(() =>
+      useTemperaturePointFeatureCollection(),
     );
 
     const firstFeatureCollection = result.current;
 
-    rerender({
-      data: temperatureData,
-    });
+    rerender();
 
     expect(result.current).toBe(firstFeatureCollection);
     expect(result.current).toEqual({

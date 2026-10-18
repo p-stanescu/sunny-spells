@@ -59,14 +59,14 @@ vi.mock('maplibre-gl', () => ({
   NavigationControl: mapLibreMocks.NavigationControl,
 }));
 
-vi.mock('../../map-labels/applyMapLabelStyles.ts', () => ({
+vi.mock('../../adapters/map-libre/labels/applyMapLabelStyles.ts', () => ({
   applyMapLabelStyles,
 }));
 
 import {
   mountMap,
   unmountMap,
-} from '../../map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts';
+} from '../../adapters/map-libre/lifecycle/mapLibreMapLifecycleAdapter.ts';
 
 describe('mountMap', () => {
   afterEach(() => {

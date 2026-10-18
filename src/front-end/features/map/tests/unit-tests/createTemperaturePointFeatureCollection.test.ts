@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { createTemperaturePointFeatureCollection } from '../../temperature-points/createTemperaturePointFeatureCollection.ts';
+import { createTemperaturePointFeatureCollection } from '../../temperature-points/display-temperatures/createTemperaturePointFeatureCollection.ts';
 import type {
   TemperatureData,
   TemperatureDataPoint,
-} from '../../temperature-points/temperaturePointTypes.ts';
+} from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
 
 /**
  * Creates one temperature data point for transformation tests.

@@ -1,43 +1,42 @@
 import type { ReactElement } from 'react';
 import { render, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useMapViewModel } from '../../map-lifecycle/view-models/useMapViewModel.ts';
+import { useMapViewModel } from '../../presentation/hooks/useMapViewModel.ts';
 
-function setupMapViewModelTest() {
-  const map = {
-    id: 'map',
-  };
+const { map, mountMap, unmountMap } = vi.hoisted(() => {
+  const map = { id: 'map' };
 
   const mountMap = vi.fn(
-    (
-      _mapContainer: HTMLDivElement,
-      setInitializedMap: (initializedMap: typeof map) => void,
-    ) => {
-      setInitializedMap(map);
-
+    (_container: HTMLDivElement, onReady: (readyMap: typeof map) => void) => {
+      onReady(map);
       return map;
     },
   );
 
   const unmountMap = vi.fn();
 
-  return {
-    map,
-    mountMap,
-    unmountMap,
-  };
-}
+  const mocks = { map, mountMap, unmountMap };
+
+  return mocks;
+});
+
+vi.mock(
+  '../../adapters/map-libre/lifecycle/mapLibreMapLifecycleAdapter.ts',
+  () => {
+    const adapter = { mountMap, unmountMap };
+
+    return adapter;
+  },
+);
 
 describe('useMapViewModel', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
   it('does not mount a map when no div attaches the container ref', () => {
-    const { mountMap, unmountMap } = setupMapViewModelTest();
-
-    const { result } = renderHook(() => useMapViewModel(mountMap, unmountMap));
+    const { result } = renderHook(() => useMapViewModel());
 
     expect(result.current.mapContainerRef.current).toBeNull();
     expect(result.current.initializedMap).toBeNull();
@@ -45,8 +44,6 @@ describe('useMapViewModel', () => {
   });
 
   it('passes the attached container div to mountMap and stores the initialized map', () => {
-    const { mountMap, unmountMap } = setupMapViewModelTest();
-
     /**
      * Imitates MapPage by attaching mapContainerRef to a rendered div and
      * exposing whether the initialization callback updated state.
@@ -54,19 +51,18 @@ describe('useMapViewModel', () => {
      * @returns A `ReactElement` using the map container reference.
      */
     const TestMapPage = (): ReactElement => {
-      const { initializedMap, mapContainerRef } = useMapViewModel(
-        mountMap,
-        unmountMap,
-      );
+      const { initializedMap, mapContainerRef } = useMapViewModel();
 
       const mapIsInitialized = initializedMap !== null;
 
-      return (
+      const mapElement = (
         <div
           ref={mapContainerRef}
           data-map-is-initialized={String(mapIsInitialized)}
         />
       );
+
+      return mapElement;
     };
 
     const { rerender } = render(<TestMapPage />);
@@ -84,17 +80,17 @@ describe('useMapViewModel', () => {
   });
 
   it('releases the mounted map when the component owning its div unmounts', () => {
-    const { map, mountMap, unmountMap } = setupMapViewModelTest();
-
     /**
      * Imitates MapPage by attaching mapContainerRef to a rendered div.
      *
      * @returns A `ReactElement` using the map container reference.
      */
     const TestMapPage = (): ReactElement => {
-      const { mapContainerRef } = useMapViewModel(mountMap, unmountMap);
+      const { mapContainerRef } = useMapViewModel();
 
-      return <div ref={mapContainerRef} />;
+      const mapElement = <div ref={mapContainerRef} />;
+
+      return mapElement;
     };
 
     const { unmount } = render(<TestMapPage />);

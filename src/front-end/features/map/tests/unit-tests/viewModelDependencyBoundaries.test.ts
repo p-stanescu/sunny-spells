@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 const mapLibreIndependentSources = import.meta.glob(
   [
-    '../../map-labels/*.ts',
-    '../../map-lifecycle/**/view-models/*.ts',
+    '../../presentation/hooks/*.ts',
     '../../national-park-boundary/*.ts',
     '../../temperature-points/**/*.ts',
   ],

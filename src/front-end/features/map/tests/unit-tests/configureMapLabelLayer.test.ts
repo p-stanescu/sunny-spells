@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { configureMapLabelLayer } from '../../map-labels/configureMapLabelLayer.ts';
+import { configureMapLabelLayer } from '../../adapters/map-libre/labels/configureMapLabelLayer.ts';
 
 describe('configureMapLabelLayer', () => {
   it('leaves the map unchanged when the requested layer does not exist', () => {

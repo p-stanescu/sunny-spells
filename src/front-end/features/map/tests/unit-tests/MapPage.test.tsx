@@ -3,41 +3,26 @@ import { createRef } from 'react';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { MapViewModel } from '../../map-lifecycle/types/mapViewModelTypes.ts';
+import type { MapViewModel } from '../../presentation/types/mapViewModelTypes.ts';
 import type {
   TemperatureData,
   TemperaturePointFeatureCollection,
-} from '../../temperature-points/temperaturePointTypes.ts';
+} from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
 
 type InitializedMap = {
   id: string;
 };
 
 const {
-  mountMap,
-  nationalParkBoundaryFeatureCollection,
-  unmountMap,
   useDisplayNationalParkBoundaries,
   useDisplayTemperaturePoints,
   useMapViewModel,
   useTemperaturePointFeatureCollection,
   useWeatherDataCache,
 } = vi.hoisted(() => ({
-  mountMap: vi.fn(),
-  nationalParkBoundaryFeatureCollection: {
-    type: 'FeatureCollection',
-    features: [],
-  },
-  unmountMap: vi.fn(),
   useDisplayNationalParkBoundaries: vi.fn(),
   useDisplayTemperaturePoints: vi.fn(),
-  useMapViewModel:
-    vi.fn<
-      (
-        mountMapDependency: unknown,
-        unmountMapDependency: unknown,
-      ) => MapViewModel<InitializedMap>
-    >(),
+  useMapViewModel: vi.fn<() => MapViewModel<InitializedMap>>(),
   useTemperaturePointFeatureCollection: vi.fn(),
   useWeatherDataCache: vi.fn(),
 }));
@@ -49,17 +34,9 @@ vi.mock(
   }),
 );
 
-vi.mock('../../map-lifecycle/view-models/useMapViewModel.ts', () => ({
+vi.mock('../../presentation/hooks/useMapViewModel.ts', () => ({
   useMapViewModel,
 }));
-
-vi.mock(
-  '../../map-lifecycle/adapters/map-libre/mapLibreMapLifecycleAdapter.ts',
-  () => ({
-    mountMap,
-    unmountMap,
-  }),
-);
 
 vi.mock(
   '../../national-park-boundary/useDisplayNationalParkBoundaries.ts',
@@ -70,35 +47,53 @@ vi.mock(
 
 vi.mock(
   '../../temperature-points/useTemperaturePointFeatureCollection.ts',
-  () => ({
-    useTemperaturePointFeatureCollection,
-  }),
+  async (importOriginal) => {
+    const actualHooks =
+      await importOriginal<
+        typeof import('../../temperature-points/useTemperaturePointFeatureCollection.ts')
+      >();
+
+    useTemperaturePointFeatureCollection.mockImplementation(
+      actualHooks.useTemperaturePointFeatureCollection,
+    );
+
+    const mockedHooks = { useTemperaturePointFeatureCollection };
+
+    return mockedHooks;
+  },
 );
 
-vi.mock('../../temperature-points/useDisplayTemperaturePoints.ts', () => ({
-  useDisplayTemperaturePoints,
-}));
+vi.mock(
+  '../../temperature-points/useDisplayTemperaturePoints.ts',
+  async (importOriginal) => {
+    const actualHooks =
+      await importOriginal<
+        typeof import('../../temperature-points/useDisplayTemperaturePoints.ts')
+      >();
+
+    useDisplayTemperaturePoints.mockImplementation(
+      actualHooks.useDisplayTemperaturePoints,
+    );
+
+    const mockedHooks = { useDisplayTemperaturePoints };
+
+    return mockedHooks;
+  },
+);
+
+vi.mock(
+  '../../adapters/map-libre/temperatures/applyTemperaturePoints.ts',
+  () => {
+    const renderer = { applyTemperaturePoints: vi.fn() };
+
+    return renderer;
+  },
+);
 
 vi.mock('../../mapPage.css.ts', () => ({
   map: 'map',
   page: 'page',
 }));
-
-vi.mock(
-  '../../national-park-boundary/createNationalParkBoundaryFeatureCollection.ts',
-  () => ({
-    createNationalParkBoundaryFeatureCollection: vi.fn(
-      () => nationalParkBoundaryFeatureCollection,
-    ),
-  }),
-);
-
-vi.mock(
-  '../../national-park-boundary/nationalParkBoundariesConfiguration.ts',
-  () => ({
-    nationalParkBoundariesConfiguration: {},
-  }),
-);
 
 import { MapPage } from '../../MapPage.tsx';
 
@@ -133,9 +128,6 @@ describe('MapPage', () => {
       isError: false,
       isLoading: false,
     });
-    useTemperaturePointFeatureCollection.mockReturnValue(
-      temperaturePointFeatureCollection,
-    );
   });
 
   it('renders the map and coordinates each independent data-flow stage', () => {
@@ -149,19 +141,16 @@ describe('MapPage', () => {
 
     const mapPageContainsMapElement = mapPage.contains(mapElement);
 
-    expect(useMapViewModel).toHaveBeenCalledWith(mountMap, unmountMap);
+    expect(useMapViewModel).toHaveBeenCalledWith();
     expect(useWeatherDataCache).toHaveBeenCalledOnce();
     expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       initializedMap,
-      nationalParkBoundaryFeatureCollection,
     );
-    expect(useTemperaturePointFeatureCollection).toHaveBeenCalledWith(
-      temperatureData,
-    );
-    expect(useDisplayTemperaturePoints).toHaveBeenCalledWith(
-      initializedMap,
+    expect(useTemperaturePointFeatureCollection).toHaveBeenCalledWith();
+    expect(useTemperaturePointFeatureCollection.mock.results[0].value).toEqual(
       temperaturePointFeatureCollection,
     );
+    expect(useDisplayTemperaturePoints).toHaveBeenCalledWith(initializedMap);
     expect(mapPageContainsMapElement).toBe(true);
     expect(mapElement).toBe(mapContainerRef.current);
     expect(mapPage.className).not.toBe('');
@@ -180,11 +169,11 @@ describe('MapPage', () => {
     expect(screen.queryByRole('status')).toBeNull();
     expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       initializedMap,
-      nationalParkBoundaryFeatureCollection,
     );
-    expect(useTemperaturePointFeatureCollection).toHaveBeenCalledWith(
-      undefined,
-    );
+    expect(useTemperaturePointFeatureCollection).toHaveBeenCalledWith();
+    expect(
+      useTemperaturePointFeatureCollection.mock.results[0].value,
+    ).toBeUndefined();
   });
 
   it('fetches data and prepares GeoJSON while the base map initializes', () => {
@@ -197,14 +186,8 @@ describe('MapPage', () => {
 
     expect(useWeatherDataCache).toHaveBeenCalledOnce();
     expect(useTemperaturePointFeatureCollection).toHaveBeenCalledOnce();
-    expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
-      null,
-      nationalParkBoundaryFeatureCollection,
-    );
-    expect(useDisplayTemperaturePoints).toHaveBeenCalledWith(
-      null,
-      temperaturePointFeatureCollection,
-    );
+    expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(null);
+    expect(useDisplayTemperaturePoints).toHaveBeenCalledWith(null);
   });
 
   it('keeps configured boundaries available when weather data fails', () => {
@@ -223,11 +206,11 @@ describe('MapPage', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(useDisplayNationalParkBoundaries).toHaveBeenCalledWith(
       initializedMap,
-      nationalParkBoundaryFeatureCollection,
     );
     expect(mapElement.hasAttribute('hidden')).toBe(false);
-    expect(useTemperaturePointFeatureCollection).toHaveBeenCalledWith(
-      undefined,
-    );
+    expect(useTemperaturePointFeatureCollection).toHaveBeenCalledWith();
+    expect(
+      useTemperaturePointFeatureCollection.mock.results[0].value,
+    ).toBeUndefined();
   });
 });

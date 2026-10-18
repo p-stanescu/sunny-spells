@@ -1,31 +1,29 @@
 import { useEffect } from 'react';
+import { displayTemperaturePointsOnMap } from '../adapters/map-libre/temperatures/displayTemperaturePointsOnMap.ts';
+import { useTemperaturePointFeatureCollection } from './useTemperaturePointFeatureCollection.ts';
+import type { TemperaturePointMapOperations } from '../adapters/map-libre/temperatures/types/temperatureRenderingTypes.ts';
 
-import { applyTemperaturePoints } from './applyTemperaturePoints.ts';
-import type {
-  TemperaturePointFeatureCollection,
-  TemperaturePointMapOperations,
-} from './temperaturePointTypes.ts';
-
-/**
- * Applies prepared temperature-point GeoJSON after the map initializes.
- *
- * @param initializedMap - The initialized map, or `null`.
- * @param featureCollection - Prepared temperature GeoJSON, or `undefined`.
- * @returns `void`; React applies the points when both inputs are ready.
- */
+/** Fetches and prepares temperature data independently of map readiness. */
 export function useDisplayTemperaturePoints(
   initializedMap: TemperaturePointMapOperations | null,
-  featureCollection: TemperaturePointFeatureCollection | undefined,
 ): void {
+  const temperaturePointFeatureCollection =
+    useTemperaturePointFeatureCollection();
+
   useEffect(() => {
-    if (initializedMap === null) {
-      return;
-    }
+    if (initializedMap) {
+      if (temperaturePointFeatureCollection === undefined) {
+        return;
+      }
 
-    if (featureCollection === undefined) {
-      return;
-    }
+      const displayResult = displayTemperaturePointsOnMap(
+        initializedMap,
+        temperaturePointFeatureCollection,
+      );
 
-    applyTemperaturePoints(initializedMap, featureCollection);
-  }, [featureCollection, initializedMap]);
+      if (displayResult.ok === false) {
+        throw displayResult.error;
+      }
+    }
+  }, [initializedMap, temperaturePointFeatureCollection]);
 }

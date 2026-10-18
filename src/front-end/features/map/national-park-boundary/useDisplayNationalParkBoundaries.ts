@@ -1,31 +1,18 @@
 import { useEffect } from 'react';
+import { displayNationalParksOnMap } from '../adapters/map-libre/national-parks/displayNationalParksOnMap.ts';
+import type { MapInstance } from '../adapters/map-libre/national-parks/types/nationalParkRenderingTypes.ts';
 
-import { applyNationalParkBoundaries } from './applyNationalParkBoundaries.ts';
-import type {
-  MapInstance,
-  NationalParkBoundaryFeatureCollection,
-} from './nationalParkBoundaryTypes.ts';
-
-/**
- * Applies prepared national-park boundary GeoJSON after the map initializes.
- *
- * @param initializedMap - The initialized map, or `null`.
- * @param featureCollection - Prepared build-time boundary GeoJSON.
- * @returns `void`; React applies the boundaries when the map is ready.
- */
+/** Displays park boundaries and names once the map and park data are available. */
 export function useDisplayNationalParkBoundaries(
   initializedMap: MapInstance | null,
-  featureCollection: NationalParkBoundaryFeatureCollection,
 ): void {
   useEffect(() => {
-    if (initializedMap === null) {
-      return;
-    }
+    if (initializedMap) {
+      const displayResult = displayNationalParksOnMap(initializedMap);
 
-    if (featureCollection.features.length === 0) {
-      return;
+      if (displayResult.ok === false) {
+        throw displayResult.error;
+      }
     }
-
-    applyNationalParkBoundaries(initializedMap, featureCollection);
-  }, [featureCollection, initializedMap]);
+  }, [initializedMap]);
 }

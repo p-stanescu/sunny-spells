@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createTemperaturePointLabelLayer } from '../../temperature-points/createTemperaturePointLayers.ts';
-import type { TemperaturePointLayerTier } from '../../temperature-points/temperaturePointTypes.ts';
+import { createTemperaturePointLabelLayer } from '../../adapters/map-libre/temperatures/createTemperaturePointLayers.ts';
+import type { TemperaturePointLayerTier } from '../../adapters/map-libre/temperatures/types/temperatureRenderingTypes.ts';
 
 const layerTier: TemperaturePointLayerTier = {
   labelLayerId: 'weather-points-park-label',

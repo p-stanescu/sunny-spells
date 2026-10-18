@@ -1,32 +1,30 @@
 import { useMemo } from 'react';
+import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 
-import { createTemperaturePointFeatureCollection } from './createTemperaturePointFeatureCollection.ts';
-import type {
-  TemperatureData,
-  TemperaturePointFeatureCollection,
-} from './temperaturePointTypes.ts';
+import { createTemperaturePointFeatureCollection } from './display-temperatures/createTemperaturePointFeatureCollection.ts';
+import type { TemperaturePointFeatureCollection } from './display-temperatures/types/temperatureTypes.ts';
 
 /**
- * Creates stable, display-ready temperature GeoJSON when data is present.
+ * Fetches weather data and creates stable temperature GeoJSON when available.
  *
- * @param temperatureData - The fetched readings, or `undefined` while
- * unavailable.
  * @returns A memoized temperature feature collection, or `undefined`.
  */
-export function useTemperaturePointFeatureCollection(
-  temperatureData: TemperatureData | undefined,
-): TemperaturePointFeatureCollection | undefined {
+export function useTemperaturePointFeatureCollection():
+  | TemperaturePointFeatureCollection
+  | undefined {
+  const { data: temperatureData } = useWeatherDataCache();
+
   const featureCollection = useMemo(():
     | TemperaturePointFeatureCollection
     | undefined => {
-    if (temperatureData === undefined) {
+    if (temperatureData) {
+      const createdFeatureCollection =
+        createTemperaturePointFeatureCollection(temperatureData);
+
+      return createdFeatureCollection;
+    } else {
       return undefined;
     }
-
-    const createdFeatureCollection =
-      createTemperaturePointFeatureCollection(temperatureData);
-
-    return createdFeatureCollection;
   }, [temperatureData]);
 
   return featureCollection;

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   nationalParkBoundariesConfiguration,
   nationalParkBoundaryPropertiesConfiguration,
-} from '../../national-park-boundary/nationalParkBoundariesConfiguration.ts';
+} from '../../national-park-boundary/display-national-parks/nationalParkBoundariesConfiguration.ts';
 import { mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,
