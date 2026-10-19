@@ -6,15 +6,8 @@ import {
   type NavigationControlOptions,
 } from 'maplibre-gl';
 
-import type { AnimatedNavigationControlState } from './types/animatedNavigationControlTypes.ts';
-
-function animateZoom(
-  state: AnimatedNavigationControlState,
-  event: MouseEvent,
-): void {
+function animateZoom(map: Map | undefined, event: MouseEvent): void {
   const target = event.target;
-
-  const map = state.controlledMap;
 
   if (!(target instanceof Element) || !map) return;
 
@@ -39,49 +32,36 @@ function animateZoom(
   map.flyTo(zoomAnimationOptions);
 }
 
-function onAdd(
-  state: AnimatedNavigationControlState,
-  zoomClickHandler: (event: MouseEvent) => void,
-  map: Map,
-): HTMLElement {
-  state.controlledMap = map;
-
-  const controlContainer = state.navigationControl.onAdd(map);
-
-  state.controlContainer = controlContainer;
-  controlContainer.addEventListener('click', zoomClickHandler, true);
-
-  return controlContainer;
-}
-
-function onRemove(
-  state: AnimatedNavigationControlState,
-  zoomClickHandler: (event: MouseEvent) => void,
-): void {
-  state.controlContainer?.removeEventListener('click', zoomClickHandler, true);
-  state.controlContainer = undefined;
-  state.controlledMap = undefined;
-  state.navigationControl.onRemove();
-}
-
 /** Keeps the built-in buttons and accessibility while animating zoom changes. */
 export function createAnimatedNavigationControl(
   options: NavigationControlOptions,
 ): IControl {
   const navigationControl = new NavigationControl(options);
 
-  const state: AnimatedNavigationControlState = {
-    navigationControl,
-    controlContainer: undefined,
-    controlledMap: undefined,
+  let controlContainer: HTMLElement | undefined;
+
+  let controlledMap: Map | undefined;
+
+  const zoomClickHandler = (event: MouseEvent): void => {
+    animateZoom(controlledMap, event);
   };
 
-  const zoomClickHandler = animateZoom.bind(null, state);
+  const onAdd = (map: Map): HTMLElement => {
+    controlledMap = map;
+    controlContainer = navigationControl.onAdd(map);
+    controlContainer.addEventListener('click', zoomClickHandler, true);
 
-  const animatedNavigationControl = {
-    onAdd: onAdd.bind(null, state, zoomClickHandler),
-    onRemove: onRemove.bind(null, state, zoomClickHandler),
+    return controlContainer;
   };
+
+  const onRemove = (): void => {
+    controlContainer?.removeEventListener('click', zoomClickHandler, true);
+    controlContainer = undefined;
+    controlledMap = undefined;
+    navigationControl.onRemove();
+  };
+
+  const animatedNavigationControl = { onAdd, onRemove };
 
   return animatedNavigationControl;
 }
