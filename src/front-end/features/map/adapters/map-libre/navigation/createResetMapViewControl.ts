@@ -7,6 +7,22 @@ export type {
   MapView,
   ResetMapViewControl,
 } from './types/resetMapViewControlTypes.ts';
+
+function resetMapToDefaultView(
+  map: ResettableMap | undefined,
+  defaultMapView: MapView,
+  animationSpeed: number,
+): void {
+  if (map !== undefined) {
+    const animatedDefaultMapView = {
+      padding: defaultMapView.padding,
+      speed: animationSpeed,
+    };
+
+    map.fitBounds(defaultMapView.bounds, animatedDefaultMapView);
+  }
+}
+
 /**
  * Creates a MapLibre-compatible control that restores a supplied map view.
  *
@@ -28,17 +44,8 @@ export function createResetMapViewControl(
 
   let resetButton: HTMLButtonElement | undefined;
 
-  const resetMapToDefaultView = (): void => {
-    if (map === undefined) {
-      return;
-    }
-
-    const animatedDefaultMapView = {
-      padding: defaultMapView.padding,
-      speed: animationSpeed,
-    };
-
-    map.fitBounds(defaultMapView.bounds, animatedDefaultMapView);
+  const resetClickHandler = (): void => {
+    resetMapToDefaultView(map, defaultMapView, animationSpeed);
   };
 
   const onAdd = (initializedMap: ResettableMap): HTMLElement => {
@@ -52,7 +59,7 @@ export function createResetMapViewControl(
     resetButton.className = 'maplibregl-ctrl-reset-view';
     resetButton.title = 'Reset map to default view';
     resetButton.setAttribute('aria-label', 'Reset map to default view');
-    resetButton.addEventListener('click', resetMapToDefaultView);
+    resetButton.addEventListener('click', resetClickHandler);
 
     const resetIcon = document.createElement('span');
     resetIcon.className = 'maplibregl-ctrl-reset-view-icon';
@@ -66,7 +73,7 @@ export function createResetMapViewControl(
 
   const onRemove = (): void => {
     if (resetButton !== undefined) {
-      resetButton.removeEventListener('click', resetMapToDefaultView);
+      resetButton.removeEventListener('click', resetClickHandler);
     }
 
     if (container !== undefined) {
