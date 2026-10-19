@@ -112,7 +112,10 @@ describe('mountMap', () => {
     });
     expect(mapLibreMocks.map.addControl).toHaveBeenNthCalledWith(
       1,
-      mapLibreMocks.navigationControl,
+      expect.objectContaining({
+        onAdd: expect.any(Function),
+        onRemove: expect.any(Function),
+      }),
       'bottom-right',
     );
     expect(mapLibreMocks.map.addControl).toHaveBeenNthCalledWith(
