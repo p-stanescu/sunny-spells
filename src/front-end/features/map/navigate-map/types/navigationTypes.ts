@@ -9,7 +9,3 @@ export type ChangeMapZoomArgs = Readonly<{
   maximumZoom: number;
   changeZoom: (zoom: number) => Result<null, unknown>;
 }>;
-
-export type ResetMapViewArgs = Readonly<{
-  restoreOverview: () => Result<null, unknown>;
-}>;

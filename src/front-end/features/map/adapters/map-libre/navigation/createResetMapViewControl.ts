@@ -1,5 +1,3 @@
-import { resetMapView } from '../../../navigate-map/resetMapView.ts';
-import { tryCatchThunk } from '../../../../../../result-utils/result.ts';
 import type {
   MapView,
   ResetMapViewControl,
@@ -40,19 +38,7 @@ export function createResetMapViewControl(
       speed: animationSpeed,
     };
 
-    const initializedMap = map;
-
-    const result = resetMapView({
-      restoreOverview: () =>
-        tryCatchThunk(() => {
-          initializedMap.fitBounds(
-            defaultMapView.bounds,
-            animatedDefaultMapView,
-          );
-          return null;
-        }),
-    });
-    if (result.ok === false) throw result.error;
+    map.fitBounds(defaultMapView.bounds, animatedDefaultMapView);
   };
 
   const onAdd = (initializedMap: ResettableMap): HTMLElement => {

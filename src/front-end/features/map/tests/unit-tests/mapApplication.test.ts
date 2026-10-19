@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { failure, success } from '../../../../../result-utils/result.ts';
 import { changeMapZoom } from '../../navigate-map/changeMapZoom.ts';
-import { resetMapView } from '../../navigate-map/resetMapView.ts';
 
 describe('changeMapZoom unit test cases', () => {
   describe('success test cases', () => {
@@ -40,19 +39,6 @@ describe('changeMapZoom unit test cases', () => {
         maximumZoom: 20,
         changeZoom: () => failure(error),
       });
-      expect(result.ok).toBe(false);
-      if (result.ok) throw new Error('Expected failure');
-      expect(result.error).toBe(error);
-    });
-  });
-});
-
-describe('resetMapView unit test cases', () => {
-  describe('failure test cases', () => {
-    it('should preserve the failure returned while restoring the overview', () => {
-      const error = new Error('Overview unavailable');
-
-      const result = resetMapView({ restoreOverview: () => failure(error) });
       expect(result.ok).toBe(false);
       if (result.ok) throw new Error('Expected failure');
       expect(result.error).toBe(error);
