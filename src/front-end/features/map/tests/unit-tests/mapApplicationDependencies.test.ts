@@ -4,8 +4,6 @@ const applicationSources = import.meta.glob(
   [
     '../../national-park-boundary/display-national-parks/**/*.ts',
     '../../temperature-points/display-temperatures/**/*.ts',
-    '../../navigate-map/**/*.ts',
-    '../../map-session/**/*.ts',
   ],
   { eager: true, import: 'default', query: '?raw' },
 );

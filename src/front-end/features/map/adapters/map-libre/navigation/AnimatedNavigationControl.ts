@@ -1,5 +1,4 @@
-import { changeMapZoom } from '../../../navigate-map/changeMapZoom.ts';
-import { tryCatchThunk } from '../../../../../../result-utils/result.ts';
+import { calculateNextZoom } from './calculateNextZoom.ts';
 import { NavigationControl, type Map } from 'maplibre-gl';
 
 /** Keeps the built-in buttons and accessibility while animating zoom changes. */
@@ -23,18 +22,16 @@ export class AnimatedNavigationControl extends NavigationControl {
     if (!zoomIn && !zoomOut) return;
 
     event.stopImmediatePropagation();
-    const result = changeMapZoom({
+    const zoom = calculateNextZoom({
       direction: zoomIn ? 'in' : 'out',
       currentZoom: map.getZoom(),
       minimumZoom: map.getMinZoom(),
       maximumZoom: map.getMaxZoom(),
-      changeZoom: (zoom) =>
-        tryCatchThunk(() => {
-          map.flyTo({ zoom, duration: 900 });
-          return null;
-        }),
     });
-    if (result.ok === false) throw result.error;
+
+    const zoomAnimationOptions = { zoom, duration: 900 };
+
+    map.flyTo(zoomAnimationOptions);
   };
 
   override onAdd(map: Map): HTMLElement {
