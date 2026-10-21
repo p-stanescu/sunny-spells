@@ -41,7 +41,10 @@
     "deploy:backend": "bash util-scripts/deploy/backend.sh",
     "deploy:frontend": "bash util-scripts/deploy/frontend.sh",
     "deploy": "pnpm deploy:backend && pnpm deploy:frontend",
-    "test:e2e:mobile:production": "pnpm build:app:production && TEST_PRODUCTION_BUILD=1 playwright test mobile-layout.spec.ts"
+    "test:e2e:mobile:production": "pnpm build:app:production && TEST_PRODUCTION_BUILD=1 playwright test mobile-layout.spec.ts",
+    "test:visual": "playwright test visual-regression.spec.ts responsive-layout.spec.ts --workers=2",
+    "test:visual:update": "pnpm test:visual --update-snapshots",
+    "test:visual:production": "VITE_API_BASE_URL=/visual-test-api pnpm build:app && TEST_PRODUCTION_BUILD=1 pnpm test:visual"
   },
   "author": "p-stanescu",
   "license": "ISC",

@@ -8,6 +8,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
+  // Missing baselines must fail ordinary runs; updates are an explicit action.
+  updateSnapshots: 'none',
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: APPLICATION_URL,

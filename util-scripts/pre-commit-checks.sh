@@ -59,5 +59,13 @@ if [ $? -ne 0 ]; then
 fi
 printf "✅ All tests passed!\n\n"
 
+printf "🖼️ Checking frontend visual regressions..."
+pnpm test:e2e --workers=2
+if [ $? -ne 0 ]; then
+  printf "\n❌ Visual or responsive layout checks failed. Inspect the diffs before changing baselines.\n"
+  exit 1
+fi
+printf "✅ Visual and responsive layout checks passed!\n\n"
+
 printf "🎉 All checks and tests successfully completed — commit ready!"
 exit 0
