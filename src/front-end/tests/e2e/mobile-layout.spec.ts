@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mapWeatherData } from '../../features/map/tests/e2e/map-page.fixture.ts';
 
 for (const width of [320, 390, 430]) {
-  test(`mobile content fits at ${width}px`, async ({ page, context }) => {
+  test(`mobile content fits at ${width} px`, async ({ page, context }) => {
     await page.setViewportSize({ width, height: 932 });
     await context.grantPermissions(['geolocation']);
     await context.setGeolocation({ latitude: 53.35, longitude: -1.83 });
