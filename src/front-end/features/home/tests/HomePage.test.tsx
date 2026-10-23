@@ -11,7 +11,7 @@ vi.mock(
 );
 
 vi.mock('../homePage.css.ts', () => ({
-  page: 'page',
+  homePage: 'homePage',
   bannerContainer: 'bannerContainer',
   bannerImage: 'bannerImage',
   intro: 'intro',
