@@ -6,7 +6,6 @@ import { NavigationBar } from '../components/molecules/navigation-bar/Navigation
 import * as navigationStyles from '../components/molecules/navigation-bar/navigationBar.css.ts';
 import { navigationItems } from '../components/template/navigationItems.tsx';
 import * as layoutStyles from '../components/template/appLayout.css.ts';
-import { lightTheme } from '../theme/theme.css.ts';
 
 export const Route = createRootRoute({
   component: AppLayout,
@@ -16,7 +15,7 @@ function AppLayout() {
   const [showSplash] = useState(() => window.location.pathname === '/');
 
   return (
-    <div className={lightTheme}>
+    <>
       {showSplash ? <SplashScreen /> : null}
 
       <div className={layoutStyles.layout}>
@@ -35,6 +34,6 @@ function AppLayout() {
           labelClassName={navigationStyles.navigationLabel}
         />
       </div>
-    </div>
+    </>
   );
 }
