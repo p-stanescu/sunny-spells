@@ -14,7 +14,7 @@ export function HomePage() {
         <Image
           className={styles.bannerImage}
           src={homeBanner}
-          alt=""
+          alt="Two hikers with backpacks looking across a valley of fields and wooded hills"
           loading="eager"
         />
       </div>
