@@ -3,6 +3,7 @@ import { type PropsWithChildren } from 'react';
 import { NavigationBar } from '../../molecules/navigation-bar/NavigationBar.tsx';
 
 import * as styles from './appLayout.css.ts';
+import * as navigationStyles from '../../molecules/navigation-bar/navigationBar.css.ts';
 import { navigationItems } from './navigationItems.tsx';
 
 type AppLayoutProps = PropsWithChildren<{
@@ -20,13 +21,13 @@ export function AppLayout({ children, className }: AppLayoutProps) {
 
       <NavigationBar
         items={navigationItems}
-        className={styles.navigation}
-        listClassName={styles.navigationList}
-        itemClassName={styles.navigationItem}
-        linkClassName={styles.navigationLink}
-        activeLinkClassName={styles.activeNavigationLink}
-        iconClassName={styles.navigationIcon}
-        labelClassName={styles.navigationLabel}
+        className={navigationStyles.navigation}
+        listClassName={navigationStyles.navigationList}
+        itemClassName={navigationStyles.navigationItem}
+        linkClassName={navigationStyles.navigationLink}
+        activeLinkClassName={navigationStyles.activeNavigationLink}
+        iconClassName={navigationStyles.navigationIcon}
+        labelClassName={navigationStyles.navigationLabel}
       />
     </div>
   );

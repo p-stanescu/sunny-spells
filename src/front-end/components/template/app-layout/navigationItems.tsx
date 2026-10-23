@@ -1,4 +1,4 @@
-import * as styles from './appLayout.css.ts';
+import * as styles from '../../molecules/navigation-bar/navigationBar.css.ts';
 
 export const navigationItems = [
   {
