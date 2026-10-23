@@ -5,9 +5,7 @@ test('mounts the home page beneath one visible splash', async ({ page }) => {
 
   const splashHeading = page.getByRole('heading', { name: 'Sunny spells' });
 
-  const homeBanner = page.getByRole('img', {
-    name: 'Two hikers overlooking rolling countryside',
-  });
+  const homeBanner = page.locator('img[alt=""][src*="home-banner"]');
 
   await expect(page).toHaveURL('/home');
   await expect(splashHeading).toHaveCount(1);
@@ -22,9 +20,7 @@ test('leaves the mounted home page visible after the splash fades', async ({
 
   const splashHeading = page.getByRole('heading', { name: 'Sunny spells' });
 
-  const homeBanner = page.getByRole('img', {
-    name: 'Two hikers overlooking rolling countryside',
-  });
+  const homeBanner = page.locator('img[alt=""][src*="home-banner"]');
 
   await expect(page).toHaveURL('/home');
   await expect(splashHeading).toBeVisible();
@@ -43,11 +39,7 @@ test('does not show the splash when the home route is opened directly', async ({
   await expect(
     page.getByRole('heading', { name: 'Sunny spells' }),
   ).not.toBeAttached();
-  await expect(
-    page.getByRole('img', {
-      name: 'Two hikers overlooking rolling countryside',
-    }),
-  ).toBeVisible();
+  await expect(page.locator('img[alt=""][src*="home-banner"]')).toBeVisible();
 });
 
 for (const viewport of [
