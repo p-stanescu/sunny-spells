@@ -2,6 +2,14 @@ import { globalStyle, style } from '@vanilla-extract/css';
 
 export { introHeading } from '../../global-styles/blocks/headings.css.ts';
 
+export const bannerContainer = style({
+  // Structure
+  overflow: 'hidden',
+
+  // Skin
+  borderRadius: '0 0 0.25rem 0.25rem',
+});
+
 export const bannerImage = style({
   display: 'block',
   width: '100%',
