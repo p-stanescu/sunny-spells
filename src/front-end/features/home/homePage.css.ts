@@ -1,5 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
+export { introHeading } from '../../global-styles/blocks/headings.css.ts';
+
 export const bannerImage = style({
   display: 'block',
   width: '100%',
@@ -13,12 +15,6 @@ export const intro = style({
   minWidth: 0,
   padding:
     'clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem) 0 clamp(1rem, 4vw, 2rem)',
-});
-
-export const introHeading = style({
-  margin: 0,
-  fontSize: 'clamp(2rem, 8vw, 3.5rem)',
-  lineHeight: 1.05,
 });
 
 export const introContent = style({

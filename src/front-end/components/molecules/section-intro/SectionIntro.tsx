@@ -9,7 +9,7 @@ type SectionIntroProps = {
   overlaySrc?: string;
   overlayAlt?: string;
   className?: string;
-  headingClassName?: string;
+  headingClassName: string;
   contentClassName?: string;
   overlayClassName?: string;
 };
@@ -26,10 +26,7 @@ export function SectionIntro({
 }: SectionIntroProps) {
   return (
     <header {...(className ? { className } : {})}>
-      <Heading
-        headingSize="h2"
-        {...(headingClassName ? { className: headingClassName } : {})}
-      >
+      <Heading headingSize="h2" className={headingClassName}>
         {heading}
       </Heading>
 

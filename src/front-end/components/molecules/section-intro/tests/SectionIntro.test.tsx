@@ -5,7 +5,9 @@ import { SectionIntro } from '../SectionIntro.tsx';
 
 describe('SectionIntro', () => {
   it('renders its heading without optional content or an overlay', () => {
-    const { container } = render(<SectionIntro heading="Forecast" />);
+    const { container } = render(
+      <SectionIntro heading="Forecast" headingClassName="heading" />,
+    );
 
     expect(screen.getByRole('heading', { name: 'Forecast' })).toBeTruthy();
     expect(container.querySelector('header')?.getAttribute('class')).toBeNull();
