@@ -4,14 +4,13 @@ import riverMotif from '../../assets/overlays/river-motif.svg';
 import { BannerImage } from '../../components/atoms/banner-images/BannerImage.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
 import { OverlayImage } from '../../components/atoms/overlays/overlayImage.tsx';
-import { HomePageContainer } from '../../components/molecules/home-page-container/HomePageContainer.tsx';
 import { NationalParksCarouselContainer } from './national-parks-carousel/NationalParksCarouselContainer.tsx';
 
 import * as styles from './homePage.css.ts';
 
 export function HomePage() {
   return (
-    <HomePageContainer>
+    <main className={styles.page}>
       <div className={styles.bannerContainer}>
         <BannerImage className={styles.bannerImage} src={homeBanner} alt="" />
       </div>
@@ -29,6 +28,6 @@ export function HomePage() {
       </header>
 
       <NationalParksCarouselContainer />
-    </HomePageContainer>
+    </main>
   );
 }

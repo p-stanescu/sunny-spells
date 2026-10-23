@@ -1,16 +1,5 @@
-import type { PropsWithChildren } from 'react';
-
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-
-vi.mock(
-  '../../../components/molecules/home-page-container/HomePageContainer.tsx',
-  () => ({
-    HomePageContainer: ({ children }: PropsWithChildren) => (
-      <main>{children}</main>
-    ),
-  }),
-);
 
 vi.mock(
   '../national-parks-carousel/NationalParksCarouselContainer.tsx',
@@ -22,6 +11,7 @@ vi.mock(
 );
 
 vi.mock('../homePage.css.ts', () => ({
+  page: 'page',
   bannerContainer: 'bannerContainer',
   bannerImage: 'bannerImage',
   intro: 'intro',
