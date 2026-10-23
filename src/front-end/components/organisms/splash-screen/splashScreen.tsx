@@ -4,7 +4,6 @@ import splashRouteOverlay from '../../../assets/overlays/sunny-spells-overlay.sv
 import { BackgroundImage } from '../../atoms/backgrounds/backgroundImage.tsx';
 import { Image } from '../../atoms/image/Image.tsx';
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
-import { Subheading } from '../../atoms/typorgraphy/subheading/subheading.tsx';
 import { useSplashScreenHook } from './useSplashScreenHook.ts';
 
 import * as styles from './splashScreen.css.ts';
@@ -47,13 +46,13 @@ export function SplashScreen() {
               Sunny spells
             </Heading>
 
-            <Subheading subheadingSize="h3" className={styles.subheading}>
+            <h3 className={styles.subheading}>
               <span className={styles.subheadingLine}>Find your next</span>
 
               <span className={styles.subheadingLine}>
                 great outdoor adventure
               </span>
-            </Subheading>
+            </h3>
           </div>
         </div>
       </section>

@@ -1,9 +1,9 @@
 import { type PropsWithChildren } from 'react';
 
-import { NavigationBar } from '../../molecules/navigation-bar/NavigationBar.tsx';
+import { NavigationBar } from '../molecules/navigation-bar/NavigationBar.tsx';
 
 import * as styles from './appLayout.css.ts';
-import * as navigationStyles from '../../molecules/navigation-bar/navigationBar.css.ts';
+import * as navigationStyles from '../molecules/navigation-bar/navigationBar.css.ts';
 import { navigationItems } from './navigationItems.tsx';
 
 type AppLayoutProps = PropsWithChildren<{
