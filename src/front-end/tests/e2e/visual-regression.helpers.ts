@@ -24,7 +24,7 @@ export async function preparePageForScreenshot(page: Page): Promise<void> {
     // macOS overlay-scrollbar preferences otherwise change the gallery's available width.
     const scrollbarStyle = document.createElement('style');
     scrollbarStyle.textContent =
-      'main::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
+      ':has(> main)::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
     document.head.append(scrollbarStyle);
     for (const image of document.images) {
       image.loading = 'eager';

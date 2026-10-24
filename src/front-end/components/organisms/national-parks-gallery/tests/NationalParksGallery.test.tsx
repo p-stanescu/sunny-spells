@@ -7,7 +7,7 @@ vi.mock('../nationalParksGallery.css.ts', () => ({
   gallery: 'gallery',
   parkGrid: 'park-grid',
   parkGridItem: 'park-grid-item',
-  emptyState: 'empty-state',
+  emptySearchState: 'empty-state',
 }));
 
 vi.mock('../../../atoms/search-field/searchField.css.ts', () => ({

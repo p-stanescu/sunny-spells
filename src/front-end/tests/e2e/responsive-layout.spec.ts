@@ -54,18 +54,6 @@ for (const viewport of [
       } else {
         expect(bounds.width).toBe(viewport.width);
         const clearance = await measureContentClearance(page, route);
-        if (viewport.width === 601) {
-          // Preserve the current appearance without hiding the existing overlap.
-          // Dedicated expected-failure tests below describe the desired clearance.
-          await expect(page).toHaveScreenshot(
-            `known-overlap-${route.slice(1)}-601px.png`,
-            {
-              maxDiffPixelRatio: 0,
-              threshold: 0.1,
-            },
-          );
-          continue;
-        }
         expect(clearance).toBeGreaterThanOrEqual(-2);
       }
     }
@@ -87,12 +75,12 @@ async function measureContentClearance(
   page: Page,
   route: string,
 ): Promise<number> {
-  await page.getByRole('main').evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
-  await page.evaluate(() =>
-    window.scrollTo(0, document.documentElement.scrollHeight),
-  );
+  await page
+    .getByRole('main')
+    .locator('..')
+    .evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
   const lastContent =
     route === '/home'
       ? page.getByRole('button', { name: 'Show slide 3' })
@@ -112,9 +100,7 @@ async function measureContentClearance(
 }
 
 for (const route of ['/home', '/national-parks']) {
-  test(`known issue: ${route} content is covered by navigation at 601px`, async ({
-    page,
-  }) => {
+  test(`${route} content clears navigation at 601px`, async ({ page }) => {
     await page.setViewportSize({ width: 601, height: 900 });
     await mockWeatherData(page);
     await page.goto(route);
@@ -124,13 +110,6 @@ for (const route of ['/home', '/national-parks']) {
     await preparePageForScreenshot(page);
     const clearance = await measureContentClearance(page, route);
 
-    // The current CSS reserves 9rem below content, while wrapped desktop
-    // navigation is taller at this width. Remove this annotation when fixed.
-    // All setup is outside the expected-failure portion.
-    test.fail(
-      true,
-      'Existing CSS overlap at maximum scroll: about 32px on Home and 45px on National Parks.',
-    );
     expect(clearance).toBeGreaterThanOrEqual(-2);
   });
 }

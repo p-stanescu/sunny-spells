@@ -1,53 +1,45 @@
 import { style } from '@vanilla-extract/css';
 
-import {
-  MOBILE_MEDIA_QUERY,
-  MOBILE_LANDSCAPE_MEDIA_QUERY,
-} from '../../global-styles/mediaQueries.ts';
+import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 import { navigation as navigationAppearance } from '../molecules/navigation-bar/navigationBar.css.ts';
 
-import { bottomNavigationSpace, pageHeight } from './appLayoutVariables.css.ts';
-
 export const layout = style({
-  minHeight: '100dvh',
+  // Structure
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  gridTemplateRows: 'minmax(0, 1fr) auto',
+  gridTemplateAreas: '"content" "navigation"',
+  height: '100dvh',
+  overflow: 'hidden',
+
+  // Skin
   backgroundColor: '#F6F8EF',
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      gridTemplateColumns: '4rem minmax(0, 1fr)',
+      gridTemplateRows: 'minmax(0, 1fr)',
+      gridTemplateAreas: '"navigation content"',
+    },
+  },
 });
 
 export const content = style({
-  vars: {
-    [bottomNavigationSpace]: '9rem',
-    [pageHeight]: `calc(100dvh - ${bottomNavigationSpace})`,
-  },
+  // Structure
+  gridArea: 'content',
   minWidth: 0,
-  paddingBottom: bottomNavigationSpace,
-
-  '@media': {
-    [MOBILE_MEDIA_QUERY]: {
-      vars: {
-        [bottomNavigationSpace]: 'calc(5rem + env(safe-area-inset-bottom))',
-      },
-    },
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      paddingBottom: 0,
-      paddingLeft: '4rem',
-    },
-  },
+  minHeight: 0,
+  overflowY: 'auto',
+  overscrollBehaviorY: 'contain',
+  WebkitOverflowScrolling: 'touch',
 });
 
 export const navigation = style([
   navigationAppearance,
   {
-    position: 'fixed',
-    right: 0,
-    bottom: 0,
-    left: 0,
+    gridArea: 'navigation',
+    minWidth: 0,
+    minHeight: 0,
     zIndex: 10,
-
-    '@media': {
-      [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-        top: 0,
-        right: 'auto',
-      },
-    },
   },
 ]);

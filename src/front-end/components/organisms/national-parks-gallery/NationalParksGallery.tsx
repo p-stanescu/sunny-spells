@@ -40,7 +40,7 @@ export function NationalParksGallery({
           ))}
         </ul>
       ) : (
-        <p className={styles.emptyState} role="status">
+        <p className={styles.emptySearchState} role="status">
           No national parks match “{query}”. Try another search.
         </p>
       )}

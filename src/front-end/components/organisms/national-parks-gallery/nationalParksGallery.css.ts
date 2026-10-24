@@ -25,7 +25,7 @@ export const parkGridItem = style({
   minWidth: 0,
 });
 
-export const emptyState = style({
+export const emptySearchState = style({
   // Structure
   margin: '1.5rem 0',
   padding: '2rem 1.25rem',

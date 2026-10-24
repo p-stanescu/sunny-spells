@@ -499,14 +499,29 @@ test('opens the map route in the intended UK overview', async ({ page }) => {
   const mapState = await readMapState(page);
 
   expect(containerBounds).not.toBeNull();
-  expect(canvasBounds).toEqual(containerBounds);
+  expect(canvasBounds).not.toBeNull();
 
-  if (containerBounds === null) {
-    throw new Error('The map container has no rendered bounds');
+  if (containerBounds === null || canvasBounds === null) {
+    throw new Error('The map container or canvas has no rendered bounds');
+  }
+
+  expect(canvasBounds.x).toBe(containerBounds.x);
+  expect(canvasBounds.y).toBe(containerBounds.y);
+  expect(Math.abs(canvasBounds.width - containerBounds.width)).toBeLessThan(1);
+  expect(Math.abs(canvasBounds.height - containerBounds.height)).toBeLessThan(
+    1,
+  );
+
+  const navigationBounds = await page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .boundingBox();
+
+  if (navigationBounds === null) {
+    throw new Error('Navigation has no rendered bounds');
   }
 
   expect(containerBounds.width).toBe(1280);
-  expect(containerBounds.height).toBe(756);
+  expect(containerBounds.y + containerBounds.height).toBe(navigationBounds.y);
   expect(mapState.center.lng).toBeCloseTo(-2.25, 1);
   expect(mapState.center.lat).toBeGreaterThan(55);
   expect(mapState.zoom).toBeLessThan(6);

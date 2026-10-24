@@ -62,16 +62,22 @@ for (const { name, width, height } of viewports) {
         threshold: 0.1,
       });
 
-      await page.getByRole('main').evaluate((element) => {
-        element.scrollTop = element.scrollHeight;
-      });
+      await page
+        .getByRole('main')
+        .locator('..')
+        .evaluate((element) => {
+          element.scrollTop = element.scrollHeight;
+        });
       await expect(page).toHaveScreenshot(`parks-bottom-${name}.png`, {
         maxDiffPixelRatio: 0,
         threshold: 0.1,
       });
-      await page.getByRole('main').evaluate((element) => {
-        element.scrollTop = 0;
-      });
+      await page
+        .getByRole('main')
+        .locator('..')
+        .evaluate((element) => {
+          element.scrollTop = 0;
+        });
 
       const search = page.getByRole('searchbox', { name: 'Search parks' });
       await focusWithKeyboard(page, search);
@@ -89,10 +95,12 @@ for (const { name, width, height } of viewports) {
         'No national parks match',
       );
       await expect(page.locator('article')).toHaveCount(0);
-      await page.getByRole('main').evaluate((element) => {
-        element.scrollTop = 0;
-      });
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page
+        .getByRole('main')
+        .locator('..')
+        .evaluate((element) => {
+          element.scrollTop = 0;
+        });
       await expect(page).toHaveScreenshot(`parks-empty-${name}.png`, {
         fullPage: true,
         maxDiffPixelRatio: 0,
@@ -119,6 +127,9 @@ for (const { name, width, height } of viewports) {
         page.getByRole('status', { name: 'Loading nearby parks' }),
       ).toBeVisible();
       await preparePageForScreenshot(page);
+      await page
+        .getByRole('status', { name: 'Loading nearby parks' })
+        .scrollIntoViewIfNeeded();
       try {
         await expect(page).toHaveScreenshot(`home-loading-${name}.png`, {
           fullPage: true,
@@ -131,6 +142,9 @@ for (const { name, width, height } of viewports) {
       await expect(
         page.getByRole('alert', { name: 'Nearby parks are unavailable' }),
       ).toBeVisible();
+      await page
+        .getByRole('alert', { name: 'Nearby parks are unavailable' })
+        .scrollIntoViewIfNeeded();
       await expect(page).toHaveScreenshot(`home-error-${name}.png`, {
         fullPage: true,
         maxDiffPixelRatio: 0,
@@ -159,6 +173,9 @@ for (const { name, width, height } of viewports) {
         page.getByRole('alert', { name: 'Location access is off' }),
       ).toBeVisible();
       await preparePageForScreenshot(page);
+      await page
+        .getByRole('alert', { name: 'Location access is off' })
+        .scrollIntoViewIfNeeded();
       await expect(page).toHaveScreenshot(`home-location-denied-${name}.png`, {
         fullPage: true,
         maxDiffPixelRatio: 0,

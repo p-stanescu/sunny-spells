@@ -1,4 +1,3 @@
-import { pageHeight } from '../../components/template/appLayoutVariables.css.ts';
 import { globalStyle, style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
@@ -12,7 +11,7 @@ export const homePage = style({
 
   width: '100%',
   minWidth: 0,
-  minHeight: pageHeight,
+  minHeight: '100%',
   boxSizing: 'border-box',
   '@media': {
     [MOBILE_MEDIA_QUERY]: {

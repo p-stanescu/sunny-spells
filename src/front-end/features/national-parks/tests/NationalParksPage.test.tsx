@@ -13,7 +13,7 @@ vi.mock(
     gallery: 'gallery',
     parkGrid: 'park-grid',
     parkGridItem: 'park-grid-item',
-    emptyState: 'empty-state',
+    emptySearchState: 'empty-state',
   }),
 );
 

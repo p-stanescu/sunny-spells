@@ -1,23 +1,13 @@
-import { pageHeight } from '../../components/template/appLayoutVariables.css.ts';
 import { globalStyle, style } from '@vanilla-extract/css';
 import resetMapViewIcon from '../../assets/icons/reset-map-view.svg';
 
-import {
-  MOBILE_MEDIA_QUERY,
-  MOBILE_LANDSCAPE_MEDIA_QUERY,
-} from '../../global-styles/mediaQueries.ts';
+import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 
 export const page = style({
   position: 'relative',
   width: '100%',
-  height: pageHeight,
+  height: '100%',
   minHeight: 0,
-
-  '@media': {
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      height: '100dvh',
-    },
-  },
 });
 
 export const map = style({
