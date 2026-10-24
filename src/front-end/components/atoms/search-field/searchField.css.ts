@@ -2,11 +2,6 @@ import { style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-export const field = style({
-  // Structure
-  display: 'grid',
-});
-
 export const label = style({
   // Structure
   position: 'absolute',
@@ -24,6 +19,7 @@ export const label = style({
 
 export const input = style({
   // Structure
+  width: '100%',
   minHeight: '4.5rem',
   padding: '1rem 1.25rem',
 

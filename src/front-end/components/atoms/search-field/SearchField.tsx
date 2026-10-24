@@ -22,7 +22,7 @@ export function SearchField({
   }
 
   return (
-    <search className={styles.field} aria-label={label}>
+    <search aria-label={label}>
       <label className={styles.label} htmlFor={inputId}>
         {label}
       </label>
