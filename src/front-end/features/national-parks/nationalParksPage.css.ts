@@ -2,12 +2,6 @@ import { style } from '@vanilla-extract/css';
 
 export { pageHeading as heading } from '../../global-styles/blocks/headings.css.ts';
 
-export const page = style({
-  // Structure
-  width: '100%',
-  minHeight: '100%',
-});
-
 export const pageContent = style({
   // Structure
   display: 'grid',

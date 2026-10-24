@@ -30,7 +30,7 @@ export function NationalParksGallery({
       {filteredParks.length > 0 ? (
         <ul className={styles.parkGrid}>
           {filteredParks.map((park) => (
-            <li key={park.id} className={styles.parkGridItem}>
+            <li key={park.id}>
               <NationalParkCard
                 name={park.name}
                 description={park.description}

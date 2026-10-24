@@ -4,7 +4,6 @@ export const gallery = style({
   // Structure
   display: 'grid',
   gap: '1.5rem',
-  width: '100%',
 });
 
 export const parkGrid = style({
@@ -18,11 +17,6 @@ export const parkGrid = style({
 
   // Skin
   listStyle: 'none',
-});
-
-export const parkGridItem = style({
-  // Structure
-  minWidth: 0,
 });
 
 export const emptySearchState = style({
