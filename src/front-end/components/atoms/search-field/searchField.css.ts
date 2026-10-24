@@ -1,29 +1,37 @@
 import { style } from '@vanilla-extract/css';
 
 export const field = style({
+  // Structure
   display: 'grid',
   gap: '0.5rem',
   width: '100%',
+
+  // Skin
   fontFamily: 'system-ui, sans-serif',
 });
 
 export const label = style({
+  // Structure
   position: 'absolute',
   width: '0.0625rem',
   height: '0.0625rem',
   margin: '-0.0625rem',
   padding: 0,
   overflow: 'hidden',
-  border: 0,
   clip: 'rect(0 0 0 0)',
   whiteSpace: 'nowrap',
+
+  // Skin
+  border: 0,
 });
 
 export const input = style({
+  // Structure
   width: '100%',
   minHeight: '4.5rem',
   padding: '1rem 1.25rem',
 
+  // Skin
   border: '0.0625rem solid #757E7147',
   borderRadius: '1.75rem',
   backgroundColor: '#FFFEFA',
@@ -44,16 +52,22 @@ export const input = style({
       outlineOffset: '0.1875rem',
     },
     '&::-webkit-search-cancel-button': {
+      // Structure
       transform: 'scale(2.8)',
       marginRight: '0.75rem',
+
+      // Skin
       cursor: 'pointer',
     },
   },
   '@media': {
     '(max-width: 600px)': {
-      fontSize: '1rem',
+      // Structure
       minHeight: '3rem',
       padding: '0.75rem 1rem',
+
+      // Skin
+      fontSize: '1rem',
     },
   },
 });
