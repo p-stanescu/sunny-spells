@@ -14,6 +14,7 @@ describe('ErrorStatusCard', () => {
   it('renders an accessible error alert and recovery guidance', () => {
     render(
       <ErrorStatusCard
+        className="nearbyParks"
         heading="Nearby park information is unavailable"
         description="We couldn't load the latest park conditions. Please try again shortly."
         icon={<span data-testid="error-icon">!</span>}

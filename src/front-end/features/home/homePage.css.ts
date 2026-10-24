@@ -58,3 +58,10 @@ export const introOverlay = style({
   height: 'auto',
   marginTop: '0.75rem',
 });
+
+export const nearbyParks = style({
+  width: 'calc(100% - clamp(2rem, 8vw, 4rem))',
+  minWidth: 0,
+  margin: '1.5rem auto clamp(1.5rem, 5vw, 3rem)',
+  boxSizing: 'border-box',
+});

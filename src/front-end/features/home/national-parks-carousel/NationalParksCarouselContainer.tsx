@@ -9,12 +9,18 @@ import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/us
 import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
 import { useUserLocation } from './hooks/useUserLocation.ts';
 
+type NationalParksCarouselContainerProps = {
+  className: string;
+};
+
 /**
  * Displays nearby parks when both location and weather data are available.
  *
  * @returns The nearby-parks carousel, a loading card, or an error card.
  */
-export function NationalParksCarouselContainer() {
+export function NationalParksCarouselContainer({
+  className,
+}: NationalParksCarouselContainerProps) {
   const {
     data: weatherData,
     isError: isWeatherError,
@@ -30,6 +36,7 @@ export function NationalParksCarouselContainer() {
   if (userLocationError === 'location-permission-not-granted') {
     return (
       <ErrorStatusCard
+        className={className}
         heading="Location access is off"
         description="Allow location access for this site in your browser settings, then reload the page to see nearby national parks."
         icon={<LocationServicesDisabledIcon />}
@@ -40,6 +47,7 @@ export function NationalParksCarouselContainer() {
   if (userLocationError === 'location-unavailable') {
     return (
       <ErrorStatusCard
+        className={className}
         heading="Location is unavailable"
         description="Your device could not provide its current location."
         icon={<LocationServicesDisabledIcon />}
@@ -50,6 +58,7 @@ export function NationalParksCarouselContainer() {
   if (userLocationStatus === 'error' || isWeatherError === true) {
     return (
       <ErrorStatusCard
+        className={className}
         heading="Nearby parks are unavailable"
         description="We couldn't load the information needed to show nearby parks."
         icon={<ErrorIcon />}
@@ -60,6 +69,7 @@ export function NationalParksCarouselContainer() {
   if (isWeatherPending === true || userLocationStatus === 'loading') {
     return (
       <LoadingStatusCard
+        className={className}
         heading="Loading nearby parks"
         description="Finding your location and the latest park conditions."
       />
@@ -73,7 +83,10 @@ export function NationalParksCarouselContainer() {
   });
 
   return (
-    <NationalParksCarousel ariaLabel="Nearby national park locations">
+    <NationalParksCarousel
+      className={className}
+      ariaLabel="Nearby national park locations"
+    >
       {nearestParkPoints.map(({ park, point, distanceMiles }) => {
         const nationalParkImage = getNationalParkImage(park.id);
 

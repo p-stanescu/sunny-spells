@@ -1,14 +1,19 @@
 import { Children, type ReactNode } from 'react';
 
+import { CarouselSlide } from '../../atoms/carousel-slide/CarouselSlide.tsx';
+import { CarouselPagination } from '../../molecules/carousel-pagination/CarouselPagination.tsx';
+import * as slideStyles from './carouselSlide.css.ts';
 import * as styles from './nationalParksCarousel.css.ts';
 import { useNationalParksCarousel } from './useNationalParksCarousel.ts';
 
 type NationalParksCarouselProps = {
+  className: string;
   children: ReactNode;
   ariaLabel: string;
 };
 
 export function NationalParksCarousel({
+  className,
   children,
   ariaLabel,
 }: NationalParksCarouselProps): ReactNode {
@@ -29,7 +34,7 @@ export function NationalParksCarousel({
 
   return (
     <section
-      className={styles.carousel}
+      className={`${styles.carousel} ${className}`}
       aria-label={ariaLabel}
       aria-roledescription="carousel"
     >
@@ -39,36 +44,25 @@ export function NationalParksCarousel({
         onScroll={handleScroll}
       >
         {slides.map((slide, index) => (
-          <div
+          <CarouselSlide
             key={index}
-            className={styles.slide}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${slideCount}`}
+            className={slideStyles.slide}
+            slideIndex={index}
+            slideCount={slideCount}
           >
             {slide}
-          </div>
+          </CarouselSlide>
         ))}
       </div>
 
       <div className={styles.cardEdgeShadow} aria-hidden="true" />
 
-      <div className={styles.pagination} aria-label="Choose carousel slide">
-        {slides.map((_, index) => {
-          const isActiveSlide = index === activeSlideIndex;
-
-          return (
-            <button
-              key={index}
-              type="button"
-              className={styles.paginationDot}
-              aria-label={`Show slide ${index + 1}`}
-              aria-current={isActiveSlide}
-              onClick={() => handleSlideDotClick(index)}
-            />
-          );
-        })}
-      </div>
+      <CarouselPagination
+        className={styles.pagination}
+        slideCount={slideCount}
+        activeSlideIndex={activeSlideIndex}
+        onSelectSlide={handleSlideDotClick}
+      />
     </section>
   );
 }

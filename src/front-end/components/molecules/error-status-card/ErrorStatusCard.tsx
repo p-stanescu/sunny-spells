@@ -5,6 +5,7 @@ import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 import * as styles from './errorStatusCard.css.ts';
 
 type ErrorStatusCardProps = {
+  className: string;
   heading: string;
   description: string;
   icon: ReactNode;
@@ -17,12 +18,17 @@ type ErrorStatusCardProps = {
  * @returns An accessible alert containing a visible error message.
  */
 export function ErrorStatusCard({
+  className,
   heading,
   description,
   icon,
 }: ErrorStatusCardProps): ReactNode {
   return (
-    <article className={styles.card} role="alert" aria-label={heading}>
+    <article
+      className={`${styles.card} ${className}`}
+      role="alert"
+      aria-label={heading}
+    >
       {icon}
 
       <div className={styles.message}>

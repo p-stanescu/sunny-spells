@@ -1,11 +1,12 @@
+// Load shared page spacing before component-specific responsive overrides.
+import * as styles from './homePage.css.ts';
+
 import homeBanner from '../../assets/banners/home-banner.webp';
 import riverMotif from '../../assets/overlays/river-motif.svg';
 
 import { Image } from '../../components/atoms/image/Image.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
 import { NationalParksCarouselContainer } from './national-parks-carousel/NationalParksCarouselContainer.tsx';
-
-import * as styles from './homePage.css.ts';
 
 export function HomePage() {
   return (
@@ -36,7 +37,7 @@ export function HomePage() {
         />
       </header>
 
-      <NationalParksCarouselContainer />
+      <NationalParksCarouselContainer className={styles.nearbyParks} />
     </main>
   );
 }

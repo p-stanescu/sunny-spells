@@ -57,15 +57,59 @@ vi.mock(
   '../../../../components/molecules/carousel-card/carouselCard.css.ts',
   () => ({
     card: 'card',
+  }),
+);
+
+vi.mock(
+  '../../../../components/molecules/carousel-card-image/carouselCardImage.css.ts',
+  () => ({
     imagePanel: 'imagePanel',
     image: 'image',
+  }),
+);
+
+vi.mock(
+  '../../../../components/molecules/carousel-card-image/carouselDistanceBadge.css.ts',
+  () => ({
     distanceBadge: 'distanceBadge',
+  }),
+);
+
+vi.mock(
+  '../../../../components/molecules/carousel-card-summary/carouselCardSummary.css.ts',
+  () => ({
     content: 'content',
     summary: 'summary',
     location: 'location',
+  }),
+);
+
+vi.mock(
+  '../../../../components/molecules/carousel-card-summary/carouselLocation.css.ts',
+  () => ({
     heading: 'heading',
     pointName: 'pointName',
+  }),
+);
+
+vi.mock(
+  '../../../../components/molecules/carousel-card-summary/carouselTemperature.css.ts',
+  () => ({
     temperature: 'temperature',
+  }),
+);
+
+vi.mock(
+  '../../../../components/molecules/carousel-pagination/carouselPaginationButton.css.ts',
+  () => ({
+    paginationDot: 'paginationDot',
+  }),
+);
+
+vi.mock(
+  '../../../../components/organisms/national-parks-carousel/carouselSlide.css.ts',
+  () => ({
+    slide: 'slide',
   }),
 );
 
@@ -75,9 +119,7 @@ vi.mock(
     carousel: 'carousel',
     cardEdgeShadow: 'cardEdgeShadow',
     viewport: 'viewport',
-    slide: 'slide',
     pagination: 'pagination',
-    paginationDot: 'paginationDot',
   }),
 );
 
@@ -103,7 +145,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
 
   describe('success test case', () => {
     it('should display nearby parks using the location and weather cache data', () => {
-      render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer className="nearbyParks" />);
 
       const carousel = screen.getByRole('region', {
         name: 'Nearby national park locations',
@@ -124,7 +166,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         error: null,
       });
 
-      render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer className="nearbyParks" />);
 
       expect(
         screen.getByRole('status', { name: 'Loading nearby parks' }),
@@ -138,7 +180,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         error: 'location-permission-not-granted',
       });
 
-      render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer className="nearbyParks" />);
 
       expect(
         screen.getByRole('alert', { name: 'Location access is off' }),
@@ -157,7 +199,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         error: 'location-unavailable',
       });
 
-      render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer className="nearbyParks" />);
 
       expect(
         screen.getByRole('alert', { name: 'Location is unavailable' }),
@@ -174,7 +216,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         error: new Error('Unexpected geolocation failure'),
       });
 
-      render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer className="nearbyParks" />);
 
       expect(
         screen.getByRole('alert', { name: 'Nearby parks are unavailable' }),
@@ -195,7 +237,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         error: null,
       } as ReturnType<typeof useWeatherDataCache>);
 
-      render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer className="nearbyParks" />);
 
       expect(
         screen.getByRole('status', { name: 'Loading nearby parks' }),
@@ -211,7 +253,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         data: undefined,
       } as ReturnType<typeof useWeatherDataCache>);
 
-      render(<NationalParksCarouselContainer />);
+      render(<NationalParksCarouselContainer className="nearbyParks" />);
 
       expect(
         screen.getByRole('alert', { name: 'Nearby parks are unavailable' }),

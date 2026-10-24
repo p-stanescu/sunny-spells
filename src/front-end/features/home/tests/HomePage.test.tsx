@@ -12,6 +12,7 @@ vi.mock(
 
 vi.mock('../homePage.css.ts', () => ({
   homePage: 'homePage',
+  nearbyParks: 'nearbyParks',
   bannerContainer: 'bannerContainer',
   bannerImage: 'bannerImage',
   intro: 'intro',

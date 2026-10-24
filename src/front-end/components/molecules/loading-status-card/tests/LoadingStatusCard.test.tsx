@@ -18,6 +18,7 @@ describe('LoadingStatusCard', () => {
   it('presents the loading operation as an accessible live status', () => {
     const { container } = render(
       <LoadingStatusCard
+        className="nearbyParks"
         heading="Loading nearby parks"
         description="Fetching the latest conditions from the park service."
       />,
