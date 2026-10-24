@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 import { SplashScreen } from '../components/organisms/splash-screen/splashScreen.tsx';
 import { NavigationBar } from '../components/molecules/navigation-bar/NavigationBar.tsx';
-import * as navigationStyles from '../components/molecules/navigation-bar/navigationBar.css.ts';
 import { navigationItems } from '../navigation/navigationItems.tsx';
 import * as layoutStyles from '../components/template/appLayout.css.ts';
 
@@ -25,13 +24,7 @@ function AppLayout() {
 
         <NavigationBar
           items={navigationItems}
-          className={navigationStyles.navigation}
-          listClassName={navigationStyles.navigationList}
-          itemClassName={navigationStyles.navigationItem}
-          linkClassName={navigationStyles.navigationLink}
-          activeLinkClassName={navigationStyles.activeNavigationLink}
-          iconClassName={navigationStyles.navigationIcon}
-          labelClassName={navigationStyles.navigationLabel}
+          className={layoutStyles.navigation}
         />
       </div>
     </>

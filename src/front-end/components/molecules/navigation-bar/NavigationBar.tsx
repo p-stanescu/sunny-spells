@@ -4,49 +4,41 @@ import { type ReactNode } from 'react';
 import { IconLabel } from '../../atoms/icon-label/IconLabel.tsx';
 import { Icon } from '../../atoms/icon/Icon.tsx';
 
+import * as styles from './navigationBar.css.ts';
+import * as linkStyles from './navigationLink.css.ts';
+
 type NavigationItem = {
   label: string;
-  to: '/home' | '/map' | '/national-parks';
+  destination: '/home' | '/map' | '/national-parks';
   icon: ReactNode;
 };
 
 type NavigationBarProps = {
   items: NavigationItem[];
   className: string;
-  listClassName: string;
-  itemClassName: string;
-  linkClassName: string;
-  activeLinkClassName: string;
-  iconClassName: string;
-  labelClassName: string;
 };
 
-export function NavigationBar({
-  items,
-  className,
-  listClassName,
-  itemClassName,
-  linkClassName,
-  activeLinkClassName,
-  iconClassName,
-  labelClassName,
-}: NavigationBarProps) {
-  const navigationItems = items.map(({ label, to, icon }) => (
-    <li key={to} className={itemClassName}>
+export function NavigationBar({ items, className }: NavigationBarProps) {
+  const navigationItems = items.map(({ label, destination, icon }) => (
+    <li key={destination} className={styles.navigationItem}>
       <Link
-        to={to}
-        className={linkClassName}
-        activeProps={{ className: activeLinkClassName }}
+        to={destination}
+        className={linkStyles.navigationLink}
+        activeProps={{ className: linkStyles.activeNavigationLink }}
       >
-        <Icon className={iconClassName}>{icon}</Icon>
-        <IconLabel className={labelClassName}>{label}</IconLabel>
+        <Icon className={linkStyles.navigationIcon}>{icon}</Icon>
+        <IconLabel className={linkStyles.navigationLabel}>{label}</IconLabel>
       </Link>
     </li>
   ));
 
-  return (
-    <nav className={className} aria-label="Primary navigation">
-      <ul className={listClassName}>{navigationItems}</ul>
+  const navigationClassName = `${className} ${styles.navigation}`;
+
+  const navigationBar = (
+    <nav className={navigationClassName} aria-label="Primary navigation">
+      <ul className={styles.navigationList}>{navigationItems}</ul>
     </nav>
   );
+
+  return navigationBar;
 }
