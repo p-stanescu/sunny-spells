@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
 import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
+import { navigation as navigationAppearance } from '../molecules/navigation-bar/navigationBar.css.ts';
 
 export const layout = style({
   minHeight: '100dvh',
@@ -22,17 +23,20 @@ export const content = style({
   },
 });
 
-export const navigation = style({
-  position: 'fixed',
-  right: 0,
-  bottom: 0,
-  left: 0,
-  zIndex: 10,
+export const navigation = style([
+  navigationAppearance,
+  {
+    position: 'fixed',
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 10,
 
-  '@media': {
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      top: 0,
-      right: 'auto',
+    '@media': {
+      [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+        top: 0,
+        right: 'auto',
+      },
     },
   },
-});
+]);

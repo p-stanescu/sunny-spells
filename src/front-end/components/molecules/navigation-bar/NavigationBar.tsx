@@ -32,13 +32,9 @@ export function NavigationBar({ className }: NavigationBarProps) {
     />
   ));
 
-  const navigationClassName = `${className} ${styles.navigation}`;
-
-  const navigationBar = (
-    <nav className={navigationClassName} aria-label="Primary navigation">
+  return (
+    <nav className={className} aria-label="Primary navigation">
       <ul className={styles.navigationList}>{navigationLinks}</ul>
     </nav>
   );
-
-  return navigationBar;
 }
