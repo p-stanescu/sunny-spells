@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 import { SplashScreen } from '../components/organisms/splash-screen/splashScreen.tsx';
 import { NavigationBar } from '../components/molecules/navigation-bar/NavigationBar.tsx';
-import { navigationItems } from '../navigation/navigationItems.tsx';
 import * as layoutStyles from '../components/template/appLayout.css.ts';
 
 export const Route = createRootRoute({
@@ -22,10 +21,7 @@ function AppLayout() {
           <Outlet />
         </div>
 
-        <NavigationBar
-          items={navigationItems}
-          className={layoutStyles.navigation}
-        />
+        <NavigationBar className={layoutStyles.navigation} />
       </div>
     </>
   );
