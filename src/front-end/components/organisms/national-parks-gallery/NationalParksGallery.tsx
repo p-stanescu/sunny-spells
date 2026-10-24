@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import type { NationalParkSummary } from '../../../features/national-parks/nationalParkSummaries.ts';
-import { useNationalParkSearch } from '../../../features/national-parks/hooks/useNationalParkSearch.ts';
+import { searchForParks } from '../../../features/national-parks/searchForParks.ts';
 import { SearchField } from '../../atoms/search-field/SearchField.tsx';
 import { NationalParkCard } from '../../molecules/national-park-card/NationalParkCard.tsx';
 
@@ -14,7 +14,9 @@ type NationalParksGalleryProps = Readonly<{
 export function NationalParksGallery({
   parks,
 }: NationalParksGalleryProps): ReactNode {
-  const { query, setQuery, filteredParks } = useNationalParkSearch(parks);
+  const [query, setQuery] = useState('');
+
+  const filteredParks = searchForParks(query, parks);
 
   return (
     <section className={styles.gallery} aria-label="National park results">
