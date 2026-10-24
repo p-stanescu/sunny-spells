@@ -22,7 +22,7 @@ export function SearchField({
   }
 
   return (
-    <div className={styles.field}>
+    <search className={styles.field} aria-label={label}>
       <label className={styles.label} htmlFor={inputId}>
         {label}
       </label>
@@ -35,6 +35,6 @@ export function SearchField({
         autoComplete="off"
         onChange={handleChange}
       />
-    </div>
+    </search>
   );
 }

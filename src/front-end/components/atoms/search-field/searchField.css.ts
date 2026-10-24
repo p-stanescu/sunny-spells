@@ -5,11 +5,6 @@ import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 export const field = style({
   // Structure
   display: 'grid',
-  gap: '0.5rem',
-  width: '100%',
-
-  // Skin
-  fontFamily: 'system-ui, sans-serif',
 });
 
 export const label = style({
@@ -29,7 +24,6 @@ export const label = style({
 
 export const input = style({
   // Structure
-  width: '100%',
   minHeight: '4.5rem',
   padding: '1rem 1.25rem',
 
@@ -45,10 +39,12 @@ export const input = style({
 
   selectors: {
     '&::placeholder': {
+      // Skin
       color: '#68756F',
       opacity: 1,
     },
     '&:focus-visible': {
+      // Skin
       borderColor: '#476756',
       outline: '0.1875rem solid #47675640',
       outlineOffset: '0.1875rem',
