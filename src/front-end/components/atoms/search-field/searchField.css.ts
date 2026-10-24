@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+
 export const field = style({
   // Structure
   display: 'grid',
@@ -61,7 +63,7 @@ export const input = style({
     },
   },
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       // Structure
       minHeight: '3rem',
       padding: '0.75rem 1rem',

@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+} from '../../global-styles/mediaQueries.ts';
 import { navigation as navigationAppearance } from '../molecules/navigation-bar/navigationBar.css.ts';
 
 import { bottomNavigationSpace, pageHeight } from './appLayoutVariables.css.ts';
@@ -19,7 +22,7 @@ export const content = style({
   paddingBottom: bottomNavigationSpace,
 
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       vars: {
         [bottomNavigationSpace]: 'calc(5rem + env(safe-area-inset-bottom))',
       },

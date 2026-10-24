@@ -2,7 +2,10 @@ import { pageHeight } from '../../components/template/appLayoutVariables.css.ts'
 import { globalStyle, style } from '@vanilla-extract/css';
 import resetMapViewIcon from '../../assets/icons/reset-map-view.svg';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+} from '../../global-styles/mediaQueries.ts';
 
 export const page = style({
   position: 'relative',
@@ -23,14 +26,14 @@ export const map = style({
 });
 
 globalStyle(`${map} .maplibregl-ctrl-group button`, {
-  '@media': { '(max-width: 600px)': { width: '28.6px', height: '28.6px' } },
+  '@media': { [MOBILE_MEDIA_QUERY]: { width: '28.6px', height: '28.6px' } },
   width: '45.5px',
   height: '45.5px',
 });
 
 globalStyle(`${map} .maplibregl-ctrl-group button .maplibregl-ctrl-icon`, {
   backgroundSize: '45.5px 45.5px',
-  '@media': { '(max-width: 600px)': { backgroundSize: '20.8px 20.8px' } },
+  '@media': { [MOBILE_MEDIA_QUERY]: { backgroundSize: '20.8px 20.8px' } },
 });
 
 globalStyle(`${map} .maplibregl-ctrl-reset-view`, {

@@ -1,6 +1,8 @@
 import { pageHeight } from '../../components/template/appLayoutVariables.css.ts';
 import { globalStyle, style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
+
 export { introHeading } from '../../global-styles/blocks/headings.css.ts';
 
 export const homePage = style({
@@ -13,7 +15,7 @@ export const homePage = style({
   minHeight: pageHeight,
   boxSizing: 'border-box',
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       display: 'flex',
       flexDirection: 'column',
     },

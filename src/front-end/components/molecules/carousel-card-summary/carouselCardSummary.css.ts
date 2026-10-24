@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+
 export const content = style({
   display: 'grid',
   gridTemplateRows: 'auto',
@@ -9,7 +11,7 @@ export const content = style({
   minHeight: 0,
   padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem)',
   '@media': {
-    '(max-width: 600px)': { gap: '1rem', padding: '0 0.5rem 0.5rem' },
+    [MOBILE_MEDIA_QUERY]: { gap: '1rem', padding: '0 0.5rem 0.5rem' },
   },
 });
 

@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+
 export const pagination = style({
   display: 'flex',
   justifyContent: 'center',
@@ -14,6 +16,6 @@ export const pagination = style({
 
   pointerEvents: 'none',
   '@media': {
-    '(max-width: 600px)': { gap: '0.85rem' },
+    [MOBILE_MEDIA_QUERY]: { gap: '0.85rem' },
   },
 });

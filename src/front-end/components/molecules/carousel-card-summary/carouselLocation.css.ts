@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+
 export const heading = style({
   maxWidth: '18ch',
   margin: 0,
@@ -18,6 +20,6 @@ export const pointName = style({
   fontWeight: 600,
   lineHeight: 1.2,
   '@media': {
-    '(max-width: 600px)': { fontSize: '1.25rem', overflowWrap: 'anywhere' },
+    [MOBILE_MEDIA_QUERY]: { fontSize: '1.25rem', overflowWrap: 'anywhere' },
   },
 });

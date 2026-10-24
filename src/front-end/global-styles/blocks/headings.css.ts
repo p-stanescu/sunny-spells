@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../mediaQueries.ts';
+
 export const introHeading = style({
   // Structure
   margin: 0,
@@ -22,6 +24,6 @@ export const pageHeading = style({
   letterSpacing: '-0.035em',
 
   '@media': {
-    '(max-width: 600px)': { fontSize: '2.25rem' },
+    [MOBILE_MEDIA_QUERY]: { fontSize: '2.25rem' },
   },
 });

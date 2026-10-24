@@ -1,10 +1,12 @@
 import { style } from '@vanilla-extract/css';
+
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 import { pagination as paginationAppearance } from '../../molecules/carousel-pagination/carouselPagination.css.ts';
 
 export const carousel = style({
   position: 'relative',
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       flex: '1 0 28rem',
       height: 'auto',
       minHeight: '28rem',
@@ -22,7 +24,7 @@ export const carousel = style({
 
 export const cardEdgeShadow = style({
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       top: '0.75rem',
       bottom: '3.75rem',
       left: 0,
@@ -67,7 +69,7 @@ export const viewport = style({
     },
   },
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       position: 'absolute',
       inset: 0,
       width: '100%',
@@ -85,7 +87,7 @@ export const pagination = style([
     zIndex: 1,
     transform: 'translateX(-50%)',
     '@media': {
-      '(max-width: 600px)': { bottom: '0.75rem' },
+      [MOBILE_MEDIA_QUERY]: { bottom: '0.75rem' },
     },
   },
 ]);

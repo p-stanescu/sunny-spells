@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+
 export const slide = style({
   display: 'grid',
   flex: '0 0 100%',
@@ -19,6 +21,6 @@ export const slide = style({
   scrollSnapAlign: 'start',
   scrollSnapStop: 'always',
   '@media': {
-    '(max-width: 600px)': { padding: '0.75rem 0 3.75rem' },
+    [MOBILE_MEDIA_QUERY]: { padding: '0.75rem 0 3.75rem' },
   },
 });

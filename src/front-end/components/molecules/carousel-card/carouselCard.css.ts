@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+
 export const card = style({
   display: 'grid',
   gridTemplateRows: 'minmax(0, 1fr) auto',
@@ -19,7 +21,7 @@ export const card = style({
 
   textAlign: 'left',
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       gridTemplateRows: 'minmax(0, 1fr) auto',
       gap: '1rem',
       borderRadius: '1.5rem',

@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 import nationalParkIcon from '../../../assets/icons/adventure-ecology-forest-svgrepo-com.svg';
 import mapPinIcon from '../../../assets/icons/map-pin-svgrepo-com.svg';
@@ -17,7 +20,7 @@ export const navigationIcon = style({
   fontSize: '4.8rem',
 
   '@media': {
-    '(max-width: 600px)': { width: '2rem', height: '2rem', fontSize: '2rem' },
+    [MOBILE_MEDIA_QUERY]: { width: '2rem', height: '2rem', fontSize: '2rem' },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       width: '2rem',
       height: '2rem',

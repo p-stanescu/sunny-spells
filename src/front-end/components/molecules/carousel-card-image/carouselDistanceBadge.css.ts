@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+
 export const distanceBadge = style({
   position: 'absolute',
   top: '1rem',
@@ -17,6 +19,6 @@ export const distanceBadge = style({
   fontWeight: 600,
   lineHeight: 1.2,
   '@media': {
-    '(max-width: 600px)': { fontSize: '1rem', top: '0.75rem', left: '0.75rem' },
+    [MOBILE_MEDIA_QUERY]: { fontSize: '1rem', top: '0.75rem', left: '0.75rem' },
   },
 });

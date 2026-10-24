@@ -1,5 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
+import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+
 export const paginationDot = style({
   width: '1.275rem',
   height: '1.275rem',
@@ -22,6 +24,6 @@ export const paginationDot = style({
     },
   },
   '@media': {
-    '(max-width: 600px)': { width: '0.85rem', height: '0.85rem' },
+    [MOBILE_MEDIA_QUERY]: { width: '0.85rem', height: '0.85rem' },
   },
 });

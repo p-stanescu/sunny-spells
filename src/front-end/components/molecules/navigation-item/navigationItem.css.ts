@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const navigationLink = style({
   // Structure
@@ -16,7 +19,7 @@ export const navigationLink = style({
   textDecoration: 'none',
 
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       gridTemplateRows: '2rem auto',
       gap: '0.25rem',
       padding: '0.5rem 0.25rem',

@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const navigation = style({
   // Skin
@@ -25,7 +28,7 @@ export const navigationList = style({
   listStyle: 'none',
 
   '@media': {
-    '(max-width: 600px)': {
+    [MOBILE_MEDIA_QUERY]: {
       padding: '0.25rem 0 calc(0.25rem + env(safe-area-inset-bottom))',
     },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {

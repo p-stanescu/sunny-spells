@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const navigationLabel = style({
   // Skin
@@ -10,7 +13,7 @@ export const navigationLabel = style({
   fontWeight: 600,
 
   '@media': {
-    '(max-width: 600px)': { fontSize: '0.875rem', lineHeight: 1.25 },
+    [MOBILE_MEDIA_QUERY]: { fontSize: '0.875rem', lineHeight: 1.25 },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       display: 'none',
     },
