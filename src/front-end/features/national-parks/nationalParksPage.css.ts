@@ -1,3 +1,4 @@
+import { pageHeight } from '../../components/template/appLayoutVariables.css.ts';
 import { style } from '@vanilla-extract/css';
 
 export { pageHeading as heading } from '../../global-styles/blocks/headings.css.ts';
@@ -5,17 +6,12 @@ export { pageHeading as heading } from '../../global-styles/blocks/headings.css.
 export const page = style({
   // Structure
   width: '100%',
-  height: 'calc(100dvh - 9rem)',
+  height: pageHeight,
   minHeight: '24rem',
   overflowY: 'auto',
   overscrollBehaviorY: 'contain',
   scrollbarGutter: 'stable',
   WebkitOverflowScrolling: 'touch',
-  '@media': {
-    '(max-width: 600px)': {
-      height: 'calc(100dvh - 5rem - env(safe-area-inset-bottom))',
-    },
-  },
 });
 
 export const pageContent = style({

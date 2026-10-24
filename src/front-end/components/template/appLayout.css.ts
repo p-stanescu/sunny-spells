@@ -3,18 +3,26 @@ import { style } from '@vanilla-extract/css';
 import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 import { navigation as navigationAppearance } from '../molecules/navigation-bar/navigationBar.css.ts';
 
+import { bottomNavigationSpace, pageHeight } from './appLayoutVariables.css.ts';
+
 export const layout = style({
   minHeight: '100dvh',
   backgroundColor: '#F6F8EF',
 });
 
 export const content = style({
+  vars: {
+    [bottomNavigationSpace]: '9rem',
+    [pageHeight]: `calc(100dvh - ${bottomNavigationSpace})`,
+  },
   minWidth: 0,
-  paddingBottom: '9rem',
+  paddingBottom: bottomNavigationSpace,
 
   '@media': {
     '(max-width: 600px)': {
-      paddingBottom: 'calc(5rem + env(safe-area-inset-bottom))',
+      vars: {
+        [bottomNavigationSpace]: 'calc(5rem + env(safe-area-inset-bottom))',
+      },
     },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       paddingBottom: 0,

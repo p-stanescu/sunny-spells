@@ -1,3 +1,4 @@
+import { pageHeight } from '../../components/template/appLayoutVariables.css.ts';
 import { globalStyle, style } from '@vanilla-extract/css';
 
 export { introHeading } from '../../global-styles/blocks/headings.css.ts';
@@ -9,13 +10,12 @@ export const homePage = style({
 
   width: '100%',
   minWidth: 0,
-  minHeight: 'calc(100dvh - 9rem)',
+  minHeight: pageHeight,
   boxSizing: 'border-box',
   '@media': {
     '(max-width: 600px)': {
       display: 'flex',
       flexDirection: 'column',
-      minHeight: 'calc(100dvh - 5rem - env(safe-area-inset-bottom))',
     },
   },
 });
