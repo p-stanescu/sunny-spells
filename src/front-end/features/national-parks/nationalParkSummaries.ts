@@ -1,17 +1,20 @@
-import type { NationalParkId } from '../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type {
+  NationalPark,
+  NationalParkId,
+} from '../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 
 import { getNationalParkImage } from '../../assets/national-parks/getNationalParkImage.ts';
 
 export type NationalParkSummary = Readonly<{
   id: NationalParkId;
-  name: string;
+  name: NationalPark['name'];
   description: string;
   imageSrc: string;
 }>;
 
 function createNationalParkSummary(
   id: NationalParkId,
-  name: string,
+  name: NationalPark['name'],
   description: string,
 ): NationalParkSummary {
   return {
@@ -60,7 +63,7 @@ export const nationalParkSummaries: ReadonlyArray<NationalParkSummary> = [
   ),
   createNationalParkSummary(
     'loch-lomond-and-the-trossachs',
-    'Loch Lomond and the Trossachs',
+    'Loch Lomond & The Trossachs',
     'Loch Lomond and the Trossachs spans tranquil lochs, forested glens and Highland peaks. Its varied routes range from gentle shoreline paths to demanding mountain days.',
   ),
   createNationalParkSummary(
