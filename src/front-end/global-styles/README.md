@@ -10,8 +10,7 @@ towards CUBE composition, utilities, blocks and exceptions.
 global-styles/
   blocks/
     headings.css.ts
-  tools/
-    mediaQueries.ts
+  mediaQueries.ts
   global.css.ts
 ```
 
@@ -21,7 +20,7 @@ font inheritance for form controls. It is imported once by `main.tsx`.
 `blocks/headings.css.ts` owns the shared heading treatments. Callers supply the
 resulting classes to the unstyled `Heading` component.
 
-`tools/mediaQueries.ts` supplies the shared mobile-landscape condition.
+`mediaQueries.ts` supplies the shared mobile-landscape condition.
 
 ## Styling ownership
 

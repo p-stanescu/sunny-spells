@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/tools/mediaQueries.ts';
+import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 import nationalParkIcon from '../../../assets/icons/adventure-ecology-forest-svgrepo-com.svg';
 import mapPinIcon from '../../../assets/icons/map-pin-svgrepo-com.svg';
