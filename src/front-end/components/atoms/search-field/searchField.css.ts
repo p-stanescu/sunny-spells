@@ -5,14 +5,8 @@ export const label = style({
   position: 'absolute',
   width: '0.0625rem',
   height: '0.0625rem',
-  margin: '-0.0625rem',
-  padding: 0,
-  overflow: 'hidden',
   clip: 'rect(0 0 0 0)',
   whiteSpace: 'nowrap',
-
-  // Skin
-  border: 0,
 });
 
 export const input = style({
@@ -35,7 +29,6 @@ export const input = style({
     '&:focus-visible': {
       // Skin
       outline: '0.1875rem solid #476756',
-      outlineOffset: '0.1875rem',
     },
   },
 });
