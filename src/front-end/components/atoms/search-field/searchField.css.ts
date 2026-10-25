@@ -1,7 +1,5 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
-
 export const label = style({
   // Structure
   position: 'absolute',
@@ -20,8 +18,8 @@ export const label = style({
 export const input = style({
   // Structure
   width: '100%',
-  minHeight: '4.5rem',
-  padding: '1rem 1.25rem',
+  minHeight: '3rem',
+  padding: 'clamp(0.75rem, 2vw, 1rem) clamp(1rem, 2.5vw, 1.25rem)',
 
   // Skin
   border: '0.0625rem solid #757E7147',
@@ -30,38 +28,14 @@ export const input = style({
   boxShadow: '0 0.125rem 0.25rem #243C320A, 0 0.65rem 1.5rem #243C3214',
 
   color: '#243C32',
-  fontSize: 'clamp(1.625rem, 3.5vw, 2.25rem)',
+  fontSize: 'clamp(1rem, 0.375rem + 2.5vw, 2.25rem)',
   lineHeight: 1.3,
 
   selectors: {
-    '&::placeholder': {
-      // Skin
-      color: '#68756F',
-      opacity: 1,
-    },
     '&:focus-visible': {
       // Skin
-      borderColor: '#476756',
-      outline: '0.1875rem solid #47675640',
+      outline: '0.1875rem solid #476756',
       outlineOffset: '0.1875rem',
-    },
-    '&::-webkit-search-cancel-button': {
-      // Structure
-      transform: 'scale(2.8)',
-      marginRight: '0.75rem',
-
-      // Skin
-      cursor: 'pointer',
-    },
-  },
-  '@media': {
-    [MOBILE_MEDIA_QUERY]: {
-      // Structure
-      minHeight: '3rem',
-      padding: '0.75rem 1rem',
-
-      // Skin
-      fontSize: '1rem',
     },
   },
 });

@@ -21,7 +21,7 @@ export const parkGrid = style({
 
 export const emptySearchState = style({
   // Structure
-  margin: '1.5rem 0',
+  margin: 0,
   padding: '2rem 1.25rem',
 
   // Skin
