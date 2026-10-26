@@ -20,3 +20,5 @@ gitleaks.toml
 util-scripts/**
 src/back-end/application/geo-location-data/source-boundaries/*.geojson
 src/front-end/routeTree.gen.ts
+# Static boundary data is intentionally minified.
+src/front-end/features/map/national-park-boundary/display-national-parks/nationalParkBoundaries.json

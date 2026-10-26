@@ -1,6 +1,7 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
+    "resolveJsonModule": true,
     "jsx": "react-jsx",
     "lib": ["es2022", "dom", "dom.iterable"],
     "types": ["vite/client", "vitest/globals"]
