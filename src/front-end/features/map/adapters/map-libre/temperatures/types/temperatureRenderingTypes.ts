@@ -56,10 +56,10 @@ export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
       ['concat', ['get', 'name'], string, ['get', 'temperatureLabel']],
     ];
     'text-ignore-placement': boolean;
-    'text-anchor': 'center';
+    'text-anchor': 'left';
     'text-max-width': number;
     'text-font': string[];
-    'icon-text-fit': 'width';
+    'icon-text-fit': 'none';
     'icon-size': ZoomValueExpression;
     'text-offset': [number, number];
     'text-size': ZoomValueExpression;
@@ -74,16 +74,6 @@ export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
 
 export type TemperaturePointMapOperations = {
   getLayer?(id: string): unknown;
-  hasImage(id: string): boolean;
-  addImage(
-    id: string,
-    image: { width: number; height: number; data: Uint8Array },
-    options: {
-      pixelRatio: number;
-      stretchX: [number, number][];
-      content: [number, number, number, number];
-    },
-  ): unknown;
   getSource(sourceId: string): unknown;
   addSource(
     sourceId: string,
@@ -93,3 +83,13 @@ export type TemperaturePointMapOperations = {
 };
 
 export type { TemperaturePointFeatureCollection } from '../../../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+
+export type TemperaturePointDisplayMap = TemperaturePointMapOperations & {
+  hasImage(id: string): boolean;
+  loadImage(url: string): Promise<{ data: HTMLImageElement | ImageBitmap }>;
+  addImage(
+    id: string,
+    image: HTMLImageElement | ImageBitmap,
+    options: { pixelRatio: number },
+  ): unknown;
+};

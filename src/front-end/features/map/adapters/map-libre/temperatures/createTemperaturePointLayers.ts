@@ -27,7 +27,7 @@ export function createTemperaturePointLabelLayer(
     maxzoom: maxZoom,
     filter: populationRankFilter,
     layout: {
-      'icon-image': 'weather-temperature-pill',
+      'icon-image': 'weather-temperature-marker',
       'icon-optional': false,
       'text-optional': false,
       'icon-allow-overlap': false,
@@ -44,11 +44,11 @@ export function createTemperaturePointLabelLayer(
         ['concat', ['get', 'name'], '  ', ['get', 'temperatureLabel']],
       ],
       'text-ignore-placement': false,
-      'text-anchor': 'center',
+      'text-anchor': 'left',
       'text-font': ['Noto Sans Regular'],
-      'text-offset': [0, 0],
+      'text-offset': [1.25, 0],
       'text-max-width': 100,
-      'icon-text-fit': 'width',
+      'icon-text-fit': 'none',
       'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 10, 1],
       'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 12],
     },
@@ -56,7 +56,7 @@ export function createTemperaturePointLabelLayer(
       'text-color': '#203454',
       'text-halo-blur': 0,
       'text-halo-color': '#FFFFFF',
-      'text-halo-width': 0,
+      'text-halo-width': 2,
     },
   };
 
