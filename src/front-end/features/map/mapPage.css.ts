@@ -4,14 +4,12 @@ import resetMapViewIcon from '../../assets/icons/reset-map-view.svg';
 import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 
 export const page = style({
-  position: 'relative',
-  width: '100%',
+  // Structure
   height: '100%',
-  minHeight: 0,
 });
 
 export const map = style({
-  width: '100%',
+  // Structure
   height: '100%',
 });
 
