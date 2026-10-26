@@ -1,21 +1,21 @@
 import { calculateHaversineDistanceMiles } from '../../../../utilities/calculateHaversineDistanceMiles.ts';
 import { extractParkPoints } from '../../../../utilities/extractParkPoints.ts';
 import type {
-  FindNearestParkPointsOptions,
+  FindNearestParkPointsArgs,
   NearestParkPoint,
 } from './types/findNearestParkPointsTypes.ts';
 
 /**
  * Finds the nearest weather locations in national parks.
  *
- * @param options - The user coordinate, weather data, and maximum point count.
+ * @param args - The user coordinate, weather data, and maximum point count.
  * @returns The nearest points with their parks and distances.
  */
 export function findNearestParkPoints({
   userCoordinate,
   weatherData,
   limit,
-}: FindNearestParkPointsOptions): NearestParkPoint[] {
+}: FindNearestParkPointsArgs): NearestParkPoint[] {
   const extractedParkPoints = extractParkPoints(weatherData.nationalParks);
 
   const nationalParkPointsWithDistances: NearestParkPoint[] = [];
