@@ -21,12 +21,9 @@ export const NATIONAL_PARK_BOUNDARY_LABEL_LAYER: NationalParkBoundaryLabelLayer 
     layout: {
       'text-field': ['get', 'label'],
       'text-font': ['Noto Sans Bold'],
-      'text-size': 16,
       'text-max-width': 100,
       'text-padding': 6,
       'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'],
-      'text-allow-overlap': false,
-      'text-ignore-placement': false,
     },
     paint: {
       'text-color': '#245A9C',
@@ -61,7 +58,6 @@ export const NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER: NationalParkBoundaryOutlineLa
     source: NATIONAL_PARK_BOUNDARY_SOURCE_ID,
     paint: {
       'line-color': '#1F5F2A',
-      'line-opacity': 1,
       'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
     },
     layout: {

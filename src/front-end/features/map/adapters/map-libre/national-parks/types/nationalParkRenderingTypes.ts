@@ -39,7 +39,6 @@ export type NationalParkBoundaryOutlineLayer =
   NationalParkBoundaryLayer<'line'> & {
     paint: {
       'line-color': string;
-      'line-opacity': number;
       'line-width': [
         'interpolate',
         ['linear'],
@@ -63,14 +62,11 @@ export type NationalParkBoundaryLabelLayer =
     layout: {
       'text-field': ['get', 'label'];
       'text-font': string[];
-      'text-size': number;
       'text-max-width': number;
       'text-padding': number;
       'text-variable-anchor': Array<
         'center' | 'top' | 'bottom' | 'left' | 'right'
       >;
-      'text-allow-overlap': false;
-      'text-ignore-placement': false;
     };
     paint: {
       'text-color': string;

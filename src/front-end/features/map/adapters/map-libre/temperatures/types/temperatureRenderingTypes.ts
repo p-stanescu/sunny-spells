@@ -40,14 +40,9 @@ type ZoomValueExpression = [
 export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
   layout: {
     'icon-image': string;
-    'icon-optional': false;
-    'text-optional': false;
-    'icon-allow-overlap': false;
-    'icon-ignore-placement': false;
     'icon-padding': number;
     'text-padding': number;
     'symbol-sort-key': ['get', 'populationRank'];
-    'text-allow-overlap': boolean;
     'text-field': [
       'step',
       ['zoom'],
@@ -55,18 +50,15 @@ export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
       number,
       ['concat', ['get', 'name'], string, ['get', 'temperatureLabel']],
     ];
-    'text-ignore-placement': boolean;
     'text-anchor': 'left';
     'text-max-width': number;
     'text-font': string[];
-    'icon-text-fit': 'none';
     'icon-size': ZoomValueExpression;
     'text-offset': [number, number];
     'text-size': ZoomValueExpression;
   };
   paint: {
     'text-color': string;
-    'text-halo-blur': number;
     'text-halo-color': string;
     'text-halo-width': number;
   };
