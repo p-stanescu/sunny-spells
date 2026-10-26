@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { TemperaturePointFeatureCollection } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
@@ -37,6 +37,7 @@ const initializedMap = {
   addSource: vi.fn(),
   addLayer: vi.fn(),
   hasImage: vi.fn(),
+  loadImage: vi.fn(),
   addImage: vi.fn(),
 };
 
@@ -104,5 +105,41 @@ describe('useDisplayTemperaturePoints', () => {
       initializedMap,
       updatedTemperaturePointFeatureCollection,
     );
+  });
+
+  it('does not display a marker that finishes loading after unmount', async () => {
+    const preparedTemperatures: TemperaturePointFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {
+            id: 'fylingdales',
+            name: 'Fylingdales',
+            parkName: 'North York Moors',
+            populationRank: 0,
+            temperature: 15,
+            temperatureLabel: '15°C',
+          },
+          geometry: { type: 'Point', coordinates: [-0.67, 54.36] },
+        },
+      ],
+    };
+    useTemperaturePointFeatureCollection.mockReturnValue(preparedTemperatures);
+    initializedMap.hasImage.mockReturnValue(false);
+    initializedMap.loadImage.mockResolvedValue({ data: new Image(1254, 1254) });
+
+    const { unmount } = renderHook(() =>
+      useDisplayTemperaturePoints(initializedMap),
+    );
+    expect(initializedMap.loadImage).toHaveBeenCalledOnce();
+    unmount();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(initializedMap.addImage).not.toHaveBeenCalled();
+    expect(applyTemperaturePoints).not.toHaveBeenCalled();
   });
 });

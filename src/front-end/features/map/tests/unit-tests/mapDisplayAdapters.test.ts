@@ -24,7 +24,7 @@ describe('map display adapters unit test cases', () => {
       expect(map.addLayer).not.toHaveBeenCalled();
     });
 
-    it('should capture a temperature source update exception without adding replacement layers', () => {
+    it('should capture a temperature source update exception without adding replacement layers', async () => {
       const error = new Error('Source update failed');
 
       const map = {
@@ -36,6 +36,7 @@ describe('map display adapters unit test cases', () => {
         addSource: vi.fn(),
         addLayer: vi.fn(),
         hasImage: vi.fn(),
+        loadImage: vi.fn(),
         addImage: vi.fn(),
       };
 
@@ -44,7 +45,7 @@ describe('map display adapters unit test cases', () => {
         features: [],
       };
 
-      const result = displayTemperaturePointsOnMap(
+      const result = await displayTemperaturePointsOnMap(
         map,
         temperaturePointFeatureCollection,
       );

@@ -410,15 +410,10 @@ test('uses readable, collision-aware temperature labels at every zoom tier', asy
       maxzoom: expectedTier.maxZoom,
       filter: expectedFilter,
       layout: {
-        'icon-image': 'weather-temperature-pill',
-        'icon-optional': false,
-        'text-optional': false,
-        'icon-allow-overlap': false,
-        'icon-ignore-placement': false,
+        'icon-image': 'weather-temperature-marker',
         'icon-padding': 4,
         'text-padding': 4,
         'symbol-sort-key': ['get', 'populationRank'],
-        'text-allow-overlap': false,
         'text-field': [
           'step',
           ['zoom'],
@@ -426,20 +421,17 @@ test('uses readable, collision-aware temperature labels at every zoom tier', asy
           8,
           ['concat', ['get', 'name'], '  ', ['get', 'temperatureLabel']],
         ],
-        'text-ignore-placement': false,
-        'text-anchor': 'center',
+        'text-anchor': 'left',
         'text-font': ['Noto Sans Regular'],
-        'text-offset': [0, 0],
+        'text-offset': [1.25, 0],
         'text-max-width': 100,
-        'icon-text-fit': 'width',
         'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 10, 1],
         'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 12],
       },
       paint: {
         'text-color': '#203454',
-        'text-halo-blur': 0,
         'text-halo-color': '#FFFFFF',
-        'text-halo-width': 0,
+        'text-halo-width': 2,
       },
     });
   }
@@ -608,7 +600,7 @@ test('matches the current readable map presentation', async ({ page }) => {
   });
 });
 
-test('keeps names and temperatures inside pills in the detailed mobile view', async ({
+test('keeps names and temperatures beside markers in the detailed mobile view', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -624,7 +616,7 @@ test('keeps names and temperatures inside pills in the detailed mobile view', as
   expect(parkNames).toContain('North York Moors');
   await expect(
     page.getByLabel('Interactive map of UK national parks'),
-  ).toHaveScreenshot('named-weather-pills.png', { caret: 'hide' });
+  ).toHaveScreenshot('named-weather-markers.png', { caret: 'hide' });
 });
 
 function expectFeaturesToHaveNames(
@@ -772,7 +764,7 @@ test('animates both zoom buttons through intermediate zoom levels', async ({
   await waitForMapZoom(page, 6);
 });
 
-test('keeps crowded dots and temperatures together as one visible marker', async ({
+test('keeps crowded markers and temperatures together as one visible marker', async ({
   page,
 }) => {
   await page.evaluate(() => {

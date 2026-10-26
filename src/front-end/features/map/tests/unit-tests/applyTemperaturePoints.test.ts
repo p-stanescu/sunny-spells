@@ -30,8 +30,6 @@ describe('applyTemperaturePoints', () => {
       getSource: vi.fn().mockReturnValue(undefined),
       addSource: vi.fn(),
       addLayer: vi.fn(),
-      hasImage: vi.fn().mockReturnValue(false),
-      addImage: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
     applyTemperaturePoints(map, temperaturePointFeatureCollection);
@@ -40,11 +38,6 @@ describe('applyTemperaturePoints', () => {
       type: 'geojson',
       data: temperaturePointFeatureCollection,
     });
-    expect(map.addImage).toHaveBeenCalledWith(
-      'weather-temperature-pill',
-      { width: 64, height: 48, data: expect.any(Uint8Array) },
-      { pixelRatio: 2, stretchX: [[32, 40]], content: [32, 0, 44, 48] },
-    );
     expect(map.addLayer).toHaveBeenCalledTimes(4);
 
     const addedLayerIds = map.addLayer.mock.calls.map(([layer]) => layer.id);
@@ -65,8 +58,6 @@ describe('applyTemperaturePoints', () => {
       getSource: vi.fn().mockReturnValue(undefined),
       addSource: vi.fn(),
       addLayer: vi.fn(),
-      hasImage: vi.fn().mockReturnValue(false),
-      addImage: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
     const emptyTemperaturePointFeatureCollection: TemperaturePointFeatureCollection =
@@ -90,8 +81,6 @@ describe('applyTemperaturePoints', () => {
       }),
       addSource: vi.fn(),
       addLayer: vi.fn(),
-      hasImage: vi.fn().mockReturnValue(false),
-      addImage: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
     const emptyTemperaturePointFeatureCollection: TemperaturePointFeatureCollection =
@@ -114,8 +103,6 @@ describe('applyTemperaturePoints', () => {
       getSource: vi.fn().mockReturnValue({}),
       addSource: vi.fn(),
       addLayer: vi.fn(),
-      hasImage: vi.fn().mockReturnValue(false),
-      addImage: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
     applyTemperaturePoints(map, temperaturePointFeatureCollection);
@@ -129,8 +116,6 @@ describe('applyTemperaturePoints', () => {
       getSource: vi.fn().mockReturnValue(null),
       addSource: vi.fn(),
       addLayer: vi.fn(),
-      hasImage: vi.fn().mockReturnValue(false),
-      addImage: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
     applyTemperaturePoints(map, temperaturePointFeatureCollection);
@@ -148,8 +133,6 @@ describe('applyTemperaturePoints', () => {
       }),
       addSource: vi.fn(),
       addLayer: vi.fn(),
-      hasImage: vi.fn().mockReturnValue(false),
-      addImage: vi.fn(),
     } satisfies Parameters<typeof applyTemperaturePoints>[0];
 
     applyTemperaturePoints(map, temperaturePointFeatureCollection);
