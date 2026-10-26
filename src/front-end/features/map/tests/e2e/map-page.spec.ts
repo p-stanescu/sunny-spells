@@ -326,7 +326,6 @@ test('renders every official national-park boundary with the intended polygon st
     },
     paint: {
       'line-color': '#1F5F2A',
-      'line-opacity': 1,
       'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
     },
   });
