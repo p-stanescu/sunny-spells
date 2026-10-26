@@ -105,24 +105,24 @@ test('renders compact map controls', async ({ page }) => {
     name: 'Zoom out',
   });
 
-  await expect(resetMapViewButton).toHaveCSS('width', '45.5px');
-  await expect(resetMapViewButton).toHaveCSS('height', '45.5px');
+  await expect(resetMapViewButton).toHaveCSS('width', '44px');
+  await expect(resetMapViewButton).toHaveCSS('height', '44px');
   await expect(geolocationButton).toBeEnabled();
-  await expect(geolocationButton).toHaveCSS('width', '45.5px');
-  await expect(geolocationButton).toHaveCSS('height', '45.5px');
-  await expect(zoomInButton).toHaveCSS('width', '45.5px');
-  await expect(zoomInButton).toHaveCSS('height', '45.5px');
-  await expect(zoomOutButton).toHaveCSS('width', '45.5px');
-  await expect(zoomOutButton).toHaveCSS('height', '45.5px');
+  await expect(geolocationButton).toHaveCSS('width', '44px');
+  await expect(geolocationButton).toHaveCSS('height', '44px');
+  await expect(zoomInButton).toHaveCSS('width', '44px');
+  await expect(zoomInButton).toHaveCSS('height', '44px');
+  await expect(zoomOutButton).toHaveCSS('width', '44px');
+  await expect(zoomOutButton).toHaveCSS('height', '44px');
 
   await expect(zoomInButton.locator('.maplibregl-ctrl-icon')).toHaveCSS(
     'background-size',
-    '45.5px 45.5px',
+    '44px 44px',
   );
 
   await expect(zoomOutButton.locator('.maplibregl-ctrl-icon')).toHaveCSS(
     'background-size',
-    '45.5px 45.5px',
+    '44px 44px',
   );
 });
 
@@ -145,8 +145,8 @@ test('renders the outward-arrow reset above location and zoom', async ({
     '.maplibregl-ctrl-reset-view-icon',
   );
 
-  await expect(resetIcon).toHaveCSS('width', '19.5px');
-  await expect(resetIcon).toHaveCSS('height', '19.5px');
+  await expect(resetIcon).toHaveCSS('width', '20px');
+  await expect(resetIcon).toHaveCSS('height', '20px');
   await expect(resetIcon).toHaveCSS('mask-size', 'contain');
   await expect(resetIcon).toHaveCSS('background-color', 'rgb(51, 51, 51)');
 

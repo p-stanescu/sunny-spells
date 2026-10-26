@@ -66,7 +66,7 @@ async function checkMapLayout(page: Page): Promise<void> {
   const control = page.locator('.maplibregl-ctrl-group button').first();
   await expect(control).toBeVisible();
   const controlBounds = await control.boundingBox();
-  expect(controlBounds?.height).toBeCloseTo(28.6, 1);
+  expect(controlBounds?.height).toBeCloseTo(28, 1);
   const mapBounds = await page.locator('.maplibregl-canvas').boundingBox();
   expect(mapBounds).not.toBeNull();
   const navigationBounds = await page.getByRole('navigation').boundingBox();

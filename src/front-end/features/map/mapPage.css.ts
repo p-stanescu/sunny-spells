@@ -14,25 +14,34 @@ export const map = style({
 });
 
 globalStyle(`${map} .maplibregl-ctrl-group button`, {
-  '@media': { [MOBILE_MEDIA_QUERY]: { width: '28.6px', height: '28.6px' } },
-  width: '45.5px',
-  height: '45.5px',
+  // Structure
+  width: '2.75rem',
+  height: '2.75rem',
+  '@media': {
+    [MOBILE_MEDIA_QUERY]: { width: '1.75rem', height: '1.75rem' },
+  },
 });
 
 globalStyle(`${map} .maplibregl-ctrl-group button .maplibregl-ctrl-icon`, {
-  backgroundSize: '45.5px 45.5px',
-  '@media': { [MOBILE_MEDIA_QUERY]: { backgroundSize: '20.8px 20.8px' } },
+  // Skin
+  backgroundSize: '2.75rem 2.75rem',
+  '@media': {
+    [MOBILE_MEDIA_QUERY]: { backgroundSize: '1.25rem 1.25rem' },
+  },
 });
 
 globalStyle(`${map} .maplibregl-ctrl-reset-view`, {
+  // Structure
   display: 'grid',
   placeItems: 'center',
 });
 
 globalStyle(`${map} .maplibregl-ctrl-reset-view-icon`, {
-  boxSizing: 'border-box',
-  width: '19.5px',
-  height: '19.5px',
+  // Structure
+  width: '1.25rem',
+  height: '1.25rem',
+
+  // Skin
   backgroundColor: '#333333',
   maskImage: `url("${resetMapViewIcon}")`,
   maskSize: 'contain',
