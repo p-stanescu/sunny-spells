@@ -5,21 +5,19 @@ import { IconLabel } from '../../atoms/icon-label/IconLabel.tsx';
 import type { NavigationItemProps } from './types/navigationItemTypes.ts';
 
 import * as styles from './navigationItem.css.ts';
-import * as iconStyles from './navigationIcon.css.ts';
-import * as labelStyles from './navigationLabel.css.ts';
 
 export function NavigationItem({
   label,
   destination,
   hasSeparator,
 }: NavigationItemProps) {
-  const iconClassNames = {
-    '/home': iconStyles.homeNavigationIcon,
-    '/map': iconStyles.mapNavigationIcon,
-    '/national-parks': iconStyles.nationalParkNavigationIcon,
-  };
+  const iconNames = {
+    '/home': 'tent',
+    '/map': 'mapPin',
+    '/national-parks': 'forest',
+  } as const;
 
-  const iconClassName = iconClassNames[destination];
+  const iconName = iconNames[destination];
 
   const navigationItemClassName =
     hasSeparator === true
@@ -30,11 +28,12 @@ export function NavigationItem({
     <li className={navigationItemClassName}>
       <Link
         to={destination}
+        aria-label={label}
         className={styles.navigationLink}
         activeProps={{ className: styles.activeNavigationLink }}
       >
-        <Icon maskClassName={iconClassName} />
-        <IconLabel className={labelStyles.navigationLabel}>{label}</IconLabel>
+        <Icon name={iconName} />
+        <IconLabel label={label} />
       </Link>
     </li>
   );
