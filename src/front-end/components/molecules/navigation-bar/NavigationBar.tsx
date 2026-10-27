@@ -23,18 +23,22 @@ export function NavigationBar({ className }: NavigationBarProps) {
     },
   ];
 
-  const navigationLinks = navigationItems.map(({ label, destination }) => (
-    <NavigationItem
-      key={destination}
-      label={label}
-      destination={destination}
-      className={styles.navigationItem}
-    />
-  ));
-
   return (
     <nav className={className} aria-label="Primary navigation">
-      <ul className={styles.navigationList}>{navigationLinks}</ul>
+      <ul className={styles.navigationList}>
+        {navigationItems.map(({ label, destination }, index) => (
+          <NavigationItem
+            key={destination}
+            label={label}
+            destination={destination}
+            className={
+              index === 0
+                ? styles.navigationItem
+                : styles.navigationItemWithSeparator
+            }
+          />
+        ))}
+      </ul>
     </nav>
   );
 }

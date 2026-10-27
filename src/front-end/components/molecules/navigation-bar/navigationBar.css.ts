@@ -51,17 +51,18 @@ export const navigationItem = style({
       justifyContent: 'center',
     },
   },
+});
 
-  // Skin: separators belong between neighbouring navigation items.
-  selectors: {
-    '&:not(:first-child)': {
-      borderLeft: '0.0625rem solid #243C328B',
-      '@media': {
-        [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-          borderLeft: 'none',
-          borderTop: '0.0625rem solid #243C328B',
-        },
+export const navigationItemWithSeparator = style([
+  navigationItem,
+  {
+    // Skin
+    borderLeft: '0.0625rem solid #243C328B',
+    '@media': {
+      [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+        borderLeft: 'none',
+        borderTop: '0.0625rem solid #243C328B',
       },
     },
   },
-});
+]);
