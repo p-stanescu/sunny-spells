@@ -1,14 +1,13 @@
-import { type ReactNode } from 'react';
+import * as styles from './icon.css.ts';
 
 type IconProps = {
-  children: ReactNode;
-  className: string;
+  maskClassName: string;
 };
 
-export function Icon({ children, className }: IconProps) {
+export function Icon({ maskClassName }: IconProps) {
   return (
-    <span className={className} aria-hidden="true">
-      {children}
+    <span className={styles.icon} aria-hidden="true">
+      <span className={maskClassName} />
     </span>
   );
 }

@@ -5,7 +5,7 @@ import {
   MOBILE_LANDSCAPE_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
 
-export const navigation = style({
+export const navbar = style({
   // Structure
   gridArea: 'navigation',
   minWidth: 0,
@@ -14,13 +14,7 @@ export const navigation = style({
 
   // Skin
   backgroundColor: '#FFFFFF',
-  boxShadow: '0 -0.125rem 0.75rem #37413C1F',
-
-  '@media': {
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      boxShadow: '0.125rem 0 0.75rem #37413C1F',
-    },
-  },
+  boxShadow: '0 0 0.75rem #37413C1F',
 });
 
 export const navigationList = style({

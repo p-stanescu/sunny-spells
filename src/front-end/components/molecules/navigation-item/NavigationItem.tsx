@@ -33,9 +33,7 @@ export function NavigationItem({
         className={styles.navigationLink}
         activeProps={{ className: styles.activeNavigationLink }}
       >
-        <Icon className={iconStyles.navigationIcon}>
-          <span className={iconClassName} aria-hidden="true" />
-        </Icon>
+        <Icon maskClassName={iconClassName} />
         <IconLabel className={labelStyles.navigationLabel}>{label}</IconLabel>
       </Link>
     </li>

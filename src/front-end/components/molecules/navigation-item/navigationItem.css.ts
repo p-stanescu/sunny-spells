@@ -11,9 +11,8 @@ export const navigationItem = style({
 
   '@media': {
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
+      display: 'grid',
+      placeItems: 'center',
     },
   },
 });
@@ -36,8 +35,7 @@ export const navigationLink = style({
   // Structure
   display: 'grid',
   gridTemplateRows: 'min-content auto',
-  justifyItems: 'center',
-  alignItems: 'end',
+  placeItems: 'end center',
   gap: '0.5rem',
   padding: '0.75rem 0.5rem',
 
