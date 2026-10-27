@@ -12,19 +12,13 @@ import tentIcon from '../../../assets/icons/tent-1-svgrepo-com.svg';
 export const navigationIcon = style({
   // Structure
   display: 'grid',
-  placeItems: 'center',
   width: '4.8rem',
   height: '4.8rem',
 
-  // Skin
-  fontSize: '4.8rem',
-
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { width: '2rem', height: '2rem', fontSize: '2rem' },
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+    [`${MOBILE_MEDIA_QUERY}, ${MOBILE_LANDSCAPE_MEDIA_QUERY}`]: {
       width: '2rem',
       height: '2rem',
-      fontSize: '2rem',
     },
   },
 });

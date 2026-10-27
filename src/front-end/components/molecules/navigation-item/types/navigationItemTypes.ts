@@ -4,5 +4,5 @@ export type NavigationItemData = {
 };
 
 export type NavigationItemProps = NavigationItemData & {
-  className: string;
+  hasSeparator: boolean;
 };

@@ -21,7 +21,7 @@ function AppLayout() {
           <Outlet />
         </div>
 
-        <NavigationBar className={layoutStyles.navigation} />
+        <NavigationBar />
       </div>
     </>
   );

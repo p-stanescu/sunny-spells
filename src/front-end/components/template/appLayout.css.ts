@@ -1,7 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
 import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
-import { navigation as navigationAppearance } from '../molecules/navigation-bar/navigationBar.css.ts';
 
 export const layout = style({
   // Structure
@@ -33,13 +32,3 @@ export const content = style({
   overscrollBehaviorY: 'contain',
   WebkitOverflowScrolling: 'touch',
 });
-
-export const navigation = style([
-  navigationAppearance,
-  {
-    gridArea: 'navigation',
-    minWidth: 0,
-    minHeight: 0,
-    zIndex: 10,
-  },
-]);

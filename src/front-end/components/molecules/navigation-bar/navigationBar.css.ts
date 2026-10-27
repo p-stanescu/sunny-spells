@@ -6,6 +6,12 @@ import {
 } from '../../../global-styles/mediaQueries.ts';
 
 export const navigation = style({
+  // Structure
+  gridArea: 'navigation',
+  minWidth: 0,
+  minHeight: 0,
+  zIndex: 10,
+
   // Skin
   backgroundColor: '#FFFFFF',
   boxShadow: '0 -0.125rem 0.75rem #37413C1F',
@@ -39,30 +45,3 @@ export const navigationList = style({
     },
   },
 });
-
-export const navigationItem = style({
-  // Structure
-  minWidth: 0,
-
-  '@media': {
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-  },
-});
-
-export const navigationItemWithSeparator = style([
-  navigationItem,
-  {
-    // Skin
-    borderLeft: '0.0625rem solid #243C328B',
-    '@media': {
-      [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-        borderLeft: 'none',
-        borderTop: '0.0625rem solid #243C328B',
-      },
-    },
-  },
-]);

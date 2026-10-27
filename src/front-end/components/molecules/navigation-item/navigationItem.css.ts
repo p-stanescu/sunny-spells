@@ -5,10 +5,37 @@ import {
   MOBILE_LANDSCAPE_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
 
+export const navigationItem = style({
+  // Structure
+  minWidth: 0,
+
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  },
+});
+
+export const navigationItemWithSeparator = style([
+  navigationItem,
+  {
+    // Skin
+    borderLeft: '0.0625rem solid #243C328B',
+    '@media': {
+      [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+        borderLeft: 'none',
+        borderTop: '0.0625rem solid #243C328B',
+      },
+    },
+  },
+]);
+
 export const navigationLink = style({
   // Structure
   display: 'grid',
-  gridTemplateRows: '4.8rem auto',
+  gridTemplateRows: 'min-content auto',
   justifyItems: 'center',
   alignItems: 'end',
   gap: '0.5rem',
@@ -20,7 +47,6 @@ export const navigationLink = style({
 
   '@media': {
     [MOBILE_MEDIA_QUERY]: {
-      gridTemplateRows: '2rem auto',
       gap: '0.25rem',
       padding: '0.5rem 0.25rem',
       minHeight: '4.5rem',

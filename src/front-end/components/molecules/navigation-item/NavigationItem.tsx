@@ -11,7 +11,7 @@ import * as labelStyles from './navigationLabel.css.ts';
 export function NavigationItem({
   label,
   destination,
-  className,
+  hasSeparator,
 }: NavigationItemProps) {
   const iconClassNames = {
     '/home': iconStyles.homeNavigationIcon,
@@ -21,8 +21,13 @@ export function NavigationItem({
 
   const iconClassName = iconClassNames[destination];
 
+  const navigationItemClassName =
+    hasSeparator === true
+      ? styles.navigationItemWithSeparator
+      : styles.navigationItem;
+
   const navigationItem = (
-    <li className={className}>
+    <li className={navigationItemClassName}>
       <Link
         to={destination}
         className={styles.navigationLink}
