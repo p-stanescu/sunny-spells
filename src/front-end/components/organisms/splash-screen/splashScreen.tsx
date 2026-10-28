@@ -33,27 +33,23 @@ export function SplashScreen() {
       />
 
       <section className={styles.content}>
-        <div className={styles.titleFrame}>
-          <Image
-            className={styles.overlay}
-            src={splashRouteOverlay}
-            alt=""
-            loading="eager"
-          />
+        <Image
+          className={styles.overlay}
+          src={splashRouteOverlay}
+          alt=""
+          loading="eager"
+        />
 
-          <div className={styles.textStack}>
-            <Heading headingSize="h1" className={styles.heading}>
-              Sunny spells
-            </Heading>
+        <div className={styles.textStack}>
+          <Heading headingSize="h1" className={styles.heading}>
+            Sunny spells
+          </Heading>
 
-            <h3 className={styles.subheading}>
-              <span className={styles.subheadingLine}>Find your next</span>
+          <h3 className={styles.subheading}>
+            <span>Find your next</span>
 
-              <span className={styles.subheadingLine}>
-                great outdoor adventure
-              </span>
-            </h3>
-          </div>
+            <span>great outdoor adventure</span>
+          </h3>
         </div>
       </section>
     </main>
