@@ -1,41 +1,40 @@
 import { style } from '@vanilla-extract/css';
 
-export const card = style({
-  display: 'grid',
-  alignContent: 'center',
-  justifyItems: 'center',
-  gap: 'clamp(2rem, 7vw, 3.5rem)',
+import * as statusCard from '../status-card/statusCard.css.ts';
 
-  maxWidth: '55.8rem',
-  minHeight: 'clamp(32rem, 70dvh, 73.6rem)',
-  padding: 'clamp(2rem, 8vw, 5rem)',
+export const card = style([
+  statusCard.card,
+  {
+    // Skin
+    border: '0.1875rem dashed #243C3247',
+    borderRadius: 'clamp(1.5rem, 5vw, 3rem)',
+    backgroundColor: '#FCFCF8',
+  },
+]);
 
-  border: '0.1875rem dashed #243C3247',
-  borderRadius: 'clamp(1.5rem, 5vw, 3rem)',
-  backgroundColor: '#FCFCF8',
-  color: '#29332C',
-  textAlign: 'center',
-});
+export const message = style([
+  statusCard.message,
+  {
+    // Structure
+    justifyItems: 'center',
+  },
+]);
 
-export const message = style({
-  display: 'grid',
-  justifyItems: 'center',
-  gap: 'clamp(1.5rem, 5vw, 2.5rem)',
-});
+export const heading = style([
+  statusCard.heading,
+  {
+    // Skin
+    fontWeight: 700,
+  },
+]);
 
-export const heading = style({
-  margin: 0,
-  fontSize: 'clamp(2rem, 6vw, 3.5rem)',
-  fontWeight: 700,
-  lineHeight: 1.1,
-  textWrap: 'balance',
-});
+export const description = style([
+  statusCard.description,
+  {
+    // Structure
+    maxWidth: '27ch',
 
-export const description = style({
-  maxWidth: '27ch',
-  margin: 0,
-  color: '#5D625C',
-  fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
-  lineHeight: 1.4,
-  textWrap: 'balance',
-});
+    // Skin
+    color: '#5D625C',
+  },
+]);
