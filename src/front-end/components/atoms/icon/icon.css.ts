@@ -21,10 +21,6 @@ export const icon = style({
 });
 
 const svgIcon = style({
-  // Structure
-  width: '100%',
-  height: '100%',
-
   // Skin
   backgroundColor: 'currentColor',
   maskPosition: 'center',
