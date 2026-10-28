@@ -5,8 +5,7 @@ import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/mediaQueries.t
 export const layout = style({
   // Structure
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  gridTemplateRows: 'minmax(0, 1fr) auto',
+  gridTemplateRows: '1fr auto',
   gridTemplateAreas: '"content" "navigation"',
   height: '100dvh',
   overflow: 'hidden',
@@ -16,8 +15,8 @@ export const layout = style({
 
   '@media': {
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      gridTemplateColumns: '4rem minmax(0, 1fr)',
-      gridTemplateRows: 'minmax(0, 1fr)',
+      gridTemplateColumns: '4rem 1fr',
+      gridTemplateRows: '1fr',
       gridTemplateAreas: '"navigation content"',
     },
   },

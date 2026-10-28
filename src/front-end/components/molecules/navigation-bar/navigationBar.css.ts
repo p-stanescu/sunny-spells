@@ -22,20 +22,20 @@ export const navigationList = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(3, 1fr)',
   margin: 0,
-  padding: '1.25rem 0 max(1.25rem, env(safe-area-inset-bottom))',
+  padding: '1.25rem 0',
 
   // Skin
   listStyle: 'none',
 
   '@media': {
     [MOBILE_MEDIA_QUERY]: {
-      padding: '0.25rem 0 calc(0.25rem + env(safe-area-inset-bottom))',
+      padding: '0.25rem 0',
     },
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       height: '100%',
       gridTemplateColumns: '1fr',
       gridTemplateRows: 'repeat(3, 1fr)',
-      padding: '0.5rem 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-left))',
+      padding: '0.5rem',
     },
   },
 });
