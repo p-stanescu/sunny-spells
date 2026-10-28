@@ -19,10 +19,13 @@ export function NavigationItem({
 
   const iconName = iconNames[destination];
 
-  const navigationItemClassName =
-    hasSeparator === true
-      ? styles.navigationItemWithSeparator
-      : styles.navigationItem;
+  let navigationItemClassName: string;
+
+  if (hasSeparator === true) {
+    navigationItemClassName = styles.navigationItemWithSeparator;
+  } else {
+    navigationItemClassName = styles.navigationItem;
+  }
 
   const navigationItem = (
     <li className={navigationItemClassName}>

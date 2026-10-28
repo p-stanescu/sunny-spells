@@ -8,8 +8,6 @@ import {
 export const navbar = style({
   // Structure
   gridArea: 'navigation',
-  minWidth: 0,
-  minHeight: 0,
   zIndex: 10,
 
   // Skin
