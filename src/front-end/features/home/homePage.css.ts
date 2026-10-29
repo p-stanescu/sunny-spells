@@ -5,14 +5,11 @@ import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 export { introHeading } from '../../global-styles/blocks/headings.css.ts';
 
 export const homePage = style({
+  // Structure
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  gridTemplateRows: 'auto auto minmax(0, 1fr)',
-
-  width: '100%',
-  minWidth: 0,
+  gridTemplateRows: 'auto auto 1fr',
   minHeight: '100%',
-  boxSizing: 'border-box',
+
   '@media': {
     [MOBILE_MEDIA_QUERY]: {
       display: 'flex',
