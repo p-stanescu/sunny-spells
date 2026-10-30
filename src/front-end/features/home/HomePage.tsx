@@ -26,7 +26,7 @@ export function HomePage() {
         </Heading>
 
         <div className={styles.introContent}>
-          <p>Explore nearby parks and discover the current conditions.</p>
+          <p>Explore nearby parks and discover the current conditions</p>
         </div>
 
         <Image
