@@ -30,6 +30,7 @@ export const bannerImage = style({
 });
 
 export const intro = style({
+  // Structure
   display: 'grid',
   minWidth: 0,
   paddingTop: '2rem',
@@ -38,6 +39,7 @@ export const intro = style({
 });
 
 export const introContent = style({
+  // Skin
   fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
   lineHeight: 1.45,
 });
@@ -47,15 +49,17 @@ globalStyle(`${introContent} > *`, {
 });
 
 export const introOverlay = style({
-  display: 'block',
+  // Structure
   width: '100%',
-  height: 'auto',
   marginTop: '0.75rem',
 });
 
 export const nearbyParks = style({
-  width: 'calc(100% - clamp(2rem, 8vw, 4rem))',
+  // Structure
+  width: 'calc(100% - 3rem)',
   minWidth: 0,
-  margin: '1.5rem auto clamp(1.5rem, 5vw, 3rem)',
-  boxSizing: 'border-box',
+  marginTop: '1.5rem',
+  marginBottom: '2rem',
+  marginLeft: 'auto',
+  marginRight: 'auto',
 });

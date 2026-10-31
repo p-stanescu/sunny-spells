@@ -34,7 +34,7 @@ export function NationalParksCarousel({
 
   return (
     <section
-      className={`${styles.carousel} ${className}`}
+      className={`${styles.carouselContainer} ${className}`}
       aria-label={ariaLabel}
       aria-roledescription="carousel"
     >

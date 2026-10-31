@@ -116,7 +116,7 @@ vi.mock(
 vi.mock(
   '../../../../components/organisms/national-parks-carousel/nationalParksCarousel.css.ts',
   () => ({
-    carousel: 'carousel',
+    carouselContainer: 'carousel',
     cardEdgeShadow: 'cardEdgeShadow',
     viewport: 'viewport',
     pagination: 'pagination',
