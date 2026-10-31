@@ -18,27 +18,23 @@ export const homePage = style({
   },
 });
 
-export const bannerContainer = style({
+export const bannerImage = style({
   // Structure
-  overflow: 'hidden',
+  width: '100%',
+  aspectRatio: '4 / 1',
+  objectFit: 'cover',
+  objectPosition: 'center 55%',
 
   // Skin
   borderRadius: '0 0 0.25rem 0.25rem',
 });
 
-export const bannerImage = style({
-  display: 'block',
-  width: '100%',
-  aspectRatio: '4 / 1',
-  objectFit: 'cover',
-  objectPosition: 'center 55%',
-});
-
 export const intro = style({
   display: 'grid',
   minWidth: 0,
-  padding:
-    'clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2rem) 0 clamp(1rem, 4vw, 2rem)',
+  paddingTop: '2rem',
+  paddingLeft: '1.5rem',
+  paddingRight: '1.5rem',
 });
 
 export const introContent = style({

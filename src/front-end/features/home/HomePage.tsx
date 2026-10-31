@@ -11,14 +11,12 @@ import { NationalParksCarouselContainer } from './national-parks-carousel/Nation
 export function HomePage() {
   return (
     <main className={styles.homePage}>
-      <div className={styles.bannerContainer}>
-        <Image
-          className={styles.bannerImage}
-          src={homeBanner}
-          alt="Two hikers with backpacks looking across a valley of fields and wooded hills"
-          loading="eager"
-        />
-      </div>
+      <Image
+        className={styles.bannerImage}
+        src={homeBanner}
+        alt="Two hikers with backpacks looking across a valley of fields and wooded hills"
+        loading="eager"
+      />
 
       <header className={styles.intro}>
         <Heading headingSize="h2" className={styles.introHeading}>
