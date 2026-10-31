@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Image } from '../../atoms/image/Image.tsx';
+import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 
 import * as styles from './nationalParkCard.css.ts';
 
@@ -24,7 +25,9 @@ export function NationalParkCard({
         loading="lazy"
       />
       <div className={styles.content}>
-        <h2 className={styles.heading}>{name}</h2>
+        <Heading headingSize="h2" className={styles.heading}>
+          {name}
+        </Heading>
         <p className={styles.description}>{description}</p>
       </div>
     </article>

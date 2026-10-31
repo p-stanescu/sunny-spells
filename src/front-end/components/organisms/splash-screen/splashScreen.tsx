@@ -45,11 +45,11 @@ export function SplashScreen() {
             Sunny spells
           </Heading>
 
-          <h3 className={styles.subheading}>
+          <Heading headingSize="h3" className={styles.subheading}>
             <span>Find your next</span>
 
             <span>great outdoor adventure</span>
-          </h3>
+          </Heading>
         </div>
       </section>
     </main>
