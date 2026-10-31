@@ -29,7 +29,8 @@ for (const width of [320, 390, 430]) {
     });
 
     const navigationBounds = await navigation.boundingBox();
-    expect(navigationBounds?.height).toBeLessThanOrEqual(90);
+    // Allow the National Parks label to wrap onto two lines on narrow screens.
+    expect(navigationBounds?.height).toBeLessThanOrEqual(100);
     for (const link of await navigation.getByRole('link').all()) {
       const bounds = await link.boundingBox();
       expect(bounds?.height).toBeGreaterThanOrEqual(44);

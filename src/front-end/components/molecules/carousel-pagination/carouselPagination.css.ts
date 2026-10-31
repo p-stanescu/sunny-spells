@@ -4,6 +4,11 @@ import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const pagination = style({
   // Structure
+  position: 'absolute',
+  bottom: '1.25rem',
+  left: 0,
+  right: 0,
+  marginInline: 'auto',
   display: 'flex',
   gap: '1.7rem',
 
@@ -16,6 +21,6 @@ export const pagination = style({
   backgroundColor: '#DDE3DC',
 
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { gap: '0.85rem' },
+    [MOBILE_MEDIA_QUERY]: { gap: '0.85rem', bottom: '0.75rem' },
   },
 });

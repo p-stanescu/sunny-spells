@@ -2,7 +2,6 @@ import { Children, type ReactNode } from 'react';
 
 import { CarouselSlide } from '../../atoms/carousel-slide/CarouselSlide.tsx';
 import { CarouselPagination } from '../../molecules/carousel-pagination/CarouselPagination.tsx';
-import * as slideStyles from './carouselSlide.css.ts';
 import * as styles from './nationalParksCarousel.css.ts';
 import { useNationalParksCarousel } from './useNationalParksCarousel.ts';
 
@@ -44,12 +43,7 @@ export function NationalParksCarousel({
         onScroll={handleScroll}
       >
         {slides.map((slide, index) => (
-          <CarouselSlide
-            key={index}
-            className={slideStyles.slide}
-            slideIndex={index}
-            slideCount={slideCount}
-          >
+          <CarouselSlide key={index} slideIndex={index} slideCount={slideCount}>
             {slide}
           </CarouselSlide>
         ))}
@@ -58,7 +52,6 @@ export function NationalParksCarousel({
       <div className={styles.cardEdgeShadow} aria-hidden="true" />
 
       <CarouselPagination
-        className={styles.pagination}
         slideCount={slideCount}
         activeSlideIndex={activeSlideIndex}
         onSelectSlide={handleSlideDotClick}

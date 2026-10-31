@@ -26,11 +26,7 @@ export function SplashScreen() {
         handleTransitionEnd();
       }}
     >
-      <BackgroundImage
-        className={styles.background}
-        src={moorlandBackground}
-        alt=""
-      />
+      <BackgroundImage src={moorlandBackground} alt="" />
 
       <section className={styles.content}>
         <Image

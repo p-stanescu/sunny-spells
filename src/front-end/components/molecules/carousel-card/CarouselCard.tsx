@@ -11,7 +11,6 @@ type CarouselCardProps = {
   imageAlt: string;
   temperatureCelsius: number;
   distanceMiles: number;
-  className?: string;
 };
 
 export function CarouselCard({
@@ -21,12 +20,9 @@ export function CarouselCard({
   imageAlt,
   temperatureCelsius,
   distanceMiles,
-  className,
 }: CarouselCardProps): ReactNode {
-  const cardClassName = [styles.card, className].filter(Boolean).join(' ');
-
   const carouselCard = (
-    <article className={cardClassName}>
+    <article className={styles.card}>
       <CarouselCardImage
         imageSrc={imageSrc}
         imageAlt={imageAlt}

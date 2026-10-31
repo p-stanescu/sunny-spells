@@ -1,7 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
-import { pagination as paginationAppearance } from '../../molecules/carousel-pagination/carouselPagination.css.ts';
 
 export const carouselContainer = style({
   // Structure
@@ -63,17 +62,3 @@ export const viewport = style({
     },
   },
 });
-
-export const pagination = style([
-  paginationAppearance,
-  {
-    position: 'absolute',
-    bottom: '1.25rem',
-    left: 0,
-    right: 0,
-    marginInline: 'auto',
-    '@media': {
-      [MOBILE_MEDIA_QUERY]: { bottom: '0.75rem' },
-    },
-  },
-]);

@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 
+import * as styles from './carouselSlide.css.ts';
+
 type CarouselSlideProps = {
   children: ReactNode;
-  className: string;
   slideIndex: number;
   slideCount: number;
 };
 
 export function CarouselSlide({
   children,
-  className,
   slideIndex,
   slideCount,
 }: CarouselSlideProps): ReactNode {
@@ -17,7 +17,7 @@ export function CarouselSlide({
 
   const carouselSlide = (
     <div
-      className={className}
+      className={styles.slide}
       role="group"
       aria-roledescription="slide"
       aria-label={slideLabel}

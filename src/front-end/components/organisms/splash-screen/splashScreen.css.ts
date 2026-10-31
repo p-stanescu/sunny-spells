@@ -22,11 +22,6 @@ export const splashLeaving = style([
   },
 ]);
 
-export const background = style({
-  // Structure
-  position: 'absolute',
-});
-
 export const content = style({
   // Skin
   color: '#FFFFFF',

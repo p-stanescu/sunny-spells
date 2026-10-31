@@ -100,16 +100,23 @@ vi.mock(
 );
 
 vi.mock(
-  '../../../../components/molecules/carousel-pagination/carouselPaginationButton.css.ts',
+  '../../../../components/atoms/carousel-pagination-button/carouselPaginationButton.css.ts',
   () => ({
     paginationDot: 'paginationDot',
   }),
 );
 
 vi.mock(
-  '../../../../components/organisms/national-parks-carousel/carouselSlide.css.ts',
+  '../../../../components/atoms/carousel-slide/carouselSlide.css.ts',
   () => ({
     slide: 'slide',
+  }),
+);
+
+vi.mock(
+  '../../../../components/molecules/carousel-pagination/carouselPagination.css.ts',
+  () => ({
+    pagination: 'pagination',
   }),
 );
 
@@ -119,7 +126,6 @@ vi.mock(
     carouselContainer: 'carousel',
     cardEdgeShadow: 'cardEdgeShadow',
     viewport: 'viewport',
-    pagination: 'pagination',
   }),
 );
 

@@ -4,18 +4,16 @@ type BackgroundImageProps = {
   src: string;
   alt?: string;
   loading?: 'eager' | 'lazy';
-  className?: string;
 };
 
 export function BackgroundImage({
   src,
   alt = '',
   loading = 'eager',
-  className,
 }: BackgroundImageProps) {
   return (
     <img
-      className={[styles.backgroundImage, className].filter(Boolean).join(' ')}
+      className={styles.backgroundImage}
       src={src}
       alt={alt}
       loading={loading}

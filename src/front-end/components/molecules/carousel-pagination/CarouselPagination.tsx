@@ -1,17 +1,15 @@
 import type { ReactNode } from 'react';
 
 import { CarouselPaginationButton } from '../../atoms/carousel-pagination-button/CarouselPaginationButton.tsx';
-import * as buttonStyles from './carouselPaginationButton.css.ts';
+import * as styles from './carouselPagination.css.ts';
 
 type CarouselPaginationProps = {
-  className: string;
   slideCount: number;
   activeSlideIndex: number;
   onSelectSlide: (slideIndex: number) => void;
 };
 
 export function CarouselPagination({
-  className,
   slideCount,
   activeSlideIndex,
   onSelectSlide,
@@ -24,7 +22,6 @@ export function CarouselPagination({
       const paginationButton = (
         <CarouselPaginationButton
           key={slideIndex}
-          className={buttonStyles.paginationDot}
           slideIndex={slideIndex}
           isActiveSlide={isActiveSlide}
           onSelectSlide={onSelectSlide}
@@ -36,7 +33,7 @@ export function CarouselPagination({
   );
 
   const carouselPagination = (
-    <div className={className} aria-label="Choose carousel slide">
+    <div className={styles.pagination} aria-label="Choose carousel slide">
       {paginationButtons}
     </div>
   );
