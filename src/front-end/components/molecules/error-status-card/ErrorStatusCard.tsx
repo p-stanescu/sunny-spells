@@ -8,20 +8,20 @@ type ErrorStatusCardProps = {
   className: string;
   heading: string;
   description: string;
-  icon: ReactNode;
+  children: ReactNode;
 };
 
 /**
  * Presents a readable terminal error when requested content cannot be loaded.
  *
- * @param props - The failed operation's icon, heading, and supporting guidance.
+ * @param props - The failed operation's illustration, heading, and supporting guidance.
  * @returns An accessible alert containing a visible error message.
  */
 export function ErrorStatusCard({
   className,
   heading,
   description,
-  icon,
+  children,
 }: ErrorStatusCardProps): ReactNode {
   return (
     <article
@@ -29,7 +29,7 @@ export function ErrorStatusCard({
       role="alert"
       aria-label={heading}
     >
-      {icon}
+      {children}
 
       <div className={styles.message}>
         <Heading headingSize="h2" className={styles.heading}>

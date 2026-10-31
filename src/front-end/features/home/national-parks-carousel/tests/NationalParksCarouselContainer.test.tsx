@@ -21,10 +21,9 @@ vi.mock('../../../../components/atoms/error-icon/errorIcon.css.ts', () => ({
   icon: 'icon',
 }));
 
-vi.mock(
-  '../../../../components/atoms/location-services-disabled-icon/locationServicesDisabledIcon.css.ts',
-  () => ({ icon: 'icon' }),
-);
+vi.mock('../nationalParksCarouselContainer.css.ts', () => ({
+  locationIcon: 'icon',
+}));
 
 vi.mock(
   '../../../../components/molecules/error-status-card/errorStatusCard.css.ts',
@@ -100,7 +99,7 @@ vi.mock(
 );
 
 vi.mock(
-  '../../../../components/atoms/carousel-pagination-button/carouselPaginationButton.css.ts',
+  '../../../../components/molecules/carousel-pagination/carouselPaginationButton.css.ts',
   () => ({
     paginationDot: 'paginationDot',
   }),

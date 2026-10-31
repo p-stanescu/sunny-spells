@@ -17,8 +17,9 @@ describe('ErrorStatusCard', () => {
         className="nearbyParks"
         heading="Nearby park information is unavailable"
         description="We couldn't load the latest park conditions. Please try again shortly."
-        icon={<span data-testid="error-icon">!</span>}
-      />,
+      >
+        <span data-testid="error-icon">!</span>
+      </ErrorStatusCard>,
     );
 
     const errorCard = screen.getByRole('alert', {

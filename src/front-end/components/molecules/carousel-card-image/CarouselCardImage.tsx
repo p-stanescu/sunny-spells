@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Image } from '../../atoms/image/Image.tsx';
+
 import * as styles from './carouselCardImage.css.ts';
 import * as badgeStyles from './carouselDistanceBadge.css.ts';
 
@@ -30,7 +32,12 @@ export function CarouselCardImage({
 
   const carouselCardImage = (
     <div className={styles.imagePanel}>
-      <img className={styles.image} src={imageSrc} alt={imageAlt} />
+      <Image
+        className={styles.image}
+        src={imageSrc}
+        alt={imageAlt}
+        loading="eager"
+      />
       <p className={badgeStyles.distanceBadge}>{distance}</p>
     </div>
   );

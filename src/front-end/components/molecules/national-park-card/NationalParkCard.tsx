@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { Image } from '../../atoms/image/Image.tsx';
+
 import * as styles from './nationalParkCard.css.ts';
 
 type NationalParkCardProps = Readonly<{
@@ -15,7 +17,7 @@ export function NationalParkCard({
 }: NationalParkCardProps): ReactNode {
   return (
     <article className={styles.card}>
-      <img
+      <Image
         className={styles.image}
         src={imageSrc}
         alt={`${name} landscape`}

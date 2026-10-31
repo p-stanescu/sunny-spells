@@ -22,6 +22,16 @@ export const splashLeaving = style([
   },
 ]);
 
+export const background = style({
+  // Structure
+  position: 'absolute',
+  display: 'block',
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+  objectPosition: 'center',
+});
+
 export const content = style({
   // Skin
   color: '#FFFFFF',
