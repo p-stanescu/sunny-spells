@@ -11,7 +11,6 @@ export const carouselContainer = style({
   '@media': {
     [MOBILE_MEDIA_QUERY]: {
       flex: '1 0 28rem',
-      height: 'auto',
       marginBlock: '0.5rem',
     },
   },
@@ -70,8 +69,9 @@ export const pagination = style([
   {
     position: 'absolute',
     bottom: '1.25rem',
-    left: '50%',
-    transform: 'translateX(-50%)',
+    left: 0,
+    right: 0,
+    marginInline: 'auto',
     '@media': {
       [MOBILE_MEDIA_QUERY]: { bottom: '0.75rem' },
     },

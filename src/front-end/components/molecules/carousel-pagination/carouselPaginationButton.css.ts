@@ -3,16 +3,18 @@ import { style } from '@vanilla-extract/css';
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const paginationDot = style({
+  // Structure
   width: '1.275rem',
-  height: '1.275rem',
+  aspectRatio: '1',
   padding: 0,
+  pointerEvents: 'auto',
 
+  // Skin
   border: 0,
   borderRadius: '50%',
 
   backgroundColor: '#A7B0AC',
   cursor: 'pointer',
-  pointerEvents: 'auto',
 
   selectors: {
     '&:focus-visible': {
@@ -24,6 +26,6 @@ export const paginationDot = style({
     },
   },
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { width: '0.85rem', height: '0.85rem' },
+    [MOBILE_MEDIA_QUERY]: { width: '0.85rem' },
   },
 });
