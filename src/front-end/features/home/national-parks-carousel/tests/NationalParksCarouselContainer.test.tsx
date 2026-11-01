@@ -161,9 +161,7 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         carousel.querySelectorAll('[aria-label^="Current temperature"]'),
       ).toHaveLength(3);
     });
-  });
 
-  describe('failure test cases', () => {
     it('should display the loading card while location is loading', () => {
       vi.mocked(useUserLocation).mockReturnValue({
         userLocationStatus: 'loading',
@@ -178,6 +176,24 @@ describe('NationalParksCarouselContainer unit test cases', () => {
       ).toBeDefined();
     });
 
+    it('should display the loading card while weather data is loading', () => {
+      vi.mocked(useWeatherDataCache).mockReturnValue({
+        isSuccess: false,
+        isError: false,
+        isPending: true,
+        data: undefined,
+        error: null,
+      } as ReturnType<typeof useWeatherDataCache>);
+
+      render(<NationalParksCarouselContainer className="nearbyParks" />);
+
+      expect(
+        screen.getByRole('status', { name: 'Loading nearby parks' }),
+      ).toBeDefined();
+    });
+  });
+
+  describe('failure test cases', () => {
     it('should display permission guidance when location access is denied', () => {
       vi.mocked(useUserLocation).mockReturnValue({
         userLocationStatus: 'error',
@@ -230,22 +246,6 @@ describe('NationalParksCarouselContainer unit test cases', () => {
         screen.getByText(
           "We couldn't load the information needed to show nearby parks.",
         ),
-      ).toBeDefined();
-    });
-
-    it('should display the loading card while weather data is loading', () => {
-      vi.mocked(useWeatherDataCache).mockReturnValue({
-        isSuccess: false,
-        isError: false,
-        isPending: true,
-        data: undefined,
-        error: null,
-      } as ReturnType<typeof useWeatherDataCache>);
-
-      render(<NationalParksCarouselContainer className="nearbyParks" />);
-
-      expect(
-        screen.getByRole('status', { name: 'Loading nearby parks' }),
       ).toBeDefined();
     });
 

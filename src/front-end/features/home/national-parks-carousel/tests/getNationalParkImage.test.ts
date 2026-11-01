@@ -48,13 +48,15 @@ const nationalParkImageExpectations: ReadonlyArray<{
   { nationalParkId: 'yorkshire-dales', expectedImage: yorkshireDalesImage },
 ];
 
-describe('getNationalParkImage', () => {
-  it.each(nationalParkImageExpectations)(
-    'returns the matching image for $nationalParkId',
-    ({ nationalParkId, expectedImage }) => {
-      const nationalParkImage = getNationalParkImage(nationalParkId);
+describe('getNationalParkImage unit test cases', () => {
+  describe('success test case', () => {
+    it.each(nationalParkImageExpectations)(
+      'returns the matching image for $nationalParkId',
+      ({ nationalParkId, expectedImage }) => {
+        const nationalParkImage = getNationalParkImage(nationalParkId);
 
-      expect(nationalParkImage).toBe(expectedImage);
-    },
-  );
+        expect(nationalParkImage).toBe(expectedImage);
+      },
+    );
+  });
 });

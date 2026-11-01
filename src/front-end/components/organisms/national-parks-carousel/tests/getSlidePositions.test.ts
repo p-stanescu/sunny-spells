@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { getSlidePositions } from '../getSlidePositions.ts';
 
-describe('getSlidePositions', (): void => {
+describe('getSlidePositions unit test cases', (): void => {
   it('measures each slide from the first slide’s horizontal starting position', (): void => {
     const viewport = document.createElement('div');
 

@@ -27,7 +27,7 @@ function createScrollEvent(viewport: HTMLDivElement): UIEvent<HTMLDivElement> {
   } as UIEvent<HTMLDivElement>;
 }
 
-describe('useNationalParksCarousel', (): void => {
+describe('useNationalParksCarousel unit test cases', (): void => {
   it('starts on the first slide', (): void => {
     const { result } = renderHook(() => useNationalParksCarousel());
 
