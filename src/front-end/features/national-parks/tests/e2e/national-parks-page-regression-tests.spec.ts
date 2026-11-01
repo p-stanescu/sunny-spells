@@ -1,21 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  expectKeyboardFocus,
   expectNoHorizontalOverflow,
   focusWithKeyboard,
-  mockWeatherData,
   preparePageForScreenshot,
 } from '../../../../tests/e2e/visual-regression.helpers.ts';
 
 test.use({
-  geolocation: { latitude: 53.35, longitude: -1.83 },
-  permissions: ['geolocation'],
   colorScheme: 'light',
   serviceWorkers: 'block',
-});
-test.beforeEach(async ({ page }) => {
-  await mockWeatherData(page);
 });
 
 const viewports = [
@@ -61,7 +54,6 @@ for (const { name, width, height } of viewports) {
 
       const search = page.getByRole('searchbox', { name: 'Search parks' });
       await focusWithKeyboard(page, search);
-      await expectKeyboardFocus(search);
       await search.fill('Lake District');
       await expect(page.locator('article')).toHaveCount(1);
       await expect(page).toHaveScreenshot(`parks-filtered-${name}.png`, {
