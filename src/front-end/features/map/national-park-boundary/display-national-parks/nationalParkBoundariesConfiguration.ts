@@ -1,19 +1,16 @@
 import boundaries from './nationalParkBoundaries.json' with { type: 'json' };
 
+import type { NationalParkKey } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
-  NationalParkId,
-  NationalParkKey,
-} from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
-import type { NationalParkBoundaryGeometry } from './types/nationalParkTypes.ts';
+  NationalParkBoundaryGeometry,
+  NationalParkBoundaryProperties,
+} from './types/nationalParkTypes.ts';
 
 // Official source: ONS National Parks (December 2022) Boundaries GB BGC (V3).
 // Generalised to 20 metres and clipped to the Mean High Water coastline.
 // https://www.data.gov.uk/dataset/6c0403ff-83ff-4f45-90c6-fa166a4c8f0f
 export const nationalParkBoundaryPropertiesConfiguration: Readonly<
-  Record<
-    NationalParkKey,
-    { readonly id: NationalParkId; readonly name: string }
-  >
+  Record<NationalParkKey, Readonly<NationalParkBoundaryProperties>>
 > = {
   bannauBrycheiniog: {
     id: 'bannau-brycheiniog',

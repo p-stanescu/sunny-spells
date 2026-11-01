@@ -1,32 +1,38 @@
 import type {
+  GeoLocationWeatherData,
+  Temperature,
+  WeatherDataNationalPark,
+  WeatherDataPoint,
+} from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
 } from '../../../geo-json/types/geoJsonTypes.ts';
 
-export type TemperatureDataPoint = Readonly<{
-  id: string;
-  name: string;
-  coordinate: Readonly<{
-    lat: number;
-    lon: number;
-  }>;
-  populationRank: number;
-  weather: Readonly<{
-    temperature: Readonly<{
-      value: number;
-      unit: 'celsius';
+export type TemperatureDataPoint = Readonly<
+  Pick<WeatherDataPoint, 'id' | 'name' | 'populationRank'> & {
+    coordinate: Readonly<WeatherDataPoint['coordinate']>;
+    weather: Readonly<{
+      temperature: Readonly<Temperature>;
     }>;
-  }>;
-}>;
+  }
+>;
 
 export type TemperatureDataNationalPark = Readonly<{
-  name: string;
+  name: WeatherDataNationalPark['name'];
   points: ReadonlyArray<TemperatureDataPoint>;
 }>;
 
 export type TemperatureData = Readonly<{
-  generatedAt: string;
-  nationalParks: Readonly<Record<string, TemperatureDataNationalPark>>;
+  generatedAt: GeoLocationWeatherData['generatedAt'];
+  nationalParks: Readonly<
+    Partial<
+      Record<
+        keyof GeoLocationWeatherData['nationalParks'],
+        TemperatureDataNationalPark
+      >
+    >
+  >;
 }>;
 
 type TemperaturePointProperties = {
