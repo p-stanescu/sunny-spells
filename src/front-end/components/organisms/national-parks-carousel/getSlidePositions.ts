@@ -1,8 +1,4 @@
-export type SlidePositions = {
-  firstSlidePosition: number;
-  secondSlidePosition: number | null;
-  thirdSlidePosition: number | null;
-};
+import type { SlidePositions } from './types/getSlidePositionsTypes.ts';
 
 export function getSlidePositions(viewport: HTMLDivElement): SlidePositions {
   const slides = viewport.querySelectorAll<HTMLDivElement>(':scope > div');

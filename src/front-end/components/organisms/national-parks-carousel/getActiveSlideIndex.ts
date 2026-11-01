@@ -1,4 +1,4 @@
-import type { SlidePositions } from './getSlidePositions.ts';
+import type { SlidePositions } from './types/getSlidePositionsTypes.ts';
 
 export function getActiveSlideIndex(
   slidePositions: SlidePositions,

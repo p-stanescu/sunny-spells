@@ -99,9 +99,9 @@ vi.mock(
 );
 
 vi.mock(
-  '../../../../components/molecules/carousel-pagination/carouselPaginationButton.css.ts',
+  '../../../../components/molecules/carousel-slide-selectors/carouselSlideSelector.css.ts',
   () => ({
-    paginationDot: 'paginationDot',
+    slideSelector: 'slideSelector',
   }),
 );
 
@@ -113,9 +113,9 @@ vi.mock(
 );
 
 vi.mock(
-  '../../../../components/molecules/carousel-pagination/carouselPagination.css.ts',
+  '../../../../components/molecules/carousel-slide-selectors/carouselSlideSelectors.css.ts',
   () => ({
-    pagination: 'pagination',
+    slideSelectors: 'slideSelectors',
   }),
 );
 

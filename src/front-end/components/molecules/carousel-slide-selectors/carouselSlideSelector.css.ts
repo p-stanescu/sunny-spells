@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-export const paginationDot = style({
+export const slideSelector = style({
   // Structure
   width: '1.275rem',
   aspectRatio: '1',

@@ -41,7 +41,7 @@ describe('useNationalParksCarousel', (): void => {
 
     result.current.viewportRef.current = viewport;
 
-    result.current.handleSlideDotClick(2);
+    result.current.handleSlideSelection(2);
 
     const clickedSlide = viewport.children[2];
 

@@ -8,10 +8,10 @@ import { type SplashScreenState } from './types/SplashScreenHookTypes.ts';
  * triggers the leaving transition. Once the opacity transition ends, the splash
  * is removed from the DOM.
  *
- * @returns {SplashScreenState} The current transition state and transition end handler
+ * @returns {SplashScreenState} The current transition state and visibility setter
  *
  * @example
- * const { isLeaving, isVisible, handleTransitionEnd } = useSplashScreen();
+ * const { isLeaving, isVisible, setIsVisible } = useSplashScreenHook();
  */
 
 export const SPLASH_DURATION = 3300;
@@ -31,9 +31,7 @@ export function useSplashScreenHook(): SplashScreenState {
     };
   }, []);
 
-  const handleTransitionEnd = (): void => {
-    setIsVisible(false);
-  };
+  const splashScreenState = { isLeaving, isVisible, setIsVisible };
 
-  return { isLeaving, isVisible, handleTransitionEnd };
+  return splashScreenState;
 }

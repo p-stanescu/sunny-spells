@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-export const pagination = style({
+export const slideSelectors = style({
   // Structure
   position: 'absolute',
   bottom: '1.25rem',

@@ -8,7 +8,7 @@ import { useSplashScreenHook } from './useSplashScreenHook.ts';
 import * as styles from './splashScreen.css.ts';
 
 export function SplashScreen() {
-  const { isLeaving, isVisible, handleTransitionEnd } = useSplashScreenHook();
+  const { isLeaving, isVisible, setIsVisible } = useSplashScreenHook();
 
   if (!isVisible) return null;
 
@@ -22,7 +22,7 @@ export function SplashScreen() {
           return;
         }
 
-        handleTransitionEnd();
+        setIsVisible(false);
       }}
     >
       <Image

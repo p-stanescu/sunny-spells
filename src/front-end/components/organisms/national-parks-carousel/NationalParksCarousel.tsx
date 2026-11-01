@@ -1,30 +1,24 @@
-import { Children, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
+import type { NationalParksCarouselProps } from './types/nationalParksCarouselTypes.ts';
 
 import { CarouselSlide } from '../../atoms/carousel-slide/CarouselSlide.tsx';
-import { CarouselPagination } from '../../molecules/carousel-pagination/CarouselPagination.tsx';
+import { CarouselSlideSelectors } from '../../molecules/carousel-slide-selectors/CarouselSlideSelectors.tsx';
 import * as styles from './nationalParksCarousel.css.ts';
 import { useNationalParksCarousel } from './useNationalParksCarousel.ts';
 
-type NationalParksCarouselProps = {
-  className: string;
-  children: ReactNode;
-  ariaLabel: string;
-};
-
 export function NationalParksCarousel({
   className,
-  children,
+  children: slides,
   ariaLabel,
 }: NationalParksCarouselProps): ReactNode {
-  const slides = Children.toArray(children);
-
   const slideCount = slides.length;
 
   if (slideCount > 3) {
     throw new Error('NationalParksCarousel supports at most three slides');
   }
 
-  const { viewportRef, activeSlideIndex, handleSlideDotClick, handleScroll } =
+  const { viewportRef, activeSlideIndex, handleSlideSelection, handleScroll } =
     useNationalParksCarousel();
 
   if (slideCount === 0) {
@@ -51,10 +45,10 @@ export function NationalParksCarousel({
 
       <div className={styles.cardEdgeShadow} aria-hidden="true" />
 
-      <CarouselPagination
+      <CarouselSlideSelectors
         slideCount={slideCount}
         activeSlideIndex={activeSlideIndex}
-        onSelectSlide={handleSlideDotClick}
+        onSelectSlide={handleSlideSelection}
       />
     </section>
   );

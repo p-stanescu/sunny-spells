@@ -2,14 +2,14 @@ import { type UIEvent, useRef, useState } from 'react';
 
 import { getActiveSlideIndex } from './getActiveSlideIndex.ts';
 import { getSlidePositions } from './getSlidePositions.ts';
-import type { UseNationalParksCarouselReturn } from './types/NationalParksCarouselHookTypes.ts';
+import type { UseNationalParksCarouselReturn } from './types/useNationalParksCarouselTypes.ts';
 
 export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
   const viewportRef = useRef<HTMLDivElement>(null);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
-  const handleSlideDotClick = (clickedSlideIndex: number): void => {
+  const handleSlideSelection = (clickedSlideIndex: number): void => {
     const viewport = viewportRef.current!;
 
     const slides = viewport.children;
@@ -37,7 +37,7 @@ export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
   return {
     viewportRef,
     activeSlideIndex,
-    handleSlideDotClick,
+    handleSlideSelection,
     handleScroll: handleSlideScroll,
   };
 }

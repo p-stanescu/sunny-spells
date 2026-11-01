@@ -16,7 +16,7 @@ describe('useSplashScreenHook', () => {
     vi.restoreAllMocks();
   });
 
-  it('starts visible and not leaving', () => {
+  it('starts with the visible variable set to true and for the leaving one to false', () => {
     const { result } = renderHook(() => useSplashScreenHook());
 
     expect(result.current.isVisible).toBe(true);
@@ -33,11 +33,11 @@ describe('useSplashScreenHook', () => {
     expect(result.current.isLeaving).toBe(true);
   });
 
-  it('sets isVisible to false when transition ends', () => {
+  it('sets isVisible to false through the visibility setter', () => {
     const { result } = renderHook(() => useSplashScreenHook());
 
     act(() => {
-      result.current.handleTransitionEnd();
+      result.current.setIsVisible(false);
     });
 
     expect(result.current.isVisible).toBe(false);

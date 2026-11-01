@@ -1,21 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('mounts the home page beneath one visible splash', async ({ page }) => {
-  await page.goto('/');
-
-  const splashHeading = page.getByRole('heading', { name: 'Sunny spells' });
-
-  const homeBanner = page.getByRole('img', {
-    name: 'Two hikers with backpacks looking across a valley of fields and wooded hills',
-  });
-
-  await expect(page).toHaveURL('/home');
-  await expect(splashHeading).toHaveCount(1);
-  await expect(splashHeading).toBeVisible();
-  await expect(homeBanner).toBeVisible();
-});
-
-test('leaves the mounted home page visible after the splash fades', async ({
+test('shows one splash over the mounted home page, then removes it after fading', async ({
   page,
 }) => {
   await page.goto('/');
@@ -27,6 +12,7 @@ test('leaves the mounted home page visible after the splash fades', async ({
   });
 
   await expect(page).toHaveURL('/home');
+  await expect(splashHeading).toHaveCount(1);
   await expect(splashHeading).toBeVisible();
   await expect(homeBanner).toBeVisible();
 

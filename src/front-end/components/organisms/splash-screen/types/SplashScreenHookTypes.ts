@@ -1,5 +1,7 @@
+import type { Dispatch, SetStateAction } from 'react';
+
 export type SplashScreenState = {
   isLeaving: boolean;
   isVisible: boolean;
-  handleTransitionEnd: () => void;
+  setIsVisible: Dispatch<SetStateAction<boolean>>;
 };
