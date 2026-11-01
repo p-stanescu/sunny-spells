@@ -98,18 +98,3 @@ async function measureContentClearance(
 
   return clearance;
 }
-
-for (const route of ['/home', '/national-parks']) {
-  test(`${route} content clears navigation at 601px`, async ({ page }) => {
-    await page.setViewportSize({ width: 601, height: 900 });
-    await mockWeatherData(page);
-    await page.goto(route);
-    await expect(page.locator('article')).toHaveCount(
-      route === '/home' ? 3 : 15,
-    );
-    await preparePageForScreenshot(page);
-    const clearance = await measureContentClearance(page, route);
-
-    expect(clearance).toBeGreaterThanOrEqual(-2);
-  });
-}

@@ -28,6 +28,8 @@ for (const viewport of [
         await expect(page.locator('article')).toHaveCount(
           route === '/home' ? 3 : 15,
         );
+        // Loaded fonts can change the page height after the cards appear.
+        await page.evaluate(() => document.fonts.ready);
 
         const main = page.getByRole('main');
 

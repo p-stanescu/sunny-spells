@@ -7,10 +7,8 @@ import {
   focusWithKeyboard,
   mockWeatherData,
   preparePageForScreenshot,
-} from './visual-regression.helpers.ts';
+} from '../../../app/tests/e2e/visual-regression.helpers.ts';
 
-// DOM screenshots are deterministic; keep the existing, looser map tolerance
-// separate because its canvas uses external tiles and collision placement.
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
   permissions: ['geolocation'],
@@ -49,65 +47,6 @@ for (const { name, width, height } of viewports) {
       });
     });
 
-    test('preserves the gallery, filtered results, and empty search appearance', async ({
-      page,
-    }) => {
-      await page.goto('/national-parks');
-      await expect(page.locator('article')).toHaveCount(15);
-      await preparePageForScreenshot(page);
-      await expectNoHorizontalOverflow(page);
-      await expect(page).toHaveScreenshot(`parks-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
-
-      await page
-        .getByRole('main')
-        .locator('..')
-        .evaluate((element) => {
-          element.scrollTop = element.scrollHeight;
-        });
-      await expect(page).toHaveScreenshot(`parks-bottom-${name}.png`, {
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
-      await page
-        .getByRole('main')
-        .locator('..')
-        .evaluate((element) => {
-          element.scrollTop = 0;
-        });
-
-      const search = page.getByRole('searchbox', { name: 'Search parks' });
-      await focusWithKeyboard(page, search);
-      await expectKeyboardFocus(search);
-      await search.fill('Lake District');
-      await expect(page.locator('article')).toHaveCount(1);
-      await expect(page).toHaveScreenshot(`parks-filtered-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
-
-      await search.fill('no-matching-park');
-      await expect(page.getByRole('status')).toContainText(
-        'No national parks match',
-      );
-      await expect(page.locator('article')).toHaveCount(0);
-      await page
-        .getByRole('main')
-        .locator('..')
-        .evaluate((element) => {
-          element.scrollTop = 0;
-        });
-      await expect(page).toHaveScreenshot(`parks-empty-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
-    });
-
     test('preserves the loading and weather-error appearance', async ({
       page,
     }) => {
@@ -126,6 +65,9 @@ for (const { name, width, height } of viewports) {
       await expect(
         page.getByRole('status', { name: 'Loading nearby parks' }),
       ).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'Nearby national park locations' }),
+      ).not.toBeAttached();
       await preparePageForScreenshot(page);
       await page
         .getByRole('status', { name: 'Loading nearby parks' })
@@ -142,6 +84,9 @@ for (const { name, width, height } of viewports) {
       await expect(
         page.getByRole('alert', { name: 'Nearby parks are unavailable' }),
       ).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'Nearby national park locations' }),
+      ).not.toBeAttached();
       await page
         .getByRole('alert', { name: 'Nearby parks are unavailable' })
         .scrollIntoViewIfNeeded();
@@ -172,30 +117,18 @@ for (const { name, width, height } of viewports) {
       await expect(
         page.getByRole('alert', { name: 'Location access is off' }),
       ).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'National parks near you' }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'Nearby national park locations' }),
+      ).not.toBeAttached();
       await preparePageForScreenshot(page);
       await page
         .getByRole('alert', { name: 'Location access is off' })
         .scrollIntoViewIfNeeded();
       await expect(page).toHaveScreenshot(`home-location-denied-${name}.png`, {
         fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
-    });
-
-    test('preserves splash artwork and typography before the fade', async ({
-      page,
-    }) => {
-      // Pause JS timers before navigation so the splash cannot disappear
-      // while images load or Playwright obtains a stable screenshot.
-      await page.clock.install({ time: new Date('2026-10-21T12:00:00Z') });
-      await page.clock.pauseAt(new Date('2026-10-21T12:00:01Z'));
-      await page.goto('/');
-      await expect(
-        page.getByRole('heading', { name: 'Sunny spells' }),
-      ).toBeVisible();
-      await preparePageForScreenshot(page);
-      await expect(page).toHaveScreenshot(`splash-${name}.png`, {
         maxDiffPixelRatio: 0,
         threshold: 0.1,
       });

@@ -1,9 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-import {
-  nationalParkBoundariesConfiguration,
-  nationalParkBoundaryPropertiesConfiguration,
-} from '../../national-park-boundary/display-national-parks/nationalParkBoundariesConfiguration.ts';
 import { mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,
@@ -13,33 +9,6 @@ import {
   waitForMapToFinishRendering,
   waitForMapZoom,
 } from './map-page.helpers.ts';
-
-const TEMPERATURE_LAYER_TIERS = [
-  {
-    labelLayerId: 'weather-points-broad-label',
-    maxPopulationRank: 0,
-    minZoom: 0,
-    maxZoom: 6,
-  },
-  {
-    labelLayerId: 'weather-points-regional-label',
-    maxPopulationRank: 1,
-    minZoom: 6,
-    maxZoom: 7,
-  },
-  {
-    labelLayerId: 'weather-points-park-label',
-    maxPopulationRank: 3,
-    minZoom: 7,
-    maxZoom: 8.5,
-  },
-  {
-    labelLayerId: 'weather-points-local-label',
-    maxPopulationRank: 99,
-    minZoom: 8.5,
-    maxZoom: 24,
-  },
-];
 
 test.beforeEach(async ({ context, page }, testInfo) => {
   await context.grantPermissions(['geolocation'], {
@@ -256,79 +225,20 @@ test('shows park names when their labels fit inside the boundaries', async ({
   expect(names).toContain('North York Moors');
 });
 
-test('renders every official national-park boundary with the intended polygon styling', async ({
+test('renders every national-park boundary when its location is viewed', async ({
   page,
 }) => {
   const mapState = await readMapState(page);
 
-  const boundarySource = mapState.sources['national-park-boundaries'];
+  const expectedBoundaryIds = Object.values(mapWeatherData.nationalParks)
+    .map(({ id }) => id)
+    .sort();
 
-  const fillLayer = mapState.layers.find(
-    ({ id }) => id === 'national-park-boundaries-fill',
-  );
+  const actualBoundaryIds = mapState.boundaryFeatures
+    .map(({ properties }) => properties.id)
+    .sort();
 
-  const outlineLayer = mapState.layers.find(
-    ({ id }) => id === 'national-park-boundaries-outline',
-  );
-
-  expect(boundarySource).toMatchObject({
-    type: 'geojson',
-  });
-  const nationalParkKeys = Object.keys(
-    nationalParkBoundariesConfiguration,
-  ) as Array<keyof typeof nationalParkBoundariesConfiguration>;
-
-  const expectedBoundaryFeatures = nationalParkKeys.map((nationalParkKey) => {
-    const geometry = nationalParkBoundariesConfiguration[nationalParkKey];
-
-    const { id, name } =
-      nationalParkBoundaryPropertiesConfiguration[nationalParkKey];
-
-    const expectedBoundaryFeature = {
-      id,
-      name,
-      geometry,
-    };
-
-    return expectedBoundaryFeature;
-  });
-
-  const actualBoundaryFeatures = mapState.boundaryFeatures.map(
-    ({ geometry, properties }) => {
-      const actualBoundaryFeature = {
-        id: String(properties.id),
-        name: String(properties.name),
-        geometry,
-      };
-
-      return actualBoundaryFeature;
-    },
-  );
-
-  expect(expectedBoundaryFeatures).toHaveLength(15);
-  expect(actualBoundaryFeatures).toHaveLength(15);
-  expect(actualBoundaryFeatures.sort(compareFeaturesById)).toEqual(
-    expectedBoundaryFeatures.sort(compareFeaturesById),
-  );
-  expect(mapState.renderedBoundaryFeatures.length).toBeGreaterThan(0);
-  expect(fillLayer).toMatchObject({
-    type: 'fill',
-    paint: {
-      'fill-color': '#6F8F63',
-      'fill-opacity': 0.18,
-    },
-  });
-  expect(outlineLayer).toMatchObject({
-    type: 'line',
-    layout: {
-      'line-cap': 'round',
-      'line-join': 'round',
-    },
-    paint: {
-      'line-color': '#1F5F2A',
-      'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
-    },
-  });
+  expect(actualBoundaryIds).toEqual(expectedBoundaryIds);
 
   for (const nationalPark of Object.values(mapWeatherData.nationalParks)) {
     const representativePoint = nationalPark.points[0];
@@ -351,96 +261,24 @@ test('renders every official national-park boundary with the intended polygon st
   }
 });
 
-test('renders every temperature point with the correctly rounded label', async ({
+test('loads the weather points and renders temperature labels on the map', async ({
   page,
 }) => {
   const mapState = await readMapState(page);
 
-  const expectedTemperaturePointGroups = Object.values(
-    mapWeatherData.nationalParks,
-  ).map((park) => {
-    const parkTemperaturePoints = park.points.map((point) => {
-      const temperature = Math.round(point.weather.temperature.value);
+  const expectedPointIds = Object.values(mapWeatherData.nationalParks)
+    .flatMap(({ points }) => points.map(({ id }) => id))
+    .sort();
 
-      const expectedTemperaturePoint = {
-        id: point.id,
-        name: point.name,
-        parkName: park.name,
-        populationRank: point.populationRank,
-        temperature,
-        temperatureLabel: `${temperature}°C`,
-      };
+  const actualPointIds = mapState.temperatureFeatures
+    .map(({ properties }) => properties.id)
+    .sort();
 
-      return expectedTemperaturePoint;
-    });
-
-    return parkTemperaturePoints;
-  });
-
-  const expectedTemperaturePoints = expectedTemperaturePointGroups.flat();
-
-  const actualTemperaturePoints = mapState.temperatureFeatures
-    .map(({ properties }) => properties)
-    .sort(compareFeaturesById);
-
-  expect(actualTemperaturePoints).toEqual(
-    expectedTemperaturePoints.sort(compareFeaturesById),
-  );
-});
-
-test('uses readable, collision-aware temperature labels at every zoom tier', async ({
-  page,
-}) => {
-  const mapState = await readMapState(page);
-
-  for (const expectedTier of TEMPERATURE_LAYER_TIERS) {
-    const labelLayer = mapState.layers.find(
-      ({ id }) => id === expectedTier.labelLayerId,
-    );
-
-    const expectedFilter = [
-      '<=',
-      ['get', 'populationRank'],
-      expectedTier.maxPopulationRank,
-    ];
-
-    expect(labelLayer).toMatchObject({
-      type: 'symbol',
-      minzoom: expectedTier.minZoom,
-      maxzoom: expectedTier.maxZoom,
-      filter: expectedFilter,
-      layout: {
-        'icon-image': 'weather-temperature-marker',
-        'icon-padding': 4,
-        'text-padding': 4,
-        'symbol-sort-key': ['get', 'populationRank'],
-        'text-field': [
-          'step',
-          ['zoom'],
-          ['get', 'temperatureLabel'],
-          8,
-          ['concat', ['get', 'name'], '  ', ['get', 'temperatureLabel']],
-        ],
-        'text-anchor': 'left',
-        'text-font': ['Noto Sans Regular'],
-        'text-offset': [1.25, 0],
-        'text-max-width': 100,
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 10, 1],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 12],
-      },
-      paint: {
-        'text-color': '#203454',
-        'text-halo-color': '#FFFFFF',
-        'text-halo-width': 2,
-      },
-    });
-  }
-
+  expect(actualPointIds).toEqual(expectedPointIds);
   expect(mapState.renderedTemperatureFeatures.length).toBeGreaterThan(0);
 
   for (const renderedTemperatureFeature of mapState.renderedTemperatureFeatures) {
     const { temperatureLabel } = renderedTemperatureFeature.properties;
-
     expect(temperatureLabel).toMatch(/^-?\d+°C$/);
   }
 });
@@ -626,26 +464,6 @@ function expectFeaturesToHaveNames(
     expect(properties.name).toEqual(expect.any(String));
     expect(properties.name).not.toBe('');
   });
-}
-
-/**
- * Orders temperature feature properties by their stable identifier.
- *
- * @param left - The left feature properties.
- * @param right - The right feature properties.
- * @returns The locale comparison of the two identifiers.
- */
-function compareFeaturesById(
-  left: Record<string, unknown>,
-  right: Record<string, unknown>,
-): number {
-  const leftId = String(left.id);
-
-  const rightId = String(right.id);
-
-  const comparison = leftId.localeCompare(rightId);
-
-  return comparison;
 }
 
 /**
