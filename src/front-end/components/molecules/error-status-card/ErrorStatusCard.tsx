@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
+import { StatusCard } from '../status-card/StatusCard.tsx';
 
 import * as styles from './errorStatusCard.css.ts';
 
@@ -24,20 +24,15 @@ export function ErrorStatusCard({
   children,
 }: ErrorStatusCardProps): ReactNode {
   return (
-    <article
+    <StatusCard
+      element="article"
       className={`${styles.card} ${className}`}
+      styles={styles}
+      heading={heading}
+      description={description}
       role="alert"
-      aria-label={heading}
     >
       {children}
-
-      <div className={styles.message}>
-        <Heading headingSize="h2" className={styles.heading}>
-          {heading}
-        </Heading>
-
-        <p className={styles.description}>{description}</p>
-      </div>
-    </article>
+    </StatusCard>
   );
 }

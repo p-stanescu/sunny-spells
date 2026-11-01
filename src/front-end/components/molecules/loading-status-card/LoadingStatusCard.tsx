@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { LoadingSpinner } from '../../atoms/loading-spinner/LoadingSpinner.tsx';
-import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
+import { StatusCard } from '../status-card/StatusCard.tsx';
 
 import * as styles from './loadingStatusCard.css.ts';
 
@@ -23,22 +23,17 @@ export function LoadingStatusCard({
   description,
 }: LoadingStatusCardProps): ReactNode {
   return (
-    <div
+    <StatusCard
+      element="div"
       className={`${styles.card} ${className}`}
+      styles={styles}
+      heading={heading}
+      description={description}
       role="status"
-      aria-label={heading}
       aria-live="polite"
       aria-busy="true"
     >
       <LoadingSpinner />
-
-      <div className={styles.message}>
-        <Heading headingSize="h2" className={styles.heading}>
-          {heading}
-        </Heading>
-
-        <p className={styles.description}>{description}</p>
-      </div>
-    </div>
+    </StatusCard>
   );
 }

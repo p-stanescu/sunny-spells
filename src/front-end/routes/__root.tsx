@@ -1,28 +1,7 @@
-import { createRootRoute, Outlet } from '@tanstack/react-router';
-import { useState } from 'react';
+import { createRootRoute } from '@tanstack/react-router';
 
-import { SplashScreen } from '../components/organisms/splash-screen/splashScreen.tsx';
-import { NavigationBar } from '../components/molecules/navigation-bar/NavigationBar.tsx';
-import * as layoutStyles from '../components/template/appLayout.css.ts';
+import { AppLayout } from '../components/template/AppLayout.tsx';
 
 export const Route = createRootRoute({
   component: AppLayout,
 });
-
-function AppLayout() {
-  const [showSplash] = useState(() => window.location.pathname === '/');
-
-  return (
-    <>
-      {showSplash ? <SplashScreen /> : null}
-
-      <div className={layoutStyles.layout}>
-        <div className={layoutStyles.content}>
-          <Outlet />
-        </div>
-
-        <NavigationBar />
-      </div>
-    </>
-  );
-}
