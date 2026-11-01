@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { formatTemperatureCelsius } from '../../../utilities/formatTemperatureCelsius.ts';
 
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 import * as styles from './carouselCardSummary.css.ts';
@@ -16,7 +17,7 @@ export function CarouselCardSummary({
   pointName,
   temperatureCelsius,
 }: CarouselCardSummaryProps): ReactNode {
-  const temperature = `${Math.round(temperatureCelsius)}°C`;
+  const temperature = formatTemperatureCelsius(temperatureCelsius);
 
   const temperatureLabel = `Current temperature ${temperature}`;
 

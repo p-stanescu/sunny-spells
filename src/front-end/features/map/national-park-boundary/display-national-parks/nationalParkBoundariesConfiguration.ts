@@ -1,3 +1,4 @@
+import { getNationalParkIdentity } from '../../../../utilities/getNationalParkIdentity.ts';
 import boundaries from './nationalParkBoundaries.json' with { type: 'json' };
 
 import type { NationalParkKey } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
@@ -12,33 +13,23 @@ import type {
 export const nationalParkBoundaryPropertiesConfiguration: Readonly<
   Record<NationalParkKey, Readonly<NationalParkBoundaryProperties>>
 > = {
-  bannauBrycheiniog: {
-    id: 'bannau-brycheiniog',
-    name: 'Bannau Brycheiniog',
-  },
-  broads: { id: 'broads', name: 'The Broads' },
-  cairngorms: { id: 'cairngorms', name: 'Cairngorms' },
-  dartmoor: { id: 'dartmoor', name: 'Dartmoor' },
-  eryri: { id: 'eryri', name: 'Eryri' },
-  exmoor: { id: 'exmoor', name: 'Exmoor' },
-  lakeDistrict: { id: 'lake-district', name: 'Lake District' },
-  lochLomondAndTheTrossachs: {
-    id: 'loch-lomond-and-the-trossachs',
-    name: 'Loch Lomond & The Trossachs',
-  },
-  newForest: { id: 'new-forest', name: 'New Forest' },
-  northYorkMoors: {
-    id: 'north-york-moors',
-    name: 'North York Moors',
-  },
-  northumberland: { id: 'northumberland', name: 'Northumberland' },
-  peakDistrict: { id: 'peak-district', name: 'Peak District' },
-  pembrokeshireCoast: {
-    id: 'pembrokeshire-coast',
-    name: 'Pembrokeshire Coast',
-  },
-  southDowns: { id: 'south-downs', name: 'South Downs' },
-  yorkshireDales: { id: 'yorkshire-dales', name: 'Yorkshire Dales' },
+  bannauBrycheiniog: getNationalParkIdentity('bannauBrycheiniog'),
+  broads: getNationalParkIdentity('broads'),
+  cairngorms: getNationalParkIdentity('cairngorms'),
+  dartmoor: getNationalParkIdentity('dartmoor'),
+  eryri: getNationalParkIdentity('eryri'),
+  exmoor: getNationalParkIdentity('exmoor'),
+  lakeDistrict: getNationalParkIdentity('lakeDistrict'),
+  lochLomondAndTheTrossachs: getNationalParkIdentity(
+    'lochLomondAndTheTrossachs',
+  ),
+  newForest: getNationalParkIdentity('newForest'),
+  northYorkMoors: getNationalParkIdentity('northYorkMoors'),
+  northumberland: getNationalParkIdentity('northumberland'),
+  peakDistrict: getNationalParkIdentity('peakDistrict'),
+  pembrokeshireCoast: getNationalParkIdentity('pembrokeshireCoast'),
+  southDowns: getNationalParkIdentity('southDowns'),
+  yorkshireDales: getNationalParkIdentity('yorkshireDales'),
 };
 
 // JSON imports widen geometry names and coordinate tuples; the data is validated in tests.

@@ -1,3 +1,4 @@
+import { getNationalParkIdentity } from '../../../../../utilities/getNationalParkIdentity.ts';
 // Interior label anchors derived from the official park polygons in Web Mercator.
 // Visibility is brought forward one zoom level from the interior-fit estimate.
 import type { NationalParkLabelFeatureCollection } from './types/nationalParkRenderingTypes.ts';
@@ -8,8 +9,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'bannau-brycheiniog',
-        name: 'Bannau Brycheiniog',
+        ...getNationalParkIdentity('bannauBrycheiniog'),
         label: 'Bannau\nBrycheiniog',
         minZoom: 7.0,
       },
@@ -21,8 +21,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'broads',
-        name: 'The Broads',
+        ...getNationalParkIdentity('broads'),
         label: 'The Broads',
         minZoom: 9.0,
       },
@@ -34,8 +33,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'cairngorms',
-        name: 'Cairngorms',
+        ...getNationalParkIdentity('cairngorms'),
         label: 'Cairngorms',
         minZoom: 5.25,
       },
@@ -47,8 +45,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'dartmoor',
-        name: 'Dartmoor',
+        ...getNationalParkIdentity('dartmoor'),
         label: 'Dartmoor',
         minZoom: 6.25,
       },
@@ -60,8 +57,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'eryri',
-        name: 'Eryri',
+        ...getNationalParkIdentity('eryri'),
         label: 'Eryri',
         minZoom: 5.5,
       },
@@ -73,8 +69,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'exmoor',
-        name: 'Exmoor',
+        ...getNationalParkIdentity('exmoor'),
         label: 'Exmoor',
         minZoom: 6.5,
       },
@@ -86,8 +81,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'lake-district',
-        name: 'Lake District',
+        ...getNationalParkIdentity('lakeDistrict'),
         label: 'Lake District',
         minZoom: 6.0,
       },
@@ -99,8 +93,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'loch-lomond-and-the-trossachs',
-        name: 'Loch Lomond & The Trossachs',
+        ...getNationalParkIdentity('lochLomondAndTheTrossachs'),
         label: 'Loch Lomond &\nThe Trossachs',
         minZoom: 6.5,
       },
@@ -112,8 +105,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'new-forest',
-        name: 'New Forest',
+        ...getNationalParkIdentity('newForest'),
         label: 'New Forest',
         minZoom: 7.0,
       },
@@ -125,8 +117,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'northumberland',
-        name: 'Northumberland',
+        ...getNationalParkIdentity('northumberland'),
         label: 'Northumberland',
         minZoom: 7.75,
       },
@@ -138,8 +129,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'north-york-moors',
-        name: 'North York Moors',
+        ...getNationalParkIdentity('northYorkMoors'),
         label: 'North York\nMoors',
         minZoom: 6.75,
       },
@@ -151,8 +141,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'peak-district',
-        name: 'Peak District',
+        ...getNationalParkIdentity('peakDistrict'),
         label: 'Peak District',
         minZoom: 7.0,
       },
@@ -164,8 +153,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'pembrokeshire-coast',
-        name: 'Pembrokeshire Coast',
+        ...getNationalParkIdentity('pembrokeshireCoast'),
         label: 'Pembrokeshire\nCoast',
         minZoom: 8.25,
       },
@@ -177,8 +165,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'south-downs',
-        name: 'South Downs',
+        ...getNationalParkIdentity('southDowns'),
         label: 'South Downs',
         minZoom: 7.0,
       },
@@ -190,8 +177,7 @@ export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
     {
       type: 'Feature',
       properties: {
-        id: 'yorkshire-dales',
-        name: 'Yorkshire Dales',
+        ...getNationalParkIdentity('yorkshireDales'),
         label: 'Yorkshire\nDales',
         minZoom: 6.0,
       },

@@ -1,3 +1,4 @@
+import { formatTemperatureCelsius } from '../../../../utilities/formatTemperatureCelsius.ts';
 import { createGeoJsonFeature } from '../../geo-json/createGeoJsonFeature.ts';
 import { createGeoJsonFeatureCollection } from '../../geo-json/createGeoJsonFeatureCollection.ts';
 import type {
@@ -26,7 +27,7 @@ export function createTemperaturePointFeature(
 
   const roundedTemperature = Math.round(measuredTemperature);
 
-  const temperatureLabel = `${roundedTemperature}°C`;
+  const temperatureLabel = formatTemperatureCelsius(measuredTemperature);
 
   const coordinates: [number, number] = [coordinate.lon, coordinate.lat];
 

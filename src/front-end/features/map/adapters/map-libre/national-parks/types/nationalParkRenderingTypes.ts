@@ -1,3 +1,4 @@
+import type { NationalPark } from '../../../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
@@ -10,7 +11,7 @@ export type NationalParkLabelFeatureCollection = GeoJsonFeatureCollection<
       type: 'Point';
       coordinates: [number, number];
     },
-    { id: string; name: string; label: string; minZoom: number }
+    Pick<NationalPark, 'id' | 'name'> & { label: string; minZoom: number }
   >
 >;
 
