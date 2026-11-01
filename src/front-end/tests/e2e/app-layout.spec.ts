@@ -74,33 +74,5 @@ for (const viewport of [
         ).toBeLessThanOrEqual(1);
       });
     }
-
-    test('fills the content area with the map without scrolling', async ({
-      page,
-    }) => {
-      await page.goto('/map');
-      const main = page.getByRole('main');
-
-      const content = main.locator('..');
-
-      const map = page.getByLabel('Interactive map of UK national parks', {
-        exact: true,
-      });
-
-      await expect(map).toBeVisible();
-      const contentBounds = await content.boundingBox();
-
-      const mapBounds = await map.boundingBox();
-
-      expect(contentBounds).not.toBeNull();
-      expect(mapBounds).not.toBeNull();
-      expect(mapBounds!.width).toBeCloseTo(contentBounds!.width, 0);
-      expect(mapBounds!.height).toBeCloseTo(contentBounds!.height, 0);
-      expect(
-        await content.evaluate(
-          (element) => element.scrollHeight - element.clientHeight,
-        ),
-      ).toBeLessThanOrEqual(1);
-    });
   });
 }

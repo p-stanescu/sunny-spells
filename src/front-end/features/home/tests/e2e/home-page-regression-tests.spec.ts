@@ -6,7 +6,7 @@ import {
   focusWithKeyboard,
   mockWeatherData,
   preparePageForScreenshot,
-} from '../../../app/tests/e2e/visual-regression.helpers.ts';
+} from '../../../../tests/e2e/visual-regression.helpers.ts';
 
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
@@ -144,6 +144,23 @@ for (const { name, width, height } of viewports) {
           threshold: 0.1,
         },
       );
+    });
+    test('preserves splash artwork and typography before the fade', async ({
+      page,
+    }) => {
+      // Pause JS timers before navigation so the splash cannot disappear
+      // while images load or Playwright obtains a stable screenshot.
+      await page.clock.install({ time: new Date('2026-10-21T12:00:00Z') });
+      await page.clock.pauseAt(new Date('2026-10-21T12:00:01Z'));
+      await page.goto('/');
+      await expect(
+        page.getByRole('heading', { name: 'Sunny spells' }),
+      ).toBeVisible();
+      await preparePageForScreenshot(page);
+      await expect(page).toHaveScreenshot(`splash-${name}.png`, {
+        maxDiffPixelRatio: 0,
+        threshold: 0.1,
+      });
     });
   });
 }

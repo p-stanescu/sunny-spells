@@ -5,7 +5,7 @@ import {
   expectSlideAligned,
   focusWithKeyboard,
   mockWeatherData,
-} from '../../../app/tests/e2e/visual-regression.helpers.ts';
+} from '../../../../tests/e2e/visual-regression.helpers.ts';
 
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
