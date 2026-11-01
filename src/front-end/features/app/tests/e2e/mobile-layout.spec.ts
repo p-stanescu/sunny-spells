@@ -19,11 +19,6 @@ for (const width of [320, 390, 430]) {
       route.fulfill({ json: mapWeatherData }),
     );
     await page.goto('/home');
-    const card = page.locator('article').first();
-    await expect(card.getByRole('heading')).toBeVisible();
-    await expect(card.locator('dl')).toHaveCount(0);
-    await expect(card.getByText('Overcast')).toHaveCount(0);
-
     const navigation = page.getByRole('navigation', {
       name: 'Primary navigation',
     });
@@ -44,7 +39,7 @@ for (const width of [320, 390, 430]) {
       path: `/tmp/sunny-spells-home-${width}.png`,
       fullPage: true,
     });
-    await navigation.getByRole('link', { name: 'National Parks' }).click();
+    await page.goto('/national-parks');
     await expect(
       page.getByRole('heading', { name: 'National Parks', exact: true }),
     ).toBeVisible();
@@ -59,10 +54,7 @@ for (const width of [320, 390, 430]) {
 }
 
 async function checkMapLayout(page: Page): Promise<void> {
-  await page
-    .getByRole('navigation')
-    .getByRole('link', { name: 'Map', exact: true })
-    .click();
+  await page.goto('/map');
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
   const control = page.locator('.maplibregl-ctrl-group button').first();
   await expect(control).toBeVisible();

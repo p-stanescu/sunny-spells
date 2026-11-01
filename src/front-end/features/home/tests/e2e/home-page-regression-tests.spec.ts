@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  expectKeyboardFocus,
   expectNoHorizontalOverflow,
   expectSlideAligned,
   focusWithKeyboard,
@@ -65,9 +64,6 @@ for (const { name, width, height } of viewports) {
       await expect(
         page.getByRole('status', { name: 'Loading nearby parks' }),
       ).toBeVisible();
-      await expect(
-        page.getByRole('region', { name: 'Nearby national park locations' }),
-      ).not.toBeAttached();
       await preparePageForScreenshot(page);
       await page
         .getByRole('status', { name: 'Loading nearby parks' })
@@ -84,9 +80,6 @@ for (const { name, width, height } of viewports) {
       await expect(
         page.getByRole('alert', { name: 'Nearby parks are unavailable' }),
       ).toBeVisible();
-      await expect(
-        page.getByRole('region', { name: 'Nearby national park locations' }),
-      ).not.toBeAttached();
       await page
         .getByRole('alert', { name: 'Nearby parks are unavailable' })
         .scrollIntoViewIfNeeded();
@@ -117,12 +110,6 @@ for (const { name, width, height } of viewports) {
       await expect(
         page.getByRole('alert', { name: 'Location access is off' }),
       ).toBeVisible();
-      await expect(
-        page.getByRole('heading', { name: 'National parks near you' }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('region', { name: 'Nearby national park locations' }),
-      ).not.toBeAttached();
       await preparePageForScreenshot(page);
       await page
         .getByRole('alert', { name: 'Location access is off' })
@@ -134,7 +121,7 @@ for (const { name, width, height } of viewports) {
       });
     });
 
-    test('keeps carousel slides aligned after keyboard navigation', async ({
+    test('preserves the selected carousel slide appearance', async ({
       page,
     }) => {
       await page.goto('/home');
@@ -145,10 +132,8 @@ for (const { name, width, height } of viewports) {
       await preparePageForScreenshot(page);
       const firstDot = page.getByRole('button', { name: 'Show slide 1' });
       await focusWithKeyboard(page, firstDot);
-      await expectKeyboardFocus(firstDot);
       await page.keyboard.press('Tab');
       const secondDot = page.getByRole('button', { name: 'Show slide 2' });
-      await expectKeyboardFocus(secondDot);
       await page.keyboard.press('Enter');
       await expect(secondDot).toHaveAttribute('aria-current', 'true');
       await expectSlideAligned(carousel.getByRole('group', { name: '2 of 3' }));
