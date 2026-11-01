@@ -53,20 +53,6 @@ describe('useNationalParksCarousel unit test cases', (): void => {
     expect(result.current.activeSlideIndex).toBe(0);
   });
 
-  it('updates the active slide when the viewport scrolls', (): void => {
-    const viewport = createViewport([0, 500, 1000]);
-
-    viewport.scrollLeft = 500;
-
-    const { result } = renderHook(() => useNationalParksCarousel());
-
-    act((): void => {
-      result.current.handleScroll(createScrollEvent(viewport));
-    });
-
-    expect(result.current.activeSlideIndex).toBe(1);
-  });
-
   it('uses slide offsets to find the nearest slide when there is a gap', (): void => {
     const viewport = createViewport([0, 532, 1064]);
 

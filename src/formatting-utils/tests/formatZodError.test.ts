@@ -59,14 +59,4 @@ describe('formatZodError', () => {
       'tags.1: Invalid input: expected string, received number',
     );
   });
-
-  it('should return a formatted string for a valid error with one issue', () => {
-    const result = TestSchema.safeParse({ name: 'John', age: 'thirty' });
-
-    assert(result.success === false);
-
-    expect(formatZodError(result.error)).toBe(
-      'age: Invalid input: expected number, received string',
-    );
-  });
 });

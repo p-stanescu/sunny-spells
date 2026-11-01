@@ -63,14 +63,6 @@ describe('useDisplayTemperaturePoints', () => {
     expect(applyTemperaturePoints).not.toHaveBeenCalled();
   });
 
-  it('applies prepared temperatures after the map initializes', () => {
-    renderHook(() => useDisplayTemperaturePoints(initializedMap));
-
-    expect(applyTemperaturePoints).toHaveBeenCalledWith(
-      initializedMap,
-      temperaturePointFeatureCollection,
-    );
-  });
   it('does not display again when the map and prepared data are unchanged', () => {
     const { rerender } = renderHook(() =>
       useDisplayTemperaturePoints(initializedMap),

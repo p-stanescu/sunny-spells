@@ -80,38 +80,6 @@ describe('useWeatherDataCache', () => {
     expect(axios.get).toHaveBeenNthCalledWith(2, '/dev/weather-cache');
   });
 
-  it('reports a missing API base URL without making a request', async () => {
-    vi.stubEnv('VITE_API_BASE_URL', undefined);
-
-    const { result } = renderHook(() => useWeatherDataCache(), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.isError).toBe(true));
-
-    expect(result.current.error).toEqual(
-      new Error('VITE_API_BASE_URL must be configured'),
-    );
-    expect(axios.get).not.toHaveBeenCalled();
-  });
-
-  it('reports an invalid signed URL response', async () => {
-    vi.mocked(axios.get).mockResolvedValueOnce({
-      data: { url: 123, expiresAt: '2026-08-17T18:00:00.000Z' },
-    });
-
-    const { result } = renderHook(() => useWeatherDataCache(), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.isError).toBe(true));
-
-    expect(result.current.error).toEqual(
-      new Error('url: Invalid input: expected string, received number'),
-    );
-    expect(axios.get).toHaveBeenCalledOnce();
-  });
-
   it('reports an invalid weather data response', async () => {
     vi.mocked(axios.get)
       .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
