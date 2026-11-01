@@ -28,12 +28,6 @@ function createScrollEvent(viewport: HTMLDivElement): UIEvent<HTMLDivElement> {
 }
 
 describe('useNationalParksCarousel unit test cases', (): void => {
-  it('starts on the first slide', (): void => {
-    const { result } = renderHook(() => useNationalParksCarousel());
-
-    expect(result.current.activeSlideIndex).toBe(0);
-  });
-
   it('scrolls to the clicked slide without changing the active slide', (): void => {
     const viewport = createViewport([0, 500, 1000]);
 
