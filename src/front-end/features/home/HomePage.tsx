@@ -28,7 +28,7 @@ export function HomePage() {
 
         <Image
           src={riverMotif}
-          alt=""
+          alt="Illustration of a winding river bordered by reeds"
           className={styles.introOverlay}
           loading="eager"
         />
