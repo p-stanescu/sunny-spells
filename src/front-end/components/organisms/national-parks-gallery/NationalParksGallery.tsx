@@ -24,7 +24,7 @@ export function NationalParksGallery({
         label="Search parks"
         placeholder="Search national parks"
         value={query}
-        onChange={setQuery}
+        onSearchQueryChange={setQuery}
       />
 
       {filteredParks.length > 0 ? (

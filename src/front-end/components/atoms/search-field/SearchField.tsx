@@ -6,19 +6,19 @@ type SearchFieldProps = Readonly<{
   label: string;
   placeholder: string;
   value: string;
-  onChange: (value: string) => void;
+  onSearchQueryChange: (query: string) => void;
 }>;
 
 export function SearchField({
   label,
   placeholder,
   value,
-  onChange,
+  onSearchQueryChange,
 }: SearchFieldProps): ReactNode {
   const inputId = useId();
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>): void {
-    onChange(event.target.value);
+  function handleSearchQueryChange(event: ChangeEvent<HTMLInputElement>): void {
+    onSearchQueryChange(event.target.value);
   }
 
   return (
@@ -33,7 +33,7 @@ export function SearchField({
         value={value}
         placeholder={placeholder}
         autoComplete="off"
-        onChange={handleChange}
+        onChange={handleSearchQueryChange}
       />
     </search>
   );

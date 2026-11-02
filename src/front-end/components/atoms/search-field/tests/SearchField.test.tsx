@@ -11,14 +11,14 @@ import { SearchField } from '../SearchField.tsx';
 
 describe('SearchField', () => {
   it('renders a labelled controlled search input and reports edits', () => {
-    const handleChange = vi.fn();
+    const handleSearchQueryChange = vi.fn();
 
     render(
       <SearchField
         label="Search parks"
         placeholder="Search national parks"
         value="lake"
-        onChange={handleChange}
+        onSearchQueryChange={handleSearchQueryChange}
       />,
     );
 
@@ -34,6 +34,6 @@ describe('SearchField', () => {
 
     fireEvent.change(searchInput, { target: { value: 'moor' } });
 
-    expect(handleChange).toHaveBeenCalledExactlyOnceWith('moor');
+    expect(handleSearchQueryChange).toHaveBeenCalledExactlyOnceWith('moor');
   });
 });

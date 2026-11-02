@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { NationalPark } from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 
 import { Image } from '../../atoms/image/Image.tsx';
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
@@ -6,7 +7,7 @@ import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 import * as styles from './nationalParkCard.css.ts';
 
 type NationalParkCardProps = Readonly<{
-  name: string;
+  name: NationalPark['name'];
   description: string;
   imageSrc: string;
 }>;
