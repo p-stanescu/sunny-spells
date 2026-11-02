@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
-export const introHeading = style({
+export const homeHeading = style({
   // Structure
   margin: 0,
 

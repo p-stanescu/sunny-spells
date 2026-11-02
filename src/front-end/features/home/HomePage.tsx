@@ -18,12 +18,12 @@ export function HomePage() {
         loading="eager"
       />
 
-      <header className={styles.intro}>
-        <Heading headingSize="h2" className={styles.introHeading}>
+      <header className={styles.header}>
+        <Heading headingSize="h2" className={styles.homeHeading}>
           National parks near you
         </Heading>
 
-        <div className={styles.introContent}>
+        <div className={styles.headerContent}>
           <p>Explore nearby parks and discover the current conditions</p>
         </div>
 

@@ -2,7 +2,7 @@ import { globalStyle, style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 
-export { introHeading } from '../../global-styles/blocks/headings.css.ts';
+export { homeHeading } from '../../global-styles/blocks/headings.css.ts';
 
 export const homePage = style({
   // Structure
@@ -29,7 +29,7 @@ export const bannerImage = style({
   borderRadius: '0 0 0.25rem 0.25rem',
 });
 
-export const intro = style({
+export const header = style({
   // Structure
   display: 'grid',
   minWidth: 0,
@@ -38,13 +38,13 @@ export const intro = style({
   paddingRight: '1.5rem',
 });
 
-export const introContent = style({
+export const headerContent = style({
   // Skin
   fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
   lineHeight: 1.45,
 });
 
-globalStyle(`${introContent} > *`, {
+globalStyle(`${headerContent} > *`, {
   margin: 0,
 });
 
