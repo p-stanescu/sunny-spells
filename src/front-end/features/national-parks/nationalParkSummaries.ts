@@ -45,7 +45,7 @@ const parkDescriptions: ReadonlyArray<{
   {
     parkKey: 'exmoor',
     description:
-      'Exmoor combines heather moorland with wooded combes and towering sea cliffs. Its quiet lanes and open skies make it a haven for wildlife and stargazing.',
+      'Exmoor combines heather moorland with wooded valleys and towering sea cliffs. Its quiet lanes and open skies make it a haven for wildlife and stargazing.',
   },
   {
     parkKey: 'lakeDistrict',
