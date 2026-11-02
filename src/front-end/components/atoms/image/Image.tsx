@@ -1,6 +1,5 @@
 type ImageProps = {
   src: string;
-  /** Describe meaningful content, or pass an empty string for decoration. */
   alt: string;
   className: string;
   loading: 'eager' | 'lazy';
