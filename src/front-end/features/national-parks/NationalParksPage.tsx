@@ -8,9 +8,9 @@ import { nationalParkSummaries } from './nationalParkSummaries.ts';
 
 export function NationalParksPage(): ReactNode {
   return (
-    <main className={styles.pageContent}>
+    <main className={styles.nationalParksPage}>
       <header>
-        <Heading headingSize="h1" className={styles.heading}>
+        <Heading headingSize="h1" className={styles.nationalParksHeading}>
           National Parks
         </Heading>
       </header>

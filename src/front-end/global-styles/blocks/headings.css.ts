@@ -9,7 +9,7 @@ export const homeHeading = style({
   lineHeight: 1.05,
 });
 
-export const pageHeading = style({
+export const nationalParksHeading = style({
   // Structure
   margin: 0,
 
