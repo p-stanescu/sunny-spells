@@ -1,4 +1,3 @@
-// Load shared page spacing before component-specific responsive overrides.
 import * as styles from './homePage.css.ts';
 
 import homeBanner from '../../assets/banners/home-banner.webp';
@@ -35,7 +34,7 @@ export function HomePage() {
         />
       </header>
 
-      <NationalParksCarouselContainer className={styles.nearbyParks} />
+      <NationalParksCarouselContainer />
     </main>
   );
 }

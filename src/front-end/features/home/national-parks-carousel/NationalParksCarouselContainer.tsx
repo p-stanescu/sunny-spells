@@ -1,3 +1,6 @@
+// Load outer spacing before the carousel's responsive overrides.
+import * as styles from './nationalParksCarouselContainer.css.ts';
+
 import { getNationalParkImage } from '../../../assets/national-parks/getNationalParkImage.ts';
 import { ErrorIcon } from '../../../components/atoms/error-icon/ErrorIcon.tsx';
 import locationServicesDisabledIcon from '../../../assets/icons/location-services-disabled.svg';
@@ -9,20 +12,13 @@ import { NationalParksCarousel } from '../../../components/organisms/national-pa
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
 import { useUserLocation } from './hooks/useUserLocation.ts';
-import * as styles from './nationalParksCarouselContainer.css.ts';
-
-type NationalParksCarouselContainerProps = {
-  className: string;
-};
 
 /**
  * Displays nearby parks when both location and weather data are available.
  *
  * @returns The nearby-parks carousel, a loading card, or an error card.
  */
-export function NationalParksCarouselContainer({
-  className,
-}: NationalParksCarouselContainerProps) {
+export function NationalParksCarouselContainer() {
   const {
     data: weatherData,
     isError: isWeatherError,
@@ -56,7 +52,7 @@ export function NationalParksCarouselContainer({
 
     return (
       <ErrorStatusCard
-        className={className}
+        className={styles.nationalParksCarousel}
         heading={heading}
         description={description}
       >
@@ -73,7 +69,7 @@ export function NationalParksCarouselContainer({
   if (userLocationStatus === 'error' || isWeatherError === true) {
     return (
       <ErrorStatusCard
-        className={className}
+        className={styles.nationalParksCarousel}
         heading="Nearby parks are unavailable"
         description="We couldn't load the information needed to show nearby parks."
       >
@@ -85,7 +81,7 @@ export function NationalParksCarouselContainer({
   if (isWeatherPending === true || userLocationStatus === 'loading') {
     return (
       <LoadingStatusCard
-        className={className}
+        className={styles.nationalParksCarousel}
         heading="Loading nearby parks"
         description="Finding your location and the latest park conditions."
       />
@@ -100,7 +96,7 @@ export function NationalParksCarouselContainer({
 
   return (
     <NationalParksCarousel
-      className={className}
+      className={styles.nationalParksCarousel}
       ariaLabel="Nearby national park locations"
     >
       {nearestParkPoints.map(({ park, point, distanceMiles }) => {

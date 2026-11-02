@@ -53,13 +53,3 @@ export const introOverlay = style({
   width: '100%',
   marginTop: '0.75rem',
 });
-
-export const nearbyParks = style({
-  // Structure
-  width: 'calc(100% - 3rem)',
-  minWidth: 0,
-  marginTop: '1.5rem',
-  marginBottom: '2rem',
-  marginLeft: 'auto',
-  marginRight: 'auto',
-});
