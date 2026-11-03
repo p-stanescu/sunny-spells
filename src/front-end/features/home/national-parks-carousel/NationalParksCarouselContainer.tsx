@@ -31,26 +31,25 @@ export function NationalParksCarouselContainer() {
     error: userLocationError,
   } = useUserLocation();
 
-  const locationPermissionIsDenied =
-    userLocationError === 'location-permission-not-granted';
+  if (
+    userLocationError === 'location-permission-not-granted' ||
+    userLocationError === 'location-unavailable'
+  ) {
+    const locationErrorMessages = {
+      'location-permission-not-granted': {
+        heading: 'Location access is off',
+        description:
+          'Allow location access for this site in your browser settings, then reload the page to see nearby national parks.',
+      },
+      'location-unavailable': {
+        heading: 'Location is unavailable',
+        description: 'Your device could not provide its current location.',
+      },
+    };
 
-  const locationIsUnavailable = userLocationError === 'location-unavailable';
+    const { heading, description } = locationErrorMessages[userLocationError];
 
-  if (locationPermissionIsDenied === true || locationIsUnavailable === true) {
-    let heading: string;
-
-    let description: string;
-
-    if (locationPermissionIsDenied === true) {
-      heading = 'Location access is off';
-      description =
-        'Allow location access for this site in your browser settings, then reload the page to see nearby national parks.';
-    } else {
-      heading = 'Location is unavailable';
-      description = 'Your device could not provide its current location.';
-    }
-
-    return (
+    const locationErrorCard = (
       <ErrorStatusCard
         className={styles.nationalParksCarousel}
         heading={heading}
@@ -64,6 +63,8 @@ export function NationalParksCarouselContainer() {
         />
       </ErrorStatusCard>
     );
+
+    return locationErrorCard;
   }
 
   if (userLocationStatus === 'error' || isWeatherError === true) {
