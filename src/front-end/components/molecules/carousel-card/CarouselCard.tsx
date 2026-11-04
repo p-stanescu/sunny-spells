@@ -21,7 +21,7 @@ export function CarouselCard({
   temperatureCelsius,
   distanceMiles,
 }: CarouselCardProps): ReactNode {
-  const carouselCard = (
+  return (
     <article className={styles.card}>
       <CarouselCardImage
         imageSrc={imageSrc}
@@ -35,6 +35,4 @@ export function CarouselCard({
       />
     </article>
   );
-
-  return carouselCard;
 }

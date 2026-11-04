@@ -2,21 +2,19 @@ import type { ReactNode } from 'react';
 
 import type { NationalParksCarouselProps } from './types/nationalParksCarouselTypes.ts';
 
+import { getNationalParkImage } from '../../../assets/national-parks/getNationalParkImage.ts';
 import { CarouselSlide } from '../../atoms/carousel-slide/CarouselSlide.tsx';
+import { CarouselCard } from '../../molecules/carousel-card/CarouselCard.tsx';
 import { CarouselSlideSelectors } from '../../molecules/carousel-slide-selectors/CarouselSlideSelectors.tsx';
 import * as styles from './nationalParksCarousel.css.ts';
 import { useNationalParksCarousel } from './useNationalParksCarousel.ts';
 
 export function NationalParksCarousel({
   className,
-  children: slides,
+  nearestParkPoints,
   ariaLabel,
 }: NationalParksCarouselProps): ReactNode {
-  const slideCount = slides.length;
-
-  if (slideCount > 3) {
-    throw new Error('NationalParksCarousel supports at most three slides');
-  }
+  const slideCount = nearestParkPoints.length;
 
   const { viewportRef, activeSlideIndex, handleSlideSelection, handleScroll } =
     useNationalParksCarousel();
@@ -36,11 +34,29 @@ export function NationalParksCarousel({
         className={styles.viewport}
         onScroll={handleScroll}
       >
-        {slides.map((slide, index) => (
-          <CarouselSlide key={index} slideIndex={index} slideCount={slideCount}>
-            {slide}
-          </CarouselSlide>
-        ))}
+        {nearestParkPoints.map(({ park, point, distanceMiles }, index) => {
+          const nationalParkImage = getNationalParkImage(park.id);
+
+          const nationalParkImageAlt = `${park.name} landscape`;
+
+          return (
+            <CarouselSlide
+              key={index}
+              slideIndex={index}
+              slideCount={slideCount}
+            >
+              <CarouselCard
+                key={`${park.id}-${point.id}`}
+                parkName={park.name}
+                pointName={point.name}
+                imageSrc={nationalParkImage}
+                imageAlt={nationalParkImageAlt}
+                temperatureCelsius={point.weather.temperature.value}
+                distanceMiles={distanceMiles}
+              />
+            </CarouselSlide>
+          );
+        })}
       </div>
 
       <div className={styles.cardEdgeShadow} aria-hidden="true" />

@@ -1,11 +1,9 @@
 // Load outer spacing before the carousel's responsive overrides.
 import * as styles from './nationalParksCarouselContainer.css.ts';
 
-import { getNationalParkImage } from '../../../assets/national-parks/getNationalParkImage.ts';
 import { ErrorIcon } from '../../../components/atoms/error-icon/ErrorIcon.tsx';
 import locationServicesDisabledIcon from '../../../assets/icons/location-services-disabled.svg';
 import { Image } from '../../../components/atoms/image/Image.tsx';
-import { CarouselCard } from '../../../components/molecules/carousel-card/CarouselCard.tsx';
 import { ErrorStatusCard } from '../../../components/molecules/error-status-card/ErrorStatusCard.tsx';
 import { LoadingStatusCard } from '../../../components/molecules/loading-status-card/LoadingStatusCard.tsx';
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
@@ -99,24 +97,7 @@ export function NationalParksCarouselContainer() {
     <NationalParksCarousel
       className={styles.nationalParksCarousel}
       ariaLabel="Nearby national park locations"
-    >
-      {nearestParkPoints.map(({ park, point, distanceMiles }) => {
-        const nationalParkImage = getNationalParkImage(park.id);
-
-        const nationalParkImageAlt = `${park.name} landscape`;
-
-        return (
-          <CarouselCard
-            key={`${park.id}-${point.id}`}
-            parkName={park.name}
-            pointName={point.name}
-            imageSrc={nationalParkImage}
-            imageAlt={nationalParkImageAlt}
-            temperatureCelsius={point.weather.temperature.value}
-            distanceMiles={distanceMiles}
-          />
-        );
-      })}
-    </NationalParksCarousel>
+      nearestParkPoints={nearestParkPoints}
+    />
   );
 }
