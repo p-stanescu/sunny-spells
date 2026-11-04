@@ -14,17 +14,18 @@ type NationalParksGalleryProps = Readonly<{
 export function NationalParksGallery({
   parks,
 }: NationalParksGalleryProps): ReactNode {
-  const [query, setQuery] = useState('');
+  const [nationalParkSearchQuery, setNationalParkSearchQuery] =
+    useState<string>('');
 
-  const filteredParks = searchForParks(query, parks);
+  const filteredParks = searchForParks(nationalParkSearchQuery, parks);
 
   return (
     <section className={styles.gallery} aria-label="National park results">
       <SearchField
         label="Search parks"
         placeholder="Search national parks"
-        value={query}
-        onSearchQueryChange={setQuery}
+        value={nationalParkSearchQuery}
+        onSearchQueryChange={setNationalParkSearchQuery}
       />
 
       {filteredParks.length > 0 ? (
@@ -41,7 +42,8 @@ export function NationalParksGallery({
         </ul>
       ) : (
         <p className={styles.emptySearchState} role="status">
-          No national parks match “{query}”. Try another search.
+          No national parks match “{nationalParkSearchQuery}”. Try another
+          search.
         </p>
       )}
     </section>
