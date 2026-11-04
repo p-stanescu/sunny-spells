@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
 import type { NationalParkId } from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type {
+  Temperature,
+  WeatherDataNationalPark,
+  WeatherDataPoint,
+} from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
 import { getNationalParkImage } from '../../../assets/national-parks/getNationalParkImage.ts';
 
@@ -12,9 +17,9 @@ type CarouselCardProps = {
   slideIndex: number;
   slideCount: number;
   parkId: NationalParkId;
-  parkName: string;
-  pointName: string;
-  temperatureCelsius: number;
+  parkName: WeatherDataNationalPark['name'];
+  pointName: WeatherDataPoint['name'];
+  temperatureCelsius: Temperature['value'];
   distanceMiles: number;
 };
 
