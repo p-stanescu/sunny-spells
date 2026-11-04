@@ -1,4 +1,5 @@
 import type {
+  GeographicCoordinate,
   NationalPark,
   NationalParkKey,
 } from '../../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
@@ -7,9 +8,9 @@ import type {
   GeoJsonFeatureCollection,
 } from '../../../geo-json/types/geoJsonTypes.ts';
 
-type Longitude = number;
+type Longitude = GeographicCoordinate['lon'];
 
-type Latitude = number;
+type Latitude = GeographicCoordinate['lat'];
 
 type GeoJsonPosition = Readonly<[Longitude, Latitude]>;
 

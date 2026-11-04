@@ -1,4 +1,9 @@
 import type { ReactNode } from 'react';
+import type {
+  Temperature,
+  WeatherDataNationalPark,
+  WeatherDataPoint,
+} from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { formatTemperatureCelsius } from '../../../utilities/formatTemperatureCelsius.ts';
 
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
@@ -7,9 +12,9 @@ import * as locationStyles from './carouselLocation.css.ts';
 import * as temperatureStyles from './carouselTemperature.css.ts';
 
 type CarouselCardSummaryProps = {
-  parkName: string;
-  pointName: string;
-  temperatureCelsius: number;
+  parkName: WeatherDataNationalPark['name'];
+  pointName: WeatherDataPoint['name'];
+  temperatureCelsius: Temperature['value'];
 };
 
 export function CarouselCardSummary({

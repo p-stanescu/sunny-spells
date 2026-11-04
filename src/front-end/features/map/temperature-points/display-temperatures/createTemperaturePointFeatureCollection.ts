@@ -17,7 +17,7 @@ import type {
  * @returns A GeoJSON point with a rounded, human-readable Celsius label.
  */
 export function createTemperaturePointFeature(
-  parkName: string,
+  parkName: TemperatureDataNationalPark['name'],
   temperatureDataPoint: TemperatureDataPoint,
 ): TemperaturePointFeature {
   const { coordinate, id, name, populationRank, weather } =

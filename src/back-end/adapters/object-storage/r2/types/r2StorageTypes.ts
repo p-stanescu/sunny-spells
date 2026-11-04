@@ -16,10 +16,7 @@ export type GenerateR2SignedUrlEnvironment = Readonly<{
   WEATHER_DATA_BUCKET_NAME: string;
 }>;
 
-export type GenerateR2SignedUrlResult = Readonly<{
-  url: string;
-  expiresAt: string;
-}>;
+export type { GenerateR2SignedUrlResult } from './GenerateR2SignedUrlResult.ts';
 
 export type FormatToAwsDateArgs = Readonly<{
   issuedAt: Date;

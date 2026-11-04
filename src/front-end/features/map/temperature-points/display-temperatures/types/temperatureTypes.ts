@@ -35,12 +35,12 @@ export type TemperatureData = Readonly<{
   >;
 }>;
 
-type TemperaturePointProperties = {
-  id: string;
-  name: string;
-  parkName: string;
-  populationRank: number;
-  temperature: number;
+type TemperaturePointProperties = Pick<
+  WeatherDataPoint,
+  'id' | 'name' | 'populationRank'
+> & {
+  parkName: WeatherDataNationalPark['name'];
+  temperature: Temperature['value'];
   temperatureLabel: string;
 };
 
