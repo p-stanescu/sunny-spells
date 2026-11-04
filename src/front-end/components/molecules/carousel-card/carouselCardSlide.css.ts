@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-export const slide = style({
+export const carouselCardSlide = style({
   display: 'grid',
   flex: '0 0 100%',
 

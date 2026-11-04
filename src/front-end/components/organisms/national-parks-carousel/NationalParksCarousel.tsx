@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import type { NationalParksCarouselProps } from './types/nationalParksCarouselTypes.ts';
 
-import { CarouselSlide } from '../../atoms/carousel-slide/CarouselSlide.tsx';
 import { CarouselCard } from '../../molecules/carousel-card/CarouselCard.tsx';
 import { CarouselSlideSelectors } from '../../molecules/carousel-slide-selectors/CarouselSlideSelectors.tsx';
 import * as styles from './nationalParksCarousel.css.ts';
@@ -34,16 +33,16 @@ export function NationalParksCarousel({
         onScroll={handleScroll}
       >
         {nearestParkPoints.map(({ park, point, distanceMiles }, index) => (
-          <CarouselSlide key={index} slideIndex={index} slideCount={slideCount}>
-            <CarouselCard
-              key={`${park.id}-${point.id}`}
-              parkId={park.id}
-              parkName={park.name}
-              pointName={point.name}
-              temperatureCelsius={point.weather.temperature.value}
-              distanceMiles={distanceMiles}
-            />
-          </CarouselSlide>
+          <CarouselCard
+            key={`${park.id}-${point.id}`}
+            slideIndex={index}
+            slideCount={slideCount}
+            parkId={park.id}
+            parkName={park.name}
+            pointName={point.name}
+            temperatureCelsius={point.weather.temperature.value}
+            distanceMiles={distanceMiles}
+          />
         ))}
       </div>
 

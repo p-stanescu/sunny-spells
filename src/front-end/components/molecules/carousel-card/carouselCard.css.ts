@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-export const card = style({
+export const carouselCard = style({
   // Structure
   display: 'grid',
   gridTemplateRows: 'minmax(0, 1fr) auto',
