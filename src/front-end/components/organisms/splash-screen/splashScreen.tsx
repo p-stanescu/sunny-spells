@@ -18,11 +18,7 @@ export function SplashScreen() {
   return (
     <main
       className={splashClassName}
-      onTransitionEnd={(event) => {
-        if (event.currentTarget !== event.target) {
-          return;
-        }
-
+      onTransitionEnd={() => {
         setSplashPhase('hidden');
       }}
     >
