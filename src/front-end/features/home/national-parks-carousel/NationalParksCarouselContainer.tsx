@@ -17,6 +17,15 @@ import { useUserLocation } from './hooks/useUserLocation.ts';
  * @returns The nearby-parks carousel, a loading card, or an error card.
  */
 export function NationalParksCarouselContainer() {
+  /*
+   * TODO: Adapt useWeatherDataCache to an application loading/success/failure
+   * contract consistent with the location hook and our Result convention.
+   * Introduce useNearbyNationalParks to coordinate both inputs, prioritise
+   * errors, calculate nearest points and handle empty results. Decide how
+   * cached weather should be handled when a refresh fails.
+   * Keep this component focused on rendering, without generic combiners or
+   * rendering dispatchers. Browser lifecycle handling stays in useUserLocation.
+   */
   const {
     data: weatherData,
     isError: isWeatherError,

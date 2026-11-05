@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
+import type { SplashScreenPhase } from './SplashScreenPhase.ts';
 
 export type SplashScreenState = {
-  isLeaving: boolean;
-  isVisible: boolean;
-  setIsVisible: Dispatch<SetStateAction<boolean>>;
+  splashPhase: SplashScreenPhase;
+  setSplashPhase: Dispatch<SetStateAction<SplashScreenPhase>>;
 };

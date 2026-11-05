@@ -8,11 +8,12 @@ import { useSplashScreenHook } from './useSplashScreenHook.ts';
 import * as styles from './splashScreen.css.ts';
 
 export function SplashScreen() {
-  const { isLeaving, isVisible, setIsVisible } = useSplashScreenHook();
+  const { splashPhase, setSplashPhase } = useSplashScreenHook();
 
-  if (!isVisible) return null;
+  if (splashPhase === 'hidden') return null;
 
-  const splashClassName = isLeaving ? styles.splashLeaving : styles.splash;
+  const splashClassName =
+    splashPhase === 'leaving' ? styles.splashLeaving : styles.splash;
 
   return (
     <main
@@ -22,7 +23,7 @@ export function SplashScreen() {
           return;
         }
 
-        setIsVisible(false);
+        setSplashPhase('hidden');
       }}
     >
       <Image

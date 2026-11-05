@@ -1,37 +1,29 @@
 import { useEffect, useState } from 'react';
 import { type SplashScreenState } from './types/SplashScreenHookTypes.ts';
+import type { SplashScreenPhase } from './types/SplashScreenPhase.ts';
 
 /**
  * Controls the visibility and transition state of the {@link SplashScreen} organism.
  *
- * Initialises with the splash fully visible, then after {@link SPLASH_DURATION}ms
+ * Initialises with the splash fully visible, then after 3300ms
  * triggers the leaving transition. Once the opacity transition ends, the splash
  * is removed from the DOM.
  *
- * @returns {SplashScreenState} The current transition state and visibility setter
- *
- * @example
- * const { isLeaving, isVisible, setIsVisible } = useSplashScreenHook();
+ * @returns {SplashScreenState} The current splash phase and its setter
  */
 
-export const SPLASH_DURATION = 3300;
-
 export function useSplashScreenHook(): SplashScreenState {
-  const [isLeaving, setIsLeaving] = useState(false);
-
-  const [isVisible, setIsVisible] = useState(true);
+  const [splashPhase, setSplashPhase] = useState<SplashScreenPhase>('visible');
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setIsLeaving(true);
-    }, SPLASH_DURATION);
+    const splashFadeTimeout: number = window.setTimeout((): void => {
+      setSplashPhase('leaving');
+    }, 3300);
 
     return (): void => {
-      window.clearTimeout(timer);
+      window.clearTimeout(splashFadeTimeout);
     };
   }, []);
 
-  const splashScreenState = { isLeaving, isVisible, setIsVisible };
-
-  return splashScreenState;
+  return { splashPhase, setSplashPhase };
 }
