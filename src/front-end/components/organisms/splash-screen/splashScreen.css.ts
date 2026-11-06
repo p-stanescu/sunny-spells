@@ -6,7 +6,7 @@ export const splash = style({
   // Structure
   position: 'fixed',
   inset: 0,
-  zIndex: 9999,
+  zIndex: 2,
   display: 'grid',
   placeItems: 'center',
 
@@ -41,12 +41,11 @@ export const content = style({
 export const overlay = style({
   // Structure
   position: 'absolute',
-  left: '50%',
-  top: '50%',
+  inset: 0,
+  margin: 'auto',
   width: artworkWidth,
   pointerEvents: 'none',
   userSelect: 'none',
-  transform: 'translate(-50%, -50%)',
 });
 
 export const heading = style({
@@ -62,12 +61,12 @@ export const subheading = style({
   // Structure
   margin: 0,
   display: 'grid',
-  gap: '0.15em',
+  gap: '0.15rem',
 
   // Skin
   fontSize: 'clamp(0.625rem, min(2.8vw, 2.8dvh), 1.25rem)',
   lineHeight: 1.15,
-  letterSpacing: '0.12em',
+  letterSpacing: '0.12rem',
   textTransform: 'uppercase',
 });
 

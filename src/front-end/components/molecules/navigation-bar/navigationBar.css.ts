@@ -8,7 +8,7 @@ import {
 export const navbar = style({
   // Structure
   gridArea: 'navigation',
-  zIndex: 10,
+  zIndex: 1,
 
   // Skin
   backgroundColor: '#FFFFFF',

@@ -25,6 +25,7 @@ export const layout = style({
 export const content = style({
   // Structure
   gridArea: 'content',
+  zIndex: 0,
   minWidth: 0,
   minHeight: 0,
   overflowY: 'auto',
