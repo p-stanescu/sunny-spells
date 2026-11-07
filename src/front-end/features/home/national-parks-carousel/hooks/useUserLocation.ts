@@ -78,17 +78,19 @@ export function useUserLocation(): UserLocationState {
     async function requestUserCoordinates(): Promise<void> {
       const userCoordinatesResult = await getUserCoordinates();
 
-      if (!isLocationEffectActive) {
-        return;
-      }
-
-      if (userCoordinatesResult.ok === false) {
+      if (
+        isLocationEffectActive === true &&
+        userCoordinatesResult.ok === false
+      ) {
         setUserLocation({
           userLocationStatus: 'error',
           coordinate: null,
           error: userCoordinatesResult.error,
         });
-      } else {
+      } else if (
+        isLocationEffectActive === true &&
+        userCoordinatesResult.ok === true
+      ) {
         const { value: coordinate } = userCoordinatesResult;
 
         setUserLocation({
@@ -111,12 +113,10 @@ export function useUserLocation(): UserLocationState {
           name: 'geolocation',
         });
 
-        if (!isLocationEffectActive) {
-          return;
+        if (isLocationEffectActive === true) {
+          permissionStatus = status;
+          status.addEventListener('change', requestUserCoordinates);
         }
-
-        permissionStatus = status;
-        status.addEventListener('change', requestUserCoordinates);
       } catch (error: unknown) {
         console.warn('Could not monitor geolocation permission changes', error);
       }
