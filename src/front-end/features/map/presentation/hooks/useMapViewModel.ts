@@ -28,10 +28,8 @@ export function useMapViewModel(): MapViewModel<MountedMap> {
     return removeMap;
   }, []);
 
-  const mapViewModel: MapViewModel<MountedMap> = {
+  return {
     initializedMap,
     mapContainerRef,
   };
-
-  return mapViewModel;
 }
