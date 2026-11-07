@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { scrollToPageEnd } from './page-layout.helpers.ts';
+
 import { mockWeatherData } from './visual-regression.helpers.ts';
 
 test.use({
@@ -44,19 +46,12 @@ for (const viewport of [
         await expect(content).toHaveCSS('overflow-y', 'auto');
         await expect(main).not.toHaveCSS('overflow-y', 'auto');
 
-        await content.evaluate((element) => {
-          element.scrollTop = element.scrollHeight;
-        });
+        const lastContent = await scrollToPageEnd(page, route);
 
         await expect
           .poll(() => content.evaluate((element) => element.scrollTop))
           .toBeGreaterThan(0);
         expect(await navigation.boundingBox()).toEqual(navigationBeforeScroll);
-
-        const lastContent =
-          route === '/home'
-            ? page.getByRole('button', { name: 'Show slide 3' })
-            : page.locator('article').last();
 
         const contentBounds = await content.boundingBox();
 

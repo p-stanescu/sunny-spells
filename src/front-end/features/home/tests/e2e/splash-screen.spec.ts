@@ -56,8 +56,5 @@ for (const viewport of [
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
       expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
     }
-    await page.screenshot({
-      path: `/tmp/sunny-spells-splash-${viewport.width}.png`,
-    });
   });
 }

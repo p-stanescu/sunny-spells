@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { scrollToPageEnd } from './page-layout.helpers.ts';
+
 import {
   expectNoHorizontalOverflow,
   mockWeatherData,
@@ -75,16 +77,7 @@ async function measureContentClearance(
   page: Page,
   route: string,
 ): Promise<number> {
-  await page
-    .getByRole('main')
-    .locator('..')
-    .evaluate((element) => {
-      element.scrollTop = element.scrollHeight;
-    });
-  const lastContent =
-    route === '/home'
-      ? page.getByRole('button', { name: 'Show slide 3' })
-      : page.locator('article').last();
+  const lastContent = await scrollToPageEnd(page, route);
 
   const contentBounds = await lastContent.boundingBox();
 

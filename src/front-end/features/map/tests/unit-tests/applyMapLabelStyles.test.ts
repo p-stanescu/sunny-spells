@@ -8,7 +8,12 @@ describe('applyMapLabelStyles', () => {
 
     const setLayerZoomRange = vi.fn();
 
-    const availableLayers = new Set(['label_city', 'poi_transit']);
+    const availableLayers = new Set([
+      'label_town',
+      'label_city',
+      'label_city_capital',
+      'poi_transit',
+    ]);
 
     const map = {
       getLayer: vi.fn((layerId: string) => {
@@ -26,7 +31,32 @@ describe('applyMapLabelStyles', () => {
 
     applyMapLabelStyles(map);
 
-    expect(setLayoutProperty).toHaveBeenCalledTimes(9);
+    expect(setLayoutProperty).toHaveBeenCalledTimes(15);
+    for (const { id, minZoom, textSize } of [
+      {
+        id: 'label_town',
+        minZoom: 8,
+        textSize: ['interpolate', ['linear'], ['zoom'], 8, 14, 12, 17, 16, 20],
+      },
+      {
+        id: 'label_city_capital',
+        minZoom: 5,
+        textSize: ['interpolate', ['linear'], ['zoom'], 5, 17, 9, 20, 14, 24],
+      },
+    ]) {
+      expect(setLayoutProperty).toHaveBeenCalledWith(id, 'text-size', textSize);
+      expect(setLayoutProperty).toHaveBeenCalledWith(
+        id,
+        'text-allow-overlap',
+        false,
+      );
+      expect(setLayoutProperty).toHaveBeenCalledWith(
+        id,
+        'text-ignore-placement',
+        false,
+      );
+      expect(setLayerZoomRange).toHaveBeenCalledWith(id, minZoom, 24);
+    }
     expect(setLayoutProperty).toHaveBeenCalledWith('label_city', 'text-size', [
       'interpolate',
       ['linear'],
@@ -67,7 +97,7 @@ describe('applyMapLabelStyles', () => {
       'icon-ignore-placement',
       false,
     );
-    expect(setLayerZoomRange).toHaveBeenCalledTimes(2);
+    expect(setLayerZoomRange).toHaveBeenCalledTimes(4);
     expect(setLayerZoomRange).toHaveBeenCalledWith('label_city', 5, 24);
     expect(setLayerZoomRange).toHaveBeenCalledWith('poi_transit', 15, 24);
   });

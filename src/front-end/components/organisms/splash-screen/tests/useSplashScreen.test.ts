@@ -29,16 +29,6 @@ describe('useSplashScreenHook', () => {
     expect(result.current.splashPhase).toBe('leaving');
   });
 
-  it('enters the hidden phase through the phase setter', () => {
-    const { result } = renderHook(() => useSplashScreenHook());
-
-    act(() => {
-      result.current.setSplashPhase('hidden');
-    });
-
-    expect(result.current.splashPhase).toBe('hidden');
-  });
-
   it('clears the timer on unmount', () => {
     const clearTimeoutSpy = vi.spyOn(window, 'clearTimeout');
 

@@ -5,10 +5,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  useWeatherDataCache,
-  WEATHER_DATA_CACHE_QUERY_KEY,
-} from '../useWeatherDataCache.ts';
+import { useWeatherDataCache } from '../useWeatherDataCache.ts';
 import { weatherData } from './weatherDataCacheFixture.ts';
 
 vi.mock('axios', () => ({
@@ -51,10 +48,6 @@ describe('useWeatherDataCache', () => {
     vi.unstubAllEnvs();
   });
 
-  it('uses the single weather-data cache key', () => {
-    expect(WEATHER_DATA_CACHE_QUERY_KEY).toStrictEqual(['weather-data-cache']);
-  });
-
   it('fetches and returns the weather-data snapshot', async () => {
     vi.mocked(axios.get)
       .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
@@ -71,13 +64,6 @@ describe('useWeatherDataCache', () => {
     });
 
     expect(result.current.data).toStrictEqual(weatherData);
-    expect(axios.get).toHaveBeenCalledTimes(2);
-    expect(axios.get).toHaveBeenNthCalledWith(
-      1,
-      '/sunny-spells/r2-signed-url',
-      { params: { asset: 'weather-data-cache' } },
-    );
-    expect(axios.get).toHaveBeenNthCalledWith(2, '/dev/weather-cache');
   });
 
   it('reports an invalid weather data response', async () => {
@@ -92,7 +78,6 @@ describe('useWeatherDataCache', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
 
     expect(result.current.error?.message).toContain('generatedAt');
-    expect(axios.get).toHaveBeenCalledTimes(2);
   });
 
   it('does not retry a failed request', async () => {

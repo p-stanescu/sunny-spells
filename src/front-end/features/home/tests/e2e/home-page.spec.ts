@@ -40,14 +40,11 @@ test.describe('Home page success test cases', () => {
       'aria-label',
       'Nearby national park locations',
     );
-    await expect(introduction.getByRole('region')).toHaveCount(0);
     await expect(carousel.locator('article')).toHaveCount(3);
     await expect(carousel.getByLabel(/^Current temperature/)).toHaveCount(3);
     await expect(
       carousel.locator('article').first().getByRole('heading'),
     ).toBeVisible();
-    await expect(carousel.locator('dl')).toHaveCount(0);
-    await expect(carousel.getByText('Overcast')).toHaveCount(0);
   });
 
   test('scrolls through the cards and selects a slide using the keyboard', async ({

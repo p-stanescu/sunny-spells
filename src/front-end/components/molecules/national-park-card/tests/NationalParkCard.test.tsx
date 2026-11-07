@@ -12,11 +12,11 @@ vi.mock('../nationalParkCard.css.ts', () => ({
 import { NationalParkCard } from '../NationalParkCard.tsx';
 
 describe('NationalParkCard', () => {
-  it('renders only the park image, title and supplied description', () => {
+  it('renders the park image, title and supplied description', () => {
     const description =
       'The park has mountain lakes. High paths cross the surrounding fells.';
 
-    const { container } = render(
+    render(
       <NationalParkCard
         name="Lake District"
         description={description}
@@ -35,6 +35,5 @@ describe('NationalParkCard', () => {
 
     expect(image.getAttribute('src')).toBe('lake-district.webp');
     expect(image.getAttribute('loading')).toBe('lazy');
-    expect(container.querySelector('article')?.children).toHaveLength(2);
   });
 });

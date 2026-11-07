@@ -35,9 +35,5 @@ for (const width of [320, 390, 430]) {
         ),
       ).toBe(true);
     }
-    await page.screenshot({
-      path: `/tmp/sunny-spells-home-${width}.png`,
-      fullPage: true,
-    });
   });
 }

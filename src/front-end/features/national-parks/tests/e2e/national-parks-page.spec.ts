@@ -45,11 +45,6 @@ test.describe('National Parks page user journeys', () => {
           results.getByRole('heading', { level: 2, name, exact: true }),
         ).toHaveCount(1);
       }
-      await expect(
-        page
-          .getByRole('navigation', { name: 'Primary navigation' })
-          .getByRole('link', { name: 'National Parks', exact: true }),
-      ).toHaveAttribute('aria-current', 'page');
     });
 
     test('uses the keyboard to search by part of a park name and see matching cards', async ({

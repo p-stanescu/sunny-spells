@@ -183,15 +183,9 @@ test.describe('Map page success test cases: overview and reset', () => {
       await captureMapLibreInstance(page);
       await waitForMapToFinishRendering(page);
       const initialZoom = (await readMapState(page)).zoom;
-      await page.screenshot({
-        path: `/tmp/sunny-spells-map-initial-${width}.png`,
-      });
       await page
         .getByRole('button', { name: 'Reset map to default view' })
         .click();
-      const mapContainer = page.getByLabel(
-        'Interactive map of UK national parks',
-      );
       await expect
         .poll(async () =>
           page.evaluate(() => {
@@ -214,9 +208,6 @@ test.describe('Map page success test cases: overview and reset', () => {
         )
         .toBe(true);
       expect((await readMapState(page)).zoom).toBeLessThan(initialZoom);
-      await mapContainer.screenshot({
-        path: `/tmp/sunny-spells-map-${width}.png`,
-      });
     });
   }
 });
@@ -482,77 +473,10 @@ test.describe('Map page success test cases: place labels', () => {
   test.beforeEach(async ({ page }) => {
     await openMap(page, 'detail');
   });
-  test('keeps town, city, and capital names large, legible, and collision-aware', async ({
+  test('renders city names initially and town names after zooming in', async ({
     page,
   }) => {
     const initialMapState = await readMapState(page);
-
-    const townLayer = initialMapState.layers.find(
-      ({ id }) => id === 'label_town',
-    );
-
-    const cityLayer = initialMapState.layers.find(
-      ({ id }) => id === 'label_city',
-    );
-
-    const capitalLayer = initialMapState.layers.find(
-      ({ id }) => id === 'label_city_capital',
-    );
-
-    expect(townLayer).toMatchObject({
-      minzoom: 8,
-      layout: {
-        'text-size': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          8,
-          14,
-          12,
-          17,
-          16,
-          20,
-        ],
-        'text-allow-overlap': false,
-        'text-ignore-placement': false,
-      },
-    });
-    expect(cityLayer).toMatchObject({
-      minzoom: 5,
-      layout: {
-        'text-size': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          5,
-          16,
-          9,
-          19,
-          14,
-          23,
-        ],
-        'text-allow-overlap': false,
-        'text-ignore-placement': false,
-      },
-    });
-    expect(capitalLayer).toMatchObject({
-      minzoom: 5,
-      layout: {
-        'text-size': [
-          'interpolate',
-          ['linear'],
-          ['zoom'],
-          5,
-          17,
-          9,
-          20,
-          14,
-          24,
-        ],
-        'text-allow-overlap': false,
-        'text-ignore-placement': false,
-      },
-    });
 
     expect(initialMapState.renderedCityFeatures.length).toBeGreaterThan(0);
     expectFeaturesToHaveNames(initialMapState.renderedCityFeatures);
