@@ -122,13 +122,7 @@ export function useUserLocation(): UserLocationState {
       }
     }
 
-    /*
-      The first coordinate request still runs when the Permissions API is
-      unavailable. Only the listener setup is skipped.
-    */
-    if (navigator.permissions) {
-      void subscribeToPermissionChanges();
-    }
+    void subscribeToPermissionChanges();
 
     /*
       On unmount, ignore pending coordinate and permission results and remove
