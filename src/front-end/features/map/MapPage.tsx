@@ -4,8 +4,6 @@ import { useMapViewModel } from './presentation/hooks/useMapViewModel.ts';
 import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
 
-const MAP_ARIA_LABEL = 'Interactive map of UK national parks';
-
 export function MapPage(): ReactElement {
   const { initializedMap, mapContainerRef } = useMapViewModel();
 
@@ -18,7 +16,7 @@ export function MapPage(): ReactElement {
       <div
         ref={mapContainerRef}
         className={styles.map}
-        aria-label={MAP_ARIA_LABEL}
+        aria-label="Interactive map of UK national parks"
       />
     </main>
   );
