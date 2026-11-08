@@ -92,7 +92,6 @@ describe('findNearestParkPoints unit test cases', () => {
           lon: -0.127758,
         },
         weatherData,
-        limit: 3,
       });
 
       expect(
@@ -121,7 +120,7 @@ describe('findNearestParkPoints unit test cases', () => {
       );
     });
 
-    it('returns the requested number of points', () => {
+    it('returns the three closest points across different parks', () => {
       const weatherData = createWeatherData({
         southDowns: createNationalPark('south-downs', [
           createWeatherPoint('south-downs', 51.6, -0.127758),
@@ -143,12 +142,12 @@ describe('findNearestParkPoints unit test cases', () => {
           lon: -0.127758,
         },
         weatherData,
-        limit: 2,
       });
 
       expect(results.map(({ point }) => point.id)).toEqual([
         'south-downs',
         'new-forest',
+        'broads',
       ]);
     });
 
@@ -173,7 +172,6 @@ describe('findNearestParkPoints unit test cases', () => {
       const results = findNearestParkPoints({
         userCoordinate: { lat: 51.507351, lon: -0.127758 },
         weatherData,
-        limit: 2,
       });
 
       expect(results.map(({ point }) => point)).toEqual([
@@ -196,7 +194,6 @@ describe('findNearestParkPoints unit test cases', () => {
           lon: -0.127758,
         },
         weatherData,
-        limit: 3,
       });
 
       expect(results).toHaveLength(1);

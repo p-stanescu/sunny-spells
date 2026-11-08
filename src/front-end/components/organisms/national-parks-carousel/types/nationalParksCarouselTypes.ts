@@ -1,7 +1,8 @@
-import type { NearestParkPoint } from '../../../../features/home/national-parks-carousel/find-nearest-park-points/types/findNearestParkPointsTypes.ts';
+import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
 export type NationalParksCarouselProps = {
   className: string;
-  nearestParkPoints: ReadonlyArray<NearestParkPoint>;
-  ariaLabel: string;
+  userCoordinate: GeographicCoordinate;
+  weatherData: GeoLocationWeatherData;
 };

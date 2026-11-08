@@ -14,5 +14,4 @@ export type NearestParkPoint = {
 export type FindNearestParkPointsArgs = {
   userCoordinate: GeographicCoordinate;
   weatherData: GeoLocationWeatherData;
-  limit: number;
 };

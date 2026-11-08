@@ -11,7 +11,7 @@ import type {
   UserLocationSupportError,
 } from '../types/userLocationTypes.ts';
 
-function checkLocationSupport(
+export function checkLocationSupport(
   setUserLocation: (state: UserLocationState) => void,
 ): Result<null, UserLocationSupportError> {
   if (navigator.geolocation === undefined) {
@@ -26,7 +26,7 @@ function checkLocationSupport(
   return success(null);
 }
 
-function getUserCoordinates(
+export function getUserCoordinates(
   setUserLocation: (state: UserLocationState) => void,
 ): void {
   const fifteenSecondsTimeout = 15_000;
@@ -72,22 +72,41 @@ function getUserCoordinates(
   );
 }
 
-function handleLocationPermissionChange(
-  permissionState: PermissionState,
+export function subscribeToLocationPermissionChanges(
+  permissionStatus: PermissionStatus,
   setUserLocation: (state: UserLocationState) => void,
+  signal: AbortSignal,
 ): void {
-  if (permissionState === 'denied') {
-    setUserLocation({
-      userLocationStatus: 'error',
-      coordinate: null,
-      error: 'location-permission-not-granted',
-    });
-  } else {
-    getUserCoordinates(setUserLocation);
-  }
+  /*
+  Accepting the initial prompt already has a coordinate request pending.
+  Remember the previous permission so only restoring denied access starts
+  another request. onPermissionChange updates previousPermissionState to
+  currentPermissionState after handling each change.
+  */
+  let previousPermissionState: PermissionState = permissionStatus.state;
+
+  const onPermissionChange = (): void => {
+    const currentPermissionState = permissionStatus.state;
+
+    if (currentPermissionState === 'denied') {
+      setUserLocation({
+        userLocationStatus: 'error',
+        coordinate: null,
+        error: 'location-permission-not-granted',
+      });
+    } else if (previousPermissionState === 'denied') {
+      // permission is no longer denied, so request the location again
+      getUserCoordinates(setUserLocation);
+    }
+
+    previousPermissionState = currentPermissionState;
+  };
+
+  // connect this listener to the effect's controller so abort() removes it
+  permissionStatus.addEventListener('change', onPermissionChange, { signal });
 }
 
-async function subscribeToLocationPermissionChanges(
+export async function initialiseUserLocation(
   setUserLocation: (state: UserLocationState) => void,
   signal: AbortSignal,
 ): Promise<void> {
@@ -95,28 +114,22 @@ async function subscribeToLocationPermissionChanges(
     const permissionStatus = await navigator.permissions.query({
       name: 'geolocation',
     });
-    // The callback closes over this variable, preserving the previous permission
-    // state between change events instead of resetting it on every call.
-    let previousPermissionState: PermissionState = permissionStatus.state;
 
-    const onPermissionChange = (): void => {
-      const permissionState = permissionStatus.state;
-
-      if (
-        permissionState === 'denied' ||
-        previousPermissionState === 'denied'
-      ) {
-        handleLocationPermissionChange(permissionState, setUserLocation);
-      }
-
-      previousPermissionState = permissionState;
-    };
-
-    // Connect this listener to the effect's controller so abort() removes it.
-    permissionStatus.addEventListener('change', onPermissionChange, {
+    subscribeToLocationPermissionChanges(
+      permissionStatus,
+      setUserLocation,
       signal,
-    });
-    handleLocationPermissionChange(permissionStatus.state, setUserLocation);
+    );
+
+    if (permissionStatus.state === 'denied') {
+      setUserLocation({
+        userLocationStatus: 'error',
+        coordinate: null,
+        error: 'location-permission-not-granted',
+      });
+    } else {
+      getUserCoordinates(setUserLocation);
+    }
   } catch (error: unknown) {
     setUserLocation({
       userLocationStatus: 'error',
@@ -134,20 +147,25 @@ export function useUserLocation(): UserLocationState {
   });
 
   useEffect(() => {
-    const permissionSubscription = new AbortController();
+    /*
+    Connects the permission listener to effect cleanup so it stops listening
+    when the component unmounts or the effect restarts. This prevents unused
+    listeners from continuing to react to permission changes.
+    */
+    const permissionSubscriptionController = new AbortController();
 
-    const supportResult = checkLocationSupport(setUserLocation);
+    const locationSupport = checkLocationSupport(setUserLocation);
 
-    if (supportResult.ok === true) {
-      void subscribeToLocationPermissionChanges(
+    if (locationSupport.ok === true) {
+      void initialiseUserLocation(
         setUserLocation,
-        permissionSubscription.signal,
+        permissionSubscriptionController.signal,
       );
     }
 
     return (): void => {
-      // Remove the permission-change listener; pending coordinate requests are not cancelled.
-      permissionSubscription.abort();
+      // remove the permission-change listener
+      permissionSubscriptionController.abort();
     };
   }, []);
 

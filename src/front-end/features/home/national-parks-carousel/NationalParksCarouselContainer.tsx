@@ -1,14 +1,12 @@
-// Load outer spacing before the carousel's responsive overrides.
 import * as styles from './nationalParksCarouselContainer.css.ts';
 
-import { ErrorIcon } from '../../../components/atoms/error-icon/ErrorIcon.tsx';
 import locationServicesDisabledIcon from '../../../assets/icons/location-services-disabled.svg';
+import { ErrorIcon } from '../../../components/atoms/error-icon/ErrorIcon.tsx';
 import { Image } from '../../../components/atoms/image/Image.tsx';
 import { ErrorStatusCard } from '../../../components/molecules/error-status-card/ErrorStatusCard.tsx';
 import { LoadingStatusCard } from '../../../components/molecules/loading-status-card/LoadingStatusCard.tsx';
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
-import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
 import { useUserLocation } from './hooks/useUserLocation.ts';
 
 /**
@@ -96,17 +94,11 @@ export function NationalParksCarouselContainer() {
     );
   }
 
-  const nearestParkPoints = findNearestParkPoints({
-    userCoordinate: coordinate,
-    weatherData,
-    limit: 3,
-  });
-
   return (
     <NationalParksCarousel
       className={styles.nationalParksCarousel}
-      ariaLabel="Nearby national park locations"
-      nearestParkPoints={nearestParkPoints}
+      userCoordinate={coordinate}
+      weatherData={weatherData}
     />
   );
 }

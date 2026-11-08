@@ -6,15 +6,14 @@ import type {
 } from './types/findNearestParkPointsTypes.ts';
 
 /**
- * Finds the nearest weather locations in national parks.
+ * Finds up to three nearest weather locations in national parks.
  *
- * @param args - The user coordinate, weather data, and maximum point count.
+ * @param args - The user coordinate and weather data.
  * @returns The nearest points with their parks and distances.
  */
 export function findNearestParkPoints({
   userCoordinate,
   weatherData,
-  limit,
 }: FindNearestParkPointsArgs): NearestParkPoint[] {
   const extractedParkPoints = extractParkPoints(weatherData.nationalParks);
 
@@ -41,7 +40,7 @@ export function findNearestParkPoints({
 
   const nearestNationalParkPoints = nationalParkPointsWithDistances.slice(
     0,
-    limit,
+    3,
   );
 
   return nearestNationalParkPoints;
