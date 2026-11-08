@@ -1,5 +1,7 @@
 import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 
+export type UserLocationSupportError = 'location-unavailable';
+
 export type UserLocationState =
   | {
       userLocationStatus: 'loading';
@@ -14,6 +16,5 @@ export type UserLocationState =
   | {
       userLocationStatus: 'error';
       coordinate: null;
-      // Known failures are location error strings; caught exceptions may be any value.
       error: unknown;
     };

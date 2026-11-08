@@ -6,52 +6,123 @@ import {
   success,
   type Result,
 } from '../../../../../result-utils/result.ts';
-import type { UserLocationState } from '../types/userLocationTypes.ts';
+import type {
+  UserLocationState,
+  UserLocationSupportError,
+} from '../types/userLocationTypes.ts';
 
-/*
-  Requests the user's current coordinates through the browser geolocation API.
-  Returns a success Result with the coordinates, a permission or location
-  failure from the browser, or the caught exception when the API cannot be
-  called or an unexpected exception occurs.
-*/
-async function getUserCoordinates(): Promise<
-  Result<GeographicCoordinate, UserLocationState['error']>
-> {
-  try {
-    /*
-      The browser geolocation API uses callbacks, so a Promise provides the result
-      without treating its error callback as an exception.
-    */
-    const positionResult = await new Promise<
-      Result<GeolocationPosition, GeolocationPositionError>
-    >((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        (position) => resolve(success(position)),
-        (error) => resolve(failure(error)),
-      );
+function checkLocationSupport(
+  setUserLocation: (state: UserLocationState) => void,
+): Result<null, UserLocationSupportError> {
+  if (navigator.geolocation === undefined) {
+    setUserLocation({
+      userLocationStatus: 'error',
+      coordinate: null,
+      error: 'location-unavailable',
     });
+    return failure('location-unavailable');
+  }
 
-    if (
-      positionResult.ok === false &&
-      positionResult.error.code === positionResult.error.PERMISSION_DENIED
-    ) {
-      return failure('location-permission-not-granted');
-    }
+  return success(null);
+}
 
-    if (positionResult.ok === false) {
-      return failure('location-unavailable');
-    }
+function getUserCoordinates(
+  setUserLocation: (state: UserLocationState) => void,
+): void {
+  const fifteenSecondsTimeout = 15_000;
 
-    const { value: position } = positionResult;
+  setUserLocation({
+    userLocationStatus: 'loading',
+    coordinate: null,
+    error: null,
+  });
 
-    const coordinates: GeographicCoordinate = {
-      lat: position.coords.latitude,
-      lon: position.coords.longitude,
+  navigator.geolocation.getCurrentPosition(
+    (position: GeolocationPosition): void => {
+      const coordinate: GeographicCoordinate = {
+        lat: position.coords.latitude,
+        lon: position.coords.longitude,
+      };
+
+      setUserLocation({
+        userLocationStatus: 'success',
+        coordinate,
+        error: null,
+      });
+    },
+    (positionError: GeolocationPositionError): void => {
+      if (positionError.code === positionError.PERMISSION_DENIED) {
+        setUserLocation({
+          userLocationStatus: 'error',
+          coordinate: null,
+          error: 'location-permission-not-granted',
+        });
+      } else if (
+        positionError.code === positionError.POSITION_UNAVAILABLE ||
+        positionError.code === positionError.TIMEOUT
+      ) {
+        setUserLocation({
+          userLocationStatus: 'error',
+          coordinate: null,
+          error: 'location-unavailable',
+        });
+      }
+    },
+    { timeout: fifteenSecondsTimeout },
+  );
+}
+
+function handleLocationPermissionChange(
+  permissionState: PermissionState,
+  setUserLocation: (state: UserLocationState) => void,
+): void {
+  if (permissionState === 'denied') {
+    setUserLocation({
+      userLocationStatus: 'error',
+      coordinate: null,
+      error: 'location-permission-not-granted',
+    });
+  } else {
+    getUserCoordinates(setUserLocation);
+  }
+}
+
+async function subscribeToLocationPermissionChanges(
+  setUserLocation: (state: UserLocationState) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  try {
+    const permissionStatus = await navigator.permissions.query({
+      name: 'geolocation',
+    });
+    // The callback closes over this variable, preserving the previous permission
+    // state between change events instead of resetting it on every call.
+    let previousPermissionState: PermissionState = permissionStatus.state;
+
+    const onPermissionChange = (): void => {
+      const permissionState = permissionStatus.state;
+
+      if (
+        permissionState === 'denied' ||
+        previousPermissionState === 'denied'
+      ) {
+        handleLocationPermissionChange(permissionState, setUserLocation);
+      }
+
+      previousPermissionState = permissionState;
     };
 
-    return success(coordinates);
+    // Connect this listener to the effect's controller so abort() removes it.
+    permissionStatus.addEventListener('change', onPermissionChange, {
+      signal,
+    });
+    handleLocationPermissionChange(permissionStatus.state, setUserLocation);
   } catch (error: unknown) {
-    return failure(error);
+    setUserLocation({
+      userLocationStatus: 'error',
+      coordinate: null,
+      error,
+    });
   }
 }
 
@@ -62,75 +133,21 @@ export function useUserLocation(): UserLocationState {
     error: null,
   });
 
-  /*
-    Each mount starts a coordinate request and sets up a permission listener.
-    Cleanup stops pending results from updating the hook or adding a listener.
-  */
   useEffect(() => {
-    let isLocationEffectActive = true;
+    const permissionSubscription = new AbortController();
 
-    let permissionStatus: PermissionStatus | null = null;
+    const supportResult = checkLocationSupport(setUserLocation);
 
-    /*
-      The initial request and permission change listener both use this function.
-      Ignore coordinates returned after this effect has been cleaned up.
-    */
-    async function requestUserCoordinates(): Promise<void> {
-      const userCoordinatesResult = await getUserCoordinates();
-
-      if (
-        isLocationEffectActive === true &&
-        userCoordinatesResult.ok === false
-      ) {
-        setUserLocation({
-          userLocationStatus: 'error',
-          coordinate: null,
-          error: userCoordinatesResult.error,
-        });
-      } else if (
-        isLocationEffectActive === true &&
-        userCoordinatesResult.ok === true
-      ) {
-        const { value: coordinate } = userCoordinatesResult;
-
-        setUserLocation({
-          userLocationStatus: 'success',
-          coordinate,
-          error: null,
-        });
-      }
+    if (supportResult.ok === true) {
+      void subscribeToLocationPermissionChanges(
+        setUserLocation,
+        permissionSubscription.signal,
+      );
     }
 
-    void requestUserCoordinates();
-
-    /*
-      The permission query is asynchronous. Attach the listener only if this
-      effect has not been cleaned up while the query was pending.
-    */
-    async function subscribeToPermissionChanges(): Promise<void> {
-      try {
-        const status = await navigator.permissions.query({
-          name: 'geolocation',
-        });
-
-        if (isLocationEffectActive === true) {
-          permissionStatus = status;
-          status.addEventListener('change', requestUserCoordinates);
-        }
-      } catch (error: unknown) {
-        console.warn('Could not monitor geolocation permission changes', error);
-      }
-    }
-
-    void subscribeToPermissionChanges();
-
-    /*
-      On unmount, ignore pending coordinate and permission results and remove
-      the listener if it was already attached.
-    */
     return (): void => {
-      isLocationEffectActive = false;
-      permissionStatus?.removeEventListener('change', requestUserCoordinates);
+      // Remove the permission-change listener; pending coordinate requests are not cancelled.
+      permissionSubscription.abort();
     };
   }, []);
 
