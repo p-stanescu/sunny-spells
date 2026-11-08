@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { findNearestParkPoints } from '../../../features/home/national-parks-carousel/find-nearest-park-points/findNearestParkPoints.ts';
+import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
 
 import type { NationalParksCarouselProps } from './types/nationalParksCarouselTypes.ts';
 
@@ -22,10 +22,6 @@ export function NationalParksCarousel({
 
   const { viewportRef, activeSlideIndex, handleSlideSelection, handleScroll } =
     useNationalParksCarousel();
-
-  if (slideCount === 0) {
-    return null;
-  }
 
   return (
     <section
