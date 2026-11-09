@@ -1,9 +1,8 @@
 import type { SlidePositions } from './types/getSlidePositionsTypes.ts';
 
 export function getSlidePositions(viewport: HTMLDivElement): SlidePositions {
-  const slides = viewport.querySelectorAll<HTMLDivElement>(':scope > div');
-
-  const firstSlide = slides[0];
+  const [firstSlide, secondSlide, thirdSlide] =
+    viewport.querySelectorAll<HTMLDivElement>(':scope > div');
 
   const firstSlidePosition = 0;
 
@@ -11,19 +10,18 @@ export function getSlidePositions(viewport: HTMLDivElement): SlidePositions {
 
   let thirdSlidePosition: number | null = null;
 
-  for (let slideIndex = 1; slideIndex < slides.length; slideIndex += 1) {
-    const slide = slides[slideIndex];
+  /*
+  Subtract the first slide's horizontal position to measure how far each
+  later slide starts from it, including the gaps between slides. These
+  distances identify the active slide as the user scrolls. Only measure
+  slides that exist; missing slides keep their null position.
+  */
+  if (secondSlide !== undefined) {
+    secondSlidePosition = secondSlide.offsetLeft - firstSlide.offsetLeft;
+  }
 
-    // offsetLeft gives each slide's horizontal starting position.
-    const position = slide.offsetLeft - firstSlide.offsetLeft;
-
-    if (slideIndex === 1) {
-      secondSlidePosition = position;
-    }
-
-    if (slideIndex === 2) {
-      thirdSlidePosition = position;
-    }
+  if (thirdSlide !== undefined) {
+    thirdSlidePosition = thirdSlide.offsetLeft - firstSlide.offsetLeft;
   }
 
   return {

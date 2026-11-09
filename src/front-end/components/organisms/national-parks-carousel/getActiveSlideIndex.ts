@@ -12,22 +12,21 @@ export function getActiveSlideIndex(
 
   let activeSlideIndex = 0;
 
-  let shortestLeftEdgeDifference = Math.abs(
+  let closestDistance = Math.abs(
     slidePositions.firstSlidePosition - viewportLeft,
   );
 
-  for (let slideIndex = 1; slideIndex < positions.length; slideIndex += 1) {
-    const slidePosition = positions[slideIndex];
-
+  for (const [slideIndex, slidePosition] of positions.entries()) {
     if (slidePosition === null) {
       continue;
     }
 
-    const leftEdgeDifference = Math.abs(slidePosition - viewportLeft);
+    const distanceFromViewport = Math.abs(slidePosition - viewportLeft);
 
-    if (leftEdgeDifference <= shortestLeftEdgeDifference) {
+    // The later slide wins when two slides are equally close.
+    if (distanceFromViewport <= closestDistance) {
       activeSlideIndex = slideIndex;
-      shortestLeftEdgeDifference = leftEdgeDifference;
+      closestDistance = distanceFromViewport;
     }
   }
 
