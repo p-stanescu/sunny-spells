@@ -11,7 +11,7 @@ const layerTier: TemperaturePointLayerTier = {
 };
 
 describe('temperature-point layer creation', () => {
-  it('creates the readable temperature-label presentation for a zoom tier', () => {
+  it('centres the temperature inside its pin for a zoom tier', () => {
     expect(createTemperaturePointLabelLayer(layerTier)).toEqual({
       id: 'weather-points-park-label',
       type: 'symbol',
@@ -21,27 +21,35 @@ describe('temperature-point layer creation', () => {
       filter: ['<=', ['get', 'populationRank'], 3],
       layout: {
         'icon-image': 'weather-temperature-marker',
+        'icon-anchor': 'bottom',
         'icon-padding': 4,
         'text-padding': 4,
         'symbol-sort-key': ['get', 'populationRank'],
-        'text-field': [
-          'step',
+        'text-field': ['get', 'temperatureLabel'],
+        'text-anchor': 'center',
+        'text-font': ['Noto Sans Bold'],
+        'text-offset': [0, -3],
+        'icon-size': [
+          'interpolate',
+          ['linear'],
           ['zoom'],
-          ['get', 'temperatureLabel'],
-          8,
-          ['concat', ['get', 'name'], '  ', ['get', 'temperatureLabel']],
+          5,
+          0.5292,
+          10,
+          0.7056,
         ],
-        'text-anchor': 'left',
-        'text-font': ['Noto Sans Regular'],
-        'text-offset': [1.25, 0],
-        'text-max-width': 100,
-        'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 10, 1],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 12],
+        'text-size': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          5,
+          8.4672,
+          10,
+          11.2896,
+        ],
       },
       paint: {
-        'text-color': '#203454',
-        'text-halo-color': '#FFFFFF',
-        'text-halo-width': 2,
+        'text-color': '#000000',
       },
     });
   });

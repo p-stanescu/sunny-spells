@@ -1,8 +1,5 @@
-Location icon by Vizardio
-Source: https://vizardio.com/en/app/icons/location
-Asset: https://storage.yandexcloud.net/vizardio-images/catalog_icons/1/location/location-218.webp
-Usage terms: https://vizardio.com/en/app/icons/group/maps
-Retrieved: 2026-10-26
+Original pin artwork created for Sunny Spells.
+Vector source: temperature-location.svg
+Raster asset: temperature-location.webp (192 × 240, three times its display size).
 
-The publisher states: "Yes — free, commercial use is fine and no attribution is required."
-The original WebP is bundled locally without modification.
+This image contains no third-party artwork and uses the project's ISC licence.

@@ -1,48 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { displayTemperaturePointsOnMap } from '../adapters/map-libre/temperatures/displayTemperaturePointsOnMap.ts';
-import { useTemperaturePointFeatureCollection } from './useTemperaturePointFeatureCollection.ts';
-import type { TemperaturePointDisplayMap } from '../adapters/map-libre/temperatures/types/temperatureRenderingTypes.ts';
-import type { Failure } from '../../../../result-utils/result.ts';
+import type { TemperaturePointMap } from '../adapters/map-libre/temperatures/types/temperatureRenderingTypes.ts';
+import { createTemperaturePointFeatureCollection } from './display-temperatures/createTemperaturePointFeatureCollection.ts';
 
-/** Fetches and prepares temperature data independently of map readiness. */
 export function useDisplayTemperaturePoints(
-  initializedMap: TemperaturePointDisplayMap | null,
+  initializedMap: TemperaturePointMap | null,
 ): void {
-  const [displayFailure, setDisplayFailure] = useState<Failure<unknown> | null>(
-    null,
-  );
+  const { data: weatherData } = useWeatherDataCache();
 
-  const temperaturePointFeatureCollection =
-    useTemperaturePointFeatureCollection();
+  useEffect((): (() => void) | void => {
+    if (initializedMap !== null && weatherData !== undefined) {
+      const displayController = new AbortController();
 
-  useEffect((): void | (() => void) => {
-    if (
-      initializedMap !== null &&
-      temperaturePointFeatureCollection !== undefined
-    ) {
-      const controller = new AbortController();
+      const temperaturePoints =
+        createTemperaturePointFeatureCollection(weatherData);
 
-      const displayTemperatures = async (): Promise<void> => {
-        const displayResult = await displayTemperaturePointsOnMap(
-          initializedMap,
-          temperaturePointFeatureCollection,
-          controller.signal,
-        );
+      void displayTemperaturePointsOnMap(
+        initializedMap,
+        temperaturePoints,
+        displayController.signal,
+      );
 
-        if (controller.signal.aborted === false && displayResult.ok === false) {
-          setDisplayFailure(displayResult);
-        }
+      return (): void => {
+        // Ignore pending image results when the weather or map changes, or the page unmounts.
+        displayController.abort();
       };
-
-      void displayTemperatures();
-
-      const cancelDisplay = (): void => controller.abort();
-
-      return cancelDisplay;
     }
-  }, [initializedMap, temperaturePointFeatureCollection]);
-
-  if (displayFailure !== null) {
-    throw displayFailure.error;
-  }
+  }, [initializedMap, weatherData]);
 }

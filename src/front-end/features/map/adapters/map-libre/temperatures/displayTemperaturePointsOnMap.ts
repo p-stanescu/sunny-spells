@@ -1,55 +1,59 @@
-import {
-  failure,
-  success,
-  type Result,
-} from '../../../../../../result-utils/result.ts';
-import type { TemperaturePointFeatureCollection } from '../../../temperature-points/display-temperatures/types/temperatureTypes.ts';
-import { applyTemperaturePoints } from './applyTemperaturePoints.ts';
-import type { TemperaturePointDisplayMap } from './types/temperatureRenderingTypes.ts';
+import type { GeoJSONSource, GeoJSONSourceSpecification } from 'maplibre-gl';
+import type { TemperaturePointMap } from './types/temperatureRenderingTypes.ts';
 import temperatureMarkerUrl from '../../../../../assets/icons/temperature-location.webp';
-import { TEMPERATURE_MARKER_IMAGE_ID } from './temperaturePointLayerConfiguration.ts';
+import type { TemperaturePointFeatureCollection } from '../../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+import { createTemperaturePointLabelLayer } from './createTemperaturePointLayers.ts';
+import {
+  TEMPERATURE_MARKER_IMAGE_ID,
+  TEMPERATURE_POINT_LAYER_TIERS,
+  TEMPERATURE_POINTS_SOURCE_ID,
+} from './temperaturePointLayerConfiguration.ts';
 
-async function loadTemperatureMarker(
-  map: TemperaturePointDisplayMap,
-  signal: AbortSignal | undefined,
-): Promise<void> {
-  const markerImage = await map.loadImage(temperatureMarkerUrl);
-
-  // Another display may register the image while this request is loading.
-  const markerNeedsAdding =
-    signal?.aborted !== true &&
-    map.hasImage(TEMPERATURE_MARKER_IMAGE_ID) === false;
-
-  if (markerNeedsAdding === true) {
-    const markerOptions = { pixelRatio: markerImage.data.width / 24 };
-
-    map.addImage(TEMPERATURE_MARKER_IMAGE_ID, markerImage.data, markerOptions);
-  }
-}
-
-/** Adds or updates temperature points, including clearing existing readings. */
+/** Adds temperature markers and labels, or updates their existing readings. */
 export async function displayTemperaturePointsOnMap(
-  map: TemperaturePointDisplayMap,
-  temperaturePointFeatureCollection: TemperaturePointFeatureCollection,
+  map: TemperaturePointMap,
+  temperaturePoints: TemperaturePointFeatureCollection,
   signal?: AbortSignal,
-): Promise<Result<null, unknown>> {
-  try {
-    const hasTemperatures =
-      temperaturePointFeatureCollection.features.length > 0;
+): Promise<void> {
+  const temperatureSource = map.getSource<GeoJSONSource>(
+    TEMPERATURE_POINTS_SOURCE_ID,
+  );
 
-    if (
-      hasTemperatures === true &&
-      map.hasImage(TEMPERATURE_MARKER_IMAGE_ID) === false
-    ) {
-      await loadTemperatureMarker(map, signal);
+  let markerImage: HTMLImageElement | ImageBitmap | undefined;
+
+  if (temperatureSource === undefined) {
+    const loadedImage = await map.loadImage(temperatureMarkerUrl);
+    markerImage = loadedImage.data;
+  }
+
+  const isDisplayActive = signal?.aborted !== true;
+
+  if (isDisplayActive === true && temperatureSource !== undefined) {
+    temperatureSource.setData(temperaturePoints);
+  } else if (isDisplayActive === true && markerImage !== undefined) {
+    const markerOptions = { pixelRatio: markerImage.width / 64 };
+
+    map.addImage(TEMPERATURE_MARKER_IMAGE_ID, markerImage, markerOptions);
+
+    const temperatureSourceSpecification: GeoJSONSourceSpecification = {
+      type: 'geojson',
+      data: temperaturePoints,
+    };
+
+    map.addSource(TEMPERATURE_POINTS_SOURCE_ID, temperatureSourceSpecification);
+
+    // Keep park names above temperature markers in the label placement priority.
+    const parkLabelLayer = map.getLayer('national-park-boundaries-label');
+
+    const beforeLayerId =
+      parkLabelLayer !== undefined
+        ? 'national-park-boundaries-label'
+        : undefined;
+
+    for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
+      const temperatureLayer = createTemperaturePointLabelLayer(layerTier);
+
+      map.addLayer(temperatureLayer, beforeLayerId);
     }
-
-    if (signal?.aborted !== true) {
-      applyTemperaturePoints(map, temperaturePointFeatureCollection);
-    }
-
-    return success(null);
-  } catch (error: unknown) {
-    return failure(error);
   }
 }

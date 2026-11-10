@@ -1,12 +1,11 @@
 import type { SymbolLayerSpecification } from 'maplibre-gl';
-import { TOWN_LABEL_MIN_ZOOM } from '../labels/mapLabelStyleConfiguration.ts';
 import {
   TEMPERATURE_MARKER_IMAGE_ID,
   TEMPERATURE_POINTS_SOURCE_ID,
 } from './temperaturePointLayerConfiguration.ts';
 import type { TemperaturePointLayerTier } from './types/temperatureRenderingTypes.ts';
 
-/** Creates a marker and label layer for one zoom and population-rank range. */
+/** Places the temperature inside a pin for one zoom and population-rank range. */
 export function createTemperaturePointLabelLayer(
   layerTier: TemperaturePointLayerTier,
 ): SymbolLayerSpecification {
@@ -21,27 +20,28 @@ export function createTemperaturePointLabelLayer(
     filter: ['<=', ['get', 'populationRank'], maxPopulationRank],
     layout: {
       'icon-image': TEMPERATURE_MARKER_IMAGE_ID,
+      'icon-anchor': 'bottom',
       'icon-padding': 4,
       'text-padding': 4,
       'symbol-sort-key': ['get', 'populationRank'],
-      'text-field': [
-        'step',
+      'text-field': ['get', 'temperatureLabel'],
+      'text-anchor': 'center',
+      'text-font': ['Noto Sans Bold'],
+      // The white circle sits 48 pixels above the pin tip at a 16-pixel text size.
+      'text-offset': [0, -3],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.5292, 10, 0.7056],
+      'text-size': [
+        'interpolate',
+        ['linear'],
         ['zoom'],
-        ['get', 'temperatureLabel'],
-        TOWN_LABEL_MIN_ZOOM,
-        ['concat', ['get', 'name'], '  ', ['get', 'temperatureLabel']],
+        5,
+        8.4672,
+        10,
+        11.2896,
       ],
-      'text-anchor': 'left',
-      'text-font': ['Noto Sans Regular'],
-      'text-offset': [1.25, 0],
-      'text-max-width': 100,
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 10, 1],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 5, 10, 10, 12],
     },
     paint: {
-      'text-color': '#203454',
-      'text-halo-color': '#FFFFFF',
-      'text-halo-width': 2,
+      'text-color': '#000000',
     },
   };
 

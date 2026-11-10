@@ -21,7 +21,7 @@ test.describe('Map page visual regression test cases', () => {
     });
   });
 
-  test('keeps names and temperatures beside markers in the detailed mobile view', async ({
+  test('keeps temperatures inside pins and park names visible in the detailed mobile view', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });

@@ -1,6 +1,7 @@
-import { describe, expect, it, vi, type Mock } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { displayTemperaturePointsOnMap } from '../../adapters/map-libre/temperatures/displayTemperaturePointsOnMap.ts';
 import type { TemperaturePointFeatureCollection } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+import { createTemperatureMap } from './fixtures/createTemperatureMap.ts';
 
 const temperatures: TemperaturePointFeatureCollection = {
   type: 'FeatureCollection',
@@ -20,117 +21,131 @@ const temperatures: TemperaturePointFeatureCollection = {
   ],
 };
 
-function createMap(): {
-  image: HTMLImageElement;
-  map: {
-    getSource: Mock;
-    addSource: Mock;
-    addLayer: Mock;
-    hasImage: Mock;
-    loadImage: Mock;
-    addImage: Mock;
-  };
-} {
-  const image = new Image(1254, 1254);
-
-  const map = {
-    getSource: vi.fn(),
-    addSource: vi.fn(),
-    addLayer: vi.fn(),
-    hasImage: vi.fn().mockReturnValue(false),
-    loadImage: vi.fn().mockResolvedValue({ data: image }),
-    addImage: vi.fn(),
-  };
-
-  return { map, image };
-}
-
 describe('displayTemperaturePointsOnMap', () => {
-  it('loads the bundled marker before adding temperature layers', async () => {
-    const { map, image } = createMap();
+  describe('success test cases', () => {
+    it.each([undefined, { id: 'national-park-boundaries-label' }])(
+      'loads the pin before its source and layers, preserving park label priority when the layer is %j',
+      async (parkLabelLayer) => {
+        const { map, image } = createTemperatureMap();
+        map.getLayer.mockReturnValue(parkLabelLayer);
 
-    const display = displayTemperaturePointsOnMap(map, temperatures);
+        const display = displayTemperaturePointsOnMap(map, temperatures);
 
-    expect(map.addLayer).not.toHaveBeenCalled();
-    expect(await display).toEqual({ ok: true, value: null });
-    expect(map.loadImage).toHaveBeenCalledWith(
-      expect.stringContaining('temperature-location.webp'),
+        expect(map.addSource).not.toHaveBeenCalled();
+        expect(map.addLayer).not.toHaveBeenCalled();
+
+        await display;
+
+        expect(map.getSource).toHaveBeenCalledWith('weather-points');
+        expect(map.loadImage).toHaveBeenCalledWith(
+          expect.stringContaining('temperature-location.webp'),
+        );
+        expect(map.addImage).toHaveBeenCalledWith(
+          'weather-temperature-marker',
+          image,
+          { pixelRatio: 3 },
+        );
+        expect(map.addSource).toHaveBeenCalledWith('weather-points', {
+          type: 'geojson',
+          data: temperatures,
+        });
+        expect(map.addLayer.mock.calls.map(([layer]) => layer.id)).toEqual([
+          'weather-points-broad-label',
+          'weather-points-regional-label',
+          'weather-points-park-label',
+          'weather-points-local-label',
+        ]);
+        for (const [, beforeLayerId] of map.addLayer.mock.calls) {
+          expect(beforeLayerId).toBe(parkLabelLayer?.id);
+        }
+        expect(map.addImage.mock.invocationCallOrder[0]).toBeLessThan(
+          map.addSource.mock.invocationCallOrder[0],
+        );
+        expect(map.addSource.mock.invocationCallOrder[0]).toBeLessThan(
+          map.addLayer.mock.invocationCallOrder[0],
+        );
+      },
     );
-    expect(map.addImage).toHaveBeenCalledWith(
-      'weather-temperature-marker',
-      image,
-      { pixelRatio: 1254 / 24 },
+
+    it.each([
+      { description: 'updates readings', collection: temperatures },
+      {
+        description: 'clears readings when no points remain',
+        collection: {
+          type: 'FeatureCollection',
+          features: [],
+        } satisfies TemperaturePointFeatureCollection,
+      },
+    ])(
+      '$description without recreating the marker, source or layers',
+      async ({ collection }) => {
+        const { map } = createTemperatureMap();
+
+        const setData = vi.fn();
+        map.getSource.mockReturnValue({ setData });
+
+        await displayTemperaturePointsOnMap(map, collection);
+
+        expect(setData).toHaveBeenCalledExactlyOnceWith(collection);
+        expect(map.loadImage).not.toHaveBeenCalled();
+        expect(map.addImage).not.toHaveBeenCalled();
+        expect(map.addSource).not.toHaveBeenCalled();
+        expect(map.addLayer).not.toHaveBeenCalled();
+      },
     );
-    expect(map.addSource).toHaveBeenCalledWith('weather-points', {
-      type: 'geojson',
-      data: temperatures,
+
+    it('ignores a pending image after the display is cancelled', async () => {
+      const { map } = createTemperatureMap();
+
+      const controller = new AbortController();
+
+      const display = displayTemperaturePointsOnMap(
+        map,
+        temperatures,
+        controller.signal,
+      );
+      controller.abort();
+      await display;
+
+      expect(map.addImage).not.toHaveBeenCalled();
+      expect(map.addSource).not.toHaveBeenCalled();
+      expect(map.addLayer).not.toHaveBeenCalled();
     });
-    expect(map.addLayer).toHaveBeenCalledTimes(4);
-    expect(map.addImage.mock.invocationCallOrder[0]).toBeLessThan(
-      map.addLayer.mock.invocationCallOrder[0],
-    );
   });
 
-  it('reuses a registered marker when readings change', async () => {
-    const { map } = createMap();
+  describe('failure test cases', () => {
+    it('rejects an image-loading failure without adding incomplete markers', async () => {
+      const { map } = createTemperatureMap();
 
-    const setData = vi.fn();
-    map.hasImage.mockReturnValue(true);
-    map.getSource.mockReturnValue({ setData });
+      const error = new Error('Marker image unavailable');
+      map.loadImage.mockRejectedValue(error);
 
-    await displayTemperaturePointsOnMap(map, temperatures);
+      await expect(
+        displayTemperaturePointsOnMap(map, temperatures),
+      ).rejects.toBe(error);
 
-    expect(setData).toHaveBeenCalledWith(temperatures);
-    expect(map.loadImage).not.toHaveBeenCalled();
-    expect(map.addImage).not.toHaveBeenCalled();
-  });
+      expect(map.addImage).not.toHaveBeenCalled();
+      expect(map.addSource).not.toHaveBeenCalled();
+      expect(map.addLayer).not.toHaveBeenCalled();
+    });
 
-  it('clears readings without loading an image for an empty collection', async () => {
-    const { map } = createMap();
+    it('rejects a source update failure without adding replacement layers', async () => {
+      const { map } = createTemperatureMap();
 
-    const setData = vi.fn();
-    map.getSource.mockReturnValue({ setData });
-    const emptyTemperatures: TemperaturePointFeatureCollection = {
-      type: 'FeatureCollection',
-      features: [],
-    };
+      const error = new Error('Source update failed');
+      map.getSource.mockReturnValue({
+        setData: (): never => {
+          throw error;
+        },
+      });
 
-    await displayTemperaturePointsOnMap(map, emptyTemperatures);
+      await expect(
+        displayTemperaturePointsOnMap(map, temperatures),
+      ).rejects.toBe(error);
 
-    expect(setData).toHaveBeenCalledWith(emptyTemperatures);
-    expect(map.loadImage).not.toHaveBeenCalled();
-  });
-
-  it('returns an image-loading failure without adding incomplete markers', async () => {
-    const { map } = createMap();
-
-    const error = new Error('Marker image unavailable');
-    map.loadImage.mockRejectedValue(error);
-
-    const result = await displayTemperaturePointsOnMap(map, temperatures);
-
-    expect(result).toEqual({ ok: false, error });
-    expect(map.addImage).not.toHaveBeenCalled();
-    expect(map.addSource).not.toHaveBeenCalled();
-    expect(map.addLayer).not.toHaveBeenCalled();
-  });
-
-  it('ignores a pending image after the display is cancelled', async () => {
-    const { map } = createMap();
-
-    const controller = new AbortController();
-
-    const display = displayTemperaturePointsOnMap(
-      map,
-      temperatures,
-      controller.signal,
-    );
-    controller.abort();
-
-    await display;
-
-    expect(map.addImage).not.toHaveBeenCalled();
-    expect(map.addSource).not.toHaveBeenCalled();
-    expect(map.addLayer).not.toHaveBeenCalled();
+      expect(map.loadImage).not.toHaveBeenCalled();
+      expect(map.addSource).not.toHaveBeenCalled();
+      expect(map.addLayer).not.toHaveBeenCalled();
+    });
   });
 });

@@ -1,137 +1,221 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TemperaturePointMap } from '../../adapters/map-libre/temperatures/types/temperatureRenderingTypes.ts';
+import type { TemperatureData } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+import { useDisplayTemperaturePoints } from '../../temperature-points/useDisplayTemperaturePoints.ts';
+import { createTemperatureMap } from './fixtures/createTemperatureMap.ts';
 
-import type { TemperaturePointFeatureCollection } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
-
-const { applyTemperaturePoints, useTemperaturePointFeatureCollection } =
-  vi.hoisted(() => ({
-    applyTemperaturePoints: vi.fn(),
-    useTemperaturePointFeatureCollection: vi.fn(),
-  }));
+const { useWeatherDataCache } = vi.hoisted(() => ({
+  useWeatherDataCache: vi.fn<() => { data: TemperatureData | undefined }>(),
+}));
 
 vi.mock(
-  '../../adapters/map-libre/temperatures/applyTemperaturePoints.ts',
+  '../../../../weather-data/weather-data-cache/useWeatherDataCache.ts',
   () => ({
-    applyTemperaturePoints,
+    useWeatherDataCache,
   }),
 );
 
-vi.mock(
-  '../../temperature-points/useTemperaturePointFeatureCollection.ts',
-  () => {
-    const temperaturePreparation = { useTemperaturePointFeatureCollection };
+function createWeatherData(temperature: number): TemperatureData {
+  return {
+    generatedAt: '2026-11-10T12:00:00.000Z',
+    nationalParks: {
+      northYorkMoors: {
+        name: 'North York Moors',
+        points: [
+          {
+            id: 'fylingdales',
+            name: 'Fylingdales',
+            populationRank: 0,
+            coordinate: { lat: 54.36, lon: -0.67 },
+            weather: { temperature: { value: temperature, unit: 'celsius' } },
+          },
+        ],
+      },
+    },
+  };
+}
 
-    return temperaturePreparation;
-  },
-);
+function createPendingImage(): {
+  promise: ReturnType<TemperaturePointMap['loadImage']>;
+  finishLoading: () => void;
+} {
+  let finishLoading!: () => void;
+  const promise: ReturnType<TemperaturePointMap['loadImage']> = new Promise(
+    (resolve) => {
+      finishLoading = (): void => {
+        resolve({ data: new Image(192, 240) });
+      };
+    },
+  );
 
-import { useDisplayTemperaturePoints } from '../../temperature-points/useDisplayTemperaturePoints.ts';
-
-const temperaturePointFeatureCollection: TemperaturePointFeatureCollection = {
-  type: 'FeatureCollection',
-  features: [],
-};
-
-const initializedMap = {
-  getSource: vi.fn(),
-  addSource: vi.fn(),
-  addLayer: vi.fn(),
-  hasImage: vi.fn(),
-  loadImage: vi.fn(),
-  addImage: vi.fn(),
-};
+  return { promise, finishLoading };
+}
 
 describe('useDisplayTemperaturePoints', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    useTemperaturePointFeatureCollection.mockReturnValue(
-      temperaturePointFeatureCollection,
-    );
+    useWeatherDataCache.mockReset();
+    useWeatherDataCache.mockReturnValue({ data: createWeatherData(15) });
   });
 
-  it('does not apply temperatures before the map initializes', () => {
-    renderHook(() => useDisplayTemperaturePoints(null));
+  describe('success test cases', () => {
+    it('observes weather before the map is ready, then displays it when the map initializes', async () => {
+      const { map } = createTemperatureMap();
 
-    expect(applyTemperaturePoints).not.toHaveBeenCalled();
-  });
-
-  it('does not apply temperatures before GeoJSON is created', () => {
-    useTemperaturePointFeatureCollection.mockReturnValue(undefined);
-
-    renderHook(() => useDisplayTemperaturePoints(initializedMap));
-
-    expect(applyTemperaturePoints).not.toHaveBeenCalled();
-  });
-
-  it('does not display again when the map and prepared data are unchanged', () => {
-    const { rerender } = renderHook(() =>
-      useDisplayTemperaturePoints(initializedMap),
-    );
-
-    rerender();
-
-    expect(applyTemperaturePoints).toHaveBeenCalledExactlyOnceWith(
-      initializedMap,
-      temperaturePointFeatureCollection,
-    );
-  });
-
-  it('displays updated readings when the prepared data changes', () => {
-    const { rerender } = renderHook(() =>
-      useDisplayTemperaturePoints(initializedMap),
-    );
-
-    const updatedTemperaturePointFeatureCollection: TemperaturePointFeatureCollection =
-      {
-        type: 'FeatureCollection',
-        features: [],
+      const initialProps: { initializedMap: TemperaturePointMap | null } = {
+        initializedMap: null,
       };
 
-    useTemperaturePointFeatureCollection.mockReturnValue(
-      updatedTemperaturePointFeatureCollection,
-    );
-    rerender();
+      const { rerender } = renderHook(
+        ({ initializedMap }) => useDisplayTemperaturePoints(initializedMap),
+        { initialProps },
+      );
 
-    expect(applyTemperaturePoints).toHaveBeenCalledTimes(2);
-    expect(applyTemperaturePoints).toHaveBeenLastCalledWith(
-      initializedMap,
-      updatedTemperaturePointFeatureCollection,
-    );
-  });
+      expect(useWeatherDataCache).toHaveBeenCalledOnce();
+      expect(map.loadImage).not.toHaveBeenCalled();
 
-  it('does not display a marker that finishes loading after unmount', async () => {
-    const preparedTemperatures: TemperaturePointFeatureCollection = {
-      type: 'FeatureCollection',
-      features: [
-        {
-          type: 'Feature',
-          properties: {
-            id: 'fylingdales',
-            name: 'Fylingdales',
-            parkName: 'North York Moors',
-            populationRank: 0,
-            temperature: 15,
-            temperatureLabel: '15°C',
-          },
-          geometry: { type: 'Point', coordinates: [-0.67, 54.36] },
-        },
-      ],
-    };
-    useTemperaturePointFeatureCollection.mockReturnValue(preparedTemperatures);
-    initializedMap.hasImage.mockReturnValue(false);
-    initializedMap.loadImage.mockResolvedValue({ data: new Image(1254, 1254) });
+      await act(async () => rerender({ initializedMap: map }));
 
-    const { unmount } = renderHook(() =>
-      useDisplayTemperaturePoints(initializedMap),
-    );
-    expect(initializedMap.loadImage).toHaveBeenCalledOnce();
-    unmount();
-
-    await act(async () => {
-      await Promise.resolve();
+      expect(map.addSource).toHaveBeenCalledOnce();
     });
 
-    expect(initializedMap.addImage).not.toHaveBeenCalled();
-    expect(applyTemperaturePoints).not.toHaveBeenCalled();
+    it('waits for weather data before displaying temperatures', async () => {
+      const { map } = createTemperatureMap();
+      useWeatherDataCache.mockReturnValue({ data: undefined });
+      const { rerender } = renderHook(() => useDisplayTemperaturePoints(map));
+
+      expect(map.loadImage).not.toHaveBeenCalled();
+      expect(map.addSource).not.toHaveBeenCalled();
+
+      useWeatherDataCache.mockReturnValue({ data: createWeatherData(15) });
+      await act(async () => rerender());
+
+      expect(map.addSource).toHaveBeenCalledOnce();
+    });
+
+    it('leaves the displayed source alone when weather and map are unchanged', async () => {
+      const { map } = createTemperatureMap();
+
+      const { rerender } = renderHook(() => useDisplayTemperaturePoints(map));
+      await act(async () => {});
+
+      const setData = vi.fn();
+      map.getSource.mockReturnValue({ setData });
+      rerender();
+
+      expect(map.loadImage).toHaveBeenCalledOnce();
+      expect(map.addSource).toHaveBeenCalledOnce();
+      expect(setData).not.toHaveBeenCalled();
+    });
+
+    it('converts refreshed weather into readings for the existing source', async () => {
+      const { map } = createTemperatureMap();
+
+      const setData = vi.fn();
+      map.getSource.mockReturnValue({ setData });
+      const { rerender } = renderHook(() => useDisplayTemperaturePoints(map));
+
+      useWeatherDataCache.mockReturnValue({ data: createWeatherData(20) });
+      await act(async () => rerender());
+
+      expect(setData).toHaveBeenCalledTimes(2);
+      expect(setData).toHaveBeenLastCalledWith({
+        type: 'FeatureCollection',
+        features: [
+          expect.objectContaining({
+            properties: expect.objectContaining({
+              temperature: 20,
+              temperatureLabel: '20°C',
+            }),
+          }),
+        ],
+      });
+    });
+
+    it('ignores an image that finishes loading after unmount', async () => {
+      const { map } = createTemperatureMap();
+
+      const image = createPendingImage();
+      map.loadImage.mockReturnValue(image.promise);
+      const { unmount } = renderHook(() => useDisplayTemperaturePoints(map));
+
+      expect(map.loadImage).toHaveBeenCalledOnce();
+      unmount();
+      await act(async () => image.finishLoading());
+
+      expect(map.addImage).not.toHaveBeenCalled();
+      expect(map.addSource).not.toHaveBeenCalled();
+      expect(map.addLayer).not.toHaveBeenCalled();
+    });
+
+    it.each(['older', 'newer'] as const)(
+      'displays only the latest weather when the %s image request finishes first',
+      async (firstImage) => {
+        const { map } = createTemperatureMap();
+
+        const olderImage = createPendingImage();
+
+        const newerImage = createPendingImage();
+        map.loadImage
+          .mockReturnValueOnce(olderImage.promise)
+          .mockReturnValueOnce(newerImage.promise);
+        const { rerender } = renderHook(() => useDisplayTemperaturePoints(map));
+
+        useWeatherDataCache.mockReturnValue({ data: createWeatherData(20) });
+        rerender();
+
+        if (firstImage === 'older') {
+          await act(async () => olderImage.finishLoading());
+          expect(map.addSource).not.toHaveBeenCalled();
+          await act(async () => newerImage.finishLoading());
+        } else {
+          await act(async () => newerImage.finishLoading());
+          await act(async () => olderImage.finishLoading());
+        }
+
+        expect(map.addImage).toHaveBeenCalledOnce();
+        expect(map.addLayer).toHaveBeenCalledTimes(4);
+        expect(map.addSource).toHaveBeenCalledExactlyOnceWith(
+          'weather-points',
+          {
+            type: 'geojson',
+            data: {
+              type: 'FeatureCollection',
+              features: [
+                expect.objectContaining({
+                  properties: expect.objectContaining({ temperature: 20 }),
+                }),
+              ],
+            },
+          },
+        );
+      },
+    );
+
+    it('displays temperatures only on the replacement map while the previous image is pending', async () => {
+      const { map: previousMap } = createTemperatureMap();
+
+      const { map: currentMap } = createTemperatureMap();
+
+      const previousImage = createPendingImage();
+
+      const currentImage = createPendingImage();
+      previousMap.loadImage.mockReturnValue(previousImage.promise);
+      currentMap.loadImage.mockReturnValue(currentImage.promise);
+      const { rerender } = renderHook(
+        ({ map }) => useDisplayTemperaturePoints(map),
+        { initialProps: { map: previousMap } },
+      );
+
+      rerender({ map: currentMap });
+      await act(async () => previousImage.finishLoading());
+      await act(async () => currentImage.finishLoading());
+
+      expect(previousMap.addImage).not.toHaveBeenCalled();
+      expect(previousMap.addSource).not.toHaveBeenCalled();
+      expect(previousMap.addLayer).not.toHaveBeenCalled();
+      expect(currentMap.addSource).toHaveBeenCalledOnce();
+      expect(currentMap.addLayer).toHaveBeenCalledTimes(4);
+    });
   });
 });
