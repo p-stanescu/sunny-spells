@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   mountMap,
   unmountMap,
-} from '../../adapters/map-libre/lifecycle/mapLibreMapLifecycleAdapter.ts';
+} from '../../adapters/map-libre/mapLifecycleAdapter.ts';
 import type { MapViewModel, MountedMap } from '../types/mapViewModelTypes.ts';
 
 /** Mounts the map in React's container and removes it during cleanup. */

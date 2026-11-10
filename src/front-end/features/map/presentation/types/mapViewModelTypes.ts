@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import type { mountMap } from '../../adapters/map-libre/lifecycle/mapLibreMapLifecycleAdapter.ts';
+import type { mountMap } from '../../adapters/map-libre/mapLifecycleAdapter.ts';
 
 export type MountedMap = ReturnType<typeof mountMap>;
 

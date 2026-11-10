@@ -1,0 +1,32 @@
+import * as maplibregl from 'maplibre-gl';
+import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+// Let Vite bundle the map's module worker and its shared dependencies.
+maplibregl.setWorkerUrl(mapLibreWorkerUrl);
+
+/**
+ * Constructs the single `maplibregl.Map` instance controlled by this adapter.
+ * The constructor receives the React-owned container div and the initial map
+ * configuration, then starts loading the style asynchronously.
+ *
+ * @param mapContainer - The div where MapLibre appends its canvas and internal
+ * DOM elements.
+ * @returns The newly constructed map instance; its style may still be loading.
+ */
+export function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
+  const mapOptions: maplibregl.MapOptions = {
+    container: mapContainer,
+    style: 'https://tiles.openfreemap.org/styles/liberty',
+    bounds: [
+      [-6.5, 49.8],
+      [2, 61],
+    ],
+    fitBoundsOptions: { padding: 16 },
+  };
+
+  const map = new maplibregl.Map(mapOptions);
+
+  return map;
+}

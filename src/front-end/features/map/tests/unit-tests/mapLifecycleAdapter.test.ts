@@ -66,7 +66,7 @@ vi.mock('../../adapters/map-libre/labels/applyMapLabelStyles.ts', () => ({
 import {
   mountMap,
   unmountMap,
-} from '../../adapters/map-libre/lifecycle/mapLibreMapLifecycleAdapter.ts';
+} from '../../adapters/map-libre/mapLifecycleAdapter.ts';
 
 describe('mountMap', () => {
   afterEach(() => {

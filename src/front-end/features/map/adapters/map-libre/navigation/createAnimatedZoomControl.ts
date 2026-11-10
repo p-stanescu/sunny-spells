@@ -1,4 +1,5 @@
 import { calculateNextZoom } from './calculateNextZoom.ts';
+import type { ZoomDirection } from './types/navigationTypes.ts';
 import {
   NavigationControl,
   type Map,
@@ -6,22 +7,9 @@ import {
   type NavigationControlOptions,
 } from 'maplibre-gl';
 
-function animateZoom(map: Map | undefined, event: MouseEvent): void {
-  const target = event.target;
-
-  if (!(target instanceof Element) || !map) return;
-
-  const button = target.closest('button');
-  if (!button || button.disabled) return;
-
-  const zoomIn = button.classList.contains('maplibregl-ctrl-zoom-in');
-
-  const zoomOut = button.classList.contains('maplibregl-ctrl-zoom-out');
-  if (!zoomIn && !zoomOut) return;
-
-  event.stopImmediatePropagation();
+function animateZoom(map: Map, direction: ZoomDirection): void {
   const zoom = calculateNextZoom({
-    direction: zoomIn ? 'in' : 'out',
+    direction,
     currentZoom: map.getZoom(),
     minimumZoom: map.getMinZoom(),
     maximumZoom: map.getMaxZoom(),
@@ -38,26 +26,47 @@ export function createAnimatedZoomControl(
 ): IControl {
   const navigationControl = new NavigationControl(options);
 
-  let controlContainer: HTMLElement | undefined;
-
-  let controlledMap: Map | undefined;
-
-  const zoomClickHandler = (event: MouseEvent): void => {
-    animateZoom(controlledMap, event);
-  };
+  let removeZoomListeners: (() => void) | undefined;
 
   const onAdd = (map: Map): HTMLElement => {
-    controlledMap = map;
-    controlContainer = navigationControl.onAdd(map);
-    controlContainer.addEventListener('click', zoomClickHandler, true);
+    const controlContainer = navigationControl.onAdd(map);
+
+    const zoomInButton = controlContainer.querySelector<HTMLButtonElement>(
+      '.maplibregl-ctrl-zoom-in',
+    );
+
+    const zoomOutButton = controlContainer.querySelector<HTMLButtonElement>(
+      '.maplibregl-ctrl-zoom-out',
+    );
+
+    const handleZoomIn = (event: MouseEvent): void => {
+      if (zoomInButton?.disabled === false) {
+        event.stopImmediatePropagation();
+        animateZoom(map, 'in');
+      }
+    };
+
+    const handleZoomOut = (event: MouseEvent): void => {
+      if (zoomOutButton?.disabled === false) {
+        event.stopImmediatePropagation();
+        animateZoom(map, 'out');
+      }
+    };
+
+    zoomInButton?.addEventListener('click', handleZoomIn, true);
+    zoomOutButton?.addEventListener('click', handleZoomOut, true);
+
+    removeZoomListeners = (): void => {
+      zoomInButton?.removeEventListener('click', handleZoomIn, true);
+      zoomOutButton?.removeEventListener('click', handleZoomOut, true);
+    };
 
     return controlContainer;
   };
 
   const onRemove = (): void => {
-    controlContainer?.removeEventListener('click', zoomClickHandler, true);
-    controlContainer = undefined;
-    controlledMap = undefined;
+    removeZoomListeners?.();
+    removeZoomListeners = undefined;
     navigationControl.onRemove();
   };
 

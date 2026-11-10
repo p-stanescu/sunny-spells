@@ -21,14 +21,11 @@ const { map, mountMap, unmountMap } = vi.hoisted(() => {
   return mocks;
 });
 
-vi.mock(
-  '../../adapters/map-libre/lifecycle/mapLibreMapLifecycleAdapter.ts',
-  () => {
-    const adapter = { mountMap, unmountMap };
+vi.mock('../../adapters/map-libre/mapLifecycleAdapter.ts', () => {
+  const adapter = { mountMap, unmountMap };
 
-    return adapter;
-  },
-);
+  return adapter;
+});
 
 describe('useMapViewModel', () => {
   beforeEach(() => {
