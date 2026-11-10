@@ -1,8 +1,6 @@
 export type ZoomDirection = 'in' | 'out';
 
-export type CalculateNextZoomArgs = Readonly<{
+export type CalculateZoomLevelArgs = Readonly<{
   direction: ZoomDirection;
   currentZoom: number;
-  minimumZoom: number;
-  maximumZoom: number;
 }>;

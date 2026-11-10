@@ -1,4 +1,4 @@
-import { calculateNextZoom } from './calculateNextZoom.ts';
+import { calculateZoomLevel } from './calculateZoomLevel.ts';
 import type { ZoomDirection } from './types/navigationTypes.ts';
 import {
   NavigationControl,
@@ -8,11 +8,9 @@ import {
 } from 'maplibre-gl';
 
 function animateZoom(map: Map, direction: ZoomDirection): void {
-  const zoom = calculateNextZoom({
+  const zoom = calculateZoomLevel({
     direction,
     currentZoom: map.getZoom(),
-    minimumZoom: map.getMinZoom(),
-    maximumZoom: map.getMaxZoom(),
   });
 
   const zoomAnimationOptions = { zoom, duration: 900 };
