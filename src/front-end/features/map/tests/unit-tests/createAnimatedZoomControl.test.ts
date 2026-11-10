@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Map } from 'maplibre-gl';
-import { createAnimatedNavigationControl } from '../../adapters/map-libre/navigation/createAnimatedNavigationControl.ts';
+import { createAnimatedZoomControl } from '../../adapters/map-libre/navigation/createAnimatedZoomControl.ts';
 
 const controlMocks = vi.hoisted(() => ({
   defaultZoom: vi.fn(),
@@ -26,7 +26,7 @@ vi.mock('maplibre-gl', () => ({
   }),
 }));
 
-describe('createAnimatedNavigationControl', () => {
+describe('createAnimatedZoomControl', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -44,7 +44,7 @@ describe('createAnimatedNavigationControl', () => {
         flyTo: vi.fn(),
       };
 
-      const control = createAnimatedNavigationControl({ showCompass: false });
+      const control = createAnimatedZoomControl({ showCompass: false });
 
       const container = control.onAdd(map as unknown as Map);
 
@@ -70,7 +70,7 @@ describe('createAnimatedNavigationControl', () => {
       flyTo: vi.fn(),
     };
 
-    const control = createAnimatedNavigationControl({ showCompass: false });
+    const control = createAnimatedZoomControl({ showCompass: false });
 
     const container = control.onAdd(map as unknown as Map);
 

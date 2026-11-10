@@ -33,7 +33,7 @@ function animateZoom(map: Map | undefined, event: MouseEvent): void {
 }
 
 /** Keeps the built-in buttons and accessibility while animating zoom changes. */
-export function createAnimatedNavigationControl(
+export function createAnimatedZoomControl(
   options: NavigationControlOptions,
 ): IControl {
   const navigationControl = new NavigationControl(options);
@@ -61,7 +61,7 @@ export function createAnimatedNavigationControl(
     navigationControl.onRemove();
   };
 
-  const animatedNavigationControl = { onAdd, onRemove };
+  const animatedZoomControl = { onAdd, onRemove };
 
-  return animatedNavigationControl;
+  return animatedZoomControl;
 }

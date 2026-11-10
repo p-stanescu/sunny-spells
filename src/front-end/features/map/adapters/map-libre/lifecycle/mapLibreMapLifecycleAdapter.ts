@@ -2,7 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { createAnimatedNavigationControl } from '../navigation/createAnimatedNavigationControl.ts';
+import { createAnimatedZoomControl } from '../navigation/createAnimatedZoomControl.ts';
 import { applyMapLabelStyles } from '../labels/applyMapLabelStyles.ts';
 import {
   createResetMapViewControl,
@@ -59,13 +59,13 @@ function addNavigationControl(map: maplibregl.Map): void {
     showCompass: false,
   };
 
-  const animatedNavigationControl = createAnimatedNavigationControl(
+  const animatedZoomControl = createAnimatedZoomControl(
     navigationControlOptions,
   );
 
   const navigationControlPosition = 'bottom-right';
 
-  map.addControl(animatedNavigationControl, navigationControlPosition);
+  map.addControl(animatedZoomControl, navigationControlPosition);
 }
 
 /**

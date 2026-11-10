@@ -11,21 +11,19 @@ export function useMapViewModel(): MapViewModel<MountedMap> {
 
   const [initializedMap, setInitializedMap] = useState<MountedMap | null>(null);
 
-  useEffect(() => {
+  useEffect((): void | (() => void) => {
     const container = mapContainerRef.current;
 
-    if (container === null) {
-      return;
+    if (container !== null) {
+      const mountedMap = mountMap(container, setInitializedMap);
+
+      const removeMap = (): void => {
+        unmountMap(mountedMap);
+        setInitializedMap(null);
+      };
+
+      return removeMap;
     }
-
-    const mountedMap = mountMap(container, setInitializedMap);
-
-    const removeMap = (): void => {
-      unmountMap(mountedMap);
-      setInitializedMap(null);
-    };
-
-    return removeMap;
   }, []);
 
   return {
