@@ -1,9 +1,8 @@
+import type {
+  GeoJSONSourceSpecification,
+  SymbolLayerSpecification,
+} from 'maplibre-gl';
 import type { TemperaturePointFeatureCollection } from '../../../../temperature-points/display-temperatures/types/temperatureTypes.ts';
-
-export type TemperaturePointSourceSpecification = {
-  type: 'geojson';
-  data: TemperaturePointFeatureCollection;
-};
 
 export type TemperaturePointSource = {
   setData(data: TemperaturePointFeatureCollection): unknown;
@@ -16,65 +15,12 @@ export type TemperaturePointLayerTier = {
   maxZoom: number;
 };
 
-export type PopulationRankFilter = ['<=', ['get', 'populationRank'], number];
-
-type TemperaturePointLayer<LayerType extends string> = {
-  id: string;
-  type: LayerType;
-  source: string;
-  minzoom: number;
-  maxzoom: number;
-  filter: PopulationRankFilter;
-};
-
-type ZoomValueExpression = [
-  'interpolate',
-  ['linear'],
-  ['zoom'],
-  number,
-  number,
-  number,
-  number,
-];
-
-export type TemperaturePointLabelLayer = TemperaturePointLayer<'symbol'> & {
-  layout: {
-    'icon-image': string;
-    'icon-padding': number;
-    'text-padding': number;
-    'symbol-sort-key': ['get', 'populationRank'];
-    'text-field': [
-      'step',
-      ['zoom'],
-      ['get', 'temperatureLabel'],
-      number,
-      ['concat', ['get', 'name'], string, ['get', 'temperatureLabel']],
-    ];
-    'text-anchor': 'left';
-    'text-max-width': number;
-    'text-font': string[];
-    'icon-size': ZoomValueExpression;
-    'text-offset': [number, number];
-    'text-size': ZoomValueExpression;
-  };
-  paint: {
-    'text-color': string;
-    'text-halo-color': string;
-    'text-halo-width': number;
-  };
-};
-
 export type TemperaturePointMapOperations = {
   getLayer?(id: string): unknown;
   getSource(sourceId: string): unknown;
-  addSource(
-    sourceId: string,
-    source: TemperaturePointSourceSpecification,
-  ): unknown;
-  addLayer(layer: TemperaturePointLabelLayer, beforeId?: string): unknown;
+  addSource(sourceId: string, source: GeoJSONSourceSpecification): unknown;
+  addLayer(layer: SymbolLayerSpecification, beforeId?: string): unknown;
 };
-
-export type { TemperaturePointFeatureCollection } from '../../../../temperature-points/display-temperatures/types/temperatureTypes.ts';
 
 export type TemperaturePointDisplayMap = TemperaturePointMapOperations & {
   hasImage(id: string): boolean;

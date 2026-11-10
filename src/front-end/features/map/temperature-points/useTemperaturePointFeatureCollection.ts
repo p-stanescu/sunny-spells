@@ -4,11 +4,7 @@ import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/us
 import { createTemperaturePointFeatureCollection } from './display-temperatures/createTemperaturePointFeatureCollection.ts';
 import type { TemperaturePointFeatureCollection } from './display-temperatures/types/temperatureTypes.ts';
 
-/**
- * Fetches weather data and creates stable temperature GeoJSON when available.
- *
- * @returns A memoized temperature feature collection, or `undefined`.
- */
+/** Keeps the same GeoJSON until the cached weather data changes. */
 export function useTemperaturePointFeatureCollection():
   | TemperaturePointFeatureCollection
   | undefined {
@@ -17,7 +13,7 @@ export function useTemperaturePointFeatureCollection():
   const featureCollection = useMemo(():
     | TemperaturePointFeatureCollection
     | undefined => {
-    if (temperatureData) {
+    if (temperatureData !== undefined) {
       const createdFeatureCollection =
         createTemperaturePointFeatureCollection(temperatureData);
 

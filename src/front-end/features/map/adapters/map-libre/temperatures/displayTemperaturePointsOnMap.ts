@@ -7,6 +7,25 @@ import type { TemperaturePointFeatureCollection } from '../../../temperature-poi
 import { applyTemperaturePoints } from './applyTemperaturePoints.ts';
 import type { TemperaturePointDisplayMap } from './types/temperatureRenderingTypes.ts';
 import temperatureMarkerUrl from '../../../../../assets/icons/temperature-location.webp';
+import { TEMPERATURE_MARKER_IMAGE_ID } from './temperaturePointLayerConfiguration.ts';
+
+async function loadTemperatureMarker(
+  map: TemperaturePointDisplayMap,
+  signal: AbortSignal | undefined,
+): Promise<void> {
+  const markerImage = await map.loadImage(temperatureMarkerUrl);
+
+  // Another display may register the image while this request is loading.
+  const markerNeedsAdding =
+    signal?.aborted !== true &&
+    map.hasImage(TEMPERATURE_MARKER_IMAGE_ID) === false;
+
+  if (markerNeedsAdding === true) {
+    const markerOptions = { pixelRatio: markerImage.data.width / 24 };
+
+    map.addImage(TEMPERATURE_MARKER_IMAGE_ID, markerImage.data, markerOptions);
+  }
+}
 
 /** Adds or updates temperature points, including clearing existing readings. */
 export async function displayTemperaturePointsOnMap(
@@ -15,25 +34,19 @@ export async function displayTemperaturePointsOnMap(
   signal?: AbortSignal,
 ): Promise<Result<null, unknown>> {
   try {
-    const markerId = 'weather-temperature-marker';
-
     const hasTemperatures =
       temperaturePointFeatureCollection.features.length > 0;
 
-    if (hasTemperatures && map.hasImage(markerId) === false) {
-      const markerImage = await map.loadImage(temperatureMarkerUrl);
-
-      if (signal?.aborted === true) {
-        return success(null);
-      }
-
-      if (map.hasImage(markerId) === false) {
-        const markerOptions = { pixelRatio: markerImage.data.width / 24 };
-        map.addImage(markerId, markerImage.data, markerOptions);
-      }
+    if (
+      hasTemperatures === true &&
+      map.hasImage(TEMPERATURE_MARKER_IMAGE_ID) === false
+    ) {
+      await loadTemperatureMarker(map, signal);
     }
 
-    applyTemperaturePoints(map, temperaturePointFeatureCollection);
+    if (signal?.aborted !== true) {
+      applyTemperaturePoints(map, temperaturePointFeatureCollection);
+    }
 
     return success(null);
   } catch (error: unknown) {

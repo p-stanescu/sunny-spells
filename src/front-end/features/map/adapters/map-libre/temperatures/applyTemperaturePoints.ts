@@ -1,102 +1,59 @@
+import type { GeoJSONSourceSpecification } from 'maplibre-gl';
 import { createTemperaturePointLabelLayer } from './createTemperaturePointLayers.ts';
 import {
   TEMPERATURE_POINT_LAYER_TIERS,
   TEMPERATURE_POINTS_SOURCE_ID,
 } from './temperaturePointLayerConfiguration.ts';
+import type { TemperaturePointFeatureCollection } from '../../../temperature-points/display-temperatures/types/temperatureTypes.ts';
 import type {
-  TemperaturePointFeatureCollection,
   TemperaturePointMapOperations,
   TemperaturePointSource,
-  TemperaturePointSourceSpecification,
 } from './types/temperatureRenderingTypes.ts';
 
-/**
- * Determines whether an existing map source can receive updated GeoJSON.
- *
- * @param source - The unknown source returned through the map port.
- * @returns Whether the source exposes the required `setData` operation.
- */
 function isTemperaturePointSource(
   source: unknown,
 ): source is TemperaturePointSource {
-  const sourceIsObject = typeof source === 'object';
+  const sourceCanBeUpdated =
+    typeof source === 'object' &&
+    source !== null &&
+    'setData' in source &&
+    typeof source.setData === 'function';
 
-  if (!sourceIsObject) {
-    return false;
-  }
-
-  if (source === null) {
-    return false;
-  }
-
-  const sourceHasSetData = 'setData' in source;
-
-  if (!sourceHasSetData) {
-    return false;
-  }
-
-  const setDataIsFunction = typeof source.setData === 'function';
-
-  return setDataIsFunction;
+  return sourceCanBeUpdated;
 }
 
-/**
- * Adds actual temperature data and every configured point and label layer.
- *
- * The supplied map is the existing instance typed with only this concern's
- * required operations. No source or layers are added when the data contains no
- * temperature points.
- *
- * @param map - The single map instance, typed only with the source and layer
- * operations required by temperature points.
- * @param temperaturePointFeatureCollection - Display-ready temperature point
- * GeoJSON.
- * @returns `void`; the source and presentation layers are added once.
- */
+/** Updates existing readings, or adds the source and layers when points arrive. */
 export function applyTemperaturePoints(
   map: TemperaturePointMapOperations,
   temperaturePointFeatureCollection: TemperaturePointFeatureCollection,
 ): void {
   const existingTemperatureSource = map.getSource(TEMPERATURE_POINTS_SOURCE_ID);
 
-  const temperatureSourceCanBeUpdated = isTemperaturePointSource(
-    existingTemperatureSource,
-  );
+  const temperaturePointsNeedAdding =
+    existingTemperatureSource === undefined &&
+    temperaturePointFeatureCollection.features.length > 0;
 
-  if (temperatureSourceCanBeUpdated) {
+  if (isTemperaturePointSource(existingTemperatureSource) === true) {
     existingTemperatureSource.setData(temperaturePointFeatureCollection);
-    return;
-  }
+  } else if (temperaturePointsNeedAdding === true) {
+    const sourceSpecification: GeoJSONSourceSpecification = {
+      type: 'geojson',
+      data: temperaturePointFeatureCollection,
+    };
 
-  const temperatureSourceExists = existingTemperatureSource !== undefined;
-
-  if (temperatureSourceExists) {
-    return;
-  }
-
-  const { features } = temperaturePointFeatureCollection;
-
-  const temperaturePointsAreUnavailable = features.length === 0;
-
-  if (temperaturePointsAreUnavailable) {
-    return;
-  }
-
-  const sourceSpecification: TemperaturePointSourceSpecification = {
-    type: 'geojson',
-    data: temperaturePointFeatureCollection,
-  };
-
-  map.addSource(TEMPERATURE_POINTS_SOURCE_ID, sourceSpecification);
-
-  for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
-    const labelLayer = createTemperaturePointLabelLayer(layerTier);
+    map.addSource(TEMPERATURE_POINTS_SOURCE_ID, sourceSpecification);
 
     // Keep park names above weather pills in the symbol placement priority.
-    if (map.getLayer?.('national-park-boundaries-label')) {
-      map.addLayer(labelLayer, 'national-park-boundaries-label');
-    } else {
-      map.addLayer(labelLayer);
+    const parkLabelLayer = map.getLayer?.('national-park-boundaries-label');
+
+    const beforeLayerId = parkLabelLayer
+      ? 'national-park-boundaries-label'
+      : undefined;
+
+    for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
+      const labelLayer = createTemperaturePointLabelLayer(layerTier);
+
+      map.addLayer(labelLayer, beforeLayerId);
     }
   }
 }

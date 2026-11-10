@@ -9,13 +9,7 @@ import type {
   TemperaturePointFeatureCollection,
 } from './types/temperatureTypes.ts';
 
-/**
- * Converts one weather reading into a display-ready temperature point.
- *
- * @param parkName - The name of the point's containing national park.
- * @param temperatureDataPoint - The identity, coordinate, rank, and reading.
- * @returns A GeoJSON point with a rounded, human-readable Celsius label.
- */
+/** Converts a reading into a point with its park name and Celsius label. */
 export function createTemperaturePointFeature(
   parkName: TemperatureDataNationalPark['name'],
   temperatureDataPoint: TemperatureDataPoint,
@@ -50,49 +44,22 @@ export function createTemperaturePointFeature(
   return temperaturePointFeature;
 }
 
-/**
- * Converts every reading in one park into temperature-point features.
- *
- * @param nationalPark - The park name and its temperature readings.
- * @returns The temperature features belonging to the supplied park.
- */
-function createTemperaturePointFeaturesForPark(
-  nationalPark: TemperatureDataNationalPark,
-): TemperaturePointFeature[] {
-  const { name: parkName, points } = nationalPark;
-
-  const temperaturePointFeatures: TemperaturePointFeature[] = [];
-
-  for (const temperatureDataPoint of points) {
-    const temperaturePointFeature = createTemperaturePointFeature(
-      parkName,
-      temperatureDataPoint,
-    );
-
-    temperaturePointFeatures.push(temperaturePointFeature);
-  }
-
-  return temperaturePointFeatures;
-}
-
-/**
- * Flattens every park's temperature readings into one GeoJSON collection.
- *
- * @param temperatureData - Current temperature data grouped by national park.
- * @returns A feature collection containing every available temperature point.
- */
+/** Collects every park's temperature points in one GeoJSON collection. */
 export function createTemperaturePointFeatureCollection(
   temperatureData: TemperatureData,
 ): TemperaturePointFeatureCollection {
-  const { nationalParks } = temperatureData;
+  const temperaturePointFeatures: TemperaturePointFeature[] = [];
 
-  const nationalParkList = Object.values(nationalParks);
+  for (const nationalPark of Object.values(temperatureData.nationalParks)) {
+    for (const temperatureDataPoint of nationalPark.points) {
+      const temperaturePointFeature = createTemperaturePointFeature(
+        nationalPark.name,
+        temperatureDataPoint,
+      );
 
-  const temperaturePointFeatureGroups = nationalParkList.map(
-    createTemperaturePointFeaturesForPark,
-  );
-
-  const temperaturePointFeatures = temperaturePointFeatureGroups.flat();
+      temperaturePointFeatures.push(temperaturePointFeature);
+    }
+  }
 
   const featureCollection: TemperaturePointFeatureCollection =
     createGeoJsonFeatureCollection(temperaturePointFeatures);

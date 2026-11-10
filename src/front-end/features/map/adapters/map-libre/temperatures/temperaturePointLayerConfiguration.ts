@@ -5,6 +5,8 @@ import type { TemperaturePointLayerTier } from './types/temperatureRenderingType
  */
 export const TEMPERATURE_POINTS_SOURCE_ID = 'weather-points';
 
+export const TEMPERATURE_MARKER_IMAGE_ID = 'weather-temperature-marker';
+
 /**
  * Population-rank and zoom ranges progressively reveal more temperature
  * points as a user moves from a UK overview to local map detail.
