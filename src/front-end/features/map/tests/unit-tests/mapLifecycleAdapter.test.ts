@@ -73,12 +73,10 @@ describe('mountMap', () => {
     vi.clearAllMocks();
   });
 
-  it('passes the container to MapLibre and reports the initialized map after loading', () => {
+  it('passes the container to MapLibre and applies label styles after loading', () => {
     const mapContainer = document.createElement('div');
 
-    const setInitializedMap = vi.fn();
-
-    mountMap(mapContainer, setInitializedMap);
+    mountMap(mapContainer);
 
     expect(mapLibreMocks.MapConstructor).toHaveBeenCalledWith({
       container: mapContainer,
@@ -138,18 +136,17 @@ describe('mountMap', () => {
       throw new Error('The map load listener was not registered');
     }
 
-    expect(setInitializedMap).not.toHaveBeenCalled();
+    expect(applyMapLabelStyles).not.toHaveBeenCalled();
 
     loadListener();
 
     expect(applyMapLabelStyles).toHaveBeenCalledWith(mapLibreMocks.map);
-    expect(setInitializedMap).toHaveBeenCalledWith(mapLibreMocks.map);
   });
 
   it('unmounts one MapLibre map', () => {
     const mapContainer = document.createElement('div');
 
-    const map = mountMap(mapContainer, vi.fn());
+    const map = mountMap(mapContainer);
 
     unmountMap(map);
 

@@ -15,9 +15,14 @@ export function useMapViewModel(): MapViewModel<MountedMap> {
     const container = mapContainerRef.current;
 
     if (container !== null) {
-      const mountedMap = mountMap(container, setInitializedMap);
+      const mountedMap = mountMap(container);
+
+      const mapLoadSubscription = mountedMap.on('load', (): void => {
+        setInitializedMap(mountedMap);
+      });
 
       const removeMap = (): void => {
+        mapLoadSubscription.unsubscribe();
         unmountMap(mountedMap);
         setInitializedMap(null);
       };

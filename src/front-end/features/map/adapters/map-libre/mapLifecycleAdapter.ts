@@ -12,25 +12,18 @@ import { createMap } from './createMap.ts';
  * adds the controls that can be attached immediately.
  *
  * @param mapContainer - The React-owned div where MapLibre renders the map.
- * @param setInitializedMap - The React state setter called with the map after
- * its style loads and its label presentation is applied.
  * @returns The same map instance constructed by `createMap`; its style may
  * still be loading when this function returns.
  */
-export function mountMap(
-  mapContainer: HTMLDivElement,
-  setInitializedMap: (map: maplibregl.Map) => void,
-): maplibregl.Map {
+export function mountMap(mapContainer: HTMLDivElement): maplibregl.Map {
   const map = createMap(mapContainer);
 
   /*
-   * Label styling reads and changes style layers, so it must wait for the
-   * MapLibre style to load. The map is stored in React state only after that
-   * work finishes, marking this instance as initialized for MapPage.
+  Label styling reads and changes style layers, so it must wait for the
+  MapLibre style to load.
    */
   map.on('load', (): void => {
     applyMapLabelStyles(map);
-    setInitializedMap(map);
   });
 
   /*
