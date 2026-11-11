@@ -5,6 +5,8 @@ export type TemperaturePointMap = Pick<
   'getSource' | 'getLayer' | 'loadImage' | 'addImage' | 'addSource' | 'addLayer'
 >;
 
+export type TemperatureMarkerImage = HTMLImageElement | ImageBitmap;
+
 export type TemperaturePointLayerTier = {
   labelLayerId: string;
   maxPopulationRank: number;
