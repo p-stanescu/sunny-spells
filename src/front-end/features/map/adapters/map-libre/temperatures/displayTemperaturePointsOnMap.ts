@@ -1,4 +1,4 @@
-import type { GeoJSONSource, GeoJSONSourceSpecification } from 'maplibre-gl';
+import type { GeoJSONSource } from 'maplibre-gl';
 import type {
   TemperatureMarkerImage,
   TemperaturePointMap,
@@ -46,25 +46,18 @@ export function displayTemperaturePointsOnMap(
 
     map.addImage(TEMPERATURE_MARKER_IMAGE_ID, markerImage, markerOptions);
 
-    const temperatureSourceSpecification: GeoJSONSourceSpecification = {
+    map.addSource(TEMPERATURE_POINTS_SOURCE_ID, {
       type: 'geojson',
       data: temperaturePoints,
-    };
-
-    map.addSource(TEMPERATURE_POINTS_SOURCE_ID, temperatureSourceSpecification);
+    });
 
     // Keep park names above temperature markers in the label placement priority.
-    const parkLabelLayer = map.getLayer('national-park-boundaries-label');
-
-    const beforeLayerId =
-      parkLabelLayer !== undefined
-        ? 'national-park-boundaries-label'
-        : undefined;
+    const parkLabelLayerId = map.getLayer('national-park-boundaries-label')?.id;
 
     for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
       const temperatureLayer = createTemperaturePointLabelLayer(layerTier);
 
-      map.addLayer(temperatureLayer, beforeLayerId);
+      map.addLayer(temperatureLayer, parkLabelLayerId);
     }
   }
 }
