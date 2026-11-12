@@ -1,0 +1,45 @@
+import type { GeoJSONSource } from 'maplibre-gl';
+import { failure, success } from '../../../../../result-utils/result.ts';
+import type { TemperaturePointMap } from './types/temperatureRenderingTypes.ts';
+import type { TemperaturePointFeatureCollection } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+import type { TemperatureDisplayResult } from '../../temperature-points/types/temperatureDisplayTypes.ts';
+import { createTemperaturePointLabelLayer } from './createTemperaturePointLayers.ts';
+import {
+  TEMPERATURE_POINT_LAYER_TIERS,
+  TEMPERATURE_POINTS_SOURCE_ID,
+} from './temperaturePointLayerConfiguration.ts';
+
+/** Creates the temperature layers once, then updates only their source data. */
+export async function displayTemperaturePointsOnMap(
+  map: TemperaturePointMap,
+  temperaturePoints: TemperaturePointFeatureCollection,
+): Promise<TemperatureDisplayResult> {
+  try {
+    const temperatureSource = map.getSource<GeoJSONSource>(
+      TEMPERATURE_POINTS_SOURCE_ID,
+    );
+
+    if (temperatureSource !== undefined) {
+      await temperatureSource.setData(temperaturePoints);
+    } else {
+      map.addSource(TEMPERATURE_POINTS_SOURCE_ID, {
+        type: 'geojson',
+        data: temperaturePoints,
+      });
+
+      // Keep park names above temperature markers in the label placement priority.
+      const parkLabelLayerId = map.getLayer(
+        'national-park-boundaries-label',
+      )?.id;
+
+      for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
+        const temperatureLayer = createTemperaturePointLabelLayer(layerTier);
+        map.addLayer(temperatureLayer, parkLabelLayerId);
+      }
+    }
+
+    return success(null);
+  } catch (error: unknown) {
+    return failure(error);
+  }
+}

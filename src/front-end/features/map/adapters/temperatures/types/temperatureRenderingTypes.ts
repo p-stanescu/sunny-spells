@@ -2,10 +2,13 @@ import type { Map } from 'maplibre-gl';
 
 export type TemperaturePointMap = Pick<
   Map,
-  'getSource' | 'getLayer' | 'loadImage' | 'addImage' | 'addSource' | 'addLayer'
+  'getSource' | 'getLayer' | 'addSource' | 'addLayer'
 >;
 
-export type TemperatureMarkerImage = HTMLImageElement | ImageBitmap;
+export type TemperatureMarkerMap = Pick<
+  Map,
+  'setMissingStyleImageResolver' | 'loadImage' | 'hasImage' | 'addImage'
+>;
 
 export type TemperaturePointLayerTier = {
   labelLayerId: string;

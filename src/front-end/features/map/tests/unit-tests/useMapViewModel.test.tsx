@@ -4,29 +4,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useMapViewModel } from '../../presentation/hooks/useMapViewModel.ts';
 
-const { map, mapLoadSubscription, mountMap, unmountMap } = vi.hoisted(() => {
+const { map, mapLoadSubscription, mountMap } = vi.hoisted(() => {
   const mapLoadSubscription = { unsubscribe: vi.fn() };
 
   const map = {
     id: 'map',
-    on: vi
-      .fn<
-        (eventName: 'load', listener: () => void) => typeof mapLoadSubscription
-      >()
+    remove: vi.fn(),
+    subscribeToReady: vi
+      .fn<(listener: () => void) => typeof mapLoadSubscription>()
       .mockReturnValue(mapLoadSubscription),
   };
 
   const mountMap = vi.fn().mockReturnValue(map);
 
-  const unmountMap = vi.fn();
-
-  const mocks = { map, mapLoadSubscription, mountMap, unmountMap };
+  const mocks = { map, mapLoadSubscription, mountMap };
 
   return mocks;
 });
 
-vi.mock('../../adapters/map-libre/mapLifecycleAdapter.ts', () => {
-  const adapter = { mountMap, unmountMap };
+vi.mock('../../adapters/mapLifecycleAdapter.ts', () => {
+  const adapter = { mountMap };
 
   return adapter;
 });
@@ -69,15 +66,14 @@ describe('useMapViewModel', () => {
     const { rerender } = render(<TestMapPage />);
 
     expect(mountMap).toHaveBeenCalledWith(expect.any(HTMLDivElement));
-    expect(map.on).toHaveBeenCalledExactlyOnceWith(
-      'load',
+    expect(map.subscribeToReady).toHaveBeenCalledExactlyOnceWith(
       expect.any(Function),
     );
     expect(
       document.querySelector('[data-map-is-initialized="false"]'),
     ).not.toBeNull();
 
-    const [, handleMapLoad] = map.on.mock.calls[0];
+    const [handleMapLoad] = map.subscribeToReady.mock.calls[0];
 
     act(() => handleMapLoad());
     rerender(<TestMapPage />);
@@ -109,8 +105,7 @@ describe('useMapViewModel', () => {
     expect(mapLoadSubscription.unsubscribe).toHaveBeenCalledOnce();
     expect(
       mapLoadSubscription.unsubscribe.mock.invocationCallOrder[0],
-    ).toBeLessThan(unmountMap.mock.invocationCallOrder[0]);
-    expect(unmountMap).toHaveBeenCalledOnce();
-    expect(unmountMap).toHaveBeenCalledWith(map);
+    ).toBeLessThan(map.remove.mock.invocationCallOrder[0]);
+    expect(map.remove).toHaveBeenCalledOnce();
   });
 });

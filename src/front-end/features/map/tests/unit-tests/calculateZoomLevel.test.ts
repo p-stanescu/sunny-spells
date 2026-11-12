@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateZoomLevel } from '../../adapters/map-libre/navigation/calculateZoomLevel.ts';
+import { calculateZoomLevel } from '../../adapters/navigation/calculateZoomLevel.ts';
 
 describe('calculateZoomLevel unit test cases', () => {
   describe('success test cases', () => {

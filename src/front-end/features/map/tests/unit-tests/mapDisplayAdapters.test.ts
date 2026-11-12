@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { displayNationalParksOnMap } from '../../adapters/map-libre/national-parks/displayNationalParksOnMap.ts';
+import { displayNationalParksOnMap } from '../../adapters/national-parks/displayNationalParksOnMap.ts';
 
 describe('map display adapters unit test cases', () => {
   describe('failure test cases', () => {
@@ -14,7 +14,10 @@ describe('map display adapters unit test cases', () => {
         addLayer: vi.fn(),
       };
 
-      const result = displayNationalParksOnMap(map);
+      const result = displayNationalParksOnMap(map, {
+        type: 'FeatureCollection',
+        features: [],
+      });
       expect(result.ok).toBe(false);
       if (result.ok) throw new Error('Expected failure');
       expect(result.error).toBe(error);

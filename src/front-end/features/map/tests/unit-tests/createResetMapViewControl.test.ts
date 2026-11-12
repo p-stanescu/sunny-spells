@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createResetMapViewControl,
   type MapView,
-} from '../../adapters/map-libre/navigation/createResetMapViewControl.ts';
+} from '../../adapters/navigation/createResetMapViewControl.ts';
 
 describe('createResetMapViewControl', () => {
   it('renders an accessible outward-arrow button that restores the default view', () => {

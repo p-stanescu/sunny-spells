@@ -74,17 +74,19 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
           return false;
         }
 
-        const hasGetContainer =
-          typeof candidate.getContainer === 'function';
+        const hasGetCanvas =
+          typeof candidate.getCanvas === 'function';
 
-        if (!hasGetContainer) {
+        if (!hasGetCanvas) {
           return false;
         }
 
-        const container = candidate.getContainer();
-        const containerIsConnected = container.isConnected;
+        const canvas = candidate.getCanvas();
+        // StrictMode can leave a removed map pointing at the same React container.
+        // Its own canvas is detached, so only the current map can match.
+        const canvasIsConnected = canvas?.isConnected === true;
 
-        return containerIsConnected;
+        return canvasIsConnected;
       };
 
       const connectedMap = this.find(isConnectedMap);
@@ -93,7 +95,7 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
 
       const candidates = this.map((candidate) => {
         let constructorName;
-        let hasGetContainer = false;
+        let hasGetCanvas = false;
         let connected;
 
         const candidateExists = candidate !== undefined;
@@ -105,19 +107,19 @@ export async function captureMapLibreInstance(page: Page): Promise<void> {
             constructorName = candidate.constructor.name;
           }
 
-          hasGetContainer =
-            typeof candidate.getContainer === 'function';
+          hasGetCanvas =
+            typeof candidate.getCanvas === 'function';
 
-          if (hasGetContainer) {
-            const container = candidate.getContainer();
+          if (hasGetCanvas) {
+            const canvas = candidate.getCanvas();
 
-            connected = container.isConnected;
+            connected = canvas?.isConnected === true;
           }
         }
 
         const candidateDetails = {
           constructorName,
-          hasGetContainer,
+          hasGetCanvas,
           connected,
         };
 

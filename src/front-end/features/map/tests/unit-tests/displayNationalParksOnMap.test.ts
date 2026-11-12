@@ -1,22 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { displayNationalParksOnMap } from '../../adapters/map-libre/national-parks/displayNationalParksOnMap.ts';
+import { displayNationalParksOnMap } from '../../adapters/national-parks/displayNationalParksOnMap.ts';
 import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
-
-const { createNationalParkBoundaryFeatureCollection } = vi.hoisted(() => {
-  const preparation = { createNationalParkBoundaryFeatureCollection: vi.fn() };
-
-  return preparation;
-});
-
-vi.mock(
-  '../../national-park-boundary/display-national-parks/createNationalParkBoundaryFeatureCollection.ts',
-  () => {
-    const preparation = { createNationalParkBoundaryFeatureCollection };
-
-    return preparation;
-  },
-);
 
 const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
   type: 'FeatureCollection',
@@ -45,9 +30,6 @@ const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
 describe('displayNationalParksOnMap', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    createNationalParkBoundaryFeatureCollection.mockReturnValue(
-      boundaryFeatureCollection,
-    );
   });
 
   it('adds all boundaries, a translucent fill, and a solid outline', () => {
@@ -57,7 +39,7 @@ describe('displayNationalParksOnMap', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof displayNationalParksOnMap>[0];
 
-    const result = displayNationalParksOnMap(map);
+    const result = displayNationalParksOnMap(map, boundaryFeatureCollection);
 
     expect(result).toEqual({ ok: true, value: boundaryFeatureCollection });
 
@@ -97,11 +79,10 @@ describe('displayNationalParksOnMap', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof displayNationalParksOnMap>[0];
 
-    const result = displayNationalParksOnMap(map);
+    const result = displayNationalParksOnMap(map, boundaryFeatureCollection);
 
     expect(result).toEqual({ ok: true, value: null });
 
-    expect(createNationalParkBoundaryFeatureCollection).not.toHaveBeenCalled();
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();
   });

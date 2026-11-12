@@ -38,9 +38,7 @@ const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
 };
 
 const initializedMap = {
-  getSource: vi.fn(),
-  addSource: vi.fn(),
-  addLayer: vi.fn(),
+  displayNationalParks: vi.fn().mockReturnValue({ ok: true, value: null }),
 };
 
 describe('useDisplayNationalParkBoundaries', () => {
@@ -54,9 +52,7 @@ describe('useDisplayNationalParkBoundaries', () => {
   it('does not apply boundaries before the map initializes', () => {
     renderHook(() => useDisplayNationalParkBoundaries(null));
 
-    expect(initializedMap.getSource).not.toHaveBeenCalled();
-    expect(initializedMap.addSource).not.toHaveBeenCalled();
-    expect(initializedMap.addLayer).not.toHaveBeenCalled();
+    expect(initializedMap.displayNationalParks).not.toHaveBeenCalled();
   });
 
   it('passes an empty boundary collection to the renderer', () => {
@@ -72,24 +68,16 @@ describe('useDisplayNationalParkBoundaries', () => {
 
     renderHook(() => useDisplayNationalParkBoundaries(initializedMap));
 
-    expect(initializedMap.addSource).toHaveBeenCalledWith(
-      'national-park-boundaries',
-      {
-        type: 'geojson',
-        data: emptyBoundaryFeatureCollection,
-      },
+    expect(initializedMap.displayNationalParks).toHaveBeenCalledWith(
+      emptyBoundaryFeatureCollection,
     );
   });
 
   it('applies prepared boundaries after the map initializes', () => {
     renderHook(() => useDisplayNationalParkBoundaries(initializedMap));
 
-    expect(initializedMap.addSource).toHaveBeenCalledWith(
-      'national-park-boundaries',
-      {
-        type: 'geojson',
-        data: boundaryFeatureCollection,
-      },
+    expect(initializedMap.displayNationalParks).toHaveBeenCalledWith(
+      boundaryFeatureCollection,
     );
   });
 });

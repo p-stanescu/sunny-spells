@@ -1,11 +1,9 @@
 import type { RefObject } from 'react';
-import type { mountMap } from '../../adapters/map-libre/mapLifecycleAdapter.ts';
-
-export type MountedMap = ReturnType<typeof mountMap>;
+import type { MapLifecycle } from './mapLifecycleTypes.ts';
 
 export type MapContainerReference = RefObject<HTMLDivElement | null>;
 
-export type MapViewModel<MapInstance> = {
-  initializedMap: MapInstance | null;
+export type MapViewModel = {
+  initializedMap: MapLifecycle | null;
   mapContainerRef: MapContainerReference;
 };

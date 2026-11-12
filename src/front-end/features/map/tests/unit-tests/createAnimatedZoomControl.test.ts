@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Map } from 'maplibre-gl';
-import { createAnimatedZoomControl } from '../../adapters/map-libre/navigation/createAnimatedZoomControl.ts';
+import { createAnimatedZoomControl } from '../../adapters/navigation/createAnimatedZoomControl.ts';
 
 const controlMocks = vi.hoisted(() => ({
   defaultZoom: vi.fn(),

@@ -1,9 +1,9 @@
-import type { NationalPark } from '../../../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type { NationalPark } from '../../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
   GeoJsonFeature,
   GeoJsonFeatureCollection,
-} from '../../../../geo-json/types/geoJsonTypes.ts';
-import type { NationalParkBoundaryFeatureCollection } from '../../../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
+} from '../../../geo-json/types/geoJsonTypes.ts';
+import type { NationalParkBoundaryFeatureCollection } from '../../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
 
 export type NationalParkLabelFeatureCollection = GeoJsonFeatureCollection<
   GeoJsonFeature<
@@ -96,4 +96,4 @@ export type MapInstance = {
   ): unknown;
 };
 
-export type { NationalParkBoundaryFeatureCollection } from '../../../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
+export type { NationalParkBoundaryFeatureCollection } from '../../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
