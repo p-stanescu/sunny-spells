@@ -36,10 +36,11 @@ export function NationalParksCarouselContainer() {
     error: userLocationError,
   } = useUserLocation();
 
-  if (
+  const showLocationError =
     userLocationError === 'location-permission-not-granted' ||
-    userLocationError === 'location-unavailable'
-  ) {
+    userLocationError === 'location-unavailable';
+
+  if (showLocationError === true) {
     const locationErrorMessages = {
       'location-permission-not-granted': {
         heading: 'Location access is off',
@@ -72,7 +73,10 @@ export function NationalParksCarouselContainer() {
     return locationErrorCard;
   }
 
-  if (userLocationStatus === 'error' || isWeatherError === true) {
+  const showNearbyParksError =
+    userLocationStatus === 'error' || isWeatherError === true;
+
+  if (showNearbyParksError === true) {
     return (
       <ErrorStatusCard
         className={styles.nationalParksCarousel}
@@ -84,7 +88,10 @@ export function NationalParksCarouselContainer() {
     );
   }
 
-  if (isWeatherPending === true || userLocationStatus === 'loading') {
+  const showLoadingCard =
+    isWeatherPending === true || userLocationStatus === 'loading';
+
+  if (showLoadingCard === true) {
     return (
       <LoadingStatusCard
         className={styles.nationalParksCarousel}
