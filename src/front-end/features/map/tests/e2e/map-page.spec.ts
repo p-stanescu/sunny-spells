@@ -386,15 +386,24 @@ test.describe('Map page success test cases: temperatures', () => {
   }) => {
     const mapState = await readMapState(page);
 
-    const expectedPointIds = Object.values(mapWeatherData.nationalParks)
-      .flatMap(({ points }) => points.map(({ id }) => id))
-      .sort();
+    const expectedReadings = Object.values(mapWeatherData.nationalParks)
+      .flatMap(({ points }) => points)
+      .map(({ coordinate, populationRank, weather }) => ({
+        geometry: {
+          type: 'Point',
+          coordinates: [coordinate.lon, coordinate.lat],
+        },
+        properties: {
+          populationRank,
+          temperatureLabel: `${Math.round(weather.temperature.value)}°C`,
+        },
+      }));
 
-    const actualPointIds = mapState.temperatureFeatures
-      .map(({ properties }) => properties.id)
-      .sort();
+    const actualReadings = mapState.temperatureFeatures.map(
+      ({ geometry, properties }) => ({ geometry, properties }),
+    );
 
-    expect(actualPointIds).toEqual(expectedPointIds);
+    expect(actualReadings).toEqual(expectedReadings);
     expect(mapState.renderedTemperatureFeatures.length).toBeGreaterThan(0);
 
     for (const renderedTemperatureFeature of mapState.renderedTemperatureFeatures) {
@@ -440,7 +449,6 @@ test.describe('Map page success test cases: temperatures', () => {
       const features = [10, 11].map((temperature) => ({
         type: 'Feature',
         properties: {
-          id: String(temperature),
           populationRank: 0,
           temperatureLabel: `${temperature}°C`,
         },
@@ -455,7 +463,7 @@ test.describe('Map page success test cases: temperatures', () => {
         const state = await readMapState(page);
         return new Set(
           state.renderedTemperatureFeatures.map(
-            ({ properties }) => properties.id,
+            ({ properties }) => properties.temperatureLabel,
           ),
         ).size;
       })

@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { createTemperaturePointLabelLayer } from '../../adapters/temperatures/createTemperaturePointLayers.ts';
+import { createTemperaturePointLayer } from '../../adapters/temperatures/createTemperaturePointLayer.ts';
 import type { TemperaturePointLayerTier } from '../../adapters/temperatures/types/temperatureRenderingTypes.ts';
 
 const layerTier: TemperaturePointLayerTier = {
-  labelLayerId: 'weather-points-park-label',
+  layerId: 'weather-points-park-label',
   maxPopulationRank: 3,
   minZoom: 7,
   maxZoom: 8.5,
 };
 
-describe('temperature-point layer creation', () => {
+describe('createTemperaturePointLayer', () => {
   it('centres the temperature inside its pin for a zoom tier', () => {
-    expect(createTemperaturePointLabelLayer(layerTier)).toEqual({
+    expect(createTemperaturePointLayer(layerTier)).toEqual({
       id: 'weather-points-park-label',
       type: 'symbol',
       source: 'weather-points',

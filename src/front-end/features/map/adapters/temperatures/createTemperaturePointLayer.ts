@@ -6,13 +6,13 @@ import {
 import type { TemperaturePointLayerTier } from './types/temperatureRenderingTypes.ts';
 
 /** Places the temperature inside a pin for one zoom and population-rank range. */
-export function createTemperaturePointLabelLayer(
+export function createTemperaturePointLayer(
   layerTier: TemperaturePointLayerTier,
 ): SymbolLayerSpecification {
-  const { labelLayerId, maxPopulationRank, maxZoom, minZoom } = layerTier;
+  const { layerId, maxPopulationRank, maxZoom, minZoom } = layerTier;
 
-  const labelLayer: SymbolLayerSpecification = {
-    id: labelLayerId,
+  const temperatureLayer: SymbolLayerSpecification = {
+    id: layerId,
     type: 'symbol',
     source: TEMPERATURE_POINTS_SOURCE_ID,
     minzoom: minZoom,
@@ -45,5 +45,5 @@ export function createTemperaturePointLabelLayer(
     },
   };
 
-  return labelLayer;
+  return temperatureLayer;
 }

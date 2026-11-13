@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { createTemperaturePointFeature } from '../../temperature-points/display-temperatures/createTemperaturePointFeatureCollection.ts';
-import type { TemperatureDataPoint } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+import type { WeatherDataPoint } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
-const temperatureDataPoint: TemperatureDataPoint = {
+const weatherDataPoint: WeatherDataPoint = {
   id: 'fylingdales',
   name: 'Fylingdales',
   coordinate: {
@@ -11,6 +11,8 @@ const temperatureDataPoint: TemperatureDataPoint = {
     lon: -0.66999,
   },
   populationRank: 0,
+  type: 'metoffice-auto-weather-station',
+  zone: 'north-east',
   weather: {
     temperature: {
       value: 14.6,
@@ -21,19 +23,13 @@ const temperatureDataPoint: TemperatureDataPoint = {
 
 describe('createTemperaturePointFeature', () => {
   it('creates longitude-first GeoJSON with a rounded Celsius label', () => {
-    const temperaturePointFeature = createTemperaturePointFeature(
-      'North York Moors',
-      temperatureDataPoint,
-    );
+    const temperaturePointFeature =
+      createTemperaturePointFeature(weatherDataPoint);
 
     expect(temperaturePointFeature).toEqual({
       type: 'Feature',
       properties: {
-        id: 'fylingdales',
-        name: 'Fylingdales',
-        parkName: 'North York Moors',
         populationRank: 0,
-        temperature: 15,
         temperatureLabel: '15°C',
       },
       geometry: {

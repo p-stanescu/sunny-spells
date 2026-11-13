@@ -62,7 +62,6 @@ test.describe('Temperature sprite success test cases', () => {
             ...feature,
             properties: {
               ...feature.properties,
-              temperature: 30,
               temperatureLabel: '30°C',
             },
           })),

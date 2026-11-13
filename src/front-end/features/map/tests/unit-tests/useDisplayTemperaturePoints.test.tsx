@@ -1,11 +1,14 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TemperatureDisplay } from '../../temperature-points/types/temperatureDisplayTypes.ts';
-import type { TemperatureData } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { GeoLocationWeatherDataSchema } from '../../../../../back-end/application/weather-data-cache/validation-schemas/weatherDataCacheValidationSchemas.ts';
+import { nationalParks } from '../../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 import { useDisplayTemperaturePoints } from '../../temperature-points/useDisplayTemperaturePoints.ts';
 
 const { useWeatherDataCache } = vi.hoisted(() => ({
-  useWeatherDataCache: vi.fn<() => { data: TemperatureData | undefined }>(),
+  useWeatherDataCache:
+    vi.fn<() => { data: GeoLocationWeatherData | undefined }>(),
 }));
 
 vi.mock(
@@ -13,24 +16,34 @@ vi.mock(
   () => ({ useWeatherDataCache }),
 );
 
-function createWeatherData(temperature: number): TemperatureData {
-  return {
+function createWeatherData(temperature: number): GeoLocationWeatherData {
+  const parksWithoutPoints = Object.fromEntries(
+    Object.entries(nationalParks).map(([key, park]) => [
+      key,
+      { ...park, points: [] },
+    ]),
+  );
+
+  return GeoLocationWeatherDataSchema.parse({
     generatedAt: '2026-11-10T12:00:00.000Z',
     nationalParks: {
+      ...parksWithoutPoints,
       northYorkMoors: {
-        name: 'North York Moors',
+        ...nationalParks.northYorkMoors,
         points: [
           {
             id: 'fylingdales',
             name: 'Fylingdales',
             populationRank: 0,
+            type: 'metoffice-auto-weather-station',
+            zone: 'north-east',
             coordinate: { lat: 54.36, lon: -0.67 },
             weather: { temperature: { value: temperature, unit: 'celsius' } },
           },
         ],
       },
     },
-  };
+  });
 }
 
 function createTemperatureDisplay() {
@@ -106,7 +119,6 @@ describe('useDisplayTemperaturePoints', () => {
         features: [
           expect.objectContaining({
             properties: expect.objectContaining({
-              temperature: 20,
               temperatureLabel: '20°C',
             }),
           }),
@@ -133,7 +145,7 @@ describe('useDisplayTemperaturePoints', () => {
         expect.objectContaining({
           features: [
             expect.objectContaining({
-              properties: expect.objectContaining({ temperature: 20 }),
+              properties: expect.objectContaining({ temperatureLabel: '20°C' }),
             }),
           ],
         }),

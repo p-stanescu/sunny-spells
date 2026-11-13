@@ -13,25 +13,25 @@ export const TEMPERATURE_MARKER_IMAGE_ID = 'temperatures:pin';
  */
 export const TEMPERATURE_POINT_LAYER_TIERS: TemperaturePointLayerTier[] = [
   {
-    labelLayerId: 'weather-points-broad-label',
+    layerId: 'weather-points-broad-label',
     maxPopulationRank: 0,
     minZoom: 0,
     maxZoom: 6,
   },
   {
-    labelLayerId: 'weather-points-regional-label',
+    layerId: 'weather-points-regional-label',
     maxPopulationRank: 1,
     minZoom: 6,
     maxZoom: 7,
   },
   {
-    labelLayerId: 'weather-points-park-label',
+    layerId: 'weather-points-park-label',
     maxPopulationRank: 3,
     minZoom: 7,
     maxZoom: 8.5,
   },
   {
-    labelLayerId: 'weather-points-local-label',
+    layerId: 'weather-points-local-label',
     maxPopulationRank: 99,
     minZoom: 8.5,
     maxZoom: 24,

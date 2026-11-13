@@ -3,7 +3,8 @@ import { failure, success } from '../../../../../result-utils/result.ts';
 import type { TemperaturePointMap } from './types/temperatureRenderingTypes.ts';
 import type { TemperaturePointFeatureCollection } from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
 import type { TemperatureDisplayResult } from '../../temperature-points/types/temperatureDisplayTypes.ts';
-import { createTemperaturePointLabelLayer } from './createTemperaturePointLayers.ts';
+import { NATIONAL_PARK_BOUNDARY_LABEL_LAYER } from '../national-parks/nationalParkBoundaryLayerConfiguration.ts';
+import { createTemperaturePointLayer } from './createTemperaturePointLayer.ts';
 import {
   TEMPERATURE_POINT_LAYER_TIERS,
   TEMPERATURE_POINTS_SOURCE_ID,
@@ -29,11 +30,11 @@ export async function displayTemperaturePointsOnMap(
 
       // Keep park names above temperature markers in the label placement priority.
       const parkLabelLayerId = map.getLayer(
-        'national-park-boundaries-label',
+        NATIONAL_PARK_BOUNDARY_LABEL_LAYER.id,
       )?.id;
 
       for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
-        const temperatureLayer = createTemperaturePointLabelLayer(layerTier);
+        const temperatureLayer = createTemperaturePointLayer(layerTier);
         map.addLayer(temperatureLayer, parkLabelLayerId);
       }
     }

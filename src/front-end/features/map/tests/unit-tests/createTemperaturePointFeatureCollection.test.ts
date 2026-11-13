@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { createTemperaturePointFeatureCollection } from '../../temperature-points/display-temperatures/createTemperaturePointFeatureCollection.ts';
 import type {
-  TemperatureData,
-  TemperatureDataPoint,
-} from '../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+  WeatherDataNationalParks,
+  WeatherDataPoint,
+} from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
 /**
  * Creates one temperature data point for transformation tests.
@@ -16,8 +16,8 @@ import type {
 function createTemperatureDataPoint(
   id: string,
   temperature: number,
-): TemperatureDataPoint {
-  const temperatureDataPoint: TemperatureDataPoint = {
+): WeatherDataPoint {
+  const temperatureDataPoint: WeatherDataPoint = {
     id,
     name: id,
     coordinate: {
@@ -25,6 +25,8 @@ function createTemperatureDataPoint(
       lon: -1,
     },
     populationRank: 1,
+    type: 'settlement',
+    zone: 'north',
     weather: {
       temperature: {
         value: temperature,
@@ -37,66 +39,60 @@ function createTemperatureDataPoint(
 }
 
 describe('createTemperaturePointFeatureCollection', () => {
-  it('flattens every park point while retaining its park name', () => {
-    const temperatureData: TemperatureData = {
-      generatedAt: '2026-08-01T12:00:00.000Z',
-      nationalParks: {
-        northYorkMoors: {
-          name: 'North York Moors',
-          points: [
-            createTemperatureDataPoint('fylingdales', 14.6),
-            createTemperatureDataPoint('danby', 11.2),
-          ],
-        },
-        cairngorms: {
-          name: 'Cairngorms',
-          points: [createTemperatureDataPoint('cairngorm-summit', -2.6)],
-        },
+  it('flattens every park point in order with rounded Celsius labels', () => {
+    const nationalParks: Partial<WeatherDataNationalParks> = {
+      northYorkMoors: {
+        id: 'north-york-moors',
+        designation: 'national-park',
+        name: 'North York Moors',
+        points: [
+          createTemperatureDataPoint('fylingdales', 14.6),
+          createTemperatureDataPoint('danby', 11.2),
+        ],
+      },
+      cairngorms: {
+        id: 'cairngorms',
+        designation: 'national-park',
+        name: 'Cairngorms',
+        points: [createTemperatureDataPoint('cairngorm-summit', -2.6)],
       },
     };
 
     const featureCollection =
-      createTemperaturePointFeatureCollection(temperatureData);
+      createTemperaturePointFeatureCollection(nationalParks);
 
     expect(featureCollection.type).toBe('FeatureCollection');
     expect(featureCollection.features).toHaveLength(3);
     expect(featureCollection.features).toEqual([
       expect.objectContaining({
         properties: expect.objectContaining({
-          id: 'fylingdales',
-          parkName: 'North York Moors',
-          temperature: 15,
+          temperatureLabel: '15°C',
         }),
       }),
       expect.objectContaining({
         properties: expect.objectContaining({
-          id: 'danby',
-          parkName: 'North York Moors',
-          temperature: 11,
+          temperatureLabel: '11°C',
         }),
       }),
       expect.objectContaining({
         properties: expect.objectContaining({
-          id: 'cairngorm-summit',
-          parkName: 'Cairngorms',
-          temperature: -3,
+          temperatureLabel: '-3°C',
         }),
       }),
     ]);
   });
 
   it('creates an empty collection when no temperature points exist', () => {
-    const temperatureData: TemperatureData = {
-      generatedAt: '2026-08-01T12:00:00.000Z',
-      nationalParks: {
-        northYorkMoors: {
-          name: 'North York Moors',
-          points: [],
-        },
+    const nationalParks: Partial<WeatherDataNationalParks> = {
+      northYorkMoors: {
+        id: 'north-york-moors',
+        designation: 'national-park',
+        name: 'North York Moors',
+        points: [],
       },
     };
 
-    expect(createTemperaturePointFeatureCollection(temperatureData)).toEqual({
+    expect(createTemperaturePointFeatureCollection(nationalParks)).toEqual({
       type: 'FeatureCollection',
       features: [],
     });

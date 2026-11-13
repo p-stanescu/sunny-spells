@@ -8,7 +8,7 @@ export type TemperaturePointMap = Pick<
 export type TemperatureMarkerMap = Pick<Map, 'addSprite'>;
 
 export type TemperaturePointLayerTier = {
-  labelLayerId: string;
+  layerId: string;
   maxPopulationRank: number;
   minZoom: number;
   maxZoom: number;
