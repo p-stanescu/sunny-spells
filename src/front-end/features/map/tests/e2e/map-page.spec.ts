@@ -216,7 +216,9 @@ test.describe('Map page success test cases: controls', () => {
   test.beforeEach(async ({ page }) => {
     await openMap(page, 'detail');
   });
-  test('renders compact map controls', async ({ page }) => {
+  test('renders compact controls with the reset button above location and zoom', async ({
+    page,
+  }) => {
     const mapContainer = page.getByLabel(
       'Interactive map of UK national parks',
     );
@@ -254,25 +256,6 @@ test.describe('Map page success test cases: controls', () => {
       'background-size',
       '44px 44px',
     );
-  });
-
-  test('renders the outward-arrow reset above location and zoom', async ({
-    page,
-  }) => {
-    const mapContainer = page.getByLabel(
-      'Interactive map of UK national parks',
-    );
-
-    const resetMapViewButton = mapContainer.getByRole('button', {
-      name: 'Reset map to default view',
-    });
-
-    const geolocationButton = mapContainer.getByRole('button', {
-      name: 'Find my location',
-    });
-
-    const zoomInButton = mapContainer.getByRole('button', { name: 'Zoom in' });
-
     const resetIcon = resetMapViewButton.locator(
       '.maplibregl-ctrl-reset-view-icon',
     );
@@ -288,20 +271,12 @@ test.describe('Map page success test cases: controls', () => {
 
     const zoomInBounds = await zoomInButton.boundingBox();
 
-    expect(resetMapViewBounds).not.toBeNull();
-    expect(geolocationBounds).not.toBeNull();
-    expect(zoomInBounds).not.toBeNull();
-
-    if (resetMapViewBounds === null) {
-      throw new Error('The reset-map-view control bounds are unavailable');
-    }
-
-    if (geolocationBounds === null) {
-      throw new Error('The geolocation control bounds are unavailable');
-    }
-
-    if (zoomInBounds === null) {
-      throw new Error('The zoom-in control bounds are unavailable');
+    if (
+      resetMapViewBounds === null ||
+      geolocationBounds === null ||
+      zoomInBounds === null
+    ) {
+      throw new Error('The map control bounds are unavailable');
     }
 
     expect(resetMapViewBounds.y).toBeLessThan(geolocationBounds.y);

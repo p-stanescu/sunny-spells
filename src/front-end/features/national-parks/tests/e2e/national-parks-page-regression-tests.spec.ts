@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  expectNoHorizontalOverflow,
   focusWithKeyboard,
   preparePageForScreenshot,
 } from '../../../../tests/e2e/visual-regression.helpers.ts';
@@ -28,7 +27,11 @@ for (const { name, width, height } of viewports) {
       await page.goto('/national-parks');
       await expect(page.locator('article')).toHaveCount(15);
       await preparePageForScreenshot(page);
-      await expectNoHorizontalOverflow(page);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
       await expect(page).toHaveScreenshot(`parks-${name}.png`, {
         fullPage: true,
         maxDiffPixelRatio: 0,

@@ -31,6 +31,7 @@ test.describe('Temperature sprite success test cases', () => {
       );
 
       await page.goto('/map', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('.maplibregl-canvas')).toBeVisible();
       await expect.poll(() => imageRequests).toBe(1);
       await captureMapLibreInstance(page);
       await page.evaluate(() =>
@@ -40,11 +41,27 @@ test.describe('Temperature sprite success test cases', () => {
         .poll(() =>
           page.evaluate(
             () =>
+              globalThis.__mapPageE2EMap?.getSource(
+                'national-park-boundaries',
+              ) !== undefined,
+          ),
+        )
+        .toBe(true);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
               globalThis.__mapPageE2EMap?.getSource('weather-points') !==
               undefined,
           ),
         )
         .toBe(true);
+
+      // Navigation and boundary display remain usable while the pin downloads.
+      await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+      await expect
+        .poll(() => page.evaluate(() => globalThis.__mapPageE2EMap?.getZoom()))
+        .toBe(10);
 
       if (updateTiming === 'after') {
         finishDownload();

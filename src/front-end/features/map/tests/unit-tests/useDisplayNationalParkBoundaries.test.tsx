@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
@@ -49,12 +49,6 @@ describe('useDisplayNationalParkBoundaries', () => {
     );
   });
 
-  it('does not apply boundaries before the map initializes', () => {
-    renderHook(() => useDisplayNationalParkBoundaries(null));
-
-    expect(initializedMap.displayNationalParks).not.toHaveBeenCalled();
-  });
-
   it('passes an empty boundary collection to the renderer', () => {
     const emptyBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection =
       {
@@ -73,10 +67,19 @@ describe('useDisplayNationalParkBoundaries', () => {
     );
   });
 
-  it('applies prepared boundaries after the map initializes', () => {
-    renderHook(() => useDisplayNationalParkBoundaries(initializedMap));
+  it('waits for map initialization before applying prepared boundaries', () => {
+    const initialProps: { map: typeof initializedMap | null } = { map: null };
 
-    expect(initializedMap.displayNationalParks).toHaveBeenCalledWith(
+    const { rerender } = renderHook(
+      ({ map }) => useDisplayNationalParkBoundaries(map),
+      { initialProps },
+    );
+
+    expect(initializedMap.displayNationalParks).not.toHaveBeenCalled();
+
+    act(() => rerender({ map: initializedMap }));
+
+    expect(initializedMap.displayNationalParks).toHaveBeenCalledExactlyOnceWith(
       boundaryFeatureCollection,
     );
   });

@@ -62,26 +62,6 @@ describe('useDisplayTemperaturePoints', () => {
   afterEach(() => vi.restoreAllMocks());
 
   describe('success test cases', () => {
-    it('observes weather before the map is ready, then displays it when the map initializes', async () => {
-      const map = createTemperatureDisplay();
-
-      const initialProps: { initializedMap: TemperatureDisplay | null } = {
-        initializedMap: null,
-      };
-
-      const { rerender } = renderHook(
-        ({ initializedMap }) => useDisplayTemperaturePoints(initializedMap),
-        { initialProps },
-      );
-
-      expect(useWeatherDataCache).toHaveBeenCalledOnce();
-      expect(map.displayTemperaturePoints).not.toHaveBeenCalled();
-
-      await act(async () => rerender({ initializedMap: map }));
-
-      expect(map.displayTemperaturePoints).toHaveBeenCalledOnce();
-    });
-
     it('waits for weather data before displaying temperatures', async () => {
       const map = createTemperatureDisplay();
       useWeatherDataCache.mockReturnValue({ data: undefined });
@@ -138,7 +118,14 @@ describe('useDisplayTemperaturePoints', () => {
         { initialProps },
       );
 
+      expect(useWeatherDataCache).toHaveBeenCalledOnce();
+      expect(map.displayTemperaturePoints).not.toHaveBeenCalled();
+
       useWeatherDataCache.mockReturnValue({ data: createWeatherData(20) });
+      await act(async () => rerender({ initializedMap: null }));
+
+      expect(map.displayTemperaturePoints).not.toHaveBeenCalled();
+
       await act(async () => rerender({ initializedMap: map }));
 
       expect(map.displayTemperaturePoints).toHaveBeenCalledExactlyOnceWith(

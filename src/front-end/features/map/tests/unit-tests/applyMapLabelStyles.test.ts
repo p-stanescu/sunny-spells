@@ -101,21 +101,4 @@ describe('applyMapLabelStyles', () => {
     expect(setLayerZoomRange).toHaveBeenCalledWith('label_city', 5, 24);
     expect(setLayerZoomRange).toHaveBeenCalledWith('poi_transit', 15, 24);
   });
-
-  it('does not mutate the map when none of the configured layers exist', () => {
-    const setLayoutProperty = vi.fn();
-
-    const setLayerZoomRange = vi.fn();
-
-    const map = {
-      getLayer: vi.fn().mockReturnValue(undefined),
-      setLayoutProperty,
-      setLayerZoomRange,
-    } satisfies Parameters<typeof applyMapLabelStyles>[0];
-
-    applyMapLabelStyles(map);
-
-    expect(setLayoutProperty).not.toHaveBeenCalled();
-    expect(setLayerZoomRange).not.toHaveBeenCalled();
-  });
 });

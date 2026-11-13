@@ -5,8 +5,9 @@ const mapLibreIndependentSources = import.meta.glob(
     '../../presentation/hooks/*.ts',
     '../../national-park-boundary/*.ts',
     '../../temperature-points/**/*.ts',
-    // Application dependency tests already cover these files.
+    // Application logic and contracts have their own dependency checks.
     '!../../temperature-points/display-temperatures/**/*.ts',
+    '!../../temperature-points/types/*.ts',
   ],
   {
     eager: true,

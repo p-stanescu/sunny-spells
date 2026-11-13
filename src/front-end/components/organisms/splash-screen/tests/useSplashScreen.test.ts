@@ -13,14 +13,10 @@ describe('useSplashScreenHook', () => {
     vi.restoreAllMocks();
   });
 
-  it('starts in the visible phase', () => {
+  it('starts visible and enters the leaving phase after the splash duration', () => {
     const { result } = renderHook(() => useSplashScreenHook());
 
     expect(result.current.splashPhase).toBe('visible');
-  });
-
-  it('enters the leaving phase after the splash duration', () => {
-    const { result } = renderHook(() => useSplashScreenHook());
 
     act(() => {
       vi.advanceTimersByTime(3300);
