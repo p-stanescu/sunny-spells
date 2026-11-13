@@ -20,7 +20,7 @@ describe('temperature-point layer creation', () => {
       maxzoom: 8.5,
       filter: ['<=', ['get', 'populationRank'], 3],
       layout: {
-        'icon-image': 'weather-temperature-marker',
+        'icon-image': 'temperatures:pin',
         'icon-anchor': 'bottom',
         'icon-padding': 4,
         'text-padding': 4,

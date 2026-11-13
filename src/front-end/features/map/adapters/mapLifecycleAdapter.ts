@@ -16,13 +16,10 @@ import { displayTemperaturePointsOnMap } from './temperatures/displayTemperature
 export function mountMap(mapContainer: HTMLDivElement): MapLifecycle {
   const map = createMap(mapContainer);
 
-  const mapLifetime = new AbortController();
-
   map.on('error', ({ error }): void => {
     logger.error('Unable to render the map', { error });
   });
 
-  applyMapTemperatureMarkers(map, mapLifetime.signal);
   addNavigationControl(map);
   addGeolocationControl(map);
   addResetMapViewControl(map);
@@ -31,6 +28,7 @@ export function mountMap(mapContainer: HTMLDivElement): MapLifecycle {
     subscribeToReady(onReady): MapLoadSubscription {
       const mapLoadSubscription = map.on('load', (): void => {
         applyMapLabelStyles(map);
+        applyMapTemperatureMarkers(map);
         onReady();
       });
 
@@ -50,9 +48,6 @@ export function mountMap(mapContainer: HTMLDivElement): MapLifecycle {
       return displayResult;
     },
     remove(): void {
-      // Pending image requests may finish, but must not register images on a removed map.
-      mapLifetime.abort();
-      map.setMissingStyleImageResolver(null);
       map.remove();
     },
   };

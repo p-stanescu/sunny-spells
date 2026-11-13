@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createPendingImage } from './fixtures/createPendingImage.ts';
-import { temperatures } from './fixtures/temperaturePoints.ts';
 
 const mapLibreMocks = vi.hoisted(() => {
   let loadListener: (() => void) | undefined;
@@ -14,14 +12,7 @@ const mapLibreMocks = vi.hoisted(() => {
       return { unsubscribe: vi.fn() };
     }),
     remove: vi.fn(),
-    setMissingStyleImageResolver: vi.fn(),
-    loadImage: vi.fn(),
-    hasImage: vi.fn().mockReturnValue(false),
-    addImage: vi.fn(),
-    getSource: vi.fn(),
-    getLayer: vi.fn(),
-    addSource: vi.fn(),
-    addLayer: vi.fn(),
+    addSprite: vi.fn(),
   };
 
   const navigationControl = {
@@ -82,8 +73,6 @@ describe('mountMap', () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.restoreAllMocks();
-    mapLibreMocks.map.getSource.mockReset();
-    mapLibreMocks.map.loadImage.mockReset();
   });
 
   it('passes the container to MapLibre and applies label styles after loading', () => {
@@ -153,12 +142,17 @@ describe('mountMap', () => {
     }
 
     expect(applyMapLabelStyles).not.toHaveBeenCalled();
+    expect(mapLibreMocks.map.addSprite).not.toHaveBeenCalled();
 
     expect(onReady).not.toHaveBeenCalled();
     loadListener();
     expect(onReady).toHaveBeenCalledOnce();
 
     expect(applyMapLabelStyles).toHaveBeenCalledWith(mapLibreMocks.map);
+    expect(mapLibreMocks.map.addSprite).toHaveBeenCalledExactlyOnceWith(
+      'temperatures',
+      new URL('/map/temperature-markers/sprite', window.location.href).href,
+    );
   });
 
   it('unmounts one MapLibre map', () => {
@@ -167,75 +161,7 @@ describe('mountMap', () => {
     const map = mountMap(mapContainer);
 
     map.remove();
-    expect(
-      mapLibreMocks.map.setMissingStyleImageResolver,
-    ).toHaveBeenLastCalledWith(null);
 
     expect(mapLibreMocks.map.remove).toHaveBeenCalledOnce();
-  });
-
-  describe('temperature resource lifecycle', () => {
-    it('ignores a pending marker when the lifecycle removes the map', async () => {
-      const imageRequest = createPendingImage();
-      mapLibreMocks.map.loadImage.mockReturnValue(imageRequest.promise);
-      const lifecycle = mountMap(document.createElement('div'));
-
-      const [resolveImage] =
-        mapLibreMocks.map.setMissingStyleImageResolver.mock.calls[0];
-
-      const loadingImage = resolveImage('weather-temperature-marker');
-
-      lifecycle.remove();
-      imageRequest.resolve({ data: new Image(192, 240) });
-      await loadingImage;
-
-      expect(mapLibreMocks.map.addImage).not.toHaveBeenCalled();
-      expect(mapLibreMocks.map.remove).toHaveBeenCalledOnce();
-    });
-
-    it.each(['before', 'after'] as const)(
-      'keeps the latest weather when it changes %s the marker image finishes',
-      async (updateTiming) => {
-        const imageRequest = createPendingImage();
-        mapLibreMocks.map.loadImage.mockReturnValue(imageRequest.promise);
-        const lifecycle = mountMap(document.createElement('div'));
-
-        const [resolveImage] =
-          mapLibreMocks.map.setMissingStyleImageResolver.mock.calls[0];
-
-        await lifecycle.displayTemperaturePoints(temperatures);
-        const loadingImage = resolveImage('weather-temperature-marker');
-
-        const setData = vi.fn().mockResolvedValue(undefined);
-        mapLibreMocks.map.getSource.mockReturnValue({ setData });
-        const refreshedTemperatures = {
-          ...temperatures,
-          features: temperatures.features.map((point) => ({
-            ...point,
-            properties: {
-              ...point.properties,
-              temperature: 20,
-              temperatureLabel: '20°C',
-            },
-          })),
-        };
-
-        if (updateTiming === 'before') {
-          await lifecycle.displayTemperaturePoints(refreshedTemperatures);
-          imageRequest.resolve({ data: new Image(192, 240) });
-          await loadingImage;
-        } else {
-          imageRequest.resolve({ data: new Image(192, 240) });
-          await loadingImage;
-          await lifecycle.displayTemperaturePoints(refreshedTemperatures);
-        }
-
-        expect(setData).toHaveBeenCalledExactlyOnceWith(refreshedTemperatures);
-        expect(mapLibreMocks.map.loadImage).toHaveBeenCalledOnce();
-        expect(mapLibreMocks.map.addImage).toHaveBeenCalledOnce();
-        expect(mapLibreMocks.map.addSource).toHaveBeenCalledOnce();
-        expect(mapLibreMocks.map.addLayer).toHaveBeenCalledTimes(4);
-      },
-    );
   });
 });

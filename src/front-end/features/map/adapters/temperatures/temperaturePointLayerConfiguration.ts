@@ -5,7 +5,7 @@ import type { TemperaturePointLayerTier } from './types/temperatureRenderingType
  */
 export const TEMPERATURE_POINTS_SOURCE_ID = 'weather-points';
 
-export const TEMPERATURE_MARKER_IMAGE_ID = 'weather-temperature-marker';
+export const TEMPERATURE_MARKER_IMAGE_ID = 'temperatures:pin';
 
 /**
  * Population-rank and zoom ranges progressively reveal more temperature

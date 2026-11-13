@@ -5,10 +5,7 @@ export type TemperaturePointMap = Pick<
   'getSource' | 'getLayer' | 'addSource' | 'addLayer'
 >;
 
-export type TemperatureMarkerMap = Pick<
-  Map,
-  'setMissingStyleImageResolver' | 'loadImage' | 'hasImage' | 'addImage'
->;
+export type TemperatureMarkerMap = Pick<Map, 'addSprite'>;
 
 export type TemperaturePointLayerTier = {
   labelLayerId: string;

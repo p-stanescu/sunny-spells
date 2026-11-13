@@ -17,16 +17,9 @@ test('keeps boundaries and navigation usable while the temperature pin downloads
   });
   let imageRequestCount = 0;
 
-  await page.route('**/temperature-location.webp*', async (route) => {
-    const isAssetModule = new URL(route.request().url()).searchParams.has(
-      'import',
-    );
-
-    // Vite imports the image URL as a module before requesting the image itself.
-    if (isAssetModule === false) {
-      imageRequestCount += 1;
-      await imageDownload;
-    }
+  await page.route('**/map/temperature-markers/sprite.png', async (route) => {
+    imageRequestCount += 1;
+    await imageDownload;
 
     await route.continue();
   });
