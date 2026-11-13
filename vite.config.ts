@@ -11,6 +11,16 @@ export default defineConfig(({ mode }) => {
     plugins: [
       tanstackRouter({
         target: 'react',
+        autoCodeSplitting: true,
+        codeSplittingOptions: {
+          splitBehavior: ({ routeId }) => {
+            if (routeId === '/map') {
+              return [['component']];
+            }
+
+            return [];
+          },
+        },
         routesDirectory: './src/front-end/routes',
         generatedRouteTree: './src/front-end/routeTree.gen.ts',
       }),
@@ -19,7 +29,26 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'autoUpdate',
         workbox: {
-          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          // Download map assets when the map opens, then cache them for reuse.
+          globIgnores: [
+            '**/map-*.js',
+            '**/maplibre-gl-worker-*.js',
+            '**/map-*.css',
+          ],
+          runtimeCaching: [
+            {
+              urlPattern: ({ url, sameOrigin }) =>
+                sameOrigin === true &&
+                /\/assets\/(?:map|maplibre-gl-worker)-[^/]+\.(?:js|css)$/.test(
+                  url.pathname,
+                ),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'map-assets',
+                expiration: { maxEntries: 6 },
+              },
+            },
+          ],
         },
         manifest: {
           id: '/',

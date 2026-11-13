@@ -22,6 +22,7 @@
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:e2e": "playwright test",
+    "test:e2e:pages": "VITE_API_BASE_URL=/sunny-spells pnpm build:app && playwright test --config playwright.pages.config.ts",
     "test:e2e:update-snapshots": "playwright test --update-snapshots",
     "test:coverage": "vitest run --coverage",
     "test:coverage:source": "vitest run --coverage --coverage.include=\"src/**/*.ts\" --coverage.exclude=\"src/**/*.test.ts\" --coverage.exclude=\"src/front-end/routeTree.gen.ts\" --coverage.reporter=text --coverage.reporter=html",

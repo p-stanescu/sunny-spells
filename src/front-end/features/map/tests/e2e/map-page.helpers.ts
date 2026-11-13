@@ -11,6 +11,8 @@ declare global {
 }
 
 export async function captureMapLibreInstance(page: Page): Promise<void> {
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+
   const devtoolsSession = await page.context().newCDPSession(page);
 
   const prototypeEvaluation = await devtoolsSession.send('Runtime.evaluate', {
