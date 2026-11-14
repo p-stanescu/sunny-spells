@@ -1,6 +1,6 @@
-import type { TemperaturePointFeatureCollection } from '../../../temperature-points/display-temperatures/types/temperatureTypes.ts';
+import type { FeatureCollection, Point } from 'geojson';
 
-export const temperatures: TemperaturePointFeatureCollection = {
+export const temperatures: FeatureCollection<Point> = {
   type: 'FeatureCollection',
   features: [
     {

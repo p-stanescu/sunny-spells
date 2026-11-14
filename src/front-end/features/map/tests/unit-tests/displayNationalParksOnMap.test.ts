@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { displayNationalParksOnMap } from '../../adapters/national-parks/displayNationalParksOnMap.ts';
 import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
@@ -28,10 +28,6 @@ const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
 };
 
 describe('displayNationalParksOnMap', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('adds all boundaries, a translucent fill, and a solid outline', () => {
     const map = {
       getSource: vi.fn().mockReturnValue(undefined),
@@ -83,6 +79,23 @@ describe('displayNationalParksOnMap', () => {
 
     expect(result).toEqual({ ok: true, value: null });
 
+    expect(map.addSource).not.toHaveBeenCalled();
+    expect(map.addLayer).not.toHaveBeenCalled();
+  });
+  it('captures a renderer exception without continuing layer setup', () => {
+    const error = new Error('Map style unavailable');
+
+    const map = {
+      getSource: (): never => {
+        throw error;
+      },
+      addSource: vi.fn(),
+      addLayer: vi.fn(),
+    };
+
+    const result = displayNationalParksOnMap(map, boundaryFeatureCollection);
+
+    expect(result).toEqual({ ok: false, error });
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();
   });

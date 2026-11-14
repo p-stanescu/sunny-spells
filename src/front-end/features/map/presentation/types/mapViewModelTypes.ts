@@ -1,11 +1,11 @@
 import type { RefObject } from 'react';
-import type { MapLifecycle } from './mapLifecycleTypes.ts';
+import type { Map } from 'maplibre-gl';
 
 export type MapContainerReference = RefObject<HTMLDivElement | null>;
 
 export type MapLoadState =
   | { status: 'loading'; initializedMap: null }
-  | { status: 'ready'; initializedMap: MapLifecycle };
+  | { status: 'ready'; initializedMap: Map };
 
 export type MapViewModel = MapLoadState & {
   mapContainerRef: MapContainerReference;

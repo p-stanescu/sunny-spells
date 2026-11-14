@@ -1,5 +1,9 @@
 import * as maplibregl from 'maplibre-gl';
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { logger } from '../../../../logger-utils/createLogger.ts';
+import { applyMapLabelStyles } from './labels/applyMapLabelStyles.ts';
+import { addMapControls } from './navigation/addMapControls.ts';
+import { applyMapTemperatureMarkers } from '../temperature-points/applyMapTemperatureMarkers.ts';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -27,6 +31,17 @@ export function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
   };
 
   const map = new maplibregl.Map(mapOptions);
+
+  map.on('error', ({ error }): void => {
+    logger.error('Unable to render the map', { error });
+  });
+
+  addMapControls(map);
+
+  map.on('load', (): void => {
+    applyMapLabelStyles(map);
+    applyMapTemperatureMarkers(map);
+  });
 
   return map;
 }

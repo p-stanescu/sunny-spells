@@ -1,5 +1,6 @@
 import type { Map } from 'maplibre-gl';
 
+/** The native map methods used by temperature rendering. */
 export type TemperaturePointMap = Pick<
   Map,
   'getSource' | 'getLayer' | 'addSource' | 'addLayer'

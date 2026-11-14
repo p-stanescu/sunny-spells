@@ -1,21 +1,24 @@
 import { useEffect } from 'react';
 import { createNationalParkBoundaryFeatureCollection } from './display-national-parks/createNationalParkBoundaryFeatureCollection.ts';
-import type { NationalParkDisplay } from './types/nationalParkDisplayTypes.ts';
+import { displayNationalParksOnMap } from '../adapters/national-parks/displayNationalParksOnMap.ts';
+import type { MapInstance } from '../adapters/national-parks/types/nationalParkRenderingTypes.ts';
+import type { NationalParkDisplayResult } from './types/nationalParkDisplayTypes.ts';
 
 /** Displays park boundaries and names once the map is ready. */
 export function useDisplayNationalParkBoundaries(
-  initializedMap: NationalParkDisplay | null,
+  initializedMap: MapInstance | null,
 ): void {
   useEffect((): void => {
-    if (initializedMap === null) {
-      return;
+    let result: NationalParkDisplayResult | undefined;
+
+    if (initializedMap !== null) {
+      result = displayNationalParksOnMap(
+        initializedMap,
+        createNationalParkBoundaryFeatureCollection(),
+      );
     }
 
-    const boundaries = createNationalParkBoundaryFeatureCollection();
-
-    const result = initializedMap.displayNationalParks(boundaries);
-
-    if (result.ok === false) {
+    if (result?.ok === false) {
       throw result.error;
     }
   }, [initializedMap]);

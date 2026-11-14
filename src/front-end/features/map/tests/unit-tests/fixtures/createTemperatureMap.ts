@@ -1,5 +1,5 @@
 import { vi, type Mock } from 'vitest';
-import type { TemperaturePointMap } from '../../../adapters/temperatures/types/temperatureRenderingTypes.ts';
+import type { TemperaturePointMap } from '../../../temperature-points/types/temperatureRenderingTypes.ts';
 
 export function createTemperatureMap(): {
   map: { [Method in keyof TemperaturePointMap]: Mock };

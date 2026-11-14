@@ -5,9 +5,3 @@ export type NationalParkDisplayResult = Result<
   NationalParkBoundaryFeatureCollection | null,
   unknown
 >;
-
-export type NationalParkDisplay = {
-  displayNationalParks: (
-    boundaries: NationalParkBoundaryFeatureCollection,
-  ) => NationalParkDisplayResult;
-};

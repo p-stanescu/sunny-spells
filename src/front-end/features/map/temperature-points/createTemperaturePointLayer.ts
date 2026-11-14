@@ -5,7 +5,7 @@ import {
 } from './temperaturePointLayerConfiguration.ts';
 import type { TemperaturePointLayerTier } from './types/temperatureRenderingTypes.ts';
 
-/** Places the temperature inside a pin for one zoom and population-rank range. */
+/** Defines the pin and label styling for one zoom and population-rank range. */
 export function createTemperaturePointLayer(
   layerTier: TemperaturePointLayerTier,
 ): SymbolLayerSpecification {

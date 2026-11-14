@@ -32,13 +32,14 @@ describe('createAnimatedZoomControl', () => {
   });
 
   it.each([
-    ['in', 9],
-    ['out', 7],
+    ['in', 8, 9],
+    ['out', 8, 7],
+    ['in', 8.5, 9.5],
   ])(
-    'animates zoom %s without also invoking the built-in handler',
-    (direction, zoom) => {
+    'animates zoom %s from %s to %s without also invoking the built-in handler',
+    (direction, currentZoom, zoom) => {
       const map = {
-        getZoom: (): number => 8,
+        getZoom: (): number => currentZoom,
         getMinZoom: (): number => 0,
         getMaxZoom: (): number => 20,
         flyTo: vi.fn(),

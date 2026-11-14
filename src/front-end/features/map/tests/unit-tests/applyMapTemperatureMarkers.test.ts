@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyMapTemperatureMarkers } from '../../adapters/temperatures/applyMapTemperatureMarkers.ts';
+import { applyMapTemperatureMarkers } from '../../temperature-points/applyMapTemperatureMarkers.ts';
 
 describe('applyMapTemperatureMarkers', () => {
   afterEach(() => vi.unstubAllEnvs());

@@ -1,7 +1,7 @@
 import type { TemperaturePointLayerTier } from './types/temperatureRenderingTypes.ts';
 
 /**
- * Stable identifier shared by the temperature GeoJSON source and its layers.
+ * Stable identifier for the temperature GeoJSON source used by every zoom tier.
  */
 export const TEMPERATURE_POINTS_SOURCE_ID = 'weather-points';
 

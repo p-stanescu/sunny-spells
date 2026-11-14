@@ -67,9 +67,9 @@ vi.mock('../../adapters/labels/applyMapLabelStyles.ts', () => ({
   applyMapLabelStyles,
 }));
 
-import { mountMap } from '../../adapters/mapLifecycleAdapter.ts';
+import { createMap } from '../../adapters/createMap.ts';
 
-describe('mountMap', () => {
+describe('createMap', () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.restoreAllMocks();
@@ -78,10 +78,8 @@ describe('mountMap', () => {
   it('passes the container to MapLibre and applies label styles after loading', () => {
     const mapContainer = document.createElement('div');
 
-    const lifecycle = mountMap(mapContainer);
-
-    const onReady = vi.fn();
-    lifecycle.subscribeToReady(onReady);
+    const map = createMap(mapContainer);
+    expect(map).toBe(mapLibreMocks.map);
 
     expect(mapLibreMocks.MapConstructor).toHaveBeenCalledWith({
       container: mapContainer,
@@ -144,24 +142,12 @@ describe('mountMap', () => {
     expect(applyMapLabelStyles).not.toHaveBeenCalled();
     expect(mapLibreMocks.map.addSprite).not.toHaveBeenCalled();
 
-    expect(onReady).not.toHaveBeenCalled();
     loadListener();
-    expect(onReady).toHaveBeenCalledOnce();
 
     expect(applyMapLabelStyles).toHaveBeenCalledWith(mapLibreMocks.map);
     expect(mapLibreMocks.map.addSprite).toHaveBeenCalledExactlyOnceWith(
       'temperatures',
       new URL('/map/temperature-markers/sprite', window.location.href).href,
     );
-  });
-
-  it('unmounts one MapLibre map', () => {
-    const mapContainer = document.createElement('div');
-
-    const map = mountMap(mapContainer);
-
-    map.remove();
-
-    expect(mapLibreMocks.map.remove).toHaveBeenCalledOnce();
   });
 });
