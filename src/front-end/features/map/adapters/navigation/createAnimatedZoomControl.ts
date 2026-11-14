@@ -11,7 +11,7 @@ export function createAnimatedZoomControl(
 ): IControl {
   const navigationControl = new NavigationControl(options);
 
-  let removeZoomListeners: (() => void) | undefined;
+  const zoomListenerController = new AbortController();
 
   const onAdd = (map: Map): HTMLElement => {
     const controlContainer = navigationControl.onAdd(map);
@@ -38,20 +38,19 @@ export function createAnimatedZoomControl(
       }
     };
 
-    zoomInButton?.addEventListener('click', handleZoomIn, true);
-    zoomOutButton?.addEventListener('click', handleZoomOut, true);
-
-    removeZoomListeners = (): void => {
-      zoomInButton?.removeEventListener('click', handleZoomIn, true);
-      zoomOutButton?.removeEventListener('click', handleZoomOut, true);
+    const listenerOptions: AddEventListenerOptions = {
+      capture: true,
+      signal: zoomListenerController.signal,
     };
+
+    zoomInButton?.addEventListener('click', handleZoomIn, listenerOptions);
+    zoomOutButton?.addEventListener('click', handleZoomOut, listenerOptions);
 
     return controlContainer;
   };
 
   const onRemove = (): void => {
-    removeZoomListeners?.();
-    removeZoomListeners = undefined;
+    zoomListenerController.abort();
     navigationControl.onRemove();
   };
 
