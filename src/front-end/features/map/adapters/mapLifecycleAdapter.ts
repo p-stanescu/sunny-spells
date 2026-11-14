@@ -36,5 +36,5 @@ export function mountMap(mapContainer: HTMLDivElement): MapLifecycle {
     },
   };
 
-  return lifecycle;
+  return mapLifecycle;
 }
