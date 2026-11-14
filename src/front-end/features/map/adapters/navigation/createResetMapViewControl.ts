@@ -40,7 +40,6 @@ export function createResetMapViewControl(
       return container;
     },
     onRemove(): void {
-      resetButton.onclick = null;
       container.remove();
     },
   };

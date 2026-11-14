@@ -47,7 +47,7 @@ describe('createResetMapViewControl', () => {
     });
   });
 
-  it('removes its DOM and click listener when MapLibre removes the control', () => {
+  it('removes its DOM when MapLibre removes the control', () => {
     const defaultMapView: MapView = {
       bounds: [
         [-11, 49.8],
@@ -64,16 +64,11 @@ describe('createResetMapViewControl', () => {
 
     const container = control.onAdd(map);
 
-    const resetButton = container.querySelector('button');
-
     document.body.append(container);
 
     control.onRemove();
 
-    resetButton?.click();
-
     expect(container.isConnected).toBe(false);
-    expect(map.fitBounds).not.toHaveBeenCalled();
   });
 
   it('can be removed safely before MapLibre adds it', () => {
