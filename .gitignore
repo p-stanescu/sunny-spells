@@ -15,6 +15,9 @@ test-results/
 # TypeScript cache
 *.tsbuildinfo
 
+# TanStack Router temporary files
+.tanstack/
+
 # Environment variables
 .env
 .env.local
