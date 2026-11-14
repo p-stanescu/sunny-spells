@@ -7,6 +7,7 @@ export type MapLoadState =
   | { status: 'loading'; initializedMap: null }
   | { status: 'ready'; initializedMap: Map };
 
-export type MapViewModel = MapLoadState & {
+export type MapViewModel = {
+  status: MapLoadState['status'];
   mapContainerRef: MapContainerReference;
 };
