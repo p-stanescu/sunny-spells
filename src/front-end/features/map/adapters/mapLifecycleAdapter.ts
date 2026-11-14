@@ -17,7 +17,7 @@ export function mountMap(mapContainer: HTMLDivElement): MapLifecycle {
 
   addMapControls(map);
 
-  const lifecycle: MapLifecycle = {
+  const mapLifecycle: MapLifecycle = {
     subscribeToReady(onReady) {
       return map.on('load', (): void => {
         applyMapLabelStyles(map);
