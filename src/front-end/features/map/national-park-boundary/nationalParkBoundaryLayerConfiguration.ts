@@ -5,8 +5,7 @@ import type {
 } from 'maplibre-gl';
 
 /**
- Stable source identifier shared by boundary creation and later source
- updates.
+ * Stable source identifier shared by the park boundary layers.
  */
 export const NATIONAL_PARK_BOUNDARY_SOURCE_ID = 'national-park-boundaries';
 

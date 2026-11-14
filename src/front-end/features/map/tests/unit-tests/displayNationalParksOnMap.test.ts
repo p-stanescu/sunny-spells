@@ -1,7 +1,16 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { displayNationalParksOnMap } from '../../adapters/national-parks/displayNationalParksOnMap.ts';
+import { displayNationalParksOnMap } from '../../national-park-boundary/displayNationalParksOnMap.ts';
 import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
+
+const { createNationalParkBoundaryFeatureCollection } = vi.hoisted(() => ({
+  createNationalParkBoundaryFeatureCollection: vi.fn(),
+}));
+
+vi.mock(
+  '../../national-park-boundary/display-national-parks/createNationalParkBoundaryFeatureCollection.ts',
+  () => ({ createNationalParkBoundaryFeatureCollection }),
+);
 
 const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
   type: 'FeatureCollection',
@@ -28,6 +37,13 @@ const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
 };
 
 describe('displayNationalParksOnMap', () => {
+  beforeEach(() => {
+    createNationalParkBoundaryFeatureCollection.mockReset();
+    createNationalParkBoundaryFeatureCollection.mockReturnValue(
+      boundaryFeatureCollection,
+    );
+  });
+
   it('adds all boundaries, a translucent fill, and a solid outline', () => {
     const map = {
       getSource: vi.fn().mockReturnValue(undefined),
@@ -35,9 +51,7 @@ describe('displayNationalParksOnMap', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof displayNationalParksOnMap>[0];
 
-    const result = displayNationalParksOnMap(map, boundaryFeatureCollection);
-
-    expect(result).toEqual({ ok: true, value: boundaryFeatureCollection });
+    displayNationalParksOnMap(map);
 
     expect(map.getSource).toHaveBeenCalledWith('national-park-boundaries');
     expect(map.addSource).toHaveBeenCalledWith('national-park-boundaries', {
@@ -75,14 +89,13 @@ describe('displayNationalParksOnMap', () => {
       addLayer: vi.fn(),
     } satisfies Parameters<typeof displayNationalParksOnMap>[0];
 
-    const result = displayNationalParksOnMap(map, boundaryFeatureCollection);
+    displayNationalParksOnMap(map);
 
-    expect(result).toEqual({ ok: true, value: null });
-
+    expect(createNationalParkBoundaryFeatureCollection).not.toHaveBeenCalled();
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();
   });
-  it('captures a renderer exception without continuing layer setup', () => {
+  it('propagates a renderer exception without continuing layer setup', () => {
     const error = new Error('Map style unavailable');
 
     const map = {
@@ -93,9 +106,7 @@ describe('displayNationalParksOnMap', () => {
       addLayer: vi.fn(),
     };
 
-    const result = displayNationalParksOnMap(map, boundaryFeatureCollection);
-
-    expect(result).toEqual({ ok: false, error });
+    expect(() => displayNationalParksOnMap(map)).toThrow(error);
     expect(map.addSource).not.toHaveBeenCalled();
     expect(map.addLayer).not.toHaveBeenCalled();
   });

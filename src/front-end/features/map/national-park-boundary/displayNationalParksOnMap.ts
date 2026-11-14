@@ -1,6 +1,4 @@
-import { failure, success } from '../../../../../result-utils/result.ts';
-import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
-import type { NationalParkDisplayResult } from '../../national-park-boundary/types/nationalParkDisplayTypes.ts';
+import { createNationalParkBoundaryFeatureCollection } from './display-national-parks/createNationalParkBoundaryFeatureCollection.ts';
 import { NATIONAL_PARK_LABEL_POINTS } from './nationalParkLabelPoints.ts';
 import {
   NATIONAL_PARK_BOUNDARY_FILL_LAYER,
@@ -11,18 +9,11 @@ import {
 import type { MapInstance } from './types/nationalParkRenderingTypes.ts';
 
 /** Applies park boundaries and labels to the supplied map. */
-export function displayNationalParksOnMap(
-  map: MapInstance,
-  nationalParkBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection,
-): NationalParkDisplayResult {
-  try {
-    if (map.getSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID) !== undefined) {
-      return success(null);
-    }
-
+export function displayNationalParksOnMap(map: MapInstance): void {
+  if (map.getSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID) === undefined) {
     map.addSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID, {
       type: 'geojson',
-      data: nationalParkBoundaryFeatureCollection,
+      data: createNationalParkBoundaryFeatureCollection(),
     });
     map.addLayer(NATIONAL_PARK_BOUNDARY_FILL_LAYER);
     map.addLayer(NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER);
@@ -31,9 +22,5 @@ export function displayNationalParksOnMap(
       data: NATIONAL_PARK_LABEL_POINTS,
     });
     map.addLayer(NATIONAL_PARK_BOUNDARY_LABEL_LAYER);
-
-    return success(nationalParkBoundaryFeatureCollection);
-  } catch (error: unknown) {
-    return failure(error);
   }
 }

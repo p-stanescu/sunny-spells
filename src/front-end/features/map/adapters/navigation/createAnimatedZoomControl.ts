@@ -1,22 +1,9 @@
-import { calculateZoomLevel } from './calculateZoomLevel.ts';
-import type { ZoomDirection } from './types/navigationTypes.ts';
 import {
   NavigationControl,
   type Map,
   type IControl,
   type NavigationControlOptions,
 } from 'maplibre-gl';
-
-function animateZoom(map: Map, direction: ZoomDirection): void {
-  const zoom = calculateZoomLevel({
-    direction,
-    currentZoom: map.getZoom(),
-  });
-
-  const zoomAnimationOptions = { zoom, duration: 900 };
-
-  map.flyTo(zoomAnimationOptions);
-}
 
 /** Keeps the built-in buttons and accessibility while animating zoom changes. */
 export function createAnimatedZoomControl(
@@ -40,14 +27,14 @@ export function createAnimatedZoomControl(
     const handleZoomIn = (event: MouseEvent): void => {
       if (zoomInButton?.disabled === false) {
         event.stopImmediatePropagation();
-        animateZoom(map, 'in');
+        map.flyTo({ zoom: map.getZoom() + 1, duration: 900 });
       }
     };
 
     const handleZoomOut = (event: MouseEvent): void => {
       if (zoomOutButton?.disabled === false) {
         event.stopImmediatePropagation();
-        animateZoom(map, 'out');
+        map.flyTo({ zoom: map.getZoom() - 1, duration: 900 });
       }
     };
 

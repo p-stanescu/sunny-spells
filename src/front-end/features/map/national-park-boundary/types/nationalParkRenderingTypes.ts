@@ -1,6 +1,6 @@
 import type { FeatureCollection, Point } from 'geojson';
 import type { Map } from 'maplibre-gl';
-import type { NationalPark } from '../../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type { NationalPark } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 
 export type NationalParkLabelFeatureCollection = FeatureCollection<
   Point,

@@ -1,13 +1,15 @@
 import type { GeoJSONSource } from 'maplibre-gl';
 import type { FeatureCollection, Point } from 'geojson';
-import type { WeatherDataNationalParks } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type {
+  WeatherDataNationalParks,
+  WeatherDataPoint,
+} from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { logger } from '../../../../logger-utils/createLogger.ts';
 import { formatTemperatureCelsius } from '../../../utilities/formatTemperatureCelsius.ts';
 import type { TemperaturePointMap } from './types/temperatureRenderingTypes.ts';
-import { NATIONAL_PARK_BOUNDARY_LABEL_LAYER } from '../adapters/national-parks/nationalParkBoundaryLayerConfiguration.ts';
-import { createTemperaturePointLayer } from './createTemperaturePointLayer.ts';
+import { NATIONAL_PARK_BOUNDARY_LABEL_LAYER } from '../national-park-boundary/nationalParkBoundaryLayerConfiguration.ts';
 import {
-  TEMPERATURE_POINT_LAYER_TIERS,
+  TEMPERATURE_LAYERS,
   TEMPERATURE_POINTS_SOURCE_ID,
 } from './temperaturePointLayerConfiguration.ts';
 
@@ -26,8 +28,7 @@ export async function displayTemperaturePointsOnMap(
 
     const temperaturePoints: FeatureCollection<
       Point,
-      {
-        populationRank: number;
+      Pick<WeatherDataPoint, 'populationRank'> & {
         temperatureLabel: string;
       }
     > = {
@@ -67,9 +68,8 @@ export async function displayTemperaturePointsOnMap(
       NATIONAL_PARK_BOUNDARY_LABEL_LAYER.id,
     )?.id;
 
-    for (const layerTier of TEMPERATURE_POINT_LAYER_TIERS) {
-      const temperatureLayer = createTemperaturePointLayer(layerTier);
-      map.addLayer(temperatureLayer, parkLabelLayerId);
+    for (const layer of TEMPERATURE_LAYERS) {
+      map.addLayer(layer, parkLabelLayerId);
     }
   } catch (error: unknown) {
     logger.error('Unable to display map temperatures', { error });
