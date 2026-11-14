@@ -27,10 +27,7 @@ export function useDisplayTemperaturePoints(
   const { data: weatherData } = useWeatherDataCache();
 
   useEffect((): void => {
-    const shouldDisplayTemperatures =
-      initializedMap !== null && weatherData !== undefined;
-
-    if (shouldDisplayTemperatures === true) {
+    if (initializedMap !== null && weatherData !== undefined) {
       void displayTemperatures(initializedMap, weatherData.nationalParks);
     }
   }, [initializedMap, weatherData]);

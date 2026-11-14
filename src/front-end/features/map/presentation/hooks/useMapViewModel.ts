@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { mountMap } from '../../adapters/mapLifecycleAdapter.ts';
-import type { MapViewModel } from '../types/mapViewModelTypes.ts';
-import type { MapLifecycle } from '../types/mapLifecycleTypes.ts';
+import type { MapLoadState, MapViewModel } from '../types/mapViewModelTypes.ts';
 
 /** Mounts the map in React's container and removes it during cleanup. */
 export function useMapViewModel(): MapViewModel {
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
-  const [initializedMap, setInitializedMap] = useState<MapLifecycle | null>(
-    null,
-  );
+  const [mapState, setMapState] = useState<MapLoadState>({
+    status: 'loading',
+    initializedMap: null,
+  });
 
   useEffect((): void | (() => void) => {
     const container = mapContainerRef.current;
@@ -17,22 +17,20 @@ export function useMapViewModel(): MapViewModel {
     if (container !== null) {
       const mountedMap = mountMap(container);
 
-      const mapLoadSubscription = mountedMap.subscribeToReady((): void => {
-        setInitializedMap(mountedMap);
+      const subscription = mountedMap.subscribeToReady((): void => {
+        setMapState({ status: 'ready', initializedMap: mountedMap });
       });
 
-      const removeMap = (): void => {
-        mapLoadSubscription.unsubscribe();
+      return (): void => {
+        subscription.unsubscribe();
         mountedMap.remove();
-        setInitializedMap(null);
+        setMapState({ status: 'loading', initializedMap: null });
       };
-
-      return removeMap;
     }
   }, []);
 
   return {
-    initializedMap,
+    ...mapState,
     mapContainerRef,
   };
 }

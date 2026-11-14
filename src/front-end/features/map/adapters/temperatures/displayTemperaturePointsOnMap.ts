@@ -10,7 +10,10 @@ import {
   TEMPERATURE_POINTS_SOURCE_ID,
 } from './temperaturePointLayerConfiguration.ts';
 
-/** Creates the temperature layers once, then updates only their source data. */
+/**
+ * Creates layers once, then updates their source. Results cover invocation
+ * failures; asynchronous rendering errors also reach the map's error listener.
+ */
 export async function displayTemperaturePointsOnMap(
   map: TemperaturePointMap,
   temperaturePoints: TemperaturePointFeatureCollection,

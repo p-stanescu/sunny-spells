@@ -16,33 +16,24 @@ export function displayNationalParksOnMap(
   nationalParkBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection,
 ): NationalParkDisplayResult {
   try {
-    const existingNationalParkBoundaries = map.getSource(
-      NATIONAL_PARK_BOUNDARY_SOURCE_ID,
-    );
-
-    const nationalParkBoundariesNeedAdding =
-      existingNationalParkBoundaries === undefined;
-
-    if (nationalParkBoundariesNeedAdding === true) {
-      map.addSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID, {
-        type: 'geojson',
-        data: nationalParkBoundaryFeatureCollection,
-      });
-      map.addLayer(NATIONAL_PARK_BOUNDARY_FILL_LAYER);
-      map.addLayer(NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER);
-      map.addSource('national-park-labels', {
-        type: 'geojson',
-        data: NATIONAL_PARK_LABEL_POINTS,
-      });
-      map.addLayer(NATIONAL_PARK_BOUNDARY_LABEL_LAYER);
-
-      return success(nationalParkBoundaryFeatureCollection);
-    } else {
+    if (map.getSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID) !== undefined) {
       return success(null);
     }
-  } catch (error: unknown) {
-    const nationalParkDisplayFailure = failure(error);
 
-    return nationalParkDisplayFailure;
+    map.addSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID, {
+      type: 'geojson',
+      data: nationalParkBoundaryFeatureCollection,
+    });
+    map.addLayer(NATIONAL_PARK_BOUNDARY_FILL_LAYER);
+    map.addLayer(NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER);
+    map.addSource('national-park-labels', {
+      type: 'geojson',
+      data: NATIONAL_PARK_LABEL_POINTS,
+    });
+    map.addLayer(NATIONAL_PARK_BOUNDARY_LABEL_LAYER);
+
+    return success(nationalParkBoundaryFeatureCollection);
+  } catch (error: unknown) {
+    return failure(error);
   }
 }

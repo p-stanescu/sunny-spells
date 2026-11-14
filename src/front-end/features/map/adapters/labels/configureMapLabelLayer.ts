@@ -1,5 +1,4 @@
 import type { MapInstance, MapLabelStyle } from './types/mapLabelTypes.ts';
-import { resolveMapLabelZoomRange } from './utilities/resolveMapLabelZoomRange.ts';
 
 /**
  * Configures one existing map-label layer with its text, icon, placement, and
@@ -15,29 +14,21 @@ export function configureMapLabelLayer(
   layerId: string,
   labelStyle: MapLabelStyle,
 ): void {
-  const mapLayer = map.getLayer(layerId);
-
-  const layerExists = Boolean(mapLayer);
-
-  if (layerExists === true) {
-    const { iconSize, textSize } = labelStyle;
-
-    const hasIconSize = iconSize !== undefined;
-
-    const mapLabelZoomRange = resolveMapLabelZoomRange(labelStyle);
-
-    const { maximumZoom, minimumZoom } = mapLabelZoomRange;
-
-    map.setLayoutProperty(layerId, 'text-size', textSize);
-    map.setLayoutProperty(layerId, 'text-allow-overlap', false);
-    map.setLayoutProperty(layerId, 'text-ignore-placement', false);
-
-    if (hasIconSize) {
-      map.setLayoutProperty(layerId, 'icon-size', iconSize);
-      map.setLayoutProperty(layerId, 'icon-allow-overlap', false);
-      map.setLayoutProperty(layerId, 'icon-ignore-placement', false);
-    }
-
-    map.setLayerZoomRange(layerId, minimumZoom, maximumZoom);
+  if (!map.getLayer(layerId)) {
+    return;
   }
+
+  const { iconSize, textSize, minZoom = 0, maxZoom = 24 } = labelStyle;
+
+  map.setLayoutProperty(layerId, 'text-size', textSize);
+  map.setLayoutProperty(layerId, 'text-allow-overlap', false);
+  map.setLayoutProperty(layerId, 'text-ignore-placement', false);
+
+  if (iconSize !== undefined) {
+    map.setLayoutProperty(layerId, 'icon-size', iconSize);
+    map.setLayoutProperty(layerId, 'icon-allow-overlap', false);
+    map.setLayoutProperty(layerId, 'icon-ignore-placement', false);
+  }
+
+  map.setLayerZoomRange(layerId, minZoom, maxZoom);
 }

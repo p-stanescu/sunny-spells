@@ -5,21 +5,20 @@ import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDi
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
 
 export function MapPage(): ReactElement {
-  const { initializedMap, mapContainerRef } = useMapViewModel();
+  const { status, initializedMap, mapContainerRef } = useMapViewModel();
 
   useDisplayNationalParkBoundaries(initializedMap);
 
   useDisplayTemperaturePoints(initializedMap);
 
-  const mapPage = (
+  return (
     <main className={styles.page}>
       <div
         ref={mapContainerRef}
         className={styles.map}
         aria-label="Interactive map of UK national parks"
+        aria-busy={status === 'loading'}
       />
     </main>
   );
-
-  return mapPage;
 }

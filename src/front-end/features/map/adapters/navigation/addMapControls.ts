@@ -1,0 +1,33 @@
+import { GeolocateControl, type Map } from 'maplibre-gl';
+import { createAnimatedZoomControl } from './createAnimatedZoomControl.ts';
+import { createResetMapViewControl } from './createResetMapViewControl.ts';
+import {
+  DEFAULT_MAP_VIEW,
+  MAP_CONTROL_ANIMATION_SPEED,
+} from './mapControlConfiguration.ts';
+
+/** Bottom controls are inserted in reverse order: reset, location, then zoom. */
+export function addMapControls(map: Map): void {
+  map.addControl(
+    createAnimatedZoomControl({ showCompass: false }),
+    'bottom-right',
+  );
+  map.addControl(
+    new GeolocateControl({
+      positionOptions: {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 10_000,
+      },
+      fitBoundsOptions: { maxZoom: 15, speed: MAP_CONTROL_ANIMATION_SPEED },
+      trackUserLocation: false,
+      showAccuracyCircle: true,
+      showUserLocation: true,
+    }),
+    'bottom-right',
+  );
+  map.addControl(
+    createResetMapViewControl(DEFAULT_MAP_VIEW, MAP_CONTROL_ANIMATION_SPEED),
+    'bottom-right',
+  );
+}

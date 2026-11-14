@@ -1,17 +1,10 @@
-/** Optional visibility limits for one map-label layer. */
-export type MapLabelZoomConfiguration = {
+import type { Map } from 'maplibre-gl';
+
+export type MapLabelStyle = {
   minZoom?: number;
   maxZoom?: number;
-};
-
-export interface MapLabelStyle extends MapLabelZoomConfiguration {
   textSize: unknown;
   iconSize?: unknown;
-}
-
-export type MapLabelZoomRange = {
-  minimumZoom: number;
-  maximumZoom: number;
 };
 
 /**
@@ -24,8 +17,8 @@ export type MapInstance = {
   getLayer(layerId: string): unknown;
   setLayoutProperty(
     layerId: string,
-    propertyName: string,
+    propertyName: Parameters<Map['setLayoutProperty']>[1],
     value: unknown,
   ): unknown;
-  setLayerZoomRange(layerId: string, minZoom: number, maxZoom: number): unknown;
+  setLayerZoomRange(...args: Parameters<Map['setLayerZoomRange']>): unknown;
 };

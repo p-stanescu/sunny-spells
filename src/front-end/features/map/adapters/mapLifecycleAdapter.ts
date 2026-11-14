@@ -1,14 +1,9 @@
 import { logger } from '../../../../logger-utils/createLogger.ts';
-import type {
-  MapLifecycle,
-  MapLoadSubscription,
-} from '../presentation/types/mapLifecycleTypes.ts';
+import type { MapLifecycle } from '../presentation/types/mapLifecycleTypes.ts';
 import { createMap } from './createMap.ts';
 import { applyMapLabelStyles } from './labels/applyMapLabelStyles.ts';
 import { displayNationalParksOnMap } from './national-parks/displayNationalParksOnMap.ts';
-import { addNavigationControl } from './navigation/addNavigationControl.ts';
-import { addGeolocationControl } from './navigation/addGeolocationControl.ts';
-import { addResetMapViewControl } from './navigation/addResetMapViewControl.ts';
+import { addMapControls } from './navigation/addMapControls.ts';
 import { applyMapTemperatureMarkers } from './temperatures/applyMapTemperatureMarkers.ts';
 import { displayTemperaturePointsOnMap } from './temperatures/displayTemperaturePointsOnMap.ts';
 
@@ -20,37 +15,26 @@ export function mountMap(mapContainer: HTMLDivElement): MapLifecycle {
     logger.error('Unable to render the map', { error });
   });
 
-  addNavigationControl(map);
-  addGeolocationControl(map);
-  addResetMapViewControl(map);
+  addMapControls(map);
 
-  const mapLifecycle: MapLifecycle = {
-    subscribeToReady(onReady): MapLoadSubscription {
-      const mapLoadSubscription = map.on('load', (): void => {
+  const lifecycle: MapLifecycle = {
+    subscribeToReady(onReady) {
+      return map.on('load', (): void => {
         applyMapLabelStyles(map);
         applyMapTemperatureMarkers(map);
         onReady();
       });
-
-      return mapLoadSubscription;
     },
     displayNationalParks(boundaries) {
-      const displayResult = displayNationalParksOnMap(map, boundaries);
-
-      return displayResult;
+      return displayNationalParksOnMap(map, boundaries);
     },
     displayTemperaturePoints(temperaturePoints) {
-      const displayResult = displayTemperaturePointsOnMap(
-        map,
-        temperaturePoints,
-      );
-
-      return displayResult;
+      return displayTemperaturePointsOnMap(map, temperaturePoints);
     },
     remove(): void {
       map.remove();
     },
   };
 
-  return mapLifecycle;
+  return lifecycle;
 }

@@ -1,6 +1,4 @@
 import type { NationalParkKey } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
-import { createGeoJsonFeature } from '../../geo-json/createGeoJsonFeature.ts';
-import { createGeoJsonFeatureCollection } from '../../geo-json/createGeoJsonFeatureCollection.ts';
 import {
   nationalParkBoundariesConfiguration,
   nationalParkBoundaryPropertiesConfiguration,
@@ -32,16 +30,12 @@ export function createNationalParkBoundaryFeatureCollection(): NationalParkBound
       continue;
     }
 
-    const properties = nationalParkBoundaryPropertiesConfiguration[
-      nationalParkKey
-    ] satisfies NationalParkBoundaryFeature['properties'];
-
-    const boundaryFeature = createGeoJsonFeature(boundary, properties);
-
-    boundaryFeatures.push(boundaryFeature);
+    boundaryFeatures.push({
+      type: 'Feature',
+      geometry: boundary,
+      properties: nationalParkBoundaryPropertiesConfiguration[nationalParkKey],
+    });
   }
 
-  const featureCollection = createGeoJsonFeatureCollection(boundaryFeatures);
-
-  return featureCollection;
+  return { type: 'FeatureCollection', features: boundaryFeatures };
 }

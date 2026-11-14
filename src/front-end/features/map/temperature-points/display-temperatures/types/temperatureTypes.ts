@@ -1,22 +1,20 @@
+import type { Feature, FeatureCollection, Point } from 'geojson';
 import type { WeatherDataPoint } from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type {
-  GeoJsonFeature,
-  GeoJsonFeatureCollection,
-} from '../../../geo-json/types/geoJsonTypes.ts';
 
 type TemperaturePointProperties = Pick<WeatherDataPoint, 'populationRank'> & {
   temperatureLabel: string;
 };
 
-type TemperaturePointGeometry = {
-  type: 'Point';
+type TemperaturePointGeometry = Point & {
   coordinates: [longitude: number, latitude: number];
 };
 
-export type TemperaturePointFeature = GeoJsonFeature<
+export type TemperaturePointFeature = Feature<
   TemperaturePointGeometry,
   TemperaturePointProperties
 >;
 
-export type TemperaturePointFeatureCollection =
-  GeoJsonFeatureCollection<TemperaturePointFeature>;
+export type TemperaturePointFeatureCollection = FeatureCollection<
+  TemperaturePointGeometry,
+  TemperaturePointProperties
+>;

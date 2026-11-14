@@ -1,4 +1,12 @@
-import type { MapLabelStyle } from './types/mapLabelTypes.ts';
+import type { SymbolLayerSpecification } from 'maplibre-gl';
+
+type SymbolLayout = NonNullable<SymbolLayerSpecification['layout']>;
+
+type LabelStyle = {
+  minZoom: number;
+  textSize: NonNullable<SymbolLayout['text-size']>;
+  iconSize?: SymbolLayout['icon-size'];
+};
 
 export const TOWN_LABEL_MIN_ZOOM = 8;
 
@@ -10,7 +18,7 @@ export const TOWN_LABEL_MIN_ZOOM = 8;
  * The separate `minZoom` value prevents the layer from displaying below its
  * intended minimum zoom level.
  */
-export const MAP_LABEL_STYLES: Readonly<Record<string, MapLabelStyle>> = {
+export const MAP_LABEL_STYLES: Readonly<Record<string, LabelStyle>> = {
   label_other: {
     minZoom: 14,
     textSize: ['interpolate', ['linear'], ['zoom'], 14, 13, 17, 19],

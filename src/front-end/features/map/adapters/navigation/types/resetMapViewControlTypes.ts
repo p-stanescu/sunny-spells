@@ -1,16 +1,11 @@
+import type { FitBoundsOptions, LngLatBoundsLike, Map } from 'maplibre-gl';
+
 export type MapView = {
-  bounds: [[number, number], [number, number]];
-  padding: number;
+  bounds: LngLatBoundsLike;
+  padding: NonNullable<FitBoundsOptions['padding']>;
 };
 
-export type AnimatedMapView = {
-  padding: number;
-  speed: number;
-};
-
-export type ResettableMap = {
-  fitBounds: (bounds: MapView['bounds'], options: AnimatedMapView) => unknown;
-};
+export type ResettableMap = Pick<Map, 'fitBounds'>;
 
 export type ResetMapViewControl = {
   onAdd: (map: ResettableMap) => HTMLElement;
