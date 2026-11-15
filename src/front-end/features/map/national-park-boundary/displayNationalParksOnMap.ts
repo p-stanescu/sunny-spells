@@ -10,7 +10,10 @@ import type { MapInstance } from './types/nationalParkRenderingTypes.ts';
 
 /** Applies park boundaries and labels to the supplied map. */
 export function displayNationalParksOnMap(map: MapInstance): void {
-  if (map.getSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID) === undefined) {
+  const nationalParkBoundarySourceIsMissing =
+    map.getSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID) === undefined;
+
+  if (nationalParkBoundarySourceIsMissing === true) {
     map.addSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID, {
       type: 'geojson',
       data: createNationalParkBoundaryFeatureCollection(),
