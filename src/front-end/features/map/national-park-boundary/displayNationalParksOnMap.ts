@@ -14,9 +14,12 @@ export function displayNationalParksOnMap(map: MapInstance): void {
     map.getSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID) === undefined;
 
   if (nationalParkBoundarySourceIsMissing === true) {
+    const nationalParkBoundaryFeatureCollection =
+      createNationalParkBoundaryFeatureCollection();
+
     map.addSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID, {
       type: 'geojson',
-      data: createNationalParkBoundaryFeatureCollection(),
+      data: nationalParkBoundaryFeatureCollection,
     });
     map.addLayer(NATIONAL_PARK_BOUNDARY_FILL_LAYER);
     map.addLayer(NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER);
