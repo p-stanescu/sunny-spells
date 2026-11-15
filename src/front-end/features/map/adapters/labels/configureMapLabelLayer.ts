@@ -14,7 +14,9 @@ export function configureMapLabelLayer(
   layerId: string,
   labelStyle: MapLabelStyle,
 ): void {
-  if (!map.getLayer(layerId)) {
+  const mapLabelLayerIsMissing = map.getLayer(layerId) === undefined;
+
+  if (mapLabelLayerIsMissing === true) {
     return;
   }
 
