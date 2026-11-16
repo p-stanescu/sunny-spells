@@ -34,7 +34,7 @@ test.describe('Home page success test cases', () => {
       introduction.getByRole('heading', { name: 'National parks near you' }),
     ).toBeVisible();
     await expect(introduction).toContainText(
-      'Explore nearby parks and discover the current conditions',
+      'Explore and discover the current conditions of nearby parks',
     );
     await expect(main.locator(':scope > header + section')).toHaveAttribute(
       'aria-label',
