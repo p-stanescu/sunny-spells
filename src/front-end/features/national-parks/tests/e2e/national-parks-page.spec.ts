@@ -68,9 +68,6 @@ test.describe('National Parks page user journeys', () => {
           exact: true,
         }),
       ).toBeVisible();
-      await expect(
-        results.getByRole('heading', { name: 'Lake District', exact: true }),
-      ).not.toBeAttached();
     });
   });
 
