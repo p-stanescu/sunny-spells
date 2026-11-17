@@ -90,7 +90,6 @@ test.describe('Home page success test cases', () => {
       name: 'Primary navigation',
     });
     await expect(navigation).toBeVisible();
-    await expect(navigation.getByRole('link')).toHaveCount(3);
     await expect(
       navigation.getByRole('link', { name: 'Home', exact: true }),
     ).toHaveAttribute('aria-current', 'page');

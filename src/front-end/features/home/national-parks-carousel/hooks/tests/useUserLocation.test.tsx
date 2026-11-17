@@ -25,9 +25,14 @@ describe('useUserLocation', () => {
       expect(getCurrentPosition).not.toHaveBeenCalled();
 
       await waitFor(() => expect(getCurrentPosition).toHaveBeenCalledOnce());
-      expect(result.current.userLocationStatus).toBe('loading');
+      expect(result.current).toEqual({
+        userLocationStatus: 'loading',
+        coordinate: null,
+        error: null,
+      });
 
-      const [onSuccess] = getCurrentPosition.mock.calls[0];
+      const [onSuccess, , options] = getCurrentPosition.mock.calls[0];
+      expect(options).toEqual({ timeout: 15_000 });
 
       const position: GeolocationPosition = {
         coords: {

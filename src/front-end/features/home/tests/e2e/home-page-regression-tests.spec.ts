@@ -157,6 +157,13 @@ for (const { name, width, height } of viewports) {
         page.getByRole('heading', { name: 'Sunny spells' }),
       ).toBeVisible();
       await preparePageForScreenshot(page);
+      const artwork = page
+        .locator('section')
+        .filter({
+          has: page.getByRole('heading', { name: 'Sunny spells' }),
+        })
+        .locator('img');
+      await expect(artwork).toBeInViewport({ ratio: 1 });
       await expect(page).toHaveScreenshot(`splash-${name}.png`, {
         maxDiffPixelRatio: 0,
         threshold: 0.1,
