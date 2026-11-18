@@ -1,3 +1,5 @@
+import type { GeoJSONSource, SymbolLayerSpecification } from 'maplibre-gl';
+import type { WeatherDataNationalParks } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { displayTemperaturePointsOnMap } from '../../temperature-points/displayTemperaturePointsOnMap.ts';
 import { createTemperatureMap } from './fixtures/createTemperatureMap.ts';
@@ -7,14 +9,22 @@ import { createWeatherData } from './fixtures/weatherData.ts';
 
 const weather = createWeatherData(15).nationalParks;
 
+const parkLabelLayer = {
+  id: 'national-park-boundaries-label',
+  type: 'symbol',
+  source: 'national-park-labels',
+} satisfies SymbolLayerSpecification;
+
 describe('displayTemperaturePointsOnMap', () => {
   afterEach(() => vi.restoreAllMocks());
   describe('success test cases', () => {
-    it.each([undefined, { id: 'national-park-boundaries-label' }])(
+    it.each([undefined, parkLabelLayer])(
       'adds the source and layers, preserving park label priority when the layer is %j',
       async (parkLabelLayer) => {
         const { map } = createTemperatureMap();
-        map.getLayer.mockReturnValue(parkLabelLayer);
+        vi.mocked(map.getLayer, { partial: true }).mockReturnValue(
+          parkLabelLayer,
+        );
 
         await displayTemperaturePointsOnMap(map, weather);
         expect(map.getSource).toHaveBeenCalledWith('weather-points');
@@ -106,7 +116,11 @@ describe('displayTemperaturePointsOnMap', () => {
       });
     });
 
-    it.each([
+    const sourceUpdateCases: {
+      description: string;
+      nationalParks: Readonly<Partial<WeatherDataNationalParks>>;
+      collection: typeof temperatures;
+    }[] = [
       {
         description: 'updates readings',
         nationalParks: weather,
@@ -120,13 +134,19 @@ describe('displayTemperaturePointsOnMap', () => {
           features: [],
         },
       },
-    ])(
+    ];
+
+    it.each(sourceUpdateCases)(
       '$description without recreating the marker, source or layers',
       async ({ nationalParks, collection }) => {
         const { map } = createTemperatureMap();
 
-        const setData = vi.fn();
-        map.getSource.mockReturnValue({ setData });
+        const setData = vi
+          .fn<GeoJSONSource['setData']>()
+          .mockResolvedValue(undefined);
+        vi.mocked(map.getSource<GeoJSONSource>, {
+          partial: true,
+        }).mockReturnValue({ setData });
 
         await displayTemperaturePointsOnMap(map, nationalParks);
 
@@ -144,7 +164,9 @@ describe('displayTemperaturePointsOnMap', () => {
       const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const error = new Error('Source update failed');
-      map.getSource.mockReturnValue({
+      vi.mocked(map.getSource<GeoJSONSource>, {
+        partial: true,
+      }).mockReturnValue({
         setData: (): never => {
           throw error;
         },
@@ -163,8 +185,10 @@ describe('displayTemperaturePointsOnMap', () => {
       const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       const error = new Error('Worker rejected source update');
-      map.getSource.mockReturnValue({
-        setData: vi.fn().mockRejectedValue(error),
+      vi.mocked(map.getSource<GeoJSONSource>, {
+        partial: true,
+      }).mockReturnValue({
+        setData: vi.fn<GeoJSONSource['setData']>().mockRejectedValue(error),
       });
 
       await displayTemperaturePointsOnMap(map, weather);

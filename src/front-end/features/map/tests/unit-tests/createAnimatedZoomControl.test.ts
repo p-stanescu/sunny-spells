@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IControl, Map } from 'maplibre-gl';
+import { Map, type IControl } from 'maplibre-gl';
 import { createAnimatedZoomControl } from '../../adapters/navigation/createAnimatedZoomControl.ts';
 
 const controlMocks = vi.hoisted(() => ({
-  defaultZoom: vi.fn(),
+  defaultZoom: vi.fn<(event: MouseEvent) => void>(),
   onRemove: vi.fn<IControl['onRemove']>(),
 }));
 
-vi.mock('maplibre-gl', () => ({
+vi.mock('maplibre-gl', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('maplibre-gl')>()),
   NavigationControl: class implements IControl {
     onAdd = (): HTMLElement => {
       const container = document.createElement('div');
@@ -37,16 +38,12 @@ describe('createAnimatedZoomControl', () => {
   ])(
     'animates zoom %s from %s to %s without also invoking the built-in handler',
     (direction, currentZoom, zoom) => {
-      const map = {
-        getZoom: (): number => currentZoom,
-        getMinZoom: (): number => 0,
-        getMaxZoom: (): number => 20,
-        flyTo: vi.fn(),
-      };
+      const map = vi.mockObject(Map.prototype);
+      map.getZoom.mockReturnValue(currentZoom);
 
       const control = createAnimatedZoomControl({ showCompass: false });
 
-      const container = control.onAdd(map as unknown as Map);
+      const container = control.onAdd(map);
 
       const icon = container.querySelector(
         `.maplibregl-ctrl-zoom-${direction} span`,
@@ -63,18 +60,14 @@ describe('createAnimatedZoomControl', () => {
   );
 
   it('removes its zoom listener and delegates cleanup to the built-in control', () => {
-    const map = {
-      getZoom: (): number => 8,
-      getMinZoom: (): number => 0,
-      getMaxZoom: (): number => 20,
-      flyTo: vi.fn(),
-    };
+    const map = vi.mockObject(Map.prototype);
+    map.getZoom.mockReturnValue(8);
 
     const control = createAnimatedZoomControl({ showCompass: false });
 
-    const container = control.onAdd(map as unknown as Map);
+    const container = control.onAdd(map);
 
-    control.onRemove(map as unknown as Map);
+    control.onRemove(map);
     container.querySelector('button')?.click();
 
     expect(map.flyTo).not.toHaveBeenCalled();

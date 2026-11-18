@@ -1,6 +1,10 @@
 import type { FeatureCollection, Point } from 'geojson';
+import type { WeatherDataPoint } from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
-export const temperatures: FeatureCollection<Point> = {
+export const temperatures: FeatureCollection<
+  Point,
+  Pick<WeatherDataPoint, 'populationRank'> & { temperatureLabel: string }
+> = {
   type: 'FeatureCollection',
   features: [
     {

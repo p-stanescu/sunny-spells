@@ -1,6 +1,22 @@
+import type { MultiPolygon, Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import boundaries from '../../national-park-boundary/display-national-parks/nationalParkBoundaries.json' with { type: 'json' };
 import { nationalParkBoundaryPropertiesConfiguration } from '../../national-park-boundary/display-national-parks/nationalParkBoundariesConfiguration.ts';
+
+// Validate the raw JSON before treating its coordinates as GeoJSON geometry.
+const polygonCoordinatesSchema = z.array(z.array(z.array(z.number())));
+
+const boundaryGeometrySchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('Polygon'),
+    coordinates: polygonCoordinatesSchema,
+  }),
+  z.object({
+    type: z.literal('MultiPolygon'),
+    coordinates: z.array(polygonCoordinatesSchema),
+  }),
+]);
 
 describe('national park boundary data', () => {
   it('contains valid closed polygon rings for every configured park', () => {
@@ -8,15 +24,16 @@ describe('national park boundary data', () => {
       Object.keys(nationalParkBoundaryPropertiesConfiguration).sort(),
     );
 
-    for (const geometry of Object.values(boundaries)) {
-      expect(['Polygon', 'MultiPolygon']).toContain(geometry.type);
+    for (const boundary of Object.values(boundaries)) {
+      const geometry: Polygon | MultiPolygon =
+        boundaryGeometrySchema.parse(boundary);
 
-      let polygons: number[][][][];
+      let polygons: MultiPolygon['coordinates'];
 
       if (geometry.type === 'Polygon') {
-        polygons = [geometry.coordinates as number[][][]];
+        polygons = [geometry.coordinates];
       } else {
-        polygons = geometry.coordinates as number[][][][];
+        polygons = geometry.coordinates;
       }
 
       expect(polygons.length).toBeGreaterThan(0);

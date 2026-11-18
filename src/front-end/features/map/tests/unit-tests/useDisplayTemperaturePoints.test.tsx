@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
+import type { GeoJSONSource } from 'maplibre-gl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GeoLocationWeatherData } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { useDisplayTemperaturePoints } from '../../temperature-points/useDisplayTemperaturePoints.ts';
@@ -43,8 +44,12 @@ describe('useDisplayTemperaturePoints', () => {
 
     const { rerender } = renderHook(() => useDisplayTemperaturePoints(map));
 
-    const setData = vi.fn();
-    map.getSource.mockReturnValue({ setData });
+    const setData = vi
+      .fn<GeoJSONSource['setData']>()
+      .mockResolvedValue(undefined);
+    vi.mocked(map.getSource<GeoJSONSource>, { partial: true }).mockReturnValue({
+      setData,
+    });
 
     await act(async () => rerender());
 
@@ -57,8 +62,12 @@ describe('useDisplayTemperaturePoints', () => {
 
     const { rerender } = renderHook(() => useDisplayTemperaturePoints(map));
 
-    const setData = vi.fn();
-    map.getSource.mockReturnValue({ setData });
+    const setData = vi
+      .fn<GeoJSONSource['setData']>()
+      .mockResolvedValue(undefined);
+    vi.mocked(map.getSource<GeoJSONSource>, { partial: true }).mockReturnValue({
+      setData,
+    });
 
     useWeatherDataCache.mockReturnValue({ data: createWeatherData(20) });
     await act(async () => rerender());

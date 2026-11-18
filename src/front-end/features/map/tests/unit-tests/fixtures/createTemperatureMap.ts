@@ -1,15 +1,15 @@
-import { vi, type Mock } from 'vitest';
+import { vi, type Mocked } from 'vitest';
 import type { TemperaturePointMap } from '../../../temperature-points/types/temperatureRenderingTypes.ts';
 
 export function createTemperatureMap(): {
-  map: { [Method in keyof TemperaturePointMap]: Mock };
+  map: Mocked<TemperaturePointMap>;
 } {
-  const map = {
-    getSource: vi.fn(),
-    getLayer: vi.fn(),
-    addSource: vi.fn(),
-    addLayer: vi.fn(),
-  } satisfies TemperaturePointMap;
+  const map: Mocked<TemperaturePointMap> = {
+    getSource: vi.fn(() => undefined),
+    getLayer: vi.fn<TemperaturePointMap['getLayer']>(),
+    addSource: vi.fn<TemperaturePointMap['addSource']>(),
+    addLayer: vi.fn<TemperaturePointMap['addLayer']>(),
+  };
 
   return { map };
 }

@@ -1,3 +1,4 @@
+import type { Map } from 'maplibre-gl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyMapTemperatureMarkers } from '../../temperature-points/applyMapTemperatureMarkers.ts';
 
@@ -20,7 +21,9 @@ describe('applyMapTemperatureMarkers', () => {
       'registers an additional sprite using the application base $testParameter',
       ({ testParameter, expectedResult }) => {
         vi.stubEnv('BASE_URL', testParameter);
-        const map = { addSprite: vi.fn() };
+        const map = {
+          addSprite: vi.fn<Map['addSprite']>(),
+        } satisfies Pick<Map, 'addSprite'>;
 
         applyMapTemperatureMarkers(map);
 

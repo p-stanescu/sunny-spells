@@ -1,10 +1,19 @@
+import type {
+  FillLayerSpecification,
+  GeoJSONSource,
+  LineLayerSpecification,
+  Map,
+} from 'maplibre-gl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { displayNationalParksOnMap } from '../../national-park-boundary/displayNationalParksOnMap.ts';
 import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
 
 const { createNationalParkBoundaryFeatureCollection } = vi.hoisted(() => ({
-  createNationalParkBoundaryFeatureCollection: vi.fn(),
+  createNationalParkBoundaryFeatureCollection:
+    vi.fn<
+      typeof import('../../national-park-boundary/display-national-parks/createNationalParkBoundaryFeatureCollection.ts').createNationalParkBoundaryFeatureCollection
+    >(),
 }));
 
 vi.mock(
@@ -46,9 +55,9 @@ describe('displayNationalParksOnMap', () => {
 
   it('adds all boundaries, a translucent fill, and a solid outline', () => {
     const map = {
-      getSource: vi.fn().mockReturnValue(undefined),
-      addSource: vi.fn(),
-      addLayer: vi.fn(),
+      getSource: vi.fn(() => undefined),
+      addSource: vi.fn<Map['addSource']>(),
+      addLayer: vi.fn<Map['addLayer']>(),
     } satisfies Parameters<typeof displayNationalParksOnMap>[0];
 
     displayNationalParksOnMap(map);
@@ -66,7 +75,7 @@ describe('displayNationalParksOnMap', () => {
         'fill-color': '#6F8F63',
         'fill-opacity': 0.18,
       },
-    });
+    } satisfies FillLayerSpecification);
     expect(map.addLayer).toHaveBeenNthCalledWith(2, {
       id: 'national-park-boundaries-outline',
       type: 'line',
@@ -79,14 +88,19 @@ describe('displayNationalParksOnMap', () => {
         'line-cap': 'round',
         'line-join': 'round',
       },
-    });
+    } satisfies LineLayerSpecification);
   });
 
   it('does not add a duplicate source or layers', () => {
     const map = {
-      getSource: vi.fn().mockReturnValue({}),
-      addSource: vi.fn(),
-      addLayer: vi.fn(),
+      getSource: vi
+        .mocked(vi.fn<Map['getSource']>(), { partial: true })
+        .mockReturnValue({
+          id: 'national-park-boundaries',
+          type: 'geojson',
+        } satisfies Pick<GeoJSONSource, 'id' | 'type'>),
+      addSource: vi.fn<Map['addSource']>(),
+      addLayer: vi.fn<Map['addLayer']>(),
     } satisfies Parameters<typeof displayNationalParksOnMap>[0];
 
     displayNationalParksOnMap(map);
@@ -102,9 +116,9 @@ describe('displayNationalParksOnMap', () => {
       getSource: (): never => {
         throw error;
       },
-      addSource: vi.fn(),
-      addLayer: vi.fn(),
-    };
+      addSource: vi.fn<Map['addSource']>(),
+      addLayer: vi.fn<Map['addLayer']>(),
+    } satisfies Parameters<typeof displayNationalParksOnMap>[0];
 
     expect(() => displayNationalParksOnMap(map)).toThrow(error);
     expect(map.addSource).not.toHaveBeenCalled();

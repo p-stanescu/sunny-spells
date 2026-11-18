@@ -1,25 +1,34 @@
-import type { SymbolLayerSpecification } from 'maplibre-gl';
+import type { Map, SymbolLayerSpecification } from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 import { applyMapLabelStyles } from '../../adapters/labels/applyMapLabelStyles.ts';
 
 describe('applyMapLabelStyles', () => {
   it('applies configured visibility ranges only to layers present in the style', () => {
-    const availableLayers: SymbolLayerSpecification[] = [
+    const availableLayers = [
       'label_town',
       'label_city',
       'label_city_capital',
       'poi_transit',
-    ].map((id) => ({ id, type: 'symbol', source: 'test-labels' }));
+    ].map(
+      (id) =>
+        ({
+          id,
+          type: 'symbol',
+          source: 'test-labels',
+        }) satisfies SymbolLayerSpecification,
+    );
 
     const availableLayerIds = new Set(availableLayers.map(({ id }) => id));
 
     const map = {
-      getLayer: vi.fn((id: string) =>
-        availableLayers.find((layer) => layer.id === id),
-      ),
-      setLayoutProperty: vi.fn(),
-      setLayerZoomRange: vi.fn(),
+      getLayer: vi.fn<Map['getLayer']>(),
+      setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
+      setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
     } satisfies Parameters<typeof applyMapLabelStyles>[0];
+
+    vi.mocked(map.getLayer, { partial: true }).mockImplementation((id) =>
+      availableLayers.find((layer) => layer.id === id),
+    );
 
     applyMapLabelStyles(map);
 

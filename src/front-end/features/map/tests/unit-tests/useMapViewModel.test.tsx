@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import type { MapEventType, Subscription } from 'maplibre-gl';
 import { act, render, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useMapViewModel } from '../../presentation/hooks/useMapViewModel.ts';
@@ -9,22 +10,30 @@ const {
   createMap,
   useDisplayNationalParkBoundaries,
   useDisplayTemperaturePoints,
-} = vi.hoisted(() => {
-  const mapLoadSubscription = { unsubscribe: vi.fn() };
+} = await vi.hoisted(async () => {
+  const { Map } = await import('maplibre-gl');
 
-  const map = {
-    remove: vi.fn(),
-    on: vi
-      .fn<(event: 'load', listener: () => void) => typeof mapLoadSubscription>()
-      .mockReturnValue(mapLoadSubscription),
-  };
+  const mapLoadSubscription = {
+    unsubscribe: vi.fn<Subscription['unsubscribe']>(),
+  } satisfies Subscription;
+
+  const map = vi.mockObject(Map.prototype);
+  map.on.mockReturnValue(mapLoadSubscription);
 
   return {
     map,
     mapLoadSubscription,
-    createMap: vi.fn().mockReturnValue(map),
-    useDisplayNationalParkBoundaries: vi.fn(),
-    useDisplayTemperaturePoints: vi.fn(),
+    createMap: vi
+      .fn<typeof import('../../adapters/createMap.ts').createMap>()
+      .mockReturnValue(map),
+    useDisplayNationalParkBoundaries:
+      vi.fn<
+        typeof import('../../national-park-boundary/useDisplayNationalParkBoundaries.ts').useDisplayNationalParkBoundaries
+      >(),
+    useDisplayTemperaturePoints:
+      vi.fn<
+        typeof import('../../temperature-points/useDisplayTemperaturePoints.ts').useDisplayTemperaturePoints
+      >(),
   };
 });
 
@@ -73,7 +82,13 @@ describe('useMapViewModel', () => {
     expect(useDisplayTemperaturePoints).toHaveBeenCalledExactlyOnceWith(null);
 
     const [, handleMapLoad] = map.on.mock.calls[0];
-    act(() => handleMapLoad());
+
+    const loadEvent: MapEventType['load'] = {
+      type: 'load',
+      target: map,
+      originalEvent: undefined,
+    };
+    act(() => handleMapLoad(loadEvent));
     rerender(<TestMapPage />);
 
     expect(createMap).toHaveBeenCalledOnce();

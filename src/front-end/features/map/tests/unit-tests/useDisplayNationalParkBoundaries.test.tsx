@@ -1,10 +1,16 @@
 import { act, renderHook } from '@testing-library/react';
+import type { Map } from 'maplibre-gl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
 
 const { createNationalParkBoundaryFeatureCollection } = vi.hoisted(() => {
-  const preparation = { createNationalParkBoundaryFeatureCollection: vi.fn() };
+  const preparation = {
+    createNationalParkBoundaryFeatureCollection:
+      vi.fn<
+        typeof import('../../national-park-boundary/display-national-parks/createNationalParkBoundaryFeatureCollection.ts').createNationalParkBoundaryFeatureCollection
+      >(),
+  };
 
   return preparation;
 });
@@ -38,10 +44,10 @@ const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
 };
 
 const initializedMap = {
-  getSource: vi.fn(),
-  addSource: vi.fn(),
-  addLayer: vi.fn(),
-};
+  getSource: vi.fn(() => undefined),
+  addSource: vi.fn<Map['addSource']>(),
+  addLayer: vi.fn<Map['addLayer']>(),
+} satisfies Pick<Map, 'getSource' | 'addSource' | 'addLayer'>;
 
 describe('useDisplayNationalParkBoundaries', () => {
   beforeEach(() => {

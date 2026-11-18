@@ -1,4 +1,4 @@
-import type { SymbolLayerSpecification } from 'maplibre-gl';
+import type { Map, SymbolLayerSpecification } from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
 import { configureMapLabelLayer } from '../../adapters/labels/configureMapLabelLayer.ts';
@@ -13,9 +13,9 @@ type SymbolLayout = NonNullable<SymbolLayerSpecification['layout']>;
 describe('configureMapLabelLayer', () => {
   it('leaves the map unchanged when the requested layer does not exist', () => {
     const map = {
-      getLayer: vi.fn<MapInstance['getLayer']>().mockReturnValue(undefined),
-      setLayoutProperty: vi.fn<MapInstance['setLayoutProperty']>(),
-      setLayerZoomRange: vi.fn<MapInstance['setLayerZoomRange']>(),
+      getLayer: vi.fn<Map['getLayer']>().mockReturnValue(undefined),
+      setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
+      setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
     } satisfies MapInstance;
 
     const labelStyle = {
@@ -30,17 +30,19 @@ describe('configureMapLabelLayer', () => {
   });
 
   it('configures text presentation and zoom limits for an existing layer', () => {
-    const layer: SymbolLayerSpecification = {
+    const layer = {
       id: 'label_city',
       type: 'symbol',
       source: 'test-labels',
-    };
+    } satisfies SymbolLayerSpecification;
 
     const map = {
-      getLayer: vi.fn<MapInstance['getLayer']>().mockReturnValue(layer),
-      setLayoutProperty: vi.fn<MapInstance['setLayoutProperty']>(),
-      setLayerZoomRange: vi.fn<MapInstance['setLayerZoomRange']>(),
+      getLayer: vi.fn<Map['getLayer']>(),
+      setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
+      setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
     } satisfies MapInstance;
+
+    vi.mocked(map.getLayer, { partial: true }).mockReturnValue(layer);
 
     const textSize: NonNullable<SymbolLayout['text-size']> = [
       'interpolate',
@@ -80,17 +82,19 @@ describe('configureMapLabelLayer', () => {
   });
 
   it('configures icon presentation when the layer has an icon size', () => {
-    const layer: SymbolLayerSpecification = {
+    const layer = {
       id: 'poi_transit',
       type: 'symbol',
       source: 'test-labels',
-    };
+    } satisfies SymbolLayerSpecification;
 
     const map = {
-      getLayer: vi.fn<MapInstance['getLayer']>().mockReturnValue(layer),
-      setLayoutProperty: vi.fn<MapInstance['setLayoutProperty']>(),
-      setLayerZoomRange: vi.fn<MapInstance['setLayerZoomRange']>(),
+      getLayer: vi.fn<Map['getLayer']>(),
+      setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
+      setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
     } satisfies MapInstance;
+
+    vi.mocked(map.getLayer, { partial: true }).mockReturnValue(layer);
 
     const iconSize: NonNullable<SymbolLayout['icon-size']> = [
       'interpolate',
