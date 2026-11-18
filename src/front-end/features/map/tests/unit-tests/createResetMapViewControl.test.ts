@@ -1,3 +1,4 @@
+import type { Map } from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -16,8 +17,8 @@ describe('createResetMapViewControl', () => {
     };
 
     const map = {
-      fitBounds: vi.fn(),
-    };
+      fitBounds: vi.fn<Map['fitBounds']>(),
+    } satisfies Pick<Map, 'fitBounds'>;
 
     const animationSpeed = 1.2;
 
@@ -57,8 +58,8 @@ describe('createResetMapViewControl', () => {
     };
 
     const map = {
-      fitBounds: vi.fn(),
-    };
+      fitBounds: vi.fn<Map['fitBounds']>(),
+    } satisfies Pick<Map, 'fitBounds'>;
 
     const control = createResetMapViewControl(defaultMapView, 1.2);
 
