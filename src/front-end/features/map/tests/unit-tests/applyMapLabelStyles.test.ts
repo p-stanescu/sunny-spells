@@ -1,18 +1,21 @@
+import type { SymbolLayerSpecification } from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 import { applyMapLabelStyles } from '../../adapters/labels/applyMapLabelStyles.ts';
 
 describe('applyMapLabelStyles', () => {
   it('applies configured visibility ranges only to layers present in the style', () => {
-    const availableLayers = new Set([
+    const availableLayers: SymbolLayerSpecification[] = [
       'label_town',
       'label_city',
       'label_city_capital',
       'poi_transit',
-    ]);
+    ].map((id) => ({ id, type: 'symbol', source: 'test-labels' }));
+
+    const availableLayerIds = new Set(availableLayers.map(({ id }) => id));
 
     const map = {
       getLayer: vi.fn((id: string) =>
-        availableLayers.has(id) ? { id } : undefined,
+        availableLayers.find((layer) => layer.id === id),
       ),
       setLayoutProperty: vi.fn(),
       setLayerZoomRange: vi.fn(),
@@ -29,8 +32,10 @@ describe('applyMapLabelStyles', () => {
       ]),
     );
     expect(map.setLayerZoomRange).toHaveBeenCalledTimes(4);
-    expect(new Set(map.setLayoutProperty.mock.calls.map(([id]) => id))).toEqual(
-      availableLayers,
+    const styledLayerIds = new Set(
+      map.setLayoutProperty.mock.calls.map(([id]) => id),
     );
+
+    expect(styledLayerIds).toEqual(availableLayerIds);
   });
 });
