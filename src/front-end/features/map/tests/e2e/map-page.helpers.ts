@@ -1,13 +1,10 @@
 import { expect, type Page } from '@playwright/test';
+import type { GeoJSONSource, Map } from 'maplibre-gl';
 
-import type {
-  MapCaptureDetails,
-  MapPageE2EMap,
-  MapState,
-} from './map-page.types.ts';
+import type { MapCaptureDetails, MapState } from './map-page.types.ts';
 
 declare global {
-  var __mapPageE2EMap: MapPageE2EMap | undefined;
+  var __mapPageE2EMap: Map | undefined;
 }
 
 export async function captureMapLibreInstance(page: Page): Promise<void> {
@@ -340,21 +337,25 @@ export async function readMapState(page: Page): Promise<MapState> {
      * @returns The features currently stored in the source.
      */
     function readSourceFeatures(
-      inspectedMap: MapPageE2EMap,
+      inspectedMap: Map,
       sourceId: string,
       unavailableMessage: string,
     ): MapState['boundaryFeatures'] {
-      const source = inspectedMap.getSource(sourceId);
+      const source = inspectedMap.getSource<GeoJSONSource>(sourceId);
 
       if (source === undefined) {
         throw new Error(unavailableMessage);
       }
 
-      const serializedSource = source.serialize();
+      const { data } = source.serialize();
 
-      const sourceFeatures = serializedSource.data.features;
+      if (typeof data === 'string' || data.type !== 'FeatureCollection') {
+        throw new Error(
+          `Expected a GeoJSON feature collection for ${sourceId}`,
+        );
+      }
 
-      return sourceFeatures;
+      return data.features;
     }
 
     const configuredCityLayerIds = ['label_city', 'label_city_capital'];
@@ -438,7 +439,7 @@ export async function readMapState(page: Page): Promise<MapState> {
       zoom: map.getZoom(),
       bearing: map.getBearing(),
       pitch: map.getPitch(),
-      styleLoaded: map.isStyleLoaded(),
+      styleLoaded: map.isStyleLoaded() === true,
       tilesLoaded: map.areTilesLoaded(),
       sources,
       layers,

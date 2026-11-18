@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { Feature, Point } from 'geojson';
+import type { GeoJSONSource } from 'maplibre-gl';
 import { mapWeatherData } from './map-page.fixture.ts';
 import {
   captureMapLibreInstance,
@@ -325,7 +327,7 @@ test.describe('Map page success test cases: national park boundaries', () => {
       .sort();
 
     const actualBoundaryIds = mapState.boundaryFeatures
-      .map(({ properties }) => properties.id)
+      .map(({ properties }) => properties?.id)
       .sort();
 
     expect(actualBoundaryIds).toEqual(expectedBoundaryIds);
@@ -421,7 +423,7 @@ test.describe('Map page success test cases: temperatures', () => {
     await page.evaluate(() => {
       const map = globalThis.__mapPageE2EMap;
 
-      const features = [10, 11].map((temperature) => ({
+      const features: Feature<Point>[] = [10, 11].map((temperature) => ({
         type: 'Feature',
         properties: {
           populationRank: 0,
@@ -430,7 +432,7 @@ test.describe('Map page success test cases: temperatures', () => {
         geometry: { type: 'Point', coordinates: [-3.2, 55.2] },
       }));
       map
-        ?.getSource('weather-points')
+        ?.getSource<GeoJSONSource>('weather-points')
         ?.setData({ type: 'FeatureCollection', features });
     });
     await expect

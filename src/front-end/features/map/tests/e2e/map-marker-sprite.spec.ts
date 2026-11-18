@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { Map } from 'maplibre-gl';
+import type { GeoJSONSource, Map } from 'maplibre-gl';
 import {
   captureMapLibreInstance,
   waitForMapToFinishRendering,
@@ -69,9 +69,18 @@ test.describe('Temperature sprite success test cases', () => {
       }
 
       await page.evaluate(async () => {
-        const source = globalThis.__mapPageE2EMap!.getSource('weather-points')!;
+        const source =
+          globalThis.__mapPageE2EMap!.getSource<GeoJSONSource>(
+            'weather-points',
+          )!;
 
         const data = source.serialize().data;
+
+        if (typeof data === 'string' || data.type !== 'FeatureCollection') {
+          throw new Error(
+            'Expected weather points to be a GeoJSON feature collection',
+          );
+        }
 
         const updatedData = {
           ...data,
