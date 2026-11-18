@@ -1,29 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Map } from 'maplibre-gl';
+import type { IControl, Map } from 'maplibre-gl';
 import { createAnimatedZoomControl } from '../../adapters/navigation/createAnimatedZoomControl.ts';
 
 const controlMocks = vi.hoisted(() => ({
   defaultZoom: vi.fn(),
-  onRemove: vi.fn(),
+  onRemove: vi.fn<IControl['onRemove']>(),
 }));
 
 vi.mock('maplibre-gl', () => ({
-  NavigationControl: vi.fn(function () {
-    return {
-      onAdd: (): HTMLElement => {
-        const container = document.createElement('div');
-        for (const direction of ['in', 'out']) {
-          const button = document.createElement('button');
-          button.className = `maplibregl-ctrl-zoom-${direction}`;
-          button.append(document.createElement('span'));
-          button.addEventListener('click', controlMocks.defaultZoom);
-          container.append(button);
-        }
-        return container;
-      },
-      onRemove: controlMocks.onRemove,
+  NavigationControl: class implements IControl {
+    onAdd = (): HTMLElement => {
+      const container = document.createElement('div');
+      for (const direction of ['in', 'out']) {
+        const button = document.createElement('button');
+        button.className = `maplibregl-ctrl-zoom-${direction}`;
+        button.append(document.createElement('span'));
+        button.addEventListener('click', controlMocks.defaultZoom);
+        container.append(button);
+      }
+      return container;
     };
-  }),
+
+    onRemove = controlMocks.onRemove;
+  },
 }));
 
 describe('createAnimatedZoomControl', () => {

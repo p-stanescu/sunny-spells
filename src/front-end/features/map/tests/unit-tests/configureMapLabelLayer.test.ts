@@ -1,18 +1,26 @@
+import type { SymbolLayerSpecification } from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
 import { configureMapLabelLayer } from '../../adapters/labels/configureMapLabelLayer.ts';
+import type {
+  MapInstance,
+  MapLabelStyle,
+} from '../../adapters/labels/types/mapLabelTypes.ts';
+
+// MapLibre makes layout optional; remove undefined so we can access its property types.
+type SymbolLayout = NonNullable<SymbolLayerSpecification['layout']>;
 
 describe('configureMapLabelLayer', () => {
   it('leaves the map unchanged when the requested layer does not exist', () => {
     const map = {
-      getLayer: vi.fn().mockReturnValue(undefined),
-      setLayoutProperty: vi.fn(),
-      setLayerZoomRange: vi.fn(),
-    } satisfies Parameters<typeof configureMapLabelLayer>[0];
+      getLayer: vi.fn<MapInstance['getLayer']>().mockReturnValue(undefined),
+      setLayoutProperty: vi.fn<MapInstance['setLayoutProperty']>(),
+      setLayerZoomRange: vi.fn<MapInstance['setLayerZoomRange']>(),
+    } satisfies MapInstance;
 
     const labelStyle = {
       textSize: 24,
-    };
+    } satisfies MapLabelStyle;
 
     configureMapLabelLayer(map, 'missing-label-layer', labelStyle);
 
@@ -22,21 +30,35 @@ describe('configureMapLabelLayer', () => {
   });
 
   it('configures text presentation and zoom limits for an existing layer', () => {
-    const map = {
-      getLayer: vi.fn().mockReturnValue({}),
-      setLayoutProperty: vi.fn(),
-      setLayerZoomRange: vi.fn(),
-    } satisfies Parameters<typeof configureMapLabelLayer>[0];
+    const layer: SymbolLayerSpecification = {
+      id: 'label_city',
+      type: 'symbol',
+      source: 'test-labels',
+    };
 
-    const textSize = ['interpolate', ['linear'], ['zoom'], 5, 29, 14, 41];
+    const map = {
+      getLayer: vi.fn<MapInstance['getLayer']>().mockReturnValue(layer),
+      setLayoutProperty: vi.fn<MapInstance['setLayoutProperty']>(),
+      setLayerZoomRange: vi.fn<MapInstance['setLayerZoomRange']>(),
+    } satisfies MapInstance;
+
+    const textSize: NonNullable<SymbolLayout['text-size']> = [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      5,
+      29,
+      14,
+      41,
+    ];
 
     const labelStyle = {
       minZoom: 5,
       maxZoom: 14,
       textSize,
-    };
+    } satisfies MapLabelStyle;
 
-    configureMapLabelLayer(map, 'label_city', labelStyle);
+    configureMapLabelLayer(map, layer.id, labelStyle);
 
     expect(map.setLayoutProperty).toHaveBeenCalledTimes(3);
     expect(map.setLayoutProperty).toHaveBeenCalledWith(
@@ -58,20 +80,34 @@ describe('configureMapLabelLayer', () => {
   });
 
   it('configures icon presentation when the layer has an icon size', () => {
-    const map = {
-      getLayer: vi.fn().mockReturnValue({}),
-      setLayoutProperty: vi.fn(),
-      setLayerZoomRange: vi.fn(),
-    } satisfies Parameters<typeof configureMapLabelLayer>[0];
+    const layer: SymbolLayerSpecification = {
+      id: 'poi_transit',
+      type: 'symbol',
+      source: 'test-labels',
+    };
 
-    const iconSize = ['interpolate', ['linear'], ['zoom'], 15, 1.4, 18, 1.8];
+    const map = {
+      getLayer: vi.fn<MapInstance['getLayer']>().mockReturnValue(layer),
+      setLayoutProperty: vi.fn<MapInstance['setLayoutProperty']>(),
+      setLayerZoomRange: vi.fn<MapInstance['setLayerZoomRange']>(),
+    } satisfies MapInstance;
+
+    const iconSize: NonNullable<SymbolLayout['icon-size']> = [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      15,
+      1.4,
+      18,
+      1.8,
+    ];
 
     const labelStyle = {
       textSize: 18,
       iconSize,
-    };
+    } satisfies MapLabelStyle;
 
-    configureMapLabelLayer(map, 'poi_transit', labelStyle);
+    configureMapLabelLayer(map, layer.id, labelStyle);
 
     expect(map.setLayoutProperty).toHaveBeenCalledTimes(6);
     expect(map.setLayoutProperty).toHaveBeenCalledWith(
