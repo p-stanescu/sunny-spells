@@ -1,15 +1,11 @@
 import { useState, type ReactNode } from 'react';
 
-import type { NationalParkSummary } from '../../../features/national-parks/nationalParkSummaries.ts';
+import type { NationalParksGalleryProps } from './types/nationalParksGalleryTypes.ts';
 import { searchForParks } from '../../../features/national-parks/searchForParks.ts';
 import { SearchField } from '../../atoms/search-field/SearchField.tsx';
 import { NationalParkCard } from '../../molecules/national-park-card/NationalParkCard.tsx';
 
 import * as styles from './nationalParksGallery.css.ts';
-
-type NationalParksGalleryProps = Readonly<{
-  parks: ReadonlyArray<NationalParkSummary>;
-}>;
 
 export function NationalParksGallery({
   parks,
