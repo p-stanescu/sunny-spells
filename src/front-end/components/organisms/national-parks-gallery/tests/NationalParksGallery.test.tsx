@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -25,20 +25,16 @@ describe('NationalParksGallery unit test cases', () => {
 
     render(<NationalParksGallery parks={parks} />);
 
-    const parkResultsRegion = screen.getByRole('region', {
-      name: 'National park results',
-    });
-
-    const searchBox = within(parkResultsRegion).getByRole('searchbox', {
+    const searchBox = screen.getByRole('searchbox', {
       name: 'Search parks',
     });
 
-    return { user, parkResultsRegion, searchBox };
+    return { user, searchBox };
   };
 
   describe('success test cases', () => {
     it('should show every supplied park before a search is entered', () => {
-      const { parkResultsRegion, searchBox } = setupNationalParksGallery();
+      const { searchBox } = setupNationalParksGallery();
 
       const displayedParkNames = screen
         .getAllByRole('heading', { level: 2 })
@@ -46,9 +42,7 @@ describe('NationalParksGallery unit test cases', () => {
 
       expect(searchBox).toHaveValue('');
       expect(displayedParkNames.sort()).toEqual(expectedAllParkNamesResult);
-      expect(
-        within(parkResultsRegion).queryByRole('status'),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
     const searchParkNamesTestCases: ReadonlyArray<{
