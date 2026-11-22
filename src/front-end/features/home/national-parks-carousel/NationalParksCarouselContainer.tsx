@@ -8,6 +8,7 @@ import { LoadingStatusCard } from '../../../components/molecules/loading-status-
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { useUserLocation } from './hooks/useUserLocation.ts';
+import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
 
 /**
  * Displays nearby parks when both location and weather data are available.
@@ -101,11 +102,15 @@ export function NationalParksCarouselContainer() {
     );
   }
 
+  const nearestParkPoints = findNearestParkPoints({
+    userCoordinate: coordinate,
+    weatherData,
+  });
+
   return (
     <NationalParksCarousel
       className={styles.nationalParksCarousel}
-      userCoordinate={coordinate}
-      weatherData={weatherData}
+      parkPoints={nearestParkPoints}
     />
   );
 }

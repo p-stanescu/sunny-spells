@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
 
 import type { NationalParksCarouselProps } from './types/nationalParksCarouselTypes.ts';
 
@@ -10,15 +9,9 @@ import { useNationalParksCarousel } from './use-national-parks-carousel/useNatio
 
 export function NationalParksCarousel({
   className,
-  userCoordinate,
-  weatherData,
+  parkPoints,
 }: NationalParksCarouselProps): ReactNode {
-  const nearestParkPoints = findNearestParkPoints({
-    userCoordinate,
-    weatherData,
-  });
-
-  const slideCount = nearestParkPoints.length;
+  const slideCount = parkPoints.length;
 
   const { viewportRef, activeSlideIndex, handleSlideSelection, handleScroll } =
     useNationalParksCarousel();
@@ -34,7 +27,7 @@ export function NationalParksCarousel({
         className={styles.viewport}
         onScroll={handleScroll}
       >
-        {nearestParkPoints.map(({ park, point, distanceMiles }, index) => (
+        {parkPoints.map(({ park, point, distanceMiles }, index) => (
           <CarouselCard
             key={`${park.id}-${point.id}`}
             slideIndex={index}

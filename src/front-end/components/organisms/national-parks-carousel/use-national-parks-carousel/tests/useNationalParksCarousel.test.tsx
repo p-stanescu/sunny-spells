@@ -11,8 +11,14 @@ import { viewport as carouselViewportClassName } from '../../nationalParksCarous
 describe('useNationalParksCarousel unit test cases', () => {
   const testSlideOffsets = [32, 564, 1096];
 
-  const testUserCoordinate =
-    fixtureWeatherData.nationalParks.southDowns.points[0].coordinate;
+  const testNationalPark = fixtureWeatherData.nationalParks.southDowns;
+
+  const testParkPoints: NationalParksCarouselProps['parkPoints'] =
+    testNationalPark.points.slice(0, 3).map((point, index) => ({
+      park: testNationalPark,
+      point,
+      distanceMiles: index + 1,
+    }));
 
   const expectedInitialSelectorName = 'Show slide 1';
 
@@ -26,25 +32,10 @@ describe('useNationalParksCarousel unit test cases', () => {
   ) => {
     const user = userEvent.setup();
 
-    const testWeatherData: NationalParksCarouselProps['weatherData'] =
-      structuredClone(fixtureWeatherData);
-
-    for (const nationalPark of Object.values(testWeatherData.nationalParks)) {
-      nationalPark.points = [];
-    }
-
-    testWeatherData.nationalParks.southDowns.points =
-      fixtureWeatherData.nationalParks.southDowns.points.slice(
-        0,
-        slideOffsets.length,
-      );
+    const suppliedParkPoints = testParkPoints.slice(0, slideOffsets.length);
 
     const { container } = render(
-      <NationalParksCarousel
-        className=""
-        userCoordinate={testUserCoordinate}
-        weatherData={testWeatherData}
-      />,
+      <NationalParksCarousel className="" parkPoints={suppliedParkPoints} />,
     );
 
     // The scroll container has no accessible role; use its real style class.

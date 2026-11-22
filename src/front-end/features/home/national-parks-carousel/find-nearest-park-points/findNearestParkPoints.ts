@@ -38,10 +38,7 @@ export function findNearestParkPoints({
     (pointA, pointB) => pointA.distanceMiles - pointB.distanceMiles,
   );
 
-  const nearestNationalParkPoints = nationalParkPointsWithDistances.slice(
-    0,
-    3,
-  );
+  const nearestNationalParkPoints = nationalParkPointsWithDistances.slice(0, 3);
 
   return nearestNationalParkPoints;
 }
