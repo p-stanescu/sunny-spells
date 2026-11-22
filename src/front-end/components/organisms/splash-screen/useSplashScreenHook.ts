@@ -7,24 +7,28 @@ export const splashDuration = 3300;
 /**
  * Controls the visibility and transition state of the {@link SplashScreen} organism.
  *
- * Initialises with the splash fully visible, then after 3300ms
- * triggers the leaving transition. Once the opacity transition ends, the splash
- * is removed from the DOM.
+ * Shows the splash only when initially opened at the root path, preserving it
+ * through the redirect to home. After the splash duration, the leaving transition
+ * starts. Direct links to other paths start hidden.
  *
  * @returns {SplashScreenState} The current splash phase and its setter
  */
 
 export function useSplashScreenHook(): SplashScreenState {
-  const [splashPhase, setSplashPhase] = useState<SplashScreenPhase>('visible');
+  const initialSplashPhase: SplashScreenPhase =
+    window.location.pathname === '/' ? 'visible' : 'hidden';
+
+  const [splashPhase, setSplashPhase] =
+    useState<SplashScreenPhase>(initialSplashPhase);
 
   useEffect(() => {
-    const splashFadeTimeout: number = window.setTimeout((): void => {
-      setSplashPhase('leaving');
+    const splashFadeTimeout = window.setTimeout(() => {
+      setSplashPhase((currentPhase) =>
+        currentPhase === 'visible' ? 'leaving' : currentPhase,
+      );
     }, splashDuration);
 
-    return (): void => {
-      window.clearTimeout(splashFadeTimeout);
-    };
+    return (): void => window.clearTimeout(splashFadeTimeout);
   }, []);
 
   return { splashPhase, setSplashPhase };
