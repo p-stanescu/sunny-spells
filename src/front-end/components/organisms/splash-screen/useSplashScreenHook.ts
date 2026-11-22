@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { type SplashScreenState } from './types/SplashScreenHookTypes.ts';
 import type { SplashScreenPhase } from './types/SplashScreenPhase.ts';
 
+export const splashDuration = 3300;
+
 /**
  * Controls the visibility and transition state of the {@link SplashScreen} organism.
  *
@@ -18,7 +20,7 @@ export function useSplashScreenHook(): SplashScreenState {
   useEffect(() => {
     const splashFadeTimeout: number = window.setTimeout((): void => {
       setSplashPhase('leaving');
-    }, 3300);
+    }, splashDuration);
 
     return (): void => {
       window.clearTimeout(splashFadeTimeout);

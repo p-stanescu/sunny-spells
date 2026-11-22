@@ -10,10 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { splashLeaving } from '../splashScreen.css.ts';
 import { SplashScreen } from '../splashScreen.tsx';
+import { splashDuration } from '../useSplashScreenHook.ts';
 
 describe('SplashScreen unit test cases', () => {
-  const splashDuration = 3300;
-
   beforeEach(() => {
     vi.useFakeTimers();
   });
