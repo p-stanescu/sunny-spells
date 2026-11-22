@@ -7,8 +7,8 @@ import { ErrorStatusCard } from '../../../components/molecules/error-status-card
 import { LoadingStatusCard } from '../../../components/molecules/loading-status-card/LoadingStatusCard.tsx';
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
-import { useUserLocation } from './hooks/useUserLocation.ts';
 import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
+import { useUserLocation } from './use-user-location/useUserLocation.ts';
 
 /**
  * Displays nearby parks when both location and weather data are available.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
-import type { UserLocationState } from '../types/userLocationTypes.ts';
+import type { UserLocationState } from './types/userLocationTypes.ts';
 
 export function getUserCoordinates(
   setUserLocation: (state: UserLocationState) => void,
