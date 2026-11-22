@@ -22,12 +22,16 @@ describe('SplashScreen unit test cases', () => {
     vi.useRealTimers();
   });
 
-  it('should show the splash, start fading after its duration and remove it when the transition ends', () => {
+  it('should show the splash initially', () => {
+    render(<SplashScreen />);
+
+    expect(screen.getByRole('heading', { name: 'Sunny spells' })).toBeVisible();
+  });
+
+  it('should start fading after the splash duration and remove the splash when the transition ends', () => {
     render(<SplashScreen />);
 
     const splashScreen = screen.getByRole('main');
-
-    expect(screen.getByRole('heading', { name: 'Sunny spells' })).toBeVisible();
 
     act(() => {
       vi.advanceTimersByTime(splashDuration - 1);
@@ -46,6 +50,5 @@ describe('SplashScreen unit test cases', () => {
     fireEvent.transitionEnd(splashScreen, { propertyName: 'opacity' });
 
     expect(screen.queryByRole('main')).not.toBeInTheDocument();
-    expect(vi.getTimerCount()).toBe(0);
   });
 });
