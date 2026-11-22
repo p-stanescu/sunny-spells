@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { GeographicCoordinate } from '../../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
   GeoLocationWeatherData,
   WeatherDataNationalPark,
@@ -66,9 +67,14 @@ function createWeatherData(
 }
 
 describe('findNearestParkPoints unit test cases', () => {
+  const testUserCoordinate: GeographicCoordinate = {
+    lat: 51.507351,
+    lon: -0.127758,
+  };
+
   describe('success test case', () => {
     it('returns the three closest points even when they belong to the same park', () => {
-      const weatherData = createWeatherData({
+      const testWeatherData = createWeatherData({
         southDowns: createNationalPark('south-downs', [
           createWeatherPoint('south-downs-second', 51.7, -0.127758),
           createWeatherPoint('south-downs-nearest', 51.6, -0.127758),
@@ -86,20 +92,7 @@ describe('findNearestParkPoints unit test cases', () => {
         ]),
       });
 
-      const results = findNearestParkPoints({
-        userCoordinate: {
-          lat: 51.507351,
-          lon: -0.127758,
-        },
-        weatherData,
-      });
-
-      expect(
-        results.map(({ park, point }) => ({
-          parkId: park.id,
-          pointId: point.id,
-        })),
-      ).toStrictEqual([
+      const expectedNearestParkPointIds = [
         {
           parkId: 'south-downs',
           pointId: 'south-downs-nearest',
@@ -112,16 +105,33 @@ describe('findNearestParkPoints unit test cases', () => {
           parkId: 'south-downs',
           pointId: 'south-downs-third',
         },
-      ]);
+      ];
 
-      expect(results[0]?.park).toBe(weatherData.nationalParks.southDowns);
-      expect(results[0]?.point).toBe(
-        weatherData.nationalParks.southDowns?.points[1],
+      const expectedNearestPark = testWeatherData.nationalParks.southDowns;
+
+      const expectedNearestPoint = expectedNearestPark.points[1];
+
+      const nearestParkPoints = findNearestParkPoints({
+        userCoordinate: testUserCoordinate,
+        weatherData: testWeatherData,
+      });
+
+      const actualNearestParkPointIds = nearestParkPoints.map(
+        ({ park, point }) => ({
+          parkId: park.id,
+          pointId: point.id,
+        }),
       );
+
+      expect(actualNearestParkPointIds).toStrictEqual(
+        expectedNearestParkPointIds,
+      );
+      expect(nearestParkPoints[0].park).toBe(expectedNearestPark);
+      expect(nearestParkPoints[0].point).toBe(expectedNearestPoint);
     });
 
     it('returns the three closest points across different parks', () => {
-      const weatherData = createWeatherData({
+      const testWeatherData = createWeatherData({
         southDowns: createNationalPark('south-downs', [
           createWeatherPoint('south-downs', 51.6, -0.127758),
         ]),
@@ -136,68 +146,69 @@ describe('findNearestParkPoints unit test cases', () => {
         ]),
       });
 
-      const results = findNearestParkPoints({
-        userCoordinate: {
-          lat: 51.507351,
-          lon: -0.127758,
-        },
-        weatherData,
+      const expectedNearestPointIds = ['south-downs', 'new-forest', 'broads'];
+
+      const nearestParkPoints = findNearestParkPoints({
+        userCoordinate: testUserCoordinate,
+        weatherData: testWeatherData,
       });
 
-      expect(results.map(({ point }) => point.id)).toEqual([
-        'south-downs',
-        'new-forest',
-        'broads',
-      ]);
+      const actualNearestPointIds = nearestParkPoints.map(
+        ({ point }) => point.id,
+      );
+
+      expect(actualNearestPointIds).toEqual(expectedNearestPointIds);
     });
 
     it('keeps points with the same ID in different parks distinct', () => {
+      const sharedPointId = 'shared-point';
+
       const southDownsPoint = createWeatherPoint(
-        'shared-point',
+        sharedPointId,
         51.6,
         -0.127758,
       );
 
-      const newForestPoint = createWeatherPoint(
-        'shared-point',
-        51.7,
-        -0.127758,
-      );
+      const newForestPoint = createWeatherPoint(sharedPointId, 51.7, -0.127758);
 
-      const weatherData = createWeatherData({
+      const testWeatherData = createWeatherData({
         southDowns: createNationalPark('south-downs', [southDownsPoint]),
         newForest: createNationalPark('new-forest', [newForestPoint]),
       });
 
-      const results = findNearestParkPoints({
-        userCoordinate: { lat: 51.507351, lon: -0.127758 },
-        weatherData,
+      const expectedNearestPoints = [southDownsPoint, newForestPoint];
+
+      const nearestParkPoints = findNearestParkPoints({
+        userCoordinate: testUserCoordinate,
+        weatherData: testWeatherData,
       });
 
-      expect(results.map(({ point }) => point)).toEqual([
-        southDownsPoint,
-        newForestPoint,
-      ]);
+      const actualNearestPoints = nearestParkPoints.map(({ point }) => point);
+
+      expect(actualNearestPoints).toEqual(expectedNearestPoints);
     });
 
     it('does not return a result for a park without locations', () => {
-      const weatherData = createWeatherData({
-        southDowns: createNationalPark('south-downs', []),
+      const emptyParkPoints: ReadonlyArray<WeatherDataPoint> = [];
+
+      const expectedNearestPointCount = 1;
+
+      const expectedNearestParkId: WeatherDataNationalPark['id'] = 'new-forest';
+
+      const testWeatherData = createWeatherData({
+        southDowns: createNationalPark('south-downs', emptyParkPoints),
         newForest: createNationalPark('new-forest', [
           createWeatherPoint('new-forest', 51.7, -0.127758),
         ]),
       });
 
-      const results = findNearestParkPoints({
-        userCoordinate: {
-          lat: 51.507351,
-          lon: -0.127758,
-        },
-        weatherData,
+      const nearestParkPoints = findNearestParkPoints({
+        userCoordinate: testUserCoordinate,
+        weatherData: testWeatherData,
       });
 
-      expect(results).toHaveLength(1);
-      expect(results[0]?.park.id).toBe('new-forest');
+      expect(nearestParkPoints).toHaveLength(expectedNearestPointCount);
+      expect(nearestParkPoints[0].park.id).toBe(expectedNearestParkId);
     });
   });
 });
