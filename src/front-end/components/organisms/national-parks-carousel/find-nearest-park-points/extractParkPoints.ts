@@ -1,8 +1,8 @@
-import type { NationalParkKey } from '../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type { NationalParkKey } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type {
   WeatherDataNationalParks,
   WeatherDataPoint,
-} from '../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+} from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
 export type ExtractedParkPoint = {
   parkKey: NationalParkKey;

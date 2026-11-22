@@ -1,5 +1,5 @@
-import { calculateHaversineDistanceMiles } from '../../../../utilities/calculateHaversineDistanceMiles.ts';
-import { extractParkPoints } from '../../../../utilities/extractParkPoints.ts';
+import { calculateHaversineDistanceMiles } from './calculateHaversineDistanceMiles.ts';
+import { extractParkPoints } from './extractParkPoints.ts';
 import type {
   FindNearestParkPointsArgs,
   NearestParkPoint,

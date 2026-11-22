@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { weatherData } from '../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
+import { weatherData } from '../../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
 import { extractParkPoints } from '../extractParkPoints.ts';
 
 describe('extractParkPoints', () => {
