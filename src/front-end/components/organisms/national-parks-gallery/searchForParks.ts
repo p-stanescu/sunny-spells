@@ -1,4 +1,4 @@
-import type { NationalParkSummary } from './nationalParkSummaries.ts';
+import type { NationalParkSummary } from '../../../features/national-parks/nationalParkSummaries.ts';
 
 export function searchForParks(
   query: string,

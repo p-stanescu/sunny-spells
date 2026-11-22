@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { NationalParkSummary } from '../nationalParkSummaries.ts';
+import type { NationalParkSummary } from '../../../../features/national-parks/nationalParkSummaries.ts';
 import { searchForParks } from '../searchForParks.ts';
 
 const parks: ReadonlyArray<NationalParkSummary> = [

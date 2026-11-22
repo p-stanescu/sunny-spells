@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 
 import type { NationalParksGalleryProps } from './types/nationalParksGalleryTypes.ts';
-import { searchForParks } from '../../../features/national-parks/searchForParks.ts';
+import { searchForParks } from './searchForParks.ts';
 import { SearchField } from '../../atoms/search-field/SearchField.tsx';
 import { NationalParkCard } from '../../molecules/national-park-card/NationalParkCard.tsx';
 
