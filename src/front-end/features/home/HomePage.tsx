@@ -5,7 +5,7 @@ import riverMotif from '../../assets/overlays/river-motif.svg';
 
 import { Image } from '../../components/atoms/image/Image.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
-import { NationalParksCarouselContainer } from './national-parks-carousel/NationalParksCarouselContainer.tsx';
+import { NationalParksCarouselContainer } from './national-parks-carousel-container/NationalParksCarouselContainer.tsx';
 
 export function HomePage() {
   return (
