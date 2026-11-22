@@ -3,10 +3,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { NationalParksCarouselProps } from '../types/nationalParksCarouselTypes.ts';
-import { weatherData as fixtureWeatherData } from '../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
-import { NationalParksCarousel } from '../NationalParksCarousel.tsx';
-import { viewport as carouselViewportClassName } from '../nationalParksCarousel.css.ts';
+import type { NationalParksCarouselProps } from '../../types/nationalParksCarouselTypes.ts';
+import { weatherData as fixtureWeatherData } from '../../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
+import { NationalParksCarousel } from '../../NationalParksCarousel.tsx';
+import { viewport as carouselViewportClassName } from '../../nationalParksCarousel.css.ts';
 
 describe('useNationalParksCarousel unit test cases', () => {
   const testSlideOffsets = [32, 564, 1096];

@@ -6,7 +6,7 @@ import type { NationalParksCarouselProps } from './types/nationalParksCarouselTy
 import { CarouselCard } from '../../molecules/carousel-card/CarouselCard.tsx';
 import { CarouselSlideSelectors } from '../../molecules/carousel-slide-selectors/CarouselSlideSelectors.tsx';
 import * as styles from './nationalParksCarousel.css.ts';
-import { useNationalParksCarousel } from './useNationalParksCarousel.ts';
+import { useNationalParksCarousel } from './use-national-parks-carousel/useNationalParksCarousel.ts';
 
 export function NationalParksCarousel({
   className,
