@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { mapWeatherData } from '../../features/map/tests/e2e/map-page.fixture.ts';
+import { mapWeatherData } from '../../../map/tests/e2e/map-page.fixture.ts';
 
 for (const width of [320, 390, 430]) {
   test(`mobile navigation fits at ${width} px`, async ({ page, context }) => {

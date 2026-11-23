@@ -4,7 +4,7 @@ const APPLICATION_URL = 'http://127.0.0.1:4173';
 
 export default defineConfig({
   testDir: './src/front-end',
-  testMatch: '**/tests/e2e/**/*.spec.ts',
+  testMatch: '**/e2e/**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,

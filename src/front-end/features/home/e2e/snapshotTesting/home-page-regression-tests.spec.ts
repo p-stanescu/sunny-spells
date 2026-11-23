@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import {
+  expectKeyboardFocus,
   expectNoHorizontalOverflow,
   expectSlideAligned,
   focusWithKeyboard,
@@ -36,6 +37,18 @@ for (const { name, width, height } of viewports) {
       const carousel = page.getByRole('region', {
         name: 'Nearby national park locations',
       });
+
+      const introduction = page.getByRole('main').locator(':scope > header');
+
+      await expect(
+        introduction.getByRole('heading', { name: 'National parks near you' }),
+      ).toBeVisible();
+      await expect(introduction).toContainText(
+        'Explore and discover the current conditions of nearby parks',
+      );
+      await expect(
+        page.getByRole('main').locator(':scope > header + section'),
+      ).toHaveAttribute('aria-label', 'Nearby national park locations');
       await expect(carousel.locator('article')).toHaveCount(3);
       await preparePageForScreenshot(page);
       await expectNoHorizontalOverflow(page);
@@ -132,8 +145,10 @@ for (const { name, width, height } of viewports) {
       await preparePageForScreenshot(page);
       const firstDot = page.getByRole('button', { name: 'Show slide 1' });
       await focusWithKeyboard(page, firstDot);
+      await expectKeyboardFocus(firstDot);
       await page.keyboard.press('Tab');
       const secondDot = page.getByRole('button', { name: 'Show slide 2' });
+      await expectKeyboardFocus(secondDot);
       await page.keyboard.press('Enter');
       await expect(secondDot).toHaveAttribute('aria-current', 'true');
       await expectSlideAligned(carousel.getByRole('group', { name: '2 of 3' }));
