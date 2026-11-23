@@ -1,261 +1,250 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { UserLocationState } from '../types/userLocationTypes.ts';
 import { subscribeToLocationPermissionChanges } from '../useUserLocation.ts';
 
-afterEach(() => vi.unstubAllGlobals());
-
-function permissionWithState(state: PermissionState): PermissionStatus {
-  return Object.assign(new EventTarget(), {
-    state,
-    name: 'geolocation',
-    onchange: null,
-  });
-}
-
 describe('subscribeToLocationPermissionChanges', () => {
+  const mockGetCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>();
+
+  const mockPermissionsQuery = vi.fn<Permissions['query']>();
+
+  const mockSetUserLocation = vi.fn<(state: UserLocationState) => void>();
+
+  const expectedLoadingState: UserLocationState = {
+    userLocationStatus: 'loading',
+    coordinate: null,
+    error: null,
+  };
+
+  const expectedPermissionDeniedState: UserLocationState = {
+    userLocationStatus: 'error',
+    coordinate: null,
+    error: 'location-permission-not-granted',
+  };
+
+  let testPermissionStatus: PermissionStatus;
+
+  let permissionSubscriptionController: AbortController;
+
+  /*
+  Simulates allowing location (granted), blocking it (denied), or resetting
+  the browser to ask (prompt). Resetting is distinct from dismissing a prompt.
+  Updates the permission state and fires the browser's change event so the
+  subscription responds to the new setting.
+  */
+  const simulateLocationPermissionChange = (state: PermissionState): void => {
+    Object.assign(testPermissionStatus, { state });
+    testPermissionStatus.dispatchEvent(new Event('change'));
+  };
+
+  beforeEach(() => {
+    mockGetCurrentPosition.mockReset();
+    mockPermissionsQuery.mockReset();
+    mockSetUserLocation.mockReset();
+
+    const initialPermissionState: PermissionState = 'granted';
+
+    testPermissionStatus = Object.assign(new EventTarget(), {
+      state: initialPermissionState,
+      name: 'geolocation',
+      onchange: null,
+    });
+    permissionSubscriptionController = new AbortController();
+    mockPermissionsQuery.mockResolvedValue(testPermissionStatus);
+
+    vi.stubGlobal('navigator', {
+      geolocation: { getCurrentPosition: mockGetCurrentPosition },
+      permissions: { query: mockPermissionsQuery },
+    });
+  });
+
+  afterEach(() => {
+    permissionSubscriptionController.abort();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   describe('success test cases', () => {
-    it.each(['granted', 'prompt'] as const)(
-      'subscribes and requests coordinates for initial %s permission',
-      async (state) => {
-        const permissionStatus = permissionWithState(state);
+    const initialLocationPermissionTestCases: ReadonlyArray<{
+      testPermissionState: PermissionState;
+    }> = [
+      { testPermissionState: 'granted' },
+      { testPermissionState: 'prompt' },
+    ];
 
-        const addEventListener = vi.spyOn(permissionStatus, 'addEventListener');
+    it.each(initialLocationPermissionTestCases)(
+      'should observe initial $testPermissionState permission and stop listening when aborted',
+      async ({ testPermissionState }) => {
+        simulateLocationPermissionChange(testPermissionState);
 
-        const getCurrentPosition = vi.fn();
+        const expectedLocationPermissionQuery: PermissionDescriptor = {
+          name: 'geolocation',
+        };
 
-        const query = vi.fn().mockResolvedValue(permissionStatus);
-
-        const controller = new AbortController();
-
-        vi.stubGlobal('navigator', {
-          geolocation: { getCurrentPosition },
-          permissions: { query },
-        });
-
-        await subscribeToLocationPermissionChanges(vi.fn(), controller.signal);
-
-        expect(query).toHaveBeenCalledExactlyOnceWith({ name: 'geolocation' });
-        expect(addEventListener).toHaveBeenCalledExactlyOnceWith(
-          'change',
-          expect.any(Function),
-          { signal: controller.signal },
+        await subscribeToLocationPermissionChanges(
+          mockSetUserLocation,
+          permissionSubscriptionController.signal,
         );
-        expect(getCurrentPosition).toHaveBeenCalledOnce();
-        controller.abort();
+
+        expect(mockPermissionsQuery).toHaveBeenCalledExactlyOnceWith(
+          expectedLocationPermissionQuery,
+        );
+        expect(mockGetCurrentPosition).toHaveBeenCalledOnce();
+
+        simulateLocationPermissionChange('denied');
+
+        expect(mockSetUserLocation).toHaveBeenLastCalledWith(
+          expectedPermissionDeniedState,
+        );
+
+        permissionSubscriptionController.abort();
+        mockSetUserLocation.mockClear();
+
+        simulateLocationPermissionChange('granted');
+
+        expect(mockSetUserLocation).not.toHaveBeenCalled();
+        expect(mockGetCurrentPosition).toHaveBeenCalledOnce();
       },
     );
 
-    it('does not request coordinates again when the initial prompt is accepted', async () => {
-      const permissionStatus = permissionWithState('prompt');
+    const permissionChangeTestCases: ReadonlyArray<{
+      initial: PermissionState;
+      next: PermissionState;
+      expectedUpdates: number;
+    }> = [
+      { initial: 'prompt', next: 'granted', expectedUpdates: 1 },
+      { initial: 'granted', next: 'prompt', expectedUpdates: 1 },
+      { initial: 'granted', next: 'granted', expectedUpdates: 1 },
+      { initial: 'prompt', next: 'prompt', expectedUpdates: 1 },
+      { initial: 'denied', next: 'granted', expectedUpdates: 2 },
+      { initial: 'denied', next: 'prompt', expectedUpdates: 2 },
+    ];
 
-      const getCurrentPosition = vi.fn();
+    it.each(permissionChangeTestCases)(
+      'should handle permission changing from $initial to $next without duplicate coordinate requests',
+      async ({ initial, next, expectedUpdates }) => {
+        simulateLocationPermissionChange(initial);
 
-      const setUserLocation = vi.fn();
+        await subscribeToLocationPermissionChanges(
+          mockSetUserLocation,
+          permissionSubscriptionController.signal,
+        );
 
-      const controller = new AbortController();
+        simulateLocationPermissionChange(next);
 
-      vi.stubGlobal('navigator', {
-        geolocation: { getCurrentPosition },
-        permissions: { query: vi.fn().mockResolvedValue(permissionStatus) },
-      });
+        expect(mockGetCurrentPosition).toHaveBeenCalledOnce();
+        expect(mockSetUserLocation).toHaveBeenCalledTimes(expectedUpdates);
+        expect(mockSetUserLocation).toHaveBeenLastCalledWith(
+          expectedLoadingState,
+        );
+      },
+    );
 
+    it('should request coordinates again when access is blocked and then resets to prompt', async () => {
       await subscribeToLocationPermissionChanges(
-        setUserLocation,
-        controller.signal,
+        mockSetUserLocation,
+        permissionSubscriptionController.signal,
       );
 
-      Object.assign(permissionStatus, { state: 'granted' });
-      permissionStatus.dispatchEvent(new Event('change'));
+      simulateLocationPermissionChange('denied');
+      simulateLocationPermissionChange('prompt');
 
-      expect(getCurrentPosition).toHaveBeenCalledOnce();
-      expect(setUserLocation).toHaveBeenCalledExactlyOnceWith({
-        userLocationStatus: 'loading',
-        coordinate: null,
-        error: null,
-      });
-      controller.abort();
-    });
-
-    it('recovers from initial denial and tracks repeated permission changes without duplicate requests', async () => {
-      const permissionStatus = permissionWithState('denied');
-
-      const getCurrentPosition = vi.fn();
-
-      const setUserLocation = vi.fn();
-
-      const controller = new AbortController();
-
-      vi.stubGlobal('navigator', {
-        geolocation: { getCurrentPosition },
-        permissions: { query: vi.fn().mockResolvedValue(permissionStatus) },
-      });
-
-      await subscribeToLocationPermissionChanges(
-        setUserLocation,
-        controller.signal,
+      /*
+      The setup starts with permission granted, so subscribing requests coordinates once.
+      Blocking access does not request coordinates. Resetting permission to prompt
+      starts a second request, allowing the browser to ask for location access again.
+      */
+      expect(mockGetCurrentPosition).toHaveBeenCalledTimes(2);
+      expect(mockSetUserLocation).toHaveBeenLastCalledWith(
+        expectedLoadingState,
       );
-
-      expect(getCurrentPosition).not.toHaveBeenCalled();
-      expect(setUserLocation).toHaveBeenCalledExactlyOnceWith({
-        userLocationStatus: 'error',
-        coordinate: null,
-        error: 'location-permission-not-granted',
-      });
-
-      Object.assign(permissionStatus, { state: 'granted' });
-      permissionStatus.dispatchEvent(new Event('change'));
-      expect(getCurrentPosition).toHaveBeenCalledOnce();
-
-      permissionStatus.dispatchEvent(new Event('change'));
-      expect(getCurrentPosition).toHaveBeenCalledOnce();
-
-      Object.assign(permissionStatus, { state: 'denied' });
-      permissionStatus.dispatchEvent(new Event('change'));
-      expect(getCurrentPosition).toHaveBeenCalledOnce();
-      expect(setUserLocation).toHaveBeenLastCalledWith({
-        userLocationStatus: 'error',
-        coordinate: null,
-        error: 'location-permission-not-granted',
-      });
-
-      Object.assign(permissionStatus, { state: 'prompt' });
-      permissionStatus.dispatchEvent(new Event('change'));
-      expect(getCurrentPosition).toHaveBeenCalledTimes(2);
-      expect(setUserLocation).toHaveBeenLastCalledWith({
-        userLocationStatus: 'loading',
-        coordinate: null,
-        error: null,
-      });
-
-      permissionStatus.dispatchEvent(new Event('change'));
-      expect(getCurrentPosition).toHaveBeenCalledTimes(2);
-
-      Object.assign(permissionStatus, { state: 'granted' });
-      permissionStatus.dispatchEvent(new Event('change'));
-      expect(getCurrentPosition).toHaveBeenCalledTimes(2);
-      expect(setUserLocation).toHaveBeenCalledTimes(4);
-      controller.abort();
-    });
-
-    it('does not start another request when granted permission returns to prompt', async () => {
-      const permissionStatus = permissionWithState('granted');
-
-      const getCurrentPosition = vi.fn();
-
-      const setUserLocation = vi.fn();
-
-      const controller = new AbortController();
-
-      vi.stubGlobal('navigator', {
-        geolocation: { getCurrentPosition },
-        permissions: { query: vi.fn().mockResolvedValue(permissionStatus) },
-      });
-
-      await subscribeToLocationPermissionChanges(
-        setUserLocation,
-        controller.signal,
-      );
-
-      Object.assign(permissionStatus, { state: 'prompt' });
-      permissionStatus.dispatchEvent(new Event('change'));
-
-      expect(getCurrentPosition).toHaveBeenCalledOnce();
-      expect(setUserLocation).toHaveBeenCalledExactlyOnceWith({
-        userLocationStatus: 'loading',
-        coordinate: null,
-        error: null,
-      });
-      controller.abort();
     });
   });
 
   describe('failure test cases', () => {
-    it('reports a rejected prompt without starting another coordinate request', async () => {
-      const permissionStatus = permissionWithState('prompt');
-
-      const getCurrentPosition = vi.fn();
-
-      const setUserLocation = vi.fn();
-
-      const controller = new AbortController();
-
-      vi.stubGlobal('navigator', {
-        geolocation: { getCurrentPosition },
-        permissions: { query: vi.fn().mockResolvedValue(permissionStatus) },
-      });
+    it('should report initial denial without requesting coordinates', async () => {
+      simulateLocationPermissionChange('denied');
 
       await subscribeToLocationPermissionChanges(
-        setUserLocation,
-        controller.signal,
+        mockSetUserLocation,
+        permissionSubscriptionController.signal,
       );
 
-      Object.assign(permissionStatus, { state: 'denied' });
-      permissionStatus.dispatchEvent(new Event('change'));
-
-      expect(getCurrentPosition).toHaveBeenCalledOnce();
-      expect(setUserLocation).toHaveBeenCalledTimes(2);
-      expect(setUserLocation).toHaveBeenLastCalledWith({
-        userLocationStatus: 'error',
-        coordinate: null,
-        error: 'location-permission-not-granted',
-      });
-      controller.abort();
+      expect(mockGetCurrentPosition).not.toHaveBeenCalled();
+      expect(mockSetUserLocation).toHaveBeenCalledExactlyOnceWith(
+        expectedPermissionDeniedState,
+      );
     });
 
-    it('reports a failed permission query without requesting coordinates', async () => {
-      const error = new Error('Permission query failed');
+    const blockedPermissionTestCases: ReadonlyArray<{
+      initialPermissionState: PermissionState;
+      testPermissionState: PermissionState;
+    }> = [
+      { initialPermissionState: 'prompt', testPermissionState: 'denied' },
+      { initialPermissionState: 'granted', testPermissionState: 'denied' },
+    ];
 
-      const getCurrentPosition = vi.fn();
+    it.each(blockedPermissionTestCases)(
+      'should report denied access when the user changes $initialPermissionState to $testPermissionState',
+      async ({ initialPermissionState, testPermissionState }) => {
+        simulateLocationPermissionChange(initialPermissionState);
 
-      const setUserLocation = vi.fn();
+        await subscribeToLocationPermissionChanges(
+          mockSetUserLocation,
+          permissionSubscriptionController.signal,
+        );
 
-      vi.stubGlobal('navigator', {
-        geolocation: { getCurrentPosition },
-        permissions: { query: vi.fn().mockRejectedValue(error) },
-      });
+        simulateLocationPermissionChange(testPermissionState);
 
-      await subscribeToLocationPermissionChanges(
-        setUserLocation,
-        new AbortController().signal,
-      );
+        expect(mockGetCurrentPosition).toHaveBeenCalledOnce();
+        expect(mockSetUserLocation).toHaveBeenCalledTimes(2);
+        expect(mockSetUserLocation).toHaveBeenLastCalledWith(
+          expectedPermissionDeniedState,
+        );
+      },
+    );
 
-      expect(getCurrentPosition).not.toHaveBeenCalled();
-      expect(setUserLocation).toHaveBeenCalledExactlyOnceWith({
+    it('should report a failed permission query without requesting coordinates', async () => {
+      const testPermissionQueryError = new Error('Permission query failed');
+
+      const expectedErrorState: UserLocationState = {
         userLocationStatus: 'error',
         coordinate: null,
-        error,
-      });
+        error: testPermissionQueryError,
+      };
+
+      mockPermissionsQuery.mockRejectedValue(testPermissionQueryError);
+
+      await subscribeToLocationPermissionChanges(
+        mockSetUserLocation,
+        permissionSubscriptionController.signal,
+      );
+
+      expect(mockGetCurrentPosition).not.toHaveBeenCalled();
+      expect(mockSetUserLocation).toHaveBeenCalledExactlyOnceWith(
+        expectedErrorState,
+      );
     });
 
-    it('reports an exception thrown by the initial coordinate request', async () => {
-      const error = new Error('Unexpected geolocation failure');
+    it('should report an exception thrown by the initial coordinate request', async () => {
+      const testGeolocationError = new Error('Unexpected geolocation failure');
 
-      const permissionStatus = permissionWithState('granted');
+      const expectedErrorState: UserLocationState = {
+        userLocationStatus: 'error',
+        coordinate: null,
+        error: testGeolocationError,
+      };
 
-      const setUserLocation = vi.fn();
-
-      const controller = new AbortController();
-
-      vi.stubGlobal('navigator', {
-        geolocation: {
-          getCurrentPosition: vi.fn(() => {
-            throw error;
-          }),
-        },
-        permissions: { query: vi.fn().mockResolvedValue(permissionStatus) },
+      mockGetCurrentPosition.mockImplementation(() => {
+        throw testGeolocationError;
       });
 
       await subscribeToLocationPermissionChanges(
-        setUserLocation,
-        controller.signal,
+        mockSetUserLocation,
+        permissionSubscriptionController.signal,
       );
 
-      expect(setUserLocation).toHaveBeenLastCalledWith({
-        userLocationStatus: 'error',
-        coordinate: null,
-        error,
-      });
-      controller.abort();
+      expect(mockSetUserLocation).toHaveBeenLastCalledWith(expectedErrorState);
     });
   });
 });
