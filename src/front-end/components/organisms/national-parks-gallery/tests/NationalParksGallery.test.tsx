@@ -101,9 +101,37 @@ describe('NationalParksGallery unit test cases', () => {
       expect(displayedParkNames.sort()).toEqual(expectedAllParkNamesResult);
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
+
+    it('should show every park when the search contains only whitespace', async () => {
+      const { user, searchBox } = setupNationalParksGallery();
+
+      const whitespaceSearchParameter = '   ';
+
+      await user.type(searchBox, whitespaceSearchParameter);
+
+      const actualParkNames = screen
+        .getAllByRole('heading', { level: 2 })
+        .map(({ textContent }) => textContent)
+        .sort();
+
+      expect(actualParkNames).toEqual(expectedAllParkNamesResult);
+    });
   });
 
   describe('failure test cases', () => {
+    it('should not find a park using words found only in its description', async () => {
+      const { user, searchBox } = setupNationalParksGallery();
+
+      // New Forest's description mentions ponies; no park name does.
+      const descriptionOnlySearchParameter = 'ponies';
+
+      await user.type(searchBox, descriptionOnlySearchParameter);
+
+      const actualParkCards = screen.queryAllByRole('article');
+
+      expect(actualParkCards).toHaveLength(0);
+    });
+
     it('should show no-match guidance when no park names match the search', async () => {
       const { user, searchBox } = setupNationalParksGallery();
 

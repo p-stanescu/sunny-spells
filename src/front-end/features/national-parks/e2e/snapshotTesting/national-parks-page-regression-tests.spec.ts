@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import {
+  expectKeyboardFocus,
   focusWithKeyboard,
   preparePageForScreenshot,
 } from '../../../../tests/e2e/visual-regression.helpers.ts';
@@ -57,6 +58,7 @@ for (const { name, width, height } of viewports) {
 
       const search = page.getByRole('searchbox', { name: 'Search parks' });
       await focusWithKeyboard(page, search);
+      await expectKeyboardFocus(search);
       await search.fill('Lake District');
       await expect(page.locator('article')).toHaveCount(1);
       await expect(page).toHaveScreenshot(`parks-filtered-${name}.png`, {
