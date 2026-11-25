@@ -10,12 +10,6 @@ test.use({
 });
 
 test.describe('National park gallery', () => {
-  const expectedGalleryName = 'National park results';
-
-  const expectedLastParkName = nationalParks.yorkshireDales.name;
-
-  const testSearchParameter = nationalParks.lakeDistrict.name;
-
   test.beforeEach(async ({ page }) => {
     await page.goto('/national-parks');
     await page.evaluate(() => document.fonts.ready);
@@ -25,7 +19,7 @@ test.describe('National park gallery', () => {
     page,
   }) => {
     const actualGallery = page.getByRole('region', {
-      name: expectedGalleryName,
+      name: 'National park results',
     });
 
     const searchBox = actualGallery.getByRole('searchbox', {
@@ -33,7 +27,7 @@ test.describe('National park gallery', () => {
     });
 
     const actualLastParkHeading = actualGallery.getByRole('heading', {
-      name: expectedLastParkName,
+      name: nationalParks.yorkshireDales.name,
       exact: true,
     });
 
@@ -48,10 +42,10 @@ test.describe('National park gallery', () => {
 
     await focusWithKeyboard(page, searchBox);
     await expect(searchBox).toBeInViewport({ ratio: 1 });
-    await page.keyboard.type(testSearchParameter);
+    await page.keyboard.type(nationalParks.lakeDistrict.name);
 
     const actualMatchingParkHeading = actualGallery.getByRole('heading', {
-      name: testSearchParameter,
+      name: nationalParks.lakeDistrict.name,
       exact: true,
     });
 
@@ -73,7 +67,7 @@ test.describe('National park gallery', () => {
       page,
     }) => {
       const actualGallery = page.getByRole('region', {
-        name: expectedGalleryName,
+        name: 'National park results',
       });
 
       const searchBox = actualGallery.getByRole('searchbox', {
@@ -118,10 +112,10 @@ test.describe('National park gallery', () => {
       await expect(searchBox).toBeInViewport({ ratio: 1 });
       await searchBox.tap();
       await expect(searchBox).toBeFocused();
-      await page.keyboard.type(testSearchParameter);
+      await page.keyboard.type(nationalParks.lakeDistrict.name);
 
       const actualMatchingParkHeading = actualGallery.getByRole('heading', {
-        name: testSearchParameter,
+        name: nationalParks.lakeDistrict.name,
         exact: true,
       });
 
