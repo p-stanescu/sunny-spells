@@ -16,19 +16,19 @@ export function configureMapLabelLayer(
 ): void {
   const mapLabelLayerExists = map.getLayer(layerId) !== undefined;
 
-  if (mapLabelLayerExists === true) {
-    const { iconSize, textSize, minZoom = 0, maxZoom = 24 } = labelStyle;
+  const { iconSize, textSize, minZoom = 0, maxZoom = 24 } = labelStyle;
 
+  if (mapLabelLayerExists === true) {
     map.setLayoutProperty(layerId, 'text-size', textSize);
     map.setLayoutProperty(layerId, 'text-allow-overlap', false);
     map.setLayoutProperty(layerId, 'text-ignore-placement', false);
 
-    if (iconSize !== undefined) {
-      map.setLayoutProperty(layerId, 'icon-size', iconSize);
-      map.setLayoutProperty(layerId, 'icon-allow-overlap', false);
-      map.setLayoutProperty(layerId, 'icon-ignore-placement', false);
-    }
-
     map.setLayerZoomRange(layerId, minZoom, maxZoom);
+  }
+
+  if (mapLabelLayerExists === true && iconSize !== undefined) {
+    map.setLayoutProperty(layerId, 'icon-size', iconSize);
+    map.setLayoutProperty(layerId, 'icon-allow-overlap', false);
+    map.setLayoutProperty(layerId, 'icon-ignore-placement', false);
   }
 }

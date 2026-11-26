@@ -1,12 +1,4 @@
-import type { SymbolLayerSpecification } from 'maplibre-gl';
-
-type SymbolLayout = NonNullable<SymbolLayerSpecification['layout']>;
-
-type LabelStyle = {
-  minZoom: number;
-  textSize: NonNullable<SymbolLayout['text-size']>;
-  iconSize?: SymbolLayout['icon-size'];
-};
+import type { LabelStyle } from './types/mapLabelTypes.ts';
 
 export const TOWN_LABEL_MIN_ZOOM = 8;
 

@@ -1,96 +1,91 @@
-import { act, renderHook } from '@testing-library/react';
-import type { Map } from 'maplibre-gl';
+import { renderHook } from '@testing-library/react';
+import type { GeoJSONSource, Map } from 'maplibre-gl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { NationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/types/nationalParkTypes.ts';
-
-const { createNationalParkBoundaryFeatureCollection } = vi.hoisted(() => {
-  const preparation = {
-    createNationalParkBoundaryFeatureCollection:
-      vi.fn<
-        typeof import('../../national-park-boundary/display-national-parks/createNationalParkBoundaryFeatureCollection.ts').createNationalParkBoundaryFeatureCollection
-      >(),
-  };
-
-  return preparation;
-});
-
-vi.mock(
-  '../../national-park-boundary/display-national-parks/createNationalParkBoundaryFeatureCollection.ts',
-  () => {
-    const boundaryPreparation = { createNationalParkBoundaryFeatureCollection };
-
-    return boundaryPreparation;
-  },
-);
-
+import { createNationalParkBoundaryFeatureCollection } from '../../national-park-boundary/display-national-parks/createNationalParkBoundaryFeatureCollection.ts';
+import { NATIONAL_PARK_LABEL_POINTS } from '../../national-park-boundary/nationalParkLabelPoints.ts';
+import {
+  NATIONAL_PARK_BOUNDARY_FILL_LAYER,
+  NATIONAL_PARK_BOUNDARY_LABEL_LAYER,
+  NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER,
+  NATIONAL_PARK_BOUNDARY_SOURCE_ID,
+} from '../../national-park-boundary/nationalParkBoundaryLayerConfiguration.ts';
+import type { MapInstance } from '../../national-park-boundary/types/nationalParkRenderingTypes.ts';
 import { useDisplayNationalParkBoundaries } from '../../national-park-boundary/useDisplayNationalParkBoundaries.ts';
 
-const boundaryFeatureCollection: NationalParkBoundaryFeatureCollection = {
-  type: 'FeatureCollection',
-  features: [
-    {
-      type: 'Feature',
-      properties: {
-        id: 'north-york-moors',
-        name: 'North York Moors',
-      },
-      geometry: {
-        type: 'Polygon',
-        coordinates: [],
-      },
-    },
-  ],
-};
-
-const initializedMap = {
-  getSource: vi.fn(() => undefined),
-  addSource: vi.fn<Map['addSource']>(),
-  addLayer: vi.fn<Map['addLayer']>(),
-} satisfies Pick<Map, 'getSource' | 'addSource' | 'addLayer'>;
-
 describe('useDisplayNationalParkBoundaries', () => {
+  const mockGetSource = vi.mocked(vi.fn<Map['getSource']>(), {
+    partial: true,
+  });
+
+  const initializedMap = {
+    getSource: mockGetSource,
+    addSource: vi.fn<Map['addSource']>(),
+    addLayer: vi.fn<Map['addLayer']>(),
+  } satisfies MapInstance;
+
   beforeEach(() => {
-    vi.clearAllMocks();
-    createNationalParkBoundaryFeatureCollection.mockReturnValue(
-      boundaryFeatureCollection,
-    );
+    mockGetSource.mockReset();
+    initializedMap.addSource.mockReset();
+    initializedMap.addLayer.mockReset();
   });
 
-  it('passes an empty boundary collection to the renderer', () => {
-    const emptyBoundaryFeatureCollection: NationalParkBoundaryFeatureCollection =
-      {
-        type: 'FeatureCollection',
-        features: [],
-      };
-
-    createNationalParkBoundaryFeatureCollection.mockReturnValue(
-      emptyBoundaryFeatureCollection,
-    );
-
-    renderHook(() => useDisplayNationalParkBoundaries(initializedMap));
-
-    expect(initializedMap.addSource).toHaveBeenCalledWith(
-      'national-park-boundaries',
-      { type: 'geojson', data: emptyBoundaryFeatureCollection },
-    );
-  });
-
-  it('waits for map initialization before applying prepared boundaries', () => {
-    const initialProps: { map: typeof initializedMap | null } = { map: null };
+  it('waits for map initialization before adding boundaries and labels', () => {
+    const initialProps: { map: MapInstance | null } = { map: null };
 
     const { rerender } = renderHook(
       ({ map }) => useDisplayNationalParkBoundaries(map),
       { initialProps },
     );
 
+    expect(mockGetSource).not.toHaveBeenCalled();
     expect(initializedMap.addSource).not.toHaveBeenCalled();
+    expect(initializedMap.addLayer).not.toHaveBeenCalled();
 
-    act(() => rerender({ map: initializedMap }));
+    rerender({ map: initializedMap });
 
+    const expectedBoundaryFeatureCollection =
+      createNationalParkBoundaryFeatureCollection();
+
+    expect(initializedMap.addSource).toHaveBeenCalledTimes(2);
     expect(initializedMap.addSource).toHaveBeenCalledWith(
-      'national-park-boundaries',
-      { type: 'geojson', data: boundaryFeatureCollection },
+      NATIONAL_PARK_BOUNDARY_SOURCE_ID,
+      { type: 'geojson', data: expectedBoundaryFeatureCollection },
     );
+    expect(initializedMap.addSource).toHaveBeenCalledWith(
+      'national-park-labels',
+      { type: 'geojson', data: NATIONAL_PARK_LABEL_POINTS },
+    );
+    expect(initializedMap.addLayer.mock.calls).toEqual([
+      [NATIONAL_PARK_BOUNDARY_FILL_LAYER],
+      [NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER],
+      [NATIONAL_PARK_BOUNDARY_LABEL_LAYER],
+    ]);
+  });
+
+  it('does not add duplicate sources or layers when boundaries already exist', () => {
+    mockGetSource.mockReturnValue({
+      id: NATIONAL_PARK_BOUNDARY_SOURCE_ID,
+      type: 'geojson',
+    } satisfies Pick<GeoJSONSource, 'id' | 'type'>);
+
+    renderHook(() => useDisplayNationalParkBoundaries(initializedMap));
+
+    expect(initializedMap.addSource).not.toHaveBeenCalled();
+    expect(initializedMap.addLayer).not.toHaveBeenCalled();
+  });
+
+  it('propagates a map error without continuing layer setup', () => {
+    const expectedMapError = new Error('Map style unavailable');
+
+    mockGetSource.mockImplementation(() => {
+      throw expectedMapError;
+    });
+
+    expect(() =>
+      renderHook(() => useDisplayNationalParkBoundaries(initializedMap)),
+    ).toThrow(expectedMapError);
+    expect(initializedMap.addSource).not.toHaveBeenCalled();
+    expect(initializedMap.addLayer).not.toHaveBeenCalled();
   });
 });

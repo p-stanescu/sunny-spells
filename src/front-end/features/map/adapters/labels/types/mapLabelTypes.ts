@@ -1,4 +1,12 @@
-import type { Map } from 'maplibre-gl';
+import type { Map, SymbolLayerSpecification } from 'maplibre-gl';
+
+type SymbolLayout = NonNullable<SymbolLayerSpecification['layout']>;
+
+export type LabelStyle = {
+  minZoom: number;
+  textSize: NonNullable<SymbolLayout['text-size']>;
+  iconSize?: SymbolLayout['icon-size'];
+};
 
 export type MapLabelStyle = {
   minZoom?: number;

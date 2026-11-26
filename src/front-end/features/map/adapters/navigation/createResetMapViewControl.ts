@@ -2,10 +2,6 @@ import type {
   MapView,
   ResetMapViewControl,
 } from './types/resetMapViewControlTypes.ts';
-export type {
-  MapView,
-  ResetMapViewControl,
-} from './types/resetMapViewControlTypes.ts';
 
 /** Owns its DOM through MapLibre's onAdd/onRemove control lifecycle. */
 export function createResetMapViewControl(

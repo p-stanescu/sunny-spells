@@ -54,22 +54,22 @@ export async function displayTemperaturePointsOnMap(
       TEMPERATURE_POINTS_SOURCE_ID,
     );
 
-    if (temperatureSource !== undefined) {
-      return await temperatureSource.setData(temperaturePoints);
-    }
+    if (temperatureSource === undefined) {
+      map.addSource(TEMPERATURE_POINTS_SOURCE_ID, {
+        type: 'geojson',
+        data: temperaturePoints,
+      });
 
-    map.addSource(TEMPERATURE_POINTS_SOURCE_ID, {
-      type: 'geojson',
-      data: temperaturePoints,
-    });
+      // Keep park names above temperature markers in the label placement priority.
+      const parkLabelLayerId = map.getLayer(
+        NATIONAL_PARK_BOUNDARY_LABEL_LAYER.id,
+      )?.id;
 
-    // Keep park names above temperature markers in the label placement priority.
-    const parkLabelLayerId = map.getLayer(
-      NATIONAL_PARK_BOUNDARY_LABEL_LAYER.id,
-    )?.id;
-
-    for (const layer of TEMPERATURE_LAYERS) {
-      map.addLayer(layer, parkLabelLayerId);
+      for (const layer of TEMPERATURE_LAYERS) {
+        map.addLayer(layer, parkLabelLayerId);
+      }
+    } else {
+      await temperatureSource.setData(temperaturePoints);
     }
   } catch (error: unknown) {
     logger.error('Unable to display map temperatures', { error });

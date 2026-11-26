@@ -1,10 +1,8 @@
 import type { Map } from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  createResetMapViewControl,
-  type MapView,
-} from '../../adapters/navigation/createResetMapViewControl.ts';
+import { createResetMapViewControl } from '../../adapters/navigation/createResetMapViewControl.ts';
+import type { MapView } from '../../adapters/navigation/types/resetMapViewControlTypes.ts';
 
 describe('createResetMapViewControl', () => {
   it('renders an accessible outward-arrow button that restores the default view', () => {
