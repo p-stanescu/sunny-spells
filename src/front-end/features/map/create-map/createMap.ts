@@ -3,7 +3,7 @@ import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import { logger } from '../../../../logger-utils/createLogger.ts';
 import { applyMapLabelStyles } from './labels/applyMapLabelStyles.ts';
 import { addMapControls } from './navigation/addMapControls.ts';
-import { applyMapTemperatureMarkers } from '../temperature-points/applyMapTemperatureMarkers.ts';
+import { applyMapTemperatureMarkers } from './markers/applyMapTemperatureMarkers.ts';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 

@@ -1,4 +1,4 @@
-import type { TemperatureMarkerMap } from './types/temperatureRenderingTypes.ts';
+import type { TemperatureMarkerMap } from './types/mapMarkerTypes.ts';
 
 /** MapLibre owns sprite loading and cancels pending requests when the map is removed. */
 export function applyMapTemperatureMarkers(map: TemperatureMarkerMap): void {

@@ -5,5 +5,3 @@ export type TemperaturePointMap = Pick<
   Map,
   'getSource' | 'getLayer' | 'addSource' | 'addLayer'
 >;
-
-export type TemperatureMarkerMap = Pick<Map, 'addSprite'>;
