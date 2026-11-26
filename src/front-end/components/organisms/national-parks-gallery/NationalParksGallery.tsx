@@ -15,6 +15,16 @@ export function NationalParksGallery({
 
   const filteredParks = searchForParks(nationalParkSearchQuery, parks);
 
+  const parkCards = filteredParks.map(({ id, name, description, imageSrc }) => (
+    <li key={id}>
+      <NationalParkCard
+        name={name}
+        description={description}
+        imageSrc={imageSrc}
+      />
+    </li>
+  ));
+
   return (
     <section className={styles.gallery} aria-label="National park results">
       <SearchField
@@ -24,18 +34,8 @@ export function NationalParksGallery({
         onSearchQueryChange={setNationalParkSearchQuery}
       />
 
-      {filteredParks.length > 0 ? (
-        <ul className={styles.parkGrid}>
-          {filteredParks.map((park) => (
-            <li key={park.id}>
-              <NationalParkCard
-                name={park.name}
-                description={park.description}
-                imageSrc={park.imageSrc}
-              />
-            </li>
-          ))}
-        </ul>
+      {parkCards.length > 0 ? (
+        <ul className={styles.parkGrid}>{parkCards}</ul>
       ) : (
         <p className={styles.emptySearchState} role="status">
           No national parks match “{nationalParkSearchQuery}”. Try another
