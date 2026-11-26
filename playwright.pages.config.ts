@@ -7,8 +7,8 @@ const APPLICATION_URL = 'http://127.0.0.1:4175';
 export default defineConfig({
   ...config,
   testMatch: [
-    '**/tests/e2e/deep-links.spec.ts',
-    '**/tests/e2e/security-headers.spec.ts',
+    '**/tests/e2e-tests/deep-links.spec.ts',
+    '**/tests/e2e-tests/security-headers.spec.ts',
   ],
   use: { ...config.use, baseURL: APPLICATION_URL },
   webServer: {
