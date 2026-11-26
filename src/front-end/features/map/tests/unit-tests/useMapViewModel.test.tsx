@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import type { MapEventType, Subscription } from 'maplibre-gl';
 import { act, render, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useMapViewModel } from '../../presentation/hooks/useMapViewModel.ts';
+import { useMapViewModel } from '../../useMapViewModel.ts';
 
 const {
   map,

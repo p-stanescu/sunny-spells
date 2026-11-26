@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { createMap } from '../../adapters/createMap.ts';
-import { useDisplayNationalParkBoundaries } from '../../national-park-boundary/useDisplayNationalParkBoundaries.ts';
-import { useDisplayTemperaturePoints } from '../../temperature-points/useDisplayTemperaturePoints.ts';
-import type { MapLoadState, MapViewModel } from '../types/mapViewModelTypes.ts';
+import { createMap } from './adapters/createMap.ts';
+import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
+import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
+import type { MapLoadState, MapViewModel } from './types/mapViewModelTypes.ts';
 
 /** Owns the map lifecycle and synchronises its park boundaries and weather. */
 export function useMapViewModel(): MapViewModel {

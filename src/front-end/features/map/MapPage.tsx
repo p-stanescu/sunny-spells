@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import * as styles from './mapPage.css.ts';
-import { useMapViewModel } from './presentation/hooks/useMapViewModel.ts';
+import { useMapViewModel } from './useMapViewModel.ts';
 
 export function MapPage(): ReactElement {
   const { status, mapContainerRef } = useMapViewModel();
