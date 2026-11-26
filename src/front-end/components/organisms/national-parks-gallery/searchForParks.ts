@@ -6,8 +6,8 @@ export function searchForParks(
 ): ReadonlyArray<NationalParkSummary> {
   const normalisedQuery = query.trim().toLowerCase();
 
-  const matchingParks = parks.filter((park) => {
-    const normalisedName = park.name.toLowerCase();
+  const matchingParks = parks.filter(({ name }) => {
+    const normalisedName = name.toLowerCase();
 
     const isMatch = normalisedName.includes(normalisedQuery);
 
