@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react';
 import type { GeoJSONSource, Map } from 'maplibre-gl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createNationalParkBoundaryFeatureCollection } from '../display-national-parks/createNationalParkBoundaryFeatureCollection.ts';
+import { createNationalParkBoundaryFeatureCollection } from '../create-national-parks-boundaries/createNationalParkBoundaryFeatureCollection.ts';
 import { NATIONAL_PARK_LABEL_POINTS } from '../nationalParkLabelPoints.ts';
 import {
   NATIONAL_PARK_BOUNDARY_FILL_LAYER,

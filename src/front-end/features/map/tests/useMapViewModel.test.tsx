@@ -24,7 +24,7 @@ const {
     map,
     mapLoadSubscription,
     createMap: vi
-      .fn<typeof import('../adapters/createMap.ts').createMap>()
+      .fn<typeof import('../create-map/createMap.ts').createMap>()
       .mockReturnValue(map),
     useDisplayNationalParkBoundaries:
       vi.fn<
@@ -37,7 +37,7 @@ const {
   };
 });
 
-vi.mock('../adapters/createMap.ts', () => ({ createMap }));
+vi.mock('../create-map/createMap.ts', () => ({ createMap }));
 vi.mock(
   '../national-park-boundary/useDisplayNationalParkBoundaries.ts',
   () => ({

@@ -11,7 +11,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 maplibregl.setWorkerUrl(mapLibreWorkerUrl);
 
 /**
- * Constructs the single `maplibregl.Map` instance controlled by this adapter.
+ * Constructs and configures the `maplibregl.Map` instance for the map feature.
  * The constructor receives the React-owned container div and the initial map
  * configuration, then starts loading the style asynchronously.
  *

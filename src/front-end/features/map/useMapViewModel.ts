@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createMap } from './adapters/createMap.ts';
+import { createMap } from './create-map/createMap.ts';
 import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDisplayNationalParkBoundaries.ts';
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
 import type { MapLoadState, MapViewModel } from './types/mapViewModelTypes.ts';

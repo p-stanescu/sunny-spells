@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { createNationalParkBoundaryFeatureCollection } from './display-national-parks/createNationalParkBoundaryFeatureCollection.ts';
+import { createNationalParkBoundaryFeatureCollection } from './create-national-parks-boundaries/createNationalParkBoundaryFeatureCollection.ts';
 import { NATIONAL_PARK_LABEL_POINTS } from './nationalParkLabelPoints.ts';
 import {
   NATIONAL_PARK_BOUNDARY_FILL_LAYER,
