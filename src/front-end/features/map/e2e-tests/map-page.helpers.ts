@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import type { GeoJSONSource, Map } from 'maplibre-gl';
+import type { Map } from 'maplibre-gl';
 
 import type { MapCaptureDetails, MapState } from './map-page.types.ts';
 
@@ -273,49 +273,6 @@ export async function waitForMapCenter(
   await page.waitForFunction(mapHasReachedExpectedCenter, expectedCenter);
 }
 
-/**
- * Moves the captured map to a park coordinate so its boundary can be inspected
- * in the rendered viewport.
- *
- * @param page - The Playwright page containing the captured map.
- * @param longitude - The longitude at the center of the inspected view.
- * @param latitude - The latitude at the center of the inspected view.
- * @returns `void` after MapLibre has painted the new view.
- */
-export async function moveMapToBoundaryCoordinate(
-  page: Page,
-  longitude: number,
-  latitude: number,
-): Promise<void> {
-  const moveMap = ({
-    inspectedLatitude,
-    inspectedLongitude,
-  }: {
-    inspectedLatitude: number;
-    inspectedLongitude: number;
-  }): void => {
-    const map = globalThis.__mapPageE2EMap;
-
-    if (map === undefined) {
-      throw new Error('The MapLibre instance has not been captured');
-    }
-
-    map.jumpTo({
-      center: [inspectedLongitude, inspectedLatitude],
-      zoom: 8,
-    });
-  };
-
-  await page.evaluate(moveMap, {
-    inspectedLatitude: latitude,
-    inspectedLongitude: longitude,
-  });
-
-  const renderSettlingDuration = 100;
-
-  await page.waitForTimeout(renderSettlingDuration);
-}
-
 export async function readMapState(page: Page): Promise<MapState> {
   const readMapStateFromBrowser = (): MapState => {
     const map = globalThis.__mapPageE2EMap;
@@ -324,39 +281,7 @@ export async function readMapState(page: Page): Promise<MapState> {
       throw new Error('The MapLibre instance has not been captured');
     }
 
-    const style = map.getStyle();
-
-    const { layers, sources } = style;
-
-    /**
-     * Reads the serialized features from one required GeoJSON source.
-     *
-     * @param inspectedMap - The available MapLibre map instance.
-     * @param sourceId - The required map source identifier.
-     * @param unavailableMessage - The error used when the source is absent.
-     * @returns The features currently stored in the source.
-     */
-    function readSourceFeatures(
-      inspectedMap: Map,
-      sourceId: string,
-      unavailableMessage: string,
-    ): MapState['boundaryFeatures'] {
-      const source = inspectedMap.getSource<GeoJSONSource>(sourceId);
-
-      if (source === undefined) {
-        throw new Error(unavailableMessage);
-      }
-
-      const { data } = source.serialize();
-
-      if (typeof data === 'string' || data.type !== 'FeatureCollection') {
-        throw new Error(
-          `Expected a GeoJSON feature collection for ${sourceId}`,
-        );
-      }
-
-      return data.features;
-    }
+    const { layers } = map.getStyle();
 
     const configuredCityLayerIds = ['label_city', 'label_city_capital'];
 
@@ -381,18 +306,6 @@ export async function readMapState(page: Page): Promise<MapState> {
 
       return townLayerExists;
     });
-
-    const boundaryFeatures = readSourceFeatures(
-      map,
-      'national-park-boundaries',
-      'The national-park boundary source is unavailable',
-    );
-
-    const temperatureFeatures = readSourceFeatures(
-      map,
-      'weather-points',
-      'The temperature-point source is unavailable',
-    );
 
     const temperatureLayers = layers.filter(({ id }) => {
       const isTemperatureLayer = id.startsWith('weather-points-');
@@ -435,16 +348,7 @@ export async function readMapState(page: Page): Promise<MapState> {
     );
 
     const mapState: MapState = {
-      center: map.getCenter(),
       zoom: map.getZoom(),
-      bearing: map.getBearing(),
-      pitch: map.getPitch(),
-      styleLoaded: map.isStyleLoaded() === true,
-      tilesLoaded: map.areTilesLoaded(),
-      sources,
-      layers,
-      boundaryFeatures,
-      temperatureFeatures,
       renderedBoundaryFeatures,
       renderedTemperatureFeatures,
       renderedCityFeatures,

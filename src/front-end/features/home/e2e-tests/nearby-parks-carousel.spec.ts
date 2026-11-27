@@ -6,10 +6,7 @@ import {
   mockWeatherData,
 } from '../../../tests/e2e-tests/visual-regression.helpers.ts';
 
-test.use({
-  screenshot: 'off',
-  trace: { mode: 'retain-on-failure', screenshots: false },
-});
+test.use({});
 
 test.describe('Nearby parks carousel', () => {
   const expectedCarouselName = 'Nearby national park locations';

@@ -2,14 +2,16 @@ import { expect, test } from '@playwright/test';
 import { mockMapWeatherData } from './map-page.setup.ts';
 
 test.use({
-  screenshot: 'off',
-  trace: { mode: 'retain-on-failure', screenshots: false },
-  geolocation: { latitude: 53.35, longitude: -1.83 },
+  trace: 'off',
+  geolocation: { latitude: 51.507351, longitude: -0.127758 },
   permissions: ['geolocation'],
   serviceWorkers: 'allow',
 });
+test.beforeEach(async ({ page }) => {
+  await mockMapWeatherData(page);
+});
 
-test.describe('Map route loading success test cases', () => {
+test.describe('Map asset loading and caching', () => {
   test('downloads and caches map assets only when the map is opened', async ({
     page,
     context,
@@ -32,9 +34,7 @@ test.describe('Map route loading success test cases', () => {
       }
     });
 
-    await mockMapWeatherData(page);
-
-    await test.step('Home stays free of map downloads after PWA installation', async () => {
+    await test.step('Home stays free of map downloads after service-worker activation', async () => {
       await page.goto('/home');
       await expect(
         page.getByRole('heading', { name: 'National parks near you' }),

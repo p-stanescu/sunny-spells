@@ -24,7 +24,7 @@
     "test:e2e": "playwright test",
     "test:e2e:home": "playwright test src/front-end/features/home/e2e-tests/navigation.spec.ts src/front-end/features/home/e2e-tests/nearby-parks-carousel.spec.ts",
     "test:e2e:national-parks": "playwright test src/front-end/features/national-parks/e2e-tests/park-gallery.spec.ts",
-    "test:e2e:map": "playwright test src/front-end/features/map/e2e-tests/map-page.spec.ts src/front-end/features/map/e2e-tests/map-marker-sprite.spec.ts src/front-end/features/map/e2e-tests/map-route-loading.spec.ts",
+    "test:e2e:map": "playwright test src/front-end/features/map/e2e-tests/national-park-boundaries.spec.ts src/front-end/features/map/e2e-tests/temperatures.spec.ts src/front-end/features/map/e2e-tests/basic-controls.spec.ts src/front-end/features/map/e2e-tests/advanced-controls.spec.ts src/front-end/features/map/e2e-tests/map-asset-caching.spec.ts",
     "test:e2e:pages": "VITE_API_BASE_URL=/sunny-spells pnpm build:app && playwright test --config playwright.pages.config.ts",
     "test:e2e:update-snapshots": "playwright test --update-snapshots",
     "test:coverage": "vitest run --coverage",
@@ -51,7 +51,7 @@
     "test:visual:national-parks": "playwright test src/front-end/features/national-parks/e2e-tests/snapshotTesting --workers=2",
     "test:visual:map": "playwright test src/front-end/features/map/e2e-tests/snapshotTesting --workers=2",
     "test:visual:update": "pnpm test:visual --update-snapshots",
-    "test:visual:production": "VITE_API_BASE_URL=/visual-test-api pnpm build:app && TEST_PRODUCTION_BUILD=1 pnpm test:visual --grep-invert \"Map page visual regression test cases|Map overview layout|Map page success test cases: controls\""
+    "test:visual:production": "VITE_API_BASE_URL=/visual-test-api pnpm build:app && TEST_PRODUCTION_BUILD=1 pnpm test:visual --grep-invert \"Map page visual regression test cases|Map overview layout|Map page success test cases: controls|Map appearance\""
   },
   "author": "p-stanescu",
   "license": "ISC",

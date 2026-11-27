@@ -3,8 +3,6 @@ import { expect, test } from '@playwright/test';
 import { mockWeatherData } from '../../../tests/e2e-tests/visual-regression.helpers.ts';
 
 test.use({
-  screenshot: 'off',
-  trace: { mode: 'retain-on-failure', screenshots: false },
   geolocation: { latitude: 53.35, longitude: -1.83 },
   permissions: ['geolocation'],
   serviceWorkers: 'block',

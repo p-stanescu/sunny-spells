@@ -5,8 +5,6 @@ import { focusWithKeyboard } from '../../../tests/e2e-tests/visual-regression.he
 
 test.use({
   serviceWorkers: 'block',
-  screenshot: 'off',
-  trace: { mode: 'retain-on-failure', screenshots: false },
 });
 
 test.describe('National park gallery', () => {
