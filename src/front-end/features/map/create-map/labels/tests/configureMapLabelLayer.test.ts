@@ -1,5 +1,5 @@
 import type { Map, SymbolLayerSpecification } from 'maplibre-gl';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { configureMapLabelLayer } from '../configureMapLabelLayer.ts';
 import type { MapInstance, MapLabelStyle } from '../types/mapLabelTypes.ts';
@@ -8,39 +8,36 @@ import type { MapInstance, MapLabelStyle } from '../types/mapLabelTypes.ts';
 type SymbolLayout = NonNullable<SymbolLayerSpecification['layout']>;
 
 describe('configureMapLabelLayer', () => {
+  const layer = {
+    id: 'poi_transit',
+    type: 'symbol',
+    source: 'test-labels',
+  } satisfies SymbolLayerSpecification;
+
+  const mockGetLayer = vi.mocked(vi.fn<Map['getLayer']>(), { partial: true });
+
+  const map = {
+    getLayer: mockGetLayer,
+    setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
+    setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
+  } satisfies MapInstance;
+
+  beforeEach(() => {
+    mockGetLayer.mockReset().mockReturnValue(layer);
+    map.setLayoutProperty.mockClear();
+    map.setLayerZoomRange.mockClear();
+  });
+
   it('leaves the map unchanged when the requested layer does not exist', () => {
-    const map = {
-      getLayer: vi.fn<Map['getLayer']>().mockReturnValue(undefined),
-      setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
-      setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
-    } satisfies MapInstance;
+    mockGetLayer.mockReturnValue(undefined);
 
-    const labelStyle = {
-      textSize: 24,
-    } satisfies MapLabelStyle;
+    configureMapLabelLayer(map, layer.id, { textSize: 24, iconSize: 1 });
 
-    configureMapLabelLayer(map, 'missing-label-layer', labelStyle);
-
-    expect(map.getLayer).toHaveBeenCalledWith('missing-label-layer');
     expect(map.setLayoutProperty).not.toHaveBeenCalled();
     expect(map.setLayerZoomRange).not.toHaveBeenCalled();
   });
 
   it('configures text presentation and zoom limits for an existing layer', () => {
-    const layer = {
-      id: 'label_city',
-      type: 'symbol',
-      source: 'test-labels',
-    } satisfies SymbolLayerSpecification;
-
-    const map = {
-      getLayer: vi.fn<Map['getLayer']>(),
-      setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
-      setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
-    } satisfies MapInstance;
-
-    vi.mocked(map.getLayer, { partial: true }).mockReturnValue(layer);
-
     const textSize: NonNullable<SymbolLayout['text-size']> = [
       'interpolate',
       ['linear'],
@@ -59,40 +56,20 @@ describe('configureMapLabelLayer', () => {
 
     configureMapLabelLayer(map, layer.id, labelStyle);
 
-    expect(map.setLayoutProperty).toHaveBeenCalledTimes(3);
-    expect(map.setLayoutProperty).toHaveBeenCalledWith(
-      'label_city',
-      'text-size',
-      textSize,
+    const expectedLayoutProperties = [
+      [layer.id, 'text-size', textSize],
+      [layer.id, 'text-allow-overlap', false],
+      [layer.id, 'text-ignore-placement', false],
+    ];
+    expect(map.setLayoutProperty.mock.calls).toEqual(expectedLayoutProperties);
+    expect(map.setLayerZoomRange).toHaveBeenCalledExactlyOnceWith(
+      layer.id,
+      5,
+      14,
     );
-    expect(map.setLayoutProperty).toHaveBeenCalledWith(
-      'label_city',
-      'text-allow-overlap',
-      false,
-    );
-    expect(map.setLayoutProperty).toHaveBeenCalledWith(
-      'label_city',
-      'text-ignore-placement',
-      false,
-    );
-    expect(map.setLayerZoomRange).toHaveBeenCalledWith('label_city', 5, 14);
   });
 
-  it('configures icon presentation when the layer has an icon size', () => {
-    const layer = {
-      id: 'poi_transit',
-      type: 'symbol',
-      source: 'test-labels',
-    } satisfies SymbolLayerSpecification;
-
-    const map = {
-      getLayer: vi.fn<Map['getLayer']>(),
-      setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
-      setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
-    } satisfies MapInstance;
-
-    vi.mocked(map.getLayer, { partial: true }).mockReturnValue(layer);
-
+  it('configures text and icons with default zoom limits when none are supplied', () => {
     const iconSize: NonNullable<SymbolLayout['icon-size']> = [
       'interpolate',
       ['linear'],
@@ -103,29 +80,23 @@ describe('configureMapLabelLayer', () => {
       1.8,
     ];
 
-    const labelStyle = {
-      textSize: 18,
-      iconSize,
-    } satisfies MapLabelStyle;
+    const labelStyle = { textSize: 18, iconSize } satisfies MapLabelStyle;
 
     configureMapLabelLayer(map, layer.id, labelStyle);
 
-    expect(map.setLayoutProperty).toHaveBeenCalledTimes(6);
-    expect(map.setLayoutProperty).toHaveBeenCalledWith(
-      'poi_transit',
-      'icon-size',
-      iconSize,
+    const expectedLayoutProperties = [
+      [layer.id, 'text-size', labelStyle.textSize],
+      [layer.id, 'text-allow-overlap', false],
+      [layer.id, 'text-ignore-placement', false],
+      [layer.id, 'icon-size', iconSize],
+      [layer.id, 'icon-allow-overlap', false],
+      [layer.id, 'icon-ignore-placement', false],
+    ];
+    expect(map.setLayoutProperty.mock.calls).toEqual(expectedLayoutProperties);
+    expect(map.setLayerZoomRange).toHaveBeenCalledExactlyOnceWith(
+      layer.id,
+      0,
+      24,
     );
-    expect(map.setLayoutProperty).toHaveBeenCalledWith(
-      'poi_transit',
-      'icon-allow-overlap',
-      false,
-    );
-    expect(map.setLayoutProperty).toHaveBeenCalledWith(
-      'poi_transit',
-      'icon-ignore-placement',
-      false,
-    );
-    expect(map.setLayerZoomRange).toHaveBeenCalledWith('poi_transit', 0, 24);
   });
 });

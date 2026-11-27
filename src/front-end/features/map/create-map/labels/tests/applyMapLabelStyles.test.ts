@@ -1,6 +1,7 @@
 import type { Map, SymbolLayerSpecification } from 'maplibre-gl';
 import { describe, expect, it, vi } from 'vitest';
 import { applyMapLabelStyles } from '../applyMapLabelStyles.ts';
+import type { MapInstance } from '../types/mapLabelTypes.ts';
 
 describe('applyMapLabelStyles', () => {
   it('applies configured visibility ranges only to layers present in the style', () => {
@@ -18,33 +19,30 @@ describe('applyMapLabelStyles', () => {
         }) satisfies SymbolLayerSpecification,
     );
 
-    const availableLayerIds = new Set(availableLayers.map(({ id }) => id));
-
     const map = {
-      getLayer: vi.fn<Map['getLayer']>(),
+      getLayer: (id): SymbolLayerSpecification | undefined =>
+        availableLayers.find((layer) => layer.id === id),
       setLayoutProperty: vi.fn<Map['setLayoutProperty']>(),
       setLayerZoomRange: vi.fn<Map['setLayerZoomRange']>(),
-    } satisfies Parameters<typeof applyMapLabelStyles>[0];
-
-    vi.mocked(map.getLayer, { partial: true }).mockImplementation((id) =>
-      availableLayers.find((layer) => layer.id === id),
-    );
+    } satisfies MapInstance;
 
     applyMapLabelStyles(map);
 
-    expect(map.setLayerZoomRange.mock.calls).toEqual(
-      expect.arrayContaining([
-        ['label_town', 8, 24],
-        ['label_city', 5, 24],
-        ['label_city_capital', 5, 24],
-        ['poi_transit', 15, 24],
-      ]),
-    );
-    expect(map.setLayerZoomRange).toHaveBeenCalledTimes(4);
-    const styledLayerIds = new Set(
+    const expectedZoomRanges = [
+      ['label_town', 8, 24],
+      ['label_city', 5, 24],
+      ['label_city_capital', 5, 24],
+      ['poi_transit', 15, 24],
+    ] satisfies Parameters<Map['setLayerZoomRange']>[];
+
+    expect(map.setLayerZoomRange.mock.calls).toEqual(expectedZoomRanges);
+
+    const actualStyledLayerIds = new Set(
       map.setLayoutProperty.mock.calls.map(([id]) => id),
     );
 
-    expect(styledLayerIds).toEqual(availableLayerIds);
+    const expectedStyledLayerIds = new Set(availableLayers.map(({ id }) => id));
+
+    expect(actualStyledLayerIds).toEqual(expectedStyledLayerIds);
   });
 });
