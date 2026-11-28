@@ -1,18 +1,19 @@
-import type { AriaAttributes, ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
-export type StatusCardProps = Pick<
-  AriaAttributes,
-  'aria-live' | 'aria-busy'
-> & {
-  element: 'div' | 'article';
-  role: 'status' | 'alert';
+export type StatusCardProps = {
   className: string;
-  styles: {
-    message: string;
-    heading: string;
-    description: string;
-  };
   heading: string;
   description: string;
-  children: ReactNode;
+} & (
+  | { variant: 'loading'; children?: never }
+  | { variant: 'error'; children: ReactNode }
+);
+
+export type StatusCardStatus = StatusCardProps['variant'];
+
+export type StatusCardConfiguration = Pick<
+  HTMLAttributes<HTMLDivElement>,
+  'role'
+> & {
+  illustration?: ReactNode;
 };

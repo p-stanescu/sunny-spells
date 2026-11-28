@@ -14,6 +14,13 @@ export const card = style({
   // Skin
   color: '#29332C',
   textAlign: 'center',
+  selectors: {
+    '&[data-variant="error"]': {
+      border: '0.1875rem dashed #243C3247',
+      borderRadius: 'clamp(1.5rem, 5vw, 3rem)',
+      backgroundColor: '#FCFCF8',
+    },
+  },
 });
 
 export const message = style({
@@ -23,6 +30,11 @@ export const message = style({
 
   // Skin
   textWrap: 'balance',
+  selectors: {
+    [`${card}[data-variant="error"] &`]: {
+      justifyItems: 'center',
+    },
+  },
 });
 
 export const heading = style({
@@ -32,6 +44,11 @@ export const heading = style({
   // Skin
   fontSize: 'clamp(2rem, 6vw, 3.5rem)',
   lineHeight: 1.1,
+  selectors: {
+    [`${card}[data-variant="error"] &`]: {
+      fontWeight: 700,
+    },
+  },
 });
 
 export const description = style({
@@ -41,4 +58,11 @@ export const description = style({
   // Skin
   fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
   lineHeight: 1.4,
+  color: '#6A706A',
+  selectors: {
+    [`${card}[data-variant="error"] &`]: {
+      maxWidth: '27ch',
+      color: '#5D625C',
+    },
+  },
 });

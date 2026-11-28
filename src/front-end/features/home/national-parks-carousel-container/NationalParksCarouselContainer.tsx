@@ -3,8 +3,7 @@ import * as styles from './nationalParksCarouselContainer.css.ts';
 import locationServicesDisabledIcon from '../../../assets/icons/location-services-disabled.svg';
 import { ErrorIcon } from '../../../components/atoms/error-icon/ErrorIcon.tsx';
 import { Image } from '../../../components/atoms/image/Image.tsx';
-import { ErrorStatusCard } from '../../../components/molecules/error-status-card/ErrorStatusCard.tsx';
-import { LoadingStatusCard } from '../../../components/molecules/loading-status-card/LoadingStatusCard.tsx';
+import { StatusCard } from '../../../components/molecules/status-card/StatusCard.tsx';
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
@@ -57,7 +56,8 @@ export function NationalParksCarouselContainer() {
     const { heading, description } = locationErrorMessages[userLocationError];
 
     const locationErrorCard = (
-      <ErrorStatusCard
+      <StatusCard
+        variant="error"
         className={styles.nationalParksCarousel}
         heading={heading}
         description={description}
@@ -68,7 +68,7 @@ export function NationalParksCarouselContainer() {
           loading="eager"
           className={styles.locationIcon}
         />
-      </ErrorStatusCard>
+      </StatusCard>
     );
 
     return locationErrorCard;
@@ -79,13 +79,14 @@ export function NationalParksCarouselContainer() {
 
   if (showNearbyParksError === true) {
     return (
-      <ErrorStatusCard
+      <StatusCard
+        variant="error"
         className={styles.nationalParksCarousel}
         heading="Nearby parks are unavailable"
         description="We couldn't load the information needed to show nearby parks."
       >
         <ErrorIcon />
-      </ErrorStatusCard>
+      </StatusCard>
     );
   }
 
@@ -94,7 +95,8 @@ export function NationalParksCarouselContainer() {
 
   if (showLoadingCard === true) {
     return (
-      <LoadingStatusCard
+      <StatusCard
+        variant="loading"
         className={styles.nationalParksCarousel}
         heading="Loading nearby parks"
         description="Finding your location and the latest park conditions."

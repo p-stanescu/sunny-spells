@@ -1,29 +1,47 @@
 import type { ReactNode } from 'react';
 
+import { LoadingSpinner } from '../../atoms/loading-spinner/LoadingSpinner.tsx';
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 
-import type { StatusCardProps } from './types/StatusCardProps.ts';
+import * as styles from './statusCard.css.ts';
+import type {
+  StatusCardConfiguration,
+  StatusCardProps,
+  StatusCardStatus,
+} from './types/StatusCardProps.ts';
+
+const statusCardConfiguration: Record<
+  StatusCardStatus,
+  StatusCardConfiguration
+> = {
+  loading: {
+    role: 'status',
+    illustration: <LoadingSpinner />,
+  },
+  error: {
+    role: 'alert',
+  },
+};
 
 export function StatusCard({
-  element: CardElement,
-  role,
+  variant,
   className,
-  styles,
   heading,
   description,
   children,
-  'aria-live': ariaLive,
-  'aria-busy': ariaBusy,
 }: StatusCardProps): ReactNode {
+  const { role, illustration } = statusCardConfiguration[variant];
+
+  const cardIllustration = variant === 'loading' ? illustration : children;
+
   return (
-    <CardElement
-      className={className}
-      role={role}
+    <div
+      className={`${styles.card} ${className}`}
+      data-variant={variant}
       aria-label={heading}
-      aria-live={ariaLive}
-      aria-busy={ariaBusy}
+      role={role}
     >
-      {children}
+      {cardIllustration}
 
       <div className={styles.message}>
         <Heading headingSize="h2" className={styles.heading}>
@@ -32,6 +50,6 @@ export function StatusCard({
 
         <p className={styles.description}>{description}</p>
       </div>
-    </CardElement>
+    </div>
   );
 }
