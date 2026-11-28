@@ -1,19 +1,18 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
+export type StatusCardStatus = 'loading' | 'error' | 'location-error';
+
 export type StatusCardProps = {
+  variant: StatusCardStatus;
   className: string;
   heading: string;
   description: string;
-} & (
-  | { variant: 'loading'; children?: never }
-  | { variant: 'error'; children: ReactNode }
-);
-
-export type StatusCardStatus = StatusCardProps['variant'];
+};
 
 export type StatusCardConfiguration = Pick<
   HTMLAttributes<HTMLDivElement>,
   'role'
 > & {
-  illustration?: ReactNode;
+  appearance: 'loading' | 'error';
+  illustration: ReactNode;
 };

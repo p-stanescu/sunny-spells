@@ -1,8 +1,5 @@
 import * as styles from './nationalParksCarouselContainer.css.ts';
 
-import locationServicesDisabledIcon from '../../../assets/icons/location-services-disabled.svg';
-import { ErrorIcon } from '../../../components/atoms/error-icon/ErrorIcon.tsx';
-import { Image } from '../../../components/atoms/image/Image.tsx';
 import { StatusCard } from '../../../components/molecules/status-card/StatusCard.tsx';
 import { NationalParksCarousel } from '../../../components/organisms/national-parks-carousel/NationalParksCarousel.tsx';
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
@@ -57,18 +54,11 @@ export function NationalParksCarouselContainer() {
 
     const locationErrorCard = (
       <StatusCard
-        variant="error"
-        className={styles.nationalParksCarousel}
+        variant="location-error"
+        className={styles.statusCard}
         heading={heading}
         description={description}
-      >
-        <Image
-          src={locationServicesDisabledIcon}
-          alt=""
-          loading="eager"
-          className={styles.locationIcon}
-        />
-      </StatusCard>
+      />
     );
 
     return locationErrorCard;
@@ -81,12 +71,10 @@ export function NationalParksCarouselContainer() {
     return (
       <StatusCard
         variant="error"
-        className={styles.nationalParksCarousel}
+        className={styles.statusCard}
         heading="Nearby parks are unavailable"
         description="We couldn't load the information needed to show nearby parks."
-      >
-        <ErrorIcon />
-      </StatusCard>
+      />
     );
   }
 
@@ -97,7 +85,7 @@ export function NationalParksCarouselContainer() {
     return (
       <StatusCard
         variant="loading"
-        className={styles.nationalParksCarousel}
+        className={styles.statusCard}
         heading="Loading nearby parks"
         description="Finding your location and the latest park conditions."
       />

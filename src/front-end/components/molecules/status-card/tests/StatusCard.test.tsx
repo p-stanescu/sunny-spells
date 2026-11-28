@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import locationServicesDisabledIcon from '../../../../assets/icons/location-services-disabled.svg';
 import { StatusCard } from '../StatusCard.tsx';
 
 describe('StatusCard', () => {
@@ -57,9 +58,7 @@ describe('StatusCard', () => {
         className={className}
         heading={errorHeading}
         description={errorDescription}
-      >
-        <span>Location access is off</span>
-      </StatusCard>,
+      />,
     );
 
     const actualErrorAlert = screen.getByRole('alert', { name: errorHeading });
@@ -70,10 +69,32 @@ describe('StatusCard', () => {
       within(actualErrorAlert).getByRole('heading', { name: errorHeading }),
     ).toBeInTheDocument();
     expect(actualErrorAlert).toHaveTextContent(errorDescription);
-    expect(
-      within(actualErrorAlert).getByText('Location access is off'),
-    ).toBeInTheDocument();
+    expect(within(actualErrorAlert).getByText('!')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByText(loadingDescription)).not.toBeInTheDocument();
+  });
+
+  it('presents a location error alert with the location-services-disabled icon', () => {
+    render(
+      <StatusCard
+        variant="location-error"
+        className={className}
+        heading="Location is unavailable"
+        description="Your device could not provide its current location."
+      />,
+    );
+
+    const actualErrorAlert = screen.getByRole('alert', {
+      name: 'Location is unavailable',
+    });
+
+    expect(within(actualErrorAlert).getByAltText('')).toHaveAttribute(
+      'src',
+      locationServicesDisabledIcon,
+    );
+    expect(within(actualErrorAlert).queryByText('!')).not.toBeInTheDocument();
   });
 });

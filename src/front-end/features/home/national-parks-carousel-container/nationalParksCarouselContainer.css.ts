@@ -10,11 +10,10 @@ export const nationalParksCarousel = style({
   marginRight: 'auto',
 });
 
-export const locationIcon = style({
-  // Structure
-  width: 'clamp(7rem, 22vw, 12rem)',
-  height: 'clamp(7rem, 22vw, 12rem)',
-
-  // Skin
-  opacity: 0.62,
-});
+export const statusCard = style([
+  nationalParksCarousel,
+  {
+    maxWidth: '55.8rem',
+    minHeight: 'clamp(32rem, 70dvh, 73.6rem)',
+  },
+]);
