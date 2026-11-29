@@ -4,7 +4,7 @@ import { getActiveSlideIndex } from './getActiveSlideIndex.ts';
 import { getSlidePositions } from './getSlidePositions.ts';
 import type { UseNationalParksCarouselReturn } from './types/useNationalParksCarouselTypes.ts';
 
-export const handleSlideSelection = (
+export const handleSlideClick = (
   viewport: HTMLDivElement,
   clickedSlideIndex: number,
 ): void => {
@@ -39,8 +39,8 @@ export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
   return {
     viewportRef,
     activeSlideIndex,
-    handleSlideSelection: (clickedSlideIndex) =>
-      handleSlideSelection(viewportRef.current!, clickedSlideIndex),
+    handleSlideClick: (clickedSlideIndex) =>
+      handleSlideClick(viewportRef.current!, clickedSlideIndex),
     handleScroll: (event) =>
       handleSlideScroll(event.currentTarget, setActiveSlideIndex),
   };

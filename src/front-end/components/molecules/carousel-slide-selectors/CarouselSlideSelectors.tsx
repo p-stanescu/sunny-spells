@@ -14,33 +14,23 @@ export function CarouselSlideSelectors({
   activeSlideIndex,
   onSelectSlide,
 }: CarouselSlideSelectorsProps): ReactNode {
-  const slideSelectors = Array.from({ length: slideCount }, (_, slideIndex) => {
-    const isActiveSlide = slideIndex === activeSlideIndex;
-    const slideLabel = `Show slide ${slideIndex + 1}`;
-
-    const handleClick = (): void => {
-      onSelectSlide(slideIndex);
-    };
-
-    const slideSelector = (
+  const slideSelectorButtons = Array.from(
+    { length: slideCount },
+    (_, slideIndex) => (
       <button
         key={slideIndex}
         type="button"
         className={selectorStyles.slideSelector}
-        aria-label={slideLabel}
-        aria-current={isActiveSlide}
-        onClick={handleClick}
+        aria-label={`Show slide ${slideIndex + 1}`}
+        aria-current={slideIndex === activeSlideIndex}
+        onClick={() => onSelectSlide(slideIndex)}
       />
-    );
-
-    return slideSelector;
-  });
-
-  const carouselSlideSelectors = (
-    <div className={styles.slideSelectors} aria-label="Choose carousel slide">
-      {slideSelectors}
-    </div>
+    ),
   );
 
-  return carouselSlideSelectors;
+  return (
+    <div className={styles.slideSelectors} aria-label="Choose carousel slide">
+      {slideSelectorButtons}
+    </div>
+  );
 }
