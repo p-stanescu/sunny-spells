@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { ErrorIcon } from '../../atoms/error-icon/ErrorIcon.tsx';
 import { LoadingSpinner } from '../../atoms/loading-spinner/LoadingSpinner.tsx';
-import { LocationErrorIcon } from '../../atoms/location-error-icon/LocationErrorIcon.tsx';
+import { LocationErrorIcon } from '../location-error-icon/LocationErrorIcon.tsx';
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 
 import * as styles from './statusCard.css.ts';

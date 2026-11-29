@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react';
 
+import { SearchField } from '../../components/atoms/search-field/SearchField.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
-import { NationalParksGallery } from '../../components/organisms/national-parks-gallery/NationalParksGallery.tsx';
+import { NationalParkCard } from '../../components/molecules/national-park-card/NationalParkCard.tsx';
 
 import * as styles from './nationalParksPage.css.ts';
-import { nationalParkSummaries } from './nationalParkSummaries.ts';
+import { useNationalParksGallerySearch } from './useNationalParksGallerySearch.ts';
 
 export function NationalParksPage(): ReactNode {
+  const { nationalParkSearchQuery, setNationalParkSearchQuery, matchingParks } =
+    useNationalParksGallerySearch();
+
   return (
     <main className={styles.nationalParksPage}>
       <header>
@@ -15,7 +19,33 @@ export function NationalParksPage(): ReactNode {
         </Heading>
       </header>
 
-      <NationalParksGallery parks={nationalParkSummaries} />
+      <section className={styles.gallery} aria-label="National park results">
+        <SearchField
+          label="Search parks"
+          placeholder="Search national parks"
+          value={nationalParkSearchQuery}
+          onSearchQueryChange={setNationalParkSearchQuery}
+        />
+
+        {matchingParks.length > 0 ? (
+          <ul className={styles.parkGrid}>
+            {matchingParks.map(({ id, name, description, imageSrc }) => (
+              <li key={id}>
+                <NationalParkCard
+                  name={name}
+                  description={description}
+                  imageSrc={imageSrc}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.emptySearchState} role="status">
+            No national parks match “{nationalParkSearchQuery}”. Try another
+            search.
+          </p>
+        )}
+      </section>
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import locationServicesDisabledIcon from '../../../assets/icons/location-services-disabled.svg';
-import { Image } from '../image/Image.tsx';
+import { Image } from '../../atoms/image/Image.tsx';
 
 import * as styles from './locationErrorIcon.css.ts';
 
