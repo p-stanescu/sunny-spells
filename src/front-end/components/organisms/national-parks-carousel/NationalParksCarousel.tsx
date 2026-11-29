@@ -46,7 +46,7 @@ export function NationalParksCarousel({
       <CarouselSlideSelectors
         slideCount={slideCount}
         activeSlideIndex={activeSlideIndex}
-        onSelectSlide={handleSlideClick}
+        onClickSlide={handleSlideClick}
       />
     </section>
   );

@@ -5,13 +5,13 @@ import * as styles from './carouselSlideSelectors.css.ts';
 type CarouselSlideSelectorsProps = {
   slideCount: number;
   activeSlideIndex: number;
-  onSelectSlide: (slideIndex: number) => void;
+  onClickSlide: (slideIndex: number) => void;
 };
 
 export function CarouselSlideSelectors({
   slideCount,
   activeSlideIndex,
-  onSelectSlide,
+  onClickSlide,
 }: CarouselSlideSelectorsProps): ReactNode {
   const slideSelectorButtons = Array.from(
     { length: slideCount },
@@ -22,7 +22,7 @@ export function CarouselSlideSelectors({
         className={styles.slideSelector}
         aria-label={`Show slide ${slideIndex + 1}`}
         aria-current={slideIndex === activeSlideIndex}
-        onClick={() => onSelectSlide(slideIndex)}
+        onClick={() => onClickSlide(slideIndex)}
       />
     ),
   );
