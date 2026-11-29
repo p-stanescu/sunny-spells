@@ -22,12 +22,11 @@ export function NavigationBar() {
   return (
     <nav className={styles.navbar} aria-label="Primary navigation">
       <ul className={styles.navigationList}>
-        {navigationItems.map(({ label, destination }, index) => (
+        {navigationItems.map(({ label, destination }) => (
           <NavigationItem
             key={destination}
             label={label}
             destination={destination}
-            hasSeparator={index > 0}
           />
         ))}
       </ul>

@@ -7,6 +7,8 @@ export const card = style({
   justifyItems: 'center',
   gap: 'clamp(2rem, 7vw, 3.5rem)',
 
+  maxWidth: '56rem',
+  minHeight: 'clamp(32rem, 70dvh, 73.6rem)',
   padding: 'clamp(2rem, 8vw, 5rem)',
 
   // Skin

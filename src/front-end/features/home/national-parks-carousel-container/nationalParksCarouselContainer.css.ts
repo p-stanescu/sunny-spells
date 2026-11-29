@@ -9,11 +9,3 @@ export const nationalParksCarousel = style({
   marginLeft: 'auto',
   marginRight: 'auto',
 });
-
-export const statusCard = style([
-  nationalParksCarousel,
-  {
-    maxWidth: '55.8rem',
-    minHeight: 'clamp(32rem, 70dvh, 73.6rem)',
-  },
-]);

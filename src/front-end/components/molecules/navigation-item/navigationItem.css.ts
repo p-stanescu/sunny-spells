@@ -9,6 +9,18 @@ export const navigationItem = style({
   // Structure
   minWidth: 0,
 
+  selectors: {
+    '&:not(:first-child)': {
+      borderLeft: '0.0625rem solid #243C328B',
+      '@media': {
+        [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+          borderLeft: 'none',
+          borderTop: '0.0625rem solid #243C328B',
+        },
+      },
+    },
+  },
+
   '@media': {
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
       display: 'grid',
@@ -16,20 +28,6 @@ export const navigationItem = style({
     },
   },
 });
-
-export const navigationItemWithSeparator = style([
-  navigationItem,
-  {
-    // Skin
-    borderLeft: '0.0625rem solid #243C328B',
-    '@media': {
-      [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-        borderLeft: 'none',
-        borderTop: '0.0625rem solid #243C328B',
-      },
-    },
-  },
-]);
 
 export const navigationLink = style({
   // Structure

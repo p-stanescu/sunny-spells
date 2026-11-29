@@ -27,21 +27,19 @@ export function CarouselCardSummary({
   const temperatureLabel = `Current temperature ${temperature}`;
 
   const carouselCardSummary = (
-    <div className={styles.content}>
-      <div className={styles.summary}>
-        <div className={styles.location}>
-          <Heading headingSize="h3" className={locationStyles.heading}>
-            {parkName}
-          </Heading>
-          <p className={locationStyles.pointName}>Near {pointName}</p>
-        </div>
-        <p
-          className={temperatureStyles.temperature}
-          aria-label={temperatureLabel}
-        >
-          {temperature}
-        </p>
+    <div className={styles.summary}>
+      <div className={styles.location}>
+        <Heading headingSize="h3" className={locationStyles.heading}>
+          {parkName}
+        </Heading>
+        <p className={locationStyles.pointName}>Near {pointName}</p>
       </div>
+      <p
+        className={temperatureStyles.temperature}
+        aria-label={temperatureLabel}
+      >
+        {temperature}
+      </p>
     </div>
   );
 

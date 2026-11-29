@@ -55,7 +55,7 @@ export function NationalParksCarouselContainer() {
     const locationErrorCard = (
       <StatusCard
         variant="location-error"
-        className={styles.statusCard}
+        className={styles.nationalParksCarousel}
         heading={heading}
         description={description}
       />
@@ -71,7 +71,7 @@ export function NationalParksCarouselContainer() {
     return (
       <StatusCard
         variant="error"
-        className={styles.statusCard}
+        className={styles.nationalParksCarousel}
         heading="Nearby parks are unavailable"
         description="We couldn't load the information needed to show nearby parks."
       />
@@ -85,7 +85,7 @@ export function NationalParksCarouselContainer() {
     return (
       <StatusCard
         variant="loading"
-        className={styles.statusCard}
+        className={styles.nationalParksCarousel}
         heading="Loading nearby parks"
         description="Finding your location and the latest park conditions."
       />

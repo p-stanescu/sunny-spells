@@ -2,15 +2,11 @@ import { Link } from '@tanstack/react-router';
 
 import { Icon } from '../../atoms/icon/Icon.tsx';
 import { IconLabel } from '../../atoms/icon-label/IconLabel.tsx';
-import type { NavigationItemProps } from './types/navigationItemTypes.ts';
+import type { NavigationItemData } from './types/navigationItemTypes.ts';
 
 import * as styles from './navigationItem.css.ts';
 
-export function NavigationItem({
-  label,
-  destination,
-  hasSeparator,
-}: NavigationItemProps) {
+export function NavigationItem({ label, destination }: NavigationItemData) {
   const iconNames = {
     '/home': 'tent',
     '/map': 'mapPin',
@@ -19,16 +15,8 @@ export function NavigationItem({
 
   const iconName = iconNames[destination];
 
-  let navigationItemClassName: string;
-
-  if (hasSeparator === true) {
-    navigationItemClassName = styles.navigationItemWithSeparator;
-  } else {
-    navigationItemClassName = styles.navigationItem;
-  }
-
   const navigationItem = (
-    <li className={navigationItemClassName}>
+    <li className={styles.navigationItem}>
       <Link
         to={destination}
         aria-label={label}
