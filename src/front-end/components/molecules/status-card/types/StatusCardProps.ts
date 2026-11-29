@@ -4,7 +4,6 @@ export type StatusCardStatus = 'loading' | 'error' | 'location-error';
 
 export type StatusCardProps = {
   statusType: StatusCardStatus;
-  className: string;
   heading: string;
   description: string;
 };

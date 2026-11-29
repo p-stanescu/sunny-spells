@@ -41,7 +41,6 @@ const statusCardConfiguration: Record<
 
 export function StatusCard({
   statusType,
-  className,
   heading,
   description,
 }: StatusCardProps): ReactNode {
@@ -49,11 +48,7 @@ export function StatusCard({
     statusCardConfiguration[statusType];
 
   return (
-    <div
-      className={`${cardStyle} ${className}`}
-      aria-label={heading}
-      role={role}
-    >
+    <div className={cardStyle} aria-label={heading} role={role}>
       {illustration}
 
       <div className={messageStyle}>

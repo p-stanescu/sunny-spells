@@ -6,8 +6,6 @@ import locationServicesDisabledIcon from '../../../../assets/icons/location-serv
 import { StatusCard } from '../StatusCard.tsx';
 
 describe('StatusCard', () => {
-  const className = 'nearbyParks';
-
   const loadingHeading = 'Loading nearby parks';
 
   const loadingDescription = 'Fetching the latest park conditions.';
@@ -16,7 +14,6 @@ describe('StatusCard', () => {
     render(
       <StatusCard
         statusType="loading"
-        className={className}
         heading={loadingHeading}
         description={loadingDescription}
       />,
@@ -46,7 +43,6 @@ describe('StatusCard', () => {
     const { rerender } = render(
       <StatusCard
         statusType="loading"
-        className={className}
         heading={loadingHeading}
         description={loadingDescription}
       />,
@@ -55,7 +51,6 @@ describe('StatusCard', () => {
     rerender(
       <StatusCard
         statusType="error"
-        className={className}
         heading={errorHeading}
         description={errorDescription}
       />,
@@ -81,7 +76,6 @@ describe('StatusCard', () => {
     render(
       <StatusCard
         statusType="location-error"
-        className={className}
         heading="Location is unavailable"
         description="Your device could not provide its current location."
       />,

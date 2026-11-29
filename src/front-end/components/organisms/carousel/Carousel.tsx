@@ -6,7 +6,7 @@ import type { CarouselProps } from './types/carouselTypes.ts';
 import { useCarousel } from './use-carousel/useCarousel.ts';
 
 export function Carousel({
-  className,
+  className = '',
   label,
   children,
 }: CarouselProps): ReactNode {

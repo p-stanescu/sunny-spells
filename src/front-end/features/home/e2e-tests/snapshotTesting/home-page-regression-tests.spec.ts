@@ -47,7 +47,10 @@ for (const { name, width, height } of viewports) {
         'Explore and discover the current conditions of nearby parks',
       );
       await expect(
-        page.getByRole('main').locator(':scope > header + section'),
+        page
+          .getByRole('main')
+          .locator(':scope > header + div')
+          .getByRole('region', { name: 'Nearby national park locations' }),
       ).toHaveAttribute('aria-label', 'Nearby national park locations');
       await expect(carousel.locator('article')).toHaveCount(3);
       await preparePageForScreenshot(page);
