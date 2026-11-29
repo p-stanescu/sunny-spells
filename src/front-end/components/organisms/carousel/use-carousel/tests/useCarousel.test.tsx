@@ -22,7 +22,7 @@ describe('useCarousel unit test cases', () => {
     const user = userEvent.setup();
 
     const { container } = render(
-      <Carousel className="" label="Test slides">
+      <Carousel label="Test slides">
         {slideOffsets.map((offset) => (
           <p key={offset}>Content at {offset}</p>
         ))}

@@ -7,7 +7,7 @@ import { Carousel } from '../Carousel.tsx';
 describe('Carousel', () => {
   it('labels supplied content as slides and skips empty children', () => {
     render(
-      <Carousel className="" label="Trip ideas">
+      <Carousel label="Trip ideas">
         <h2>Walking routes</h2>
         {null}
         {false}

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { getNationalParkImage } from '../../../assets/national-parks/getNationalParkImage.ts';
+import { Image } from '../../../components/atoms/image/Image.tsx';
 import { Heading } from '../../../components/atoms/typorgraphy/heading/heading.tsx';
 import { formatTemperatureCelsius } from '../../../utilities/formatTemperatureCelsius.ts';
 import * as styles from './nearbyParkCard.css.ts';
@@ -24,12 +25,11 @@ export function NearbyParkCard({
   return (
     <article className={styles.card}>
       <div className={styles.imagePanel}>
-        <img
+        <Image
           className={styles.image}
           src={getNationalParkImage(park.id)}
           alt={`${park.name} landscape`}
           loading="eager"
-          draggable={false}
         />
         <p className={styles.distanceBadge}>
           {formatDistanceUnit(distanceMiles)}
