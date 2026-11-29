@@ -1,15 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { getActiveSlideIndex } from '../getActiveSlideIndex.ts';
-import type { SlidePositions } from '../types/getSlidePositionsTypes.ts';
 
 describe('getActiveSlideIndex unit test cases', () => {
   describe('success test case', () => {
-    const slidePositions: SlidePositions = {
-      firstSlidePosition: 0,
-      secondSlidePosition: 532,
-      thirdSlidePosition: 1064,
-    };
+    const slidePositions = [0, 532, 1064];
 
     it.each([
       { viewportLeft: 0, expectedIndex: 0 },
@@ -47,11 +42,7 @@ describe('getActiveSlideIndex unit test cases', () => {
     );
 
     it('should select the first slide when it is the only slide', () => {
-      const singleSlidePositions: SlidePositions = {
-        firstSlidePosition: 0,
-        secondSlidePosition: null,
-        thirdSlidePosition: null,
-      };
+      const singleSlidePositions = [0];
 
       const activeSlideIndex = getActiveSlideIndex(singleSlidePositions, 100);
 
@@ -59,11 +50,7 @@ describe('getActiveSlideIndex unit test cases', () => {
     });
 
     it('should select the second slide when there is no third slide', () => {
-      const twoSlidePositions: SlidePositions = {
-        firstSlidePosition: 0,
-        secondSlidePosition: 532,
-        thirdSlidePosition: null,
-      };
+      const twoSlidePositions = [0, 532];
 
       const activeSlideIndex = getActiveSlideIndex(twoSlidePositions, 1064);
 

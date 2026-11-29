@@ -1,6 +1,6 @@
 import type { RefObject, UIEvent } from 'react';
 
-export type UseNationalParksCarouselReturn = {
+export type UseCarouselReturn = {
   viewportRef: RefObject<HTMLDivElement | null>;
   activeSlideIndex: number;
   handleSlideClick: (clickedSlideIndex: number) => void;

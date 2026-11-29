@@ -2,7 +2,7 @@ import { type Dispatch, type SetStateAction, useRef, useState } from 'react';
 
 import { getActiveSlideIndex } from './getActiveSlideIndex.ts';
 import { getSlidePositions } from './getSlidePositions.ts';
-import type { UseNationalParksCarouselReturn } from './types/useNationalParksCarouselTypes.ts';
+import type { UseCarouselReturn } from './types/useCarouselTypes.ts';
 
 export const handleSlideClick = (
   viewport: HTMLDivElement,
@@ -31,7 +31,7 @@ export const handleSlideScroll = (
   setActiveSlideIndex(nextActiveSlideIndex);
 };
 
-export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
+export function useCarousel(): UseCarouselReturn {
   const viewportRef = useRef<HTMLDivElement>(null);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);

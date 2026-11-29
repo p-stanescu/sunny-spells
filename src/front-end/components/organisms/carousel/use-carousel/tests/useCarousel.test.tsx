@@ -3,22 +3,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { NationalParksCarouselProps } from '../../types/nationalParksCarouselTypes.ts';
-import { weatherData as fixtureWeatherData } from '../../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
-import { NationalParksCarousel } from '../../NationalParksCarousel.tsx';
-import { viewport as carouselViewportClassName } from '../../nationalParksCarousel.css.ts';
+import { Carousel } from '../../Carousel.tsx';
+import { viewport as carouselViewportClassName } from '../../carousel.css.ts';
 
-describe('useNationalParksCarousel unit test cases', () => {
+describe('useCarousel unit test cases', () => {
   const testSlideOffsets = [32, 564, 1096];
-
-  const testNationalPark = fixtureWeatherData.nationalParks.southDowns;
-
-  const testParkPoints: NationalParksCarouselProps['parkPoints'] =
-    testNationalPark.points.slice(0, 3).map((point, index) => ({
-      park: testNationalPark,
-      point,
-      distanceMiles: index + 1,
-    }));
 
   const expectedInitialSelectorName = 'Show slide 1';
 
@@ -27,15 +16,17 @@ describe('useNationalParksCarousel unit test cases', () => {
     inline: 'start',
   };
 
-  const setupNationalParksCarousel = (
+  const setupCarousel = (
     slideOffsets: ReadonlyArray<number> = testSlideOffsets,
   ) => {
     const user = userEvent.setup();
 
-    const suppliedParkPoints = testParkPoints.slice(0, slideOffsets.length);
-
     const { container } = render(
-      <NationalParksCarousel className="" parkPoints={suppliedParkPoints} />,
+      <Carousel className="" label="Test slides">
+        {slideOffsets.map((offset) => (
+          <p key={offset}>Content at {offset}</p>
+        ))}
+      </Carousel>,
     );
 
     // The scroll container has no accessible role; use its real style class.
@@ -64,7 +55,7 @@ describe('useNationalParksCarousel unit test cases', () => {
 
   describe('success test cases', () => {
     it('should mark the first slide as current initially', () => {
-      setupNationalParksCarousel();
+      setupCarousel();
 
       const actualCurrentSelector = screen.getByRole('button', {
         current: true,
@@ -76,8 +67,7 @@ describe('useNationalParksCarousel unit test cases', () => {
     });
 
     it('should scroll to the selected slide and update its selector only after scrolling', async () => {
-      const { user, actualViewport, actualSlides } =
-        setupNationalParksCarousel();
+      const { user, actualViewport, actualSlides } = setupCarousel();
 
       const testSlideIndex = 2;
 
@@ -116,7 +106,7 @@ describe('useNationalParksCarousel unit test cases', () => {
     });
 
     it('should update the nearest slide while scrolling forward and back across gaps', () => {
-      const { actualViewport } = setupNationalParksCarousel();
+      const { actualViewport } = setupCarousel();
 
       const testForwardScrollLeft = 750;
 
@@ -149,7 +139,7 @@ describe('useNationalParksCarousel unit test cases', () => {
       );
     });
 
-    const fewerSlidesTestCases = [
+    const slideCountTestCases = [
       {
         description: 'one slide',
         testSlideOffsets: [32],
@@ -164,9 +154,16 @@ describe('useNationalParksCarousel unit test cases', () => {
         expectedSelectorCount: 2,
         expectedCurrentSelectorName: 'Show slide 2',
       },
+      {
+        description: 'five slides',
+        testSlideOffsets: [32, 564, 1096, 1628, 2160],
+        testScrollLeft: 2128,
+        expectedSelectorCount: 5,
+        expectedCurrentSelectorName: 'Show slide 5',
+      },
     ];
 
-    it.each(fewerSlidesTestCases)(
+    it.each(slideCountTestCases)(
       'should keep the current selector valid when there is $description',
       ({
         testSlideOffsets,
@@ -174,7 +171,7 @@ describe('useNationalParksCarousel unit test cases', () => {
         expectedSelectorCount,
         expectedCurrentSelectorName,
       }) => {
-        const { actualViewport } = setupNationalParksCarousel(testSlideOffsets);
+        const { actualViewport } = setupCarousel(testSlideOffsets);
 
         fireEvent.scroll(actualViewport, {
           target: { scrollLeft: testScrollLeft },
@@ -197,14 +194,14 @@ describe('useNationalParksCarousel unit test cases', () => {
   });
 
   describe('failure test cases', () => {
-    it('should handle a scroll event without offering selectors when there are no locations', () => {
+    it('should handle a scroll event without offering selectors when there are no slides', () => {
       const emptySlideOffsets: ReadonlyArray<number> = [];
 
       const testScrollLeft = 750;
 
       const expectedSelectorCount = 0;
 
-      const { actualViewport } = setupNationalParksCarousel(emptySlideOffsets);
+      const { actualViewport } = setupCarousel(emptySlideOffsets);
 
       fireEvent.scroll(actualViewport, {
         target: { scrollLeft: testScrollLeft },
@@ -233,7 +230,7 @@ describe('useNationalParksCarousel unit test cases', () => {
     it.each(overscrollTestCases)(
       'should keep the current selector within the available slides when scrolling $description',
       ({ testScrollLeft, expectedCurrentSelectorName }) => {
-        const { actualViewport } = setupNationalParksCarousel();
+        const { actualViewport } = setupCarousel();
 
         const testInitialScrollLeft = 532;
 
