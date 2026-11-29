@@ -13,6 +13,8 @@ export type StatusCardConfiguration = Pick<
   HTMLAttributes<HTMLDivElement>,
   'role'
 > & {
-  appearance: 'loading' | 'error';
+  cardStyle: string;
+  messageStyle: string;
+  descriptionStyle: string;
   illustration: ReactNode;
 };

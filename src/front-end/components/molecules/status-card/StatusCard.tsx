@@ -17,17 +17,23 @@ const statusCardConfiguration: Record<
   StatusCardConfiguration
 > = {
   loading: {
-    appearance: 'loading',
+    cardStyle: styles.card,
+    messageStyle: styles.message,
+    descriptionStyle: styles.description,
     role: 'status',
     illustration: <LoadingSpinner />,
   },
   error: {
-    appearance: 'error',
+    cardStyle: styles.errorCard,
+    messageStyle: styles.errorMessage,
+    descriptionStyle: styles.errorDescription,
     role: 'alert',
     illustration: <ErrorIcon />,
   },
   'location-error': {
-    appearance: 'error',
+    cardStyle: styles.errorCard,
+    messageStyle: styles.errorMessage,
+    descriptionStyle: styles.errorDescription,
     role: 'alert',
     illustration: <LocationErrorIcon />,
   },
@@ -39,23 +45,23 @@ export function StatusCard({
   heading,
   description,
 }: StatusCardProps): ReactNode {
-  const { appearance, role, illustration } = statusCardConfiguration[variant];
+  const { cardStyle, messageStyle, descriptionStyle, role, illustration } =
+    statusCardConfiguration[variant];
 
   return (
     <div
-      className={`${styles.card} ${className}`}
-      data-state={appearance}
+      className={`${cardStyle} ${className}`}
       aria-label={heading}
       role={role}
     >
       {illustration}
 
-      <div className={styles.message}>
+      <div className={messageStyle}>
         <Heading headingSize="h2" className={styles.heading}>
           {heading}
         </Heading>
 
-        <p className={styles.description}>{description}</p>
+        <p className={descriptionStyle}>{description}</p>
       </div>
     </div>
   );

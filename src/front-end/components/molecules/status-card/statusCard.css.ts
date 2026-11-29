@@ -12,14 +12,16 @@ export const card = style({
   // Skin
   color: '#29332C',
   textAlign: 'center',
-  selectors: {
-    '&[data-state="error"]': {
-      border: '0.1875rem dashed #243C3247',
-      borderRadius: 'clamp(1.5rem, 5vw, 3rem)',
-      backgroundColor: '#FCFCF8',
-    },
-  },
 });
+
+export const errorCard = style([
+  card,
+  {
+    border: '0.1875rem dashed #243C3247',
+    borderRadius: 'clamp(1.5rem, 5vw, 3rem)',
+    backgroundColor: '#FCFCF8',
+  },
+]);
 
 export const message = style({
   // Structure
@@ -28,12 +30,9 @@ export const message = style({
 
   // Skin
   textWrap: 'balance',
-  selectors: {
-    [`${card}[data-state="error"] &`]: {
-      justifyItems: 'center',
-    },
-  },
 });
+
+export const errorMessage = style([message, { justifyItems: 'center' }]);
 
 export const heading = style({
   // Structure
@@ -53,10 +52,9 @@ export const description = style({
   fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
   lineHeight: 1.4,
   color: '#6A706A',
-  selectors: {
-    [`${card}[data-state="error"] &`]: {
-      maxWidth: '27ch',
-      color: '#5D625C',
-    },
-  },
 });
+
+export const errorDescription = style([
+  description,
+  { maxWidth: '27ch', color: '#5D625C' },
+]);
