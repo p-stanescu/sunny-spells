@@ -15,7 +15,7 @@ describe('getActiveSlideIndex unit test cases', () => {
       { viewportLeft: -100, expectedIndex: 0 },
       { viewportLeft: 1200, expectedIndex: 2 },
     ])(
-      'should select slide $expectedIndex when the viewport is at $viewportLeft',
+      'returns the nearest slide index $expectedIndex when scrolled horizontally by $viewportLeft pixels',
       ({ viewportLeft, expectedIndex }) => {
         const activeSlideIndex = getActiveSlideIndex(
           slidePositions,
@@ -30,7 +30,7 @@ describe('getActiveSlideIndex unit test cases', () => {
       { viewportLeft: 266, expectedIndex: 1 },
       { viewportLeft: 798, expectedIndex: 2 },
     ])(
-      'should select the later slide when equally close to two slides at $viewportLeft',
+      'returns the later slide index $expectedIndex when scrolling $viewportLeft pixels places two slides equally close',
       ({ viewportLeft, expectedIndex }) => {
         const activeSlideIndex = getActiveSlideIndex(
           slidePositions,
@@ -41,7 +41,7 @@ describe('getActiveSlideIndex unit test cases', () => {
       },
     );
 
-    it('should select the first slide when it is the only slide', () => {
+    it('returns index 0 when scrolling past the start of the only slide', () => {
       const singleSlidePositions = [0];
 
       const activeSlideIndex = getActiveSlideIndex(singleSlidePositions, 100);
@@ -49,7 +49,7 @@ describe('getActiveSlideIndex unit test cases', () => {
       expect(activeSlideIndex).toBe(0);
     });
 
-    it('should select the second slide when there is no third slide', () => {
+    it('returns the last slide index when scrolling beyond a two-slide carousel', () => {
       const twoSlidePositions = [0, 532];
 
       const activeSlideIndex = getActiveSlideIndex(twoSlidePositions, 1064);
