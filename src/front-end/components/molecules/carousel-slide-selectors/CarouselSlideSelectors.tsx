@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-import * as selectorStyles from './carouselSlideSelector.css.ts';
 import * as styles from './carouselSlideSelectors.css.ts';
 
 type CarouselSlideSelectorsProps = {
@@ -20,7 +19,7 @@ export function CarouselSlideSelectors({
       <button
         key={slideIndex}
         type="button"
-        className={selectorStyles.slideSelector}
+        className={styles.slideSelector}
         aria-label={`Show slide ${slideIndex + 1}`}
         aria-current={slideIndex === activeSlideIndex}
         onClick={() => onSelectSlide(slideIndex)}
@@ -29,7 +28,10 @@ export function CarouselSlideSelectors({
   );
 
   return (
-    <div className={styles.slideSelectors} aria-label="Choose carousel slide">
+    <div
+      className={styles.slideSelectorContainer}
+      aria-label="Choose carousel slide"
+    >
       {slideSelectorButtons}
     </div>
   );
