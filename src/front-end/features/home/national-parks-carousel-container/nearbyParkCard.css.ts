@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
@@ -24,11 +24,9 @@ export const card = style({
   },
 });
 
-// The card's grid and flex gaps own spacing between its text elements.
-globalStyle(`${card} :where(h3, p)`, { margin: 0 });
-
-globalStyle(`${card} h3`, {
+export const parkName = style({
   // Structure
+  margin: 0,
   maxWidth: '18ch',
 
   // Skin
@@ -47,7 +45,7 @@ export const imagePanel = style({
   backgroundColor: '#B8C3B1',
 });
 
-globalStyle(`${imagePanel} > img`, {
+export const image = style({
   // Structure
   display: 'block',
   width: '100%',
@@ -60,6 +58,7 @@ export const distanceBadge = style({
   position: 'absolute',
   top: '1rem',
   left: '1rem',
+  margin: 0,
   padding: '0.5rem 1rem',
 
   // Skin
@@ -77,33 +76,36 @@ export const distanceBadge = style({
 
 export const summary = style({
   // Structure
-  display: 'flex',
-  justifyContent: 'space-between',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto',
   alignItems: 'start',
-  gap: '1rem',
+  gap: '0.5rem 1rem',
   padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem)',
   '@media': {
     [MOBILE_MEDIA_QUERY]: { padding: '0 0.5rem 0.5rem' },
   },
 });
 
-export const location = style({
-  // Structure
-  display: 'grid',
-  gap: '0.5rem',
-});
-
 export const pointName = style({
+  // Structure
+  margin: 0,
+
   // Skin
   color: '#788176',
   fontSize: '2rem',
   fontWeight: 600,
+  overflowWrap: 'anywhere',
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { fontSize: '1.25rem', overflowWrap: 'anywhere' },
+    [MOBILE_MEDIA_QUERY]: { fontSize: '1.25rem' },
   },
 });
 
 export const temperature = style({
+  // Structure
+  gridColumn: 2,
+  gridRow: '1 / 3',
+  margin: 0,
+
   // Skin
   lineHeight: 1,
 });
