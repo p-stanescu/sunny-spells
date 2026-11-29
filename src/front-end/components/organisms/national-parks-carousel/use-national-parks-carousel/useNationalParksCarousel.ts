@@ -41,7 +41,7 @@ export function useNationalParksCarousel(): UseNationalParksCarouselReturn {
     activeSlideIndex,
     handleSlideClick: (clickedSlideIndex) =>
       handleSlideClick(viewportRef.current!, clickedSlideIndex),
-    handleScroll: (event) =>
+    handleSlideScroll: (event) =>
       handleSlideScroll(event.currentTarget, setActiveSlideIndex),
   };
 }

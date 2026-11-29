@@ -13,7 +13,7 @@ export function NationalParksCarousel({
 }: NationalParksCarouselProps): ReactNode {
   const slideCount = parkPoints.length;
 
-  const { viewportRef, activeSlideIndex, handleSlideClick, handleScroll } =
+  const { viewportRef, activeSlideIndex, handleSlideClick, handleSlideScroll } =
     useNationalParksCarousel();
 
   return (
@@ -25,7 +25,7 @@ export function NationalParksCarousel({
       <div
         ref={viewportRef}
         className={styles.viewport}
-        onScroll={handleScroll}
+        onScroll={handleSlideScroll}
       >
         {parkPoints.map(({ park, point, distanceMiles }, index) => (
           <CarouselCard
@@ -46,7 +46,7 @@ export function NationalParksCarousel({
       <CarouselSlideSelectors
         slideCount={slideCount}
         activeSlideIndex={activeSlideIndex}
-        onClickSlide={handleSlideClick}
+        handleSlideClick={handleSlideClick}
       />
     </section>
   );

@@ -4,5 +4,5 @@ export type UseNationalParksCarouselReturn = {
   viewportRef: RefObject<HTMLDivElement | null>;
   activeSlideIndex: number;
   handleSlideClick: (clickedSlideIndex: number) => void;
-  handleScroll: (event: UIEvent<HTMLDivElement>) => void;
+  handleSlideScroll: (event: UIEvent<HTMLDivElement>) => void;
 };
