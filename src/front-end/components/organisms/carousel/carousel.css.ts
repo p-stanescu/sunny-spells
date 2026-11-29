@@ -3,46 +3,12 @@ import { style } from '@vanilla-extract/css';
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const carouselContainer = style({
-  // Structure
   position: 'relative',
-  maxWidth: '59.8rem',
-  height: 'clamp(54.2rem, 135vw, 79.1rem)',
-  '@media': {
-    [MOBILE_MEDIA_QUERY]: {
-      flex: '1 0 28rem',
-      marginBlock: '0.5rem',
-    },
-  },
-});
-
-export const cardEdgeShadow = style({
-  // Structure
-  position: 'absolute',
-  top: '1.5rem',
-  right: '2rem',
-  bottom: '5.5rem',
-  left: '2rem',
-  pointerEvents: 'none',
-
-  // Skin
-  borderRadius: '2rem',
-  boxShadow:
-    '-1.25rem 0 1.75rem -1rem #243C3233, 1.25rem 0 1.75rem -1rem #243C3233',
-
-  '@media': {
-    [MOBILE_MEDIA_QUERY]: {
-      top: '0.75rem',
-      bottom: '3.75rem',
-      left: 0,
-      right: 0,
-      borderRadius: '1.5rem',
-    },
-  },
+  display: 'grid',
+  minHeight: 0,
 });
 
 export const viewport = style({
-  position: 'absolute',
-  inset: 0,
   display: 'flex',
   gap: '2rem',
   marginInline: '2rem',

@@ -29,7 +29,6 @@ export const slideSelector = style({
   // Structure
   width: '1.275rem',
   aspectRatio: '1',
-  padding: 0,
   pointerEvents: 'auto',
 
   // Skin

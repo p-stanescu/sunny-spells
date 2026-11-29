@@ -3,7 +3,7 @@ import * as styles from './nationalParksCarouselContainer.css.ts';
 import { StatusCard } from '../../../components/molecules/status-card/StatusCard.tsx';
 import type { StatusCardProps } from '../../../components/molecules/status-card/types/StatusCardProps.ts';
 import { Carousel } from '../../../components/organisms/carousel/Carousel.tsx';
-import { CarouselCard } from '../../../components/molecules/carousel-card/CarouselCard.tsx';
+import { NearbyParkCard } from './NearbyParkCard.tsx';
 import { useNearbyNationalParks } from './useNearbyNationalParks.ts';
 import type { NearbyNationalParksError } from './types/nearbyNationalParksTypes.ts';
 
@@ -45,7 +45,7 @@ export function NationalParksCarouselContainer() {
     return (
       <StatusCard
         variant={variant}
-        className={styles.nationalParksCarousel}
+        className={styles.layout}
         heading={heading}
         description={description}
       />
@@ -56,7 +56,7 @@ export function NationalParksCarouselContainer() {
     return (
       <StatusCard
         variant="loading"
-        className={styles.nationalParksCarousel}
+        className={styles.layout}
         heading="Loading nearby parks"
         description="Finding your location and the latest park conditions."
       />
@@ -65,17 +65,15 @@ export function NationalParksCarouselContainer() {
 
   return (
     <Carousel
-      className={styles.nationalParksCarousel}
+      className={styles.carousel}
       label="Nearby national park locations"
     >
       {nearbyNationalParks.nearestParkPoints.map(
         ({ park, point, distanceMiles }) => (
-          <CarouselCard
+          <NearbyParkCard
             key={`${park.id}-${point.id}`}
-            parkId={park.id}
-            parkName={park.name}
-            pointName={point.name}
-            temperatureCelsius={point.weather.temperature.value}
+            park={park}
+            point={point}
             distanceMiles={distanceMiles}
           />
         ),

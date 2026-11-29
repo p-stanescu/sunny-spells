@@ -42,8 +42,6 @@ export function Carousel({
         {carouselSlides}
       </div>
 
-      <div className={styles.cardEdgeShadow} aria-hidden="true" />
-
       <CarouselSlideSelectors
         slideCount={slideCount}
         activeSlideIndex={activeSlideIndex}

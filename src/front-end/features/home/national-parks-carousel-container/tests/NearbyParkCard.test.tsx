@@ -2,22 +2,22 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { nationalParks } from '../../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
+import { weatherData } from '../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
 import { getNationalParkImage } from '../../../../assets/national-parks/getNationalParkImage.ts';
-import { CarouselCardImage } from '../CarouselCardImage.tsx';
+import { NearbyParkCard } from '../NearbyParkCard.tsx';
 
-describe('CarouselCardImage', () => {
-  const { lakeDistrict, newForest } = nationalParks;
+describe('NearbyParkCard', () => {
+  const { lakeDistrict, newForest } = weatherData.nationalParks;
 
   const imageSrc = getNationalParkImage(lakeDistrict.id);
 
   const imageAlt = `${lakeDistrict.name} landscape`;
 
-  it('renders the supplied park image with its accessible description', () => {
+  it('renders the park image, location and temperature from the supplied weather data', () => {
     render(
-      <CarouselCardImage
-        imageSrc={imageSrc}
-        imageAlt={imageAlt}
+      <NearbyParkCard
+        park={lakeDistrict}
+        point={lakeDistrict.points[0]}
         distanceMiles={1}
       />,
     );
@@ -25,6 +25,15 @@ describe('CarouselCardImage', () => {
     const actualParkImage = screen.getByRole('img', { name: imageAlt });
 
     expect(actualParkImage).toHaveAttribute('src', imageSrc);
+    expect(
+      screen.getByRole('heading', { name: lakeDistrict.name }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(`Near ${lakeDistrict.points[0].name}`),
+    ).toBeVisible();
+    expect(screen.getByLabelText('Current temperature 14°C')).toHaveTextContent(
+      '14°C',
+    );
   });
 
   const distanceFormattingTestCases = [
@@ -42,9 +51,9 @@ describe('CarouselCardImage', () => {
     'displays "$expectedResult" for a distance of $testParameter miles',
     ({ testParameter, expectedResult }) => {
       render(
-        <CarouselCardImage
-          imageSrc={imageSrc}
-          imageAlt={imageAlt}
+        <NearbyParkCard
+          park={lakeDistrict}
+          point={lakeDistrict.points[0]}
           distanceMiles={testParameter}
         />,
       );
@@ -55,11 +64,11 @@ describe('CarouselCardImage', () => {
     },
   );
 
-  it('updates the image and distance when the park data changes', () => {
+  it('updates the park image, location and distance when the supplied park changes', () => {
     const { rerender } = render(
-      <CarouselCardImage
-        imageSrc={imageSrc}
-        imageAlt={imageAlt}
+      <NearbyParkCard
+        park={lakeDistrict}
+        point={lakeDistrict.points[0]}
         distanceMiles={1}
       />,
     );
@@ -73,9 +82,9 @@ describe('CarouselCardImage', () => {
     const expectedDistanceLabel = '13 miles away';
 
     rerender(
-      <CarouselCardImage
-        imageSrc={updatedImageSrc}
-        imageAlt={updatedImageAlt}
+      <NearbyParkCard
+        park={newForest}
+        point={newForest.points[0]}
         distanceMiles={updatedDistanceMiles}
       />,
     );
@@ -85,6 +94,8 @@ describe('CarouselCardImage', () => {
     const actualDistanceLabel = screen.getByText(expectedDistanceLabel);
 
     expect(actualParkImage).toHaveAttribute('src', updatedImageSrc);
+    expect(screen.getByRole('heading', { name: newForest.name })).toBeVisible();
+    expect(screen.getByText(`Near ${newForest.points[0].name}`)).toBeVisible();
     expect(actualDistanceLabel).toBeInTheDocument();
     expect(
       screen.queryByRole('img', { name: imageAlt }),
