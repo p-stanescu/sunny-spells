@@ -1,7 +1,6 @@
 import { type Dispatch, type SetStateAction, useRef, useState } from 'react';
 
 import { getActiveSlideIndex } from './getActiveSlideIndex.ts';
-import { getSlidePositions } from './getSlidePositions.ts';
 import type { UseCarouselReturn } from './types/useCarouselTypes.ts';
 
 export const handleSlideClick = (
@@ -19,14 +18,7 @@ export const handleSlideScroll = (
   viewport: HTMLDivElement,
   setActiveSlideIndex: Dispatch<SetStateAction<number>>,
 ): void => {
-  const slidePositions = getSlidePositions(viewport);
-
-  const viewportLeft = viewport.scrollLeft;
-
-  const nextActiveSlideIndex = getActiveSlideIndex(
-    slidePositions,
-    viewportLeft,
-  );
+  const nextActiveSlideIndex = getActiveSlideIndex(viewport);
 
   setActiveSlideIndex(nextActiveSlideIndex);
 };

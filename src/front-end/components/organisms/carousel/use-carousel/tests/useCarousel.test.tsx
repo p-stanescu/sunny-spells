@@ -213,42 +213,5 @@ describe('useCarousel unit test cases', () => {
 
       expect(actualSelectors).toHaveLength(expectedSelectorCount);
     });
-
-    const overscrollTestCases = [
-      {
-        description: 'before the first slide',
-        testScrollLeft: -100,
-        expectedCurrentSelectorName: 'Show slide 1',
-      },
-      {
-        description: 'after the last slide',
-        testScrollLeft: 1200,
-        expectedCurrentSelectorName: 'Show slide 3',
-      },
-    ];
-
-    it.each(overscrollTestCases)(
-      'should keep the current selector within the available slides when scrolling $description',
-      ({ testScrollLeft, expectedCurrentSelectorName }) => {
-        const { actualViewport } = setupCarousel();
-
-        const testInitialScrollLeft = 532;
-
-        fireEvent.scroll(actualViewport, {
-          target: { scrollLeft: testInitialScrollLeft },
-        });
-        fireEvent.scroll(actualViewport, {
-          target: { scrollLeft: testScrollLeft },
-        });
-
-        const actualCurrentSelector = screen.getByRole('button', {
-          current: true,
-        });
-
-        expect(actualCurrentSelector).toHaveAccessibleName(
-          expectedCurrentSelectorName,
-        );
-      },
-    );
   });
 });

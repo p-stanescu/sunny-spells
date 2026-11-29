@@ -5,9 +5,12 @@ import type {
   WeatherDataPoint,
 } from '../../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
-export type NearestParkPoint = {
+export type ExtractedParkPoint = {
   park: WeatherDataNationalPark;
   point: WeatherDataPoint;
+};
+
+export type NearestParkPoint = ExtractedParkPoint & {
   distanceMiles: number;
 };
 

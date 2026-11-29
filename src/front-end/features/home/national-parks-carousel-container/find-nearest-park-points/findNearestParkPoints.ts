@@ -19,17 +19,15 @@ export function findNearestParkPoints({
 
   const nationalParkPointsWithDistances: NearestParkPoint[] = [];
 
-  for (const { parkKey, weatherDataPoint } of extractedParkPoints) {
-    const nationalPark = weatherData.nationalParks[parkKey];
-
+  for (const { park, point } of extractedParkPoints) {
     const distanceMiles = calculateHaversineDistanceMiles(
       userCoordinate,
-      weatherDataPoint.coordinate,
+      point.coordinate,
     );
 
     nationalParkPointsWithDistances.push({
-      park: nationalPark,
-      point: weatherDataPoint,
+      park,
+      point,
       distanceMiles,
     });
   }

@@ -1,12 +1,7 @@
 import type { ReactNode } from 'react';
 
 import * as styles from './carouselSlideSelectors.css.ts';
-
-type CarouselSlideSelectorsProps = {
-  slideCount: number;
-  activeSlideIndex: number;
-  handleSlideClick: (slideIndex: number) => void;
-};
+import type { CarouselSlideSelectorsProps } from './types/carouselSlideSelectorsTypes.ts';
 
 export function CarouselSlideSelectors({
   slideCount,

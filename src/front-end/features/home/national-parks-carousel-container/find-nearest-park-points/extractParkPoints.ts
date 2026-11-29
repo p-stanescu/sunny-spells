@@ -1,39 +1,18 @@
-import type { NationalParkKey } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
-import type {
-  WeatherDataNationalParks,
-  WeatherDataPoint,
-} from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-
-export type ExtractedParkPoint = {
-  parkKey: NationalParkKey;
-  weatherDataPoint: WeatherDataPoint;
-};
+import type { WeatherDataNationalParks } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import type { ExtractedParkPoint } from './types/findNearestParkPointsTypes.ts';
 
 /**
- * Extracts weather points with the key of their national park.
+ * Extracts weather points paired with their national park.
  *
  * @param nationalParks - The parks from the weather data cache.
- * @returns The weather points paired with their national park keys.
+ * @returns The weather points paired with their national parks.
  */
 export function extractParkPoints(
   nationalParks: Readonly<WeatherDataNationalParks>,
 ): ExtractedParkPoint[] {
-  const extractedParkPoints: ExtractedParkPoint[] = [];
-
-  const weatherDataNationalParkEntries = Object.entries(nationalParks);
-
-  for (const [key, nationalPark] of weatherDataNationalParkEntries) {
-    const nationalParkKey = key as NationalParkKey;
-
-    const nationalParkWeatherDataPointEntries = nationalPark.points.map(
-      (weatherDataPoint) => ({
-        parkKey: nationalParkKey,
-        weatherDataPoint,
-      }),
-    );
-
-    extractedParkPoints.push(...nationalParkWeatherDataPointEntries);
-  }
+  const extractedParkPoints = Object.values(nationalParks).flatMap((park) =>
+    park.points.map((point) => ({ park, point })),
+  );
 
   return extractedParkPoints;
 }

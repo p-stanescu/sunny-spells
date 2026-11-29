@@ -15,7 +15,7 @@ describe('StatusCard', () => {
   it('presents loading as a live status with a decorative spinner', () => {
     render(
       <StatusCard
-        variant="loading"
+        statusType="loading"
         className={className}
         heading={loadingHeading}
         description={loadingDescription}
@@ -45,7 +45,7 @@ describe('StatusCard', () => {
 
     const { rerender } = render(
       <StatusCard
-        variant="loading"
+        statusType="loading"
         className={className}
         heading={loadingHeading}
         description={loadingDescription}
@@ -54,7 +54,7 @@ describe('StatusCard', () => {
 
     rerender(
       <StatusCard
-        variant="error"
+        statusType="error"
         className={className}
         heading={errorHeading}
         description={errorDescription}
@@ -80,7 +80,7 @@ describe('StatusCard', () => {
   it('presents a location error alert with the location-services-disabled icon', () => {
     render(
       <StatusCard
-        variant="location-error"
+        statusType="location-error"
         className={className}
         heading="Location is unavailable"
         description="Your device could not provide its current location."

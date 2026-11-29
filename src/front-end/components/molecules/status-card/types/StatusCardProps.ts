@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 export type StatusCardStatus = 'loading' | 'error' | 'location-error';
 
 export type StatusCardProps = {
-  variant: StatusCardStatus;
+  statusType: StatusCardStatus;
   className: string;
   heading: string;
   description: string;

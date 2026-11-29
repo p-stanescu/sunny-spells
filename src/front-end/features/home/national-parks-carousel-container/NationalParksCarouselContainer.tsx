@@ -4,30 +4,30 @@ import { StatusCard } from '../../../components/molecules/status-card/StatusCard
 import type { StatusCardProps } from '../../../components/molecules/status-card/types/StatusCardProps.ts';
 import { Carousel } from '../../../components/organisms/carousel/Carousel.tsx';
 import { NearbyParkCard } from './NearbyParkCard.tsx';
-import { useNearbyNationalParks } from './useNearbyNationalParks.ts';
 import type { NearbyNationalParksError } from './types/nearbyNationalParksTypes.ts';
+import { useNearbyNationalParks } from './useNearbyNationalParks.ts';
 
 const nearbyParksErrorCards = {
   'location-permission-not-granted': {
-    variant: 'location-error',
+    statusType: 'location-error',
     heading: 'Location access is off',
     description:
       'Allow location access for this site in your browser settings, then reload the page to see nearby national parks.',
   },
   'location-unavailable': {
-    variant: 'location-error',
+    statusType: 'location-error',
     heading: 'Location is unavailable',
     description: 'Your device could not provide its current location.',
   },
   'nearby-parks-unavailable': {
-    variant: 'error',
+    statusType: 'error',
     heading: 'Nearby parks are unavailable',
     description:
       "We couldn't load the information needed to show nearby parks.",
   },
 } satisfies Record<
   NearbyNationalParksError,
-  Pick<StatusCardProps, 'variant' | 'heading' | 'description'>
+  Pick<StatusCardProps, 'statusType' | 'heading' | 'description'>
 >;
 
 /**
@@ -39,12 +39,12 @@ export function NationalParksCarouselContainer() {
   const nearbyNationalParks = useNearbyNationalParks();
 
   if (nearbyNationalParks.status === 'error') {
-    const { variant, heading, description } =
+    const { statusType, heading, description } =
       nearbyParksErrorCards[nearbyNationalParks.error];
 
     return (
       <StatusCard
-        variant={variant}
+        statusType={statusType}
         className={styles.layout}
         heading={heading}
         description={description}
@@ -55,7 +55,7 @@ export function NationalParksCarouselContainer() {
   if (nearbyNationalParks.status === 'loading') {
     return (
       <StatusCard
-        variant="loading"
+        statusType="loading"
         className={styles.layout}
         heading="Loading nearby parks"
         description="Finding your location and the latest park conditions."

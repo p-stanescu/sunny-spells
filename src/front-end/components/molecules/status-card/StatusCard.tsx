@@ -40,13 +40,13 @@ const statusCardConfiguration: Record<
 };
 
 export function StatusCard({
-  variant,
+  statusType,
   className,
   heading,
   description,
 }: StatusCardProps): ReactNode {
   const { cardStyle, messageStyle, descriptionStyle, role, illustration } =
-    statusCardConfiguration[variant];
+    statusCardConfiguration[statusType];
 
   return (
     <div
