@@ -1,0 +1,27 @@
+{
+  "approvedDate": "2026-11-29",
+  "purpose": "Manual visual reference for the approved stronger card shadow; not an automated snapshot assertion.",
+  "boxShadow": "0 1.035rem 2.76rem #243C3238",
+  "source": "src/front-end/features/home/national-parks-carousel-container/nearbyParkCard.css.ts",
+  "browser": "Chromium",
+  "browserVersion": "149.0.7827.55",
+  "deviceScaleFactor": 1,
+  "viewports": [
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 1800
+    }
+  ],
+  "capture": "Nearby national park locations carousel region, first slide",
+  "geolocation": {
+    "latitude": 53.35,
+    "longitude": -1.83
+  },
+  "weatherFixture": "src/test-utils/createWeatherDataTestData.ts"
+}

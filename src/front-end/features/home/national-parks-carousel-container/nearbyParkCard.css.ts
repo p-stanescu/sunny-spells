@@ -11,7 +11,7 @@ export const card = style({
   border: '0.0625rem solid #243C328B',
   borderRadius: '2rem',
   backgroundColor: '#FCFCF8',
-  boxShadow: '0 1.035rem 2.76rem #243C321C',
+  boxShadow: '0 1.035rem 2.76rem #243C3238',
   color: '#29332C',
   fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
   lineHeight: 1.2,
