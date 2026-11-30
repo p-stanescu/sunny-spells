@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SearchField } from '../../components/atoms/search-field/SearchField.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
 import { NationalParkCard } from '../../components/molecules/national-park-card/NationalParkCard.tsx';
+import { NationalParksTemplate } from '../../components/template/national-parks/NationalParksTemplate.tsx';
 
 import * as styles from './nationalParksPage.css.ts';
 import { useNationalParksGallerySearch } from './useNationalParksGallerySearch.ts';
@@ -12,7 +13,7 @@ export function NationalParksPage(): ReactNode {
     useNationalParksGallerySearch();
 
   return (
-    <main className={styles.nationalParksPage}>
+    <NationalParksTemplate>
       <header>
         <Heading headingSize="h1" className={styles.nationalParksHeading}>
           National Parks
@@ -46,6 +47,6 @@ export function NationalParksPage(): ReactNode {
           </p>
         )}
       </section>
-    </main>
+    </NationalParksTemplate>
   );
 }

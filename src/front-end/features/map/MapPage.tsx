@@ -6,10 +6,10 @@ export function MapPage(): ReactElement {
   const { status, mapContainerRef } = useMapViewModel();
 
   return (
-    <main className={styles.page}>
+    <main className={styles.mapPage}>
       <div
         ref={mapContainerRef}
-        className={styles.map}
+        className={styles.mapPage}
         aria-label="Interactive map of UK national parks"
         aria-busy={status === 'loading'}
       />

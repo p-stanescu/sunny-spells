@@ -3,17 +3,12 @@ import resetMapViewIcon from '../../assets/icons/reset-map-view.svg';
 
 import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 
-export const page = style({
+export const mapPage = style({
   // Structure
   height: '100%',
 });
 
-export const map = style({
-  // Structure
-  height: '100%',
-});
-
-globalStyle(`${map} .maplibregl-ctrl-group button`, {
+globalStyle(`${mapPage} .maplibregl-ctrl-group button`, {
   // Structure
   width: '2.75rem',
   height: '2.75rem',
@@ -22,7 +17,7 @@ globalStyle(`${map} .maplibregl-ctrl-group button`, {
   },
 });
 
-globalStyle(`${map} .maplibregl-ctrl-group button .maplibregl-ctrl-icon`, {
+globalStyle(`${mapPage} .maplibregl-ctrl-group button .maplibregl-ctrl-icon`, {
   // Skin
   backgroundSize: '2.75rem 2.75rem',
   '@media': {
@@ -30,13 +25,13 @@ globalStyle(`${map} .maplibregl-ctrl-group button .maplibregl-ctrl-icon`, {
   },
 });
 
-globalStyle(`${map} .maplibregl-ctrl-reset-view`, {
+globalStyle(`${mapPage} .maplibregl-ctrl-reset-view`, {
   // Structure
   display: 'grid',
   placeItems: 'center',
 });
 
-globalStyle(`${map} .maplibregl-ctrl-reset-view-icon`, {
+globalStyle(`${mapPage} .maplibregl-ctrl-reset-view-icon`, {
   // Structure
   width: '1.25rem',
   height: '1.25rem',

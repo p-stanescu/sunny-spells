@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
+import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const layout = style({
   // Structure

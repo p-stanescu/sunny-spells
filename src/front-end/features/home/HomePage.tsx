@@ -5,11 +5,12 @@ import riverMotif from '../../assets/overlays/river-motif.svg';
 
 import { Image } from '../../components/atoms/image/Image.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
+import { HomeTemplate } from '../../components/template/home/HomeTemplate.tsx';
 import { NearbyNationalParksContainer } from './nearby-national-parks-container/NearbyNationalParksContainer.tsx';
 
 export function HomePage() {
   return (
-    <main className={styles.homePage}>
+    <HomeTemplate>
       <Image
         className={styles.bannerImage}
         src={homeBanner}
@@ -35,6 +36,6 @@ export function HomePage() {
       </header>
 
       <NearbyNationalParksContainer />
-    </main>
+    </HomeTemplate>
   );
 }

@@ -8,16 +8,6 @@ export const gallery = style({
   gap: '1.5rem',
 });
 
-export const nationalParksPage = style([
-  gallery,
-  {
-    width: 'calc(100% - 2rem)',
-    maxWidth: '64rem',
-    marginInline: 'auto',
-    padding: 'clamp(2rem, 6vw, 4rem) 0 3rem',
-  },
-]);
-
 export const parkGrid = style({
   // Structure
   display: 'grid',
