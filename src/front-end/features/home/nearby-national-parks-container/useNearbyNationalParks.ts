@@ -1,5 +1,5 @@
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
-import { findNearestParkPoints } from './find-nearest-park-points/findNearestParkPoints.ts';
+import { findNearbyNationalParkPoints } from './find-nearby-national-park-points/findNearbyNationalParkPoints.ts';
 import type { NearbyNationalParksState } from './types/nearbyNationalParksTypes.ts';
 import { useUserLocation } from './use-user-location/useUserLocation.ts';
 
@@ -38,10 +38,10 @@ export function useNearbyNationalParks(): NearbyNationalParksState {
     return { status: 'loading' };
   }
 
-  const nearestParkPoints = findNearestParkPoints({
+  const nearbyNationalParkPoints = findNearbyNationalParkPoints({
     userCoordinate: coordinate,
     weatherData,
   });
 
-  return { status: 'success', nearestParkPoints };
+  return { status: 'success', nearbyNationalParkPoints };
 }

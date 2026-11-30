@@ -1,5 +1,5 @@
 import type { StatusCardProps } from '../../../../components/molecules/status-card/types/StatusCardProps.ts';
-import type { NearestParkPoint } from '../find-nearest-park-points/types/findNearestParkPointsTypes.ts';
+import type { NearbyNationalParkPoint } from '../find-nearby-national-park-points/types/findNearbyNationalParkPointsTypes.ts';
 
 export type NearbyNationalParksError =
   | 'location-permission-not-granted'
@@ -19,5 +19,5 @@ export type NearbyNationalParksState =
     }
   | {
       status: 'success';
-      nearestParkPoints: ReadonlyArray<NearestParkPoint>;
+      nearbyNationalParkPoints: ReadonlyArray<NearbyNationalParkPoint>;
     };

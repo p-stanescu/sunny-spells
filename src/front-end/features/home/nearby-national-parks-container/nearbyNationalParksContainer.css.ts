@@ -2,7 +2,7 @@ import { style } from '@vanilla-extract/css';
 
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-export const nearbyParksContainer = style({
+export const nearbyNationalParksContainer = style({
   display: 'grid',
   width: 'calc(100% - 3rem)',
   maxWidth: '59.8rem',

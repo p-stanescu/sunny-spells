@@ -1,4 +1,4 @@
-import * as styles from './nationalParksCarouselContainer.css.ts';
+import * as styles from './nearbyNationalParksContainer.css.ts';
 
 import { StatusCard } from '../../../components/molecules/status-card/StatusCard.tsx';
 import { Carousel } from '../../../components/organisms/carousel/Carousel.tsx';
@@ -32,11 +32,11 @@ const nearbyParksStatus: NearbyNationalParksStatusTypes = {
 };
 
 /**
- * Displays nearby parks when both location and weather data are available.
+ * Renders the nearby-parks section for its loading, error, or success state.
  *
  * @returns The nearby-parks carousel, a loading card, or an error card.
  */
-export function NationalParksCarouselContainer() {
+export function NearbyNationalParksContainer() {
   const nearbyNationalParks = useNearbyNationalParks();
 
   const statusCardProps =
@@ -45,10 +45,10 @@ export function NationalParksCarouselContainer() {
       : nearbyParksStatus.loading;
 
   return (
-    <div className={styles.nearbyParksContainer}>
+    <div className={styles.nearbyNationalParksContainer}>
       {nearbyNationalParks.status === 'success' ? (
         <Carousel label="Nearby national park locations">
-          {nearbyNationalParks.nearestParkPoints.map(
+          {nearbyNationalParks.nearbyNationalParkPoints.map(
             ({ park, point, distanceMiles }) => (
               <NearbyParkCard
                 key={`${park.id}-${point.id}`}

@@ -1,5 +1,5 @@
 import type { WeatherDataNationalParks } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import type { ExtractedParkPoint } from './types/findNearestParkPointsTypes.ts';
+import type { ExtractedParkPoint } from './types/findNearbyNationalParkPointsTypes.ts';
 
 /**
  * Extracts weather points paired with their national park.

@@ -10,11 +10,11 @@ export type ExtractedParkPoint = {
   point: WeatherDataPoint;
 };
 
-export type NearestParkPoint = ExtractedParkPoint & {
+export type NearbyNationalParkPoint = ExtractedParkPoint & {
   distanceMiles: number;
 };
 
-export type FindNearestParkPointsArgs = {
+export type FindNearbyNationalParkPointsArgs = {
   userCoordinate: GeographicCoordinate;
   weatherData: GeoLocationWeatherData;
 };

@@ -78,7 +78,9 @@ describe('useNearbyNationalParks', () => {
 
   const expectedSuccessState = {
     status: 'success',
-    nearestParkPoints: [{ park: testPark, point: testPoint, distanceMiles: 0 }],
+    nearbyNationalParkPoints: [
+      { park: testPark, point: testPoint, distanceMiles: 0 },
+    ],
   };
 
   const expectedUnavailableState = {
@@ -149,7 +151,7 @@ describe('useNearbyNationalParks', () => {
 
       expect(result.current).toEqual({
         status: 'success',
-        nearestParkPoints: [
+        nearbyNationalParkPoints: [
           { park: refreshedPark, point: refreshedPoint, distanceMiles: 0 },
         ],
       });
@@ -168,7 +170,7 @@ describe('useNearbyNationalParks', () => {
 
       expect(result.current).toEqual({
         status: 'success',
-        nearestParkPoints: [],
+        nearbyNationalParkPoints: [],
       });
     });
   });
