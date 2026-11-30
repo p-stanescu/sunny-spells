@@ -7,7 +7,6 @@ import { mockWeatherData } from './visual-regression.helpers.ts';
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
   permissions: ['geolocation'],
-  serviceWorkers: 'block',
 });
 
 for (const viewport of [

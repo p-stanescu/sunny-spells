@@ -5,7 +5,6 @@ import { mockWeatherData } from '../../../tests/e2e-tests/visual-regression.help
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
   permissions: ['geolocation'],
-  serviceWorkers: 'block',
 });
 
 test.beforeEach(async ({ page }) => {

@@ -13,9 +13,14 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: APPLICATION_URL,
-    trace: { mode: 'retain-on-failure', screenshots: false },
+    trace: 'off',
     screenshot: 'off',
     video: 'off',
+    /*
+    Block service workers so PWA caching and request interception do not
+    bypass mocked responses. Tests that exercise service workers enable them explicitly.
+    */
+    serviceWorkers: 'block',
   },
   expect: {
     toHaveScreenshot: {

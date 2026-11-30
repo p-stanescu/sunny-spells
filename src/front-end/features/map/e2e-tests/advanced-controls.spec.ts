@@ -5,10 +5,8 @@ import { mockMapWeatherData, openMapFromNavigation } from './map-page.setup.ts';
 const userLocation = { latitude: 51.507351, longitude: -0.127758 };
 
 test.use({
-  trace: 'off',
   geolocation: userLocation,
   permissions: ['geolocation'],
-  serviceWorkers: 'block',
 });
 test.beforeEach(async ({ page }) => {
   await mockMapWeatherData(page);

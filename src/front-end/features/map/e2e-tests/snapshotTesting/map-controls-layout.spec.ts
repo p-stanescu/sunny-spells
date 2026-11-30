@@ -9,7 +9,6 @@ import { mockMapWeatherData, openMap } from '../map-page.setup.ts';
 test.use({
   geolocation: { latitude: 51.507351, longitude: -0.127758 },
   permissions: ['geolocation'],
-  serviceWorkers: 'block',
 });
 test.beforeEach(async ({ page }) => {
   await mockMapWeatherData(page);

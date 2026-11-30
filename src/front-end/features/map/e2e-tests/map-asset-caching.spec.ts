@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { mockMapWeatherData } from './map-page.setup.ts';
 
 test.use({
-  trace: 'off',
   geolocation: { latitude: 51.507351, longitude: -0.127758 },
   permissions: ['geolocation'],
   serviceWorkers: 'allow',

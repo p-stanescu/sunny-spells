@@ -4,7 +4,6 @@ import type { GeoJSONSource } from 'maplibre-gl';
 import { readMapState, waitForMapZoom } from '../map-page.helpers.ts';
 import { mockMapWeatherData, openMap } from '../map-page.setup.ts';
 
-test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }) => {
   await mockMapWeatherData(page);
 });

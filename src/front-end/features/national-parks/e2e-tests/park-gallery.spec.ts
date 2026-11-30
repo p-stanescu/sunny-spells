@@ -3,10 +3,6 @@ import { expect, test } from '@playwright/test';
 import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 import { focusWithKeyboard } from '../../../tests/e2e-tests/visual-regression.helpers.ts';
 
-test.use({
-  serviceWorkers: 'block',
-});
-
 test.describe('National park gallery', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/national-parks');

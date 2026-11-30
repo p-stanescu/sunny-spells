@@ -11,7 +11,6 @@ import {
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
   permissions: ['geolocation'],
-  serviceWorkers: 'block',
 });
 
 // Exercise both sides of the width and landscape-height breakpoints.

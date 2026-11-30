@@ -13,7 +13,6 @@ test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
   permissions: ['geolocation'],
   colorScheme: 'light',
-  serviceWorkers: 'block',
 });
 test.beforeEach(async ({ page }) => {
   await mockWeatherData(page);

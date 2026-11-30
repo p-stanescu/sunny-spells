@@ -8,7 +8,6 @@ import {
 
 test.use({
   colorScheme: 'light',
-  serviceWorkers: 'block',
 });
 
 const viewports = [

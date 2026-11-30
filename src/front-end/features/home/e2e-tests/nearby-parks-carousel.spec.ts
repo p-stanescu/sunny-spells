@@ -6,15 +6,12 @@ import {
   mockWeatherData,
 } from '../../../tests/e2e-tests/visual-regression.helpers.ts';
 
-test.use({});
-
 test.describe('Nearby parks carousel', () => {
   const expectedCarouselName = 'Nearby national park locations';
 
   test.use({
     geolocation: { latitude: 53.35, longitude: -1.83 },
     permissions: ['geolocation'],
-    serviceWorkers: 'block',
   });
 
   test.beforeEach(async ({ page }) => {
