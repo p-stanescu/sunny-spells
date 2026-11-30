@@ -1,5 +1,5 @@
-import { NavigationItem } from '../navigation-item/NavigationItem.tsx';
-import type { NavigationItemData } from '../navigation-item/types/navigationItemTypes.ts';
+import { NavigationItem } from '../../molecules/navigation-item/NavigationItem.tsx';
+import type { NavigationItemData } from '../../molecules/navigation-item/types/navigationItemTypes.ts';
 
 import * as styles from './navigationBar.css.ts';
 

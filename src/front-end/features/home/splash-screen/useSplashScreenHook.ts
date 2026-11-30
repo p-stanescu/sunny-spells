@@ -5,7 +5,7 @@ import type { SplashScreenPhase } from './types/SplashScreenPhase.ts';
 export const splashDuration = 3300;
 
 /**
- * Controls the visibility and transition state of the {@link SplashScreen} organism.
+ * Controls the visibility and transition state of the home splash screen.
  *
  * Shows the splash only when initially opened at the root path, preserving it
  * through the redirect to home. After the splash duration, the leaving transition
