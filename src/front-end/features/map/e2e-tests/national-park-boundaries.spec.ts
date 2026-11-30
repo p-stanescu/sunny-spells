@@ -1,28 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
-import {
-  mockMapWeatherData,
-  openMapFromNavigation,
-  zoomIntoNorthYorkMoors,
-} from './map-page.setup.ts';
-
-async function readRenderedParkIds(
-  page: Page,
-  layerId: string,
-): Promise<string[] | undefined> {
-  const actualParkIds = await page.evaluate((boundaryLayerId) => {
-    const renderedBoundaries =
-      globalThis.__mapPageE2EMap?.queryRenderedFeatures({
-        layers: [boundaryLayerId],
-      });
-
-    const parkIds = renderedBoundaries?.map(({ properties }) => properties.id);
-
-    return parkIds;
-  }, layerId);
-
-  return actualParkIds;
-}
+import { readRenderedParkIds } from './test-helpers/readRenderedParkIds.ts';
+import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
+import { openMapFromNavigation } from './test-helpers/openMapFromNavigation.ts';
+import { zoomIntoNorthYorkMoors } from './test-helpers/zoomIntoNorthYorkMoors.ts';
 
 async function readRenderedParkNames(
   page: Page,

@@ -32,6 +32,16 @@ export function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
 
   const map = new maplibregl.Map(mapOptions);
 
+  // Let opted-in browser tests inspect canvas rendering through MapLibre's API.
+  if (import.meta.env.DEV && globalThis.__mapPageE2EEnabled === true) {
+    globalThis.__mapPageE2EMap = map;
+    map.on('remove', () => {
+      if (globalThis.__mapPageE2EMap === map) {
+        globalThis.__mapPageE2EMap = undefined;
+      }
+    });
+  }
+
   map.on('error', ({ error }): void => {
     logger.error('Unable to render the map', { error });
   });

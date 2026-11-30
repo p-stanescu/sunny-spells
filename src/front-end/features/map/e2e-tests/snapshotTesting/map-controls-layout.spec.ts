@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test';
-import {
-  captureMapLibreInstance,
-  readMapState,
-  waitForMapToFinishRendering,
-} from '../map-page.helpers.ts';
-import { mockMapWeatherData, openMap } from '../map-page.setup.ts';
+import { captureMapLibreInstance } from './test-helpers/captureMapLibreInstance.ts';
+import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
+import { openMap } from './test-helpers/openMap.ts';
+import { readMapState } from './test-helpers/readMapState.ts';
+import { waitForMapToFinishRendering } from './test-helpers/waitForMapToFinishRendering.ts';
 
 test.use({
   geolocation: { latitude: 51.507351, longitude: -0.127758 },

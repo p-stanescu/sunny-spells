@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { mockMapWeatherData, openMap } from '../map-page.setup.ts';
-import { waitForMapToFinishRendering } from '../map-page.helpers.ts';
+import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
+import { openMap } from './test-helpers/openMap.ts';
+import { waitForMapToFinishRendering } from './test-helpers/waitForMapToFinishRendering.ts';
 
 test.use({
   geolocation: { latitude: 51.507351, longitude: -0.127758 },

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { waitForMapZoom } from './map-page.helpers.ts';
-import { mockMapWeatherData, openMapFromNavigation } from './map-page.setup.ts';
+import { waitForMapZoom } from './test-helpers/waitForMapZoom.ts';
+import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
+import { openMapFromNavigation } from './test-helpers/openMapFromNavigation.ts';
 
 async function swipeMapToTheRight(page: Page): Promise<void> {
   const mapCanvas = page.locator('.maplibregl-canvas');

@@ -1,11 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockMapWeatherData } from './map-page.setup.ts';
-
-async function openMapFromHome(page: Page): Promise<void> {
-  await page.getByRole('link', { name: 'Map', exact: true }).click();
-  await expect(page).toHaveURL(/\/map$/);
-  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
-}
+import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
+import { openMapFromHome } from './test-helpers/openMapFromHome.ts';
 
 async function readCachedMapAssetPaths(page: Page): Promise<string[]> {
   const actualCachedMapAssetPaths = await page.evaluate(async () => {

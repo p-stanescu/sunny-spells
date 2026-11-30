@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { waitForMapCenter } from './map-page.helpers.ts';
-import { mockMapWeatherData, openMapFromNavigation } from './map-page.setup.ts';
+
+import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
+import { openMapFromNavigation } from './test-helpers/openMapFromNavigation.ts';
 
 async function isMapAtUkOverview(page: Page): Promise<boolean> {
   const actualOverviewIsVisible = await page.evaluate(() => {
@@ -36,8 +37,8 @@ test.describe('Advanced controls', () => {
     page,
   }) => {
     const expectedUserLocation = {
-      lng: userLocation.longitude,
-      lat: userLocation.latitude,
+      lng: expect.closeTo(userLocation.longitude, 5),
+      lat: expect.closeTo(userLocation.latitude, 5),
     };
 
     await openMapFromNavigation(page);
@@ -52,7 +53,15 @@ test.describe('Advanced controls', () => {
     });
 
     await findMyLocationButton.click();
-    await waitForMapCenter(page, expectedUserLocation);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const actualMapCenter = globalThis.__mapPageE2EMap?.getCenter();
+
+          return actualMapCenter;
+        }),
+      )
+      .toEqual(expectedUserLocation);
     await expect(page.locator('.maplibregl-user-location-dot')).toBeVisible();
     await expect
       .poll(() => page.evaluate(() => globalThis.__mapPageE2EMap!.isMoving()))

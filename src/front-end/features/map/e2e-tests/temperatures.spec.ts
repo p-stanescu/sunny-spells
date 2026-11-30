@@ -1,13 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { WeatherDataPoint } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 
-import { mapWeatherData } from './map-page.fixture.ts';
-import type { RenderedTemperatureMarker } from './map-page.types.ts';
-import {
-  mockMapWeatherData,
-  openMapFromNavigation,
-  zoomIntoNorthYorkMoors,
-} from './map-page.setup.ts';
+import { createMapWeatherData } from './test-helpers/createMapWeatherData.ts';
+import type { RenderedTemperatureMarker } from './types/mapPageTypes.ts';
+import { readRenderedParkIds } from './test-helpers/readRenderedParkIds.ts';
+import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
+import { openMapFromNavigation } from './test-helpers/openMapFromNavigation.ts';
+import { zoomIntoNorthYorkMoors } from './test-helpers/zoomIntoNorthYorkMoors.ts';
 
 function expectedTemperatureMarker({
   coordinate,
@@ -69,6 +68,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('Temperatures', () => {
+  const mapWeatherData = createMapWeatherData();
+
   const { cairngorms, northYorkMoors, dartmoor } = mapWeatherData.nationalParks;
 
   test.describe('success test cases', () => {
@@ -141,18 +142,7 @@ test.describe('Temperatures', () => {
 
       await expect
         .poll(() =>
-          page.evaluate(() => {
-            const renderedBoundaries =
-              globalThis.__mapPageE2EMap?.queryRenderedFeatures({
-                layers: ['national-park-boundaries-outline'],
-              });
-
-            const actualParkIds = renderedBoundaries?.map(
-              ({ properties }) => properties.id,
-            );
-
-            return actualParkIds;
-          }),
+          readRenderedParkIds(page, 'national-park-boundaries-outline'),
         )
         .toContain(northYorkMoors.id);
 
