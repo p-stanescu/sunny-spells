@@ -7,20 +7,19 @@ import { formatTemperatureCelsius } from '../../../utilities/formatTemperatureCe
 import * as styles from './nearbyParkCard.css.ts';
 import type { NearbyParkCardProps } from './types/nearbyParkCardTypes.ts';
 
-function formatDistanceUnit(value: number): string {
-  const roundedDistance = Math.round(value);
-
-  const distanceUnit = roundedDistance === 1 ? 'mile' : 'miles';
-
-  return `${roundedDistance} ${distanceUnit} away`;
-}
-
 export function NearbyParkCard({
   park,
   point,
   distanceMiles,
 }: NearbyParkCardProps): ReactNode {
   const temperature = formatTemperatureCelsius(point.weather.temperature.value);
+
+  const roundedDistance = Math.round(distanceMiles);
+
+  const distanceLabel =
+    roundedDistance === 1
+      ? 'Less than 1 mile away'
+      : `${roundedDistance} miles away`;
 
   return (
     <article className={styles.card}>
@@ -31,9 +30,7 @@ export function NearbyParkCard({
           alt={`${park.name} landscape`}
           loading="eager"
         />
-        <p className={styles.distanceBadge}>
-          {formatDistanceUnit(distanceMiles)}
-        </p>
+        <p className={styles.distanceBadge}>{distanceLabel}</p>
       </div>
       <div className={styles.summary}>
         <Heading headingSize="h3" className={styles.parkName}>

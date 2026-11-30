@@ -39,9 +39,10 @@ describe('NearbyParkCard', () => {
   const distanceFormattingTestCases = [
     { testParameter: 0, expectedResult: '0 miles away' },
     { testParameter: 0.49, expectedResult: '0 miles away' },
-    { testParameter: 0.5, expectedResult: '1 mile away' },
-    { testParameter: 1, expectedResult: '1 mile away' },
-    { testParameter: 1.49, expectedResult: '1 mile away' },
+    { testParameter: 0.5, expectedResult: 'Less than 1 mile away' },
+    { testParameter: 0.99, expectedResult: 'Less than 1 mile away' },
+    { testParameter: 1, expectedResult: 'Less than 1 mile away' },
+    { testParameter: 1.49, expectedResult: 'Less than 1 mile away' },
     { testParameter: 1.5, expectedResult: '2 miles away' },
     { testParameter: 12.49, expectedResult: '12 miles away' },
     { testParameter: 12.5, expectedResult: '13 miles away' },
@@ -100,6 +101,6 @@ describe('NearbyParkCard', () => {
     expect(
       screen.queryByRole('img', { name: imageAlt }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText('1 mile away')).not.toBeInTheDocument();
+    expect(screen.queryByText('Less than 1 mile away')).not.toBeInTheDocument();
   });
 });
