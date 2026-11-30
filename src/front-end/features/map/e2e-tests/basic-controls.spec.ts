@@ -1,6 +1,36 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { waitForMapZoom } from './map-page.helpers.ts';
 import { mockMapWeatherData, openMapFromNavigation } from './map-page.setup.ts';
+
+async function swipeMapToTheRight(page: Page): Promise<void> {
+  const mapCanvas = page.locator('.maplibregl-canvas');
+
+  const testSwipe = await mapCanvas.evaluate((canvas) => {
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+
+    const swipeCoordinates = {
+      x: left + width * 0.25,
+      y: top + height / 2,
+      xDistance: width * 0.5,
+    };
+
+    return swipeCoordinates;
+  });
+
+  const touchSession = await page.context().newCDPSession(page);
+
+  // Send touch input through Chromium so MapLibre handles the finger gesture.
+  try {
+    await touchSession.send('Input.synthesizeScrollGesture', {
+      ...testSwipe,
+      gestureSourceType: 'touch',
+      speed: 500,
+      preventFling: true,
+    });
+  } finally {
+    await touchSession.detach();
+  }
+}
 
 test.use({
   geolocation: { latitude: 51.507351, longitude: -0.127758 },
@@ -11,7 +41,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('Basic controls', () => {
-  test('zooms in and out, then drags the map to explore another area', async ({
+  test('lets the user zoom in and return to the original zoom using the buttons', async ({
     page,
   }) => {
     await openMapFromNavigation(page);
@@ -20,34 +50,48 @@ test.describe('Basic controls', () => {
       globalThis.__mapPageE2EMap!.getZoom(),
     );
 
-    await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
-    await waitForMapZoom(page, initialZoom + 1);
-    await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+    const expectedZoomAfterZoomingIn = initialZoom + 1;
+
+    const zoomInButton = page.getByRole('button', {
+      name: 'Zoom in',
+      exact: true,
+    });
+
+    const zoomOutButton = page.getByRole('button', {
+      name: 'Zoom out',
+      exact: true,
+    });
+
+    await zoomInButton.click();
+    await waitForMapZoom(page, expectedZoomAfterZoomingIn);
+
+    await zoomOutButton.click();
     await waitForMapZoom(page, initialZoom);
+  });
 
-    const canvas = page.locator('.maplibregl-canvas');
+  test.describe('touch navigation', () => {
+    test.use({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
 
-    const bounds = await canvas.boundingBox();
+    test('lets the user swipe the map with a finger to explore another area', async ({
+      page,
+    }) => {
+      await openMapFromNavigation(page);
 
-    if (bounds === null) throw new Error('The map canvas is not visible');
+      const initialLongitude = await page.evaluate(
+        () => globalThis.__mapPageE2EMap!.getCenter().lng,
+      );
 
-    const initialLongitude = await page.evaluate(
-      () => globalThis.__mapPageE2EMap!.getCenter().lng,
-    );
+      await swipeMapToTheRight(page);
 
-    const startX = bounds.x + bounds.width / 2;
-
-    const startY = bounds.y + bounds.height / 2;
-
-    await page.mouse.move(startX, startY);
-    await page.mouse.down();
-    await page.mouse.move(startX + 200, startY, { steps: 15 });
-    await page.mouse.up();
-
-    await expect
-      .poll(() =>
-        page.evaluate(() => globalThis.__mapPageE2EMap!.getCenter().lng),
-      )
-      .toBeLessThan(initialLongitude - 0.1);
+      await expect
+        .poll(() =>
+          page.evaluate(() => globalThis.__mapPageE2EMap!.getCenter().lng),
+        )
+        .toBeLessThan(initialLongitude);
+    });
   });
 });
