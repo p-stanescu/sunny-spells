@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Feature, Point } from 'geojson';
 import type { GeoJSONSource } from 'maplibre-gl';
-import { waitForMapZoom } from '../test-helpers/waitForMapZoom.ts';
+import { waitForMapZoom } from './test-helpers/waitForMapZoom.ts';
 import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
 import { openMap } from './test-helpers/openMap.ts';
 import { readMapState } from './test-helpers/readMapState.ts';

@@ -1,24 +1,21 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { navigationItems } from '../../../components/organisms/navigation-bar/navigationItems.ts';
 import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
-import { openMapFromHome } from './test-helpers/openMapFromHome.ts';
 
-async function readCachedMapAssetPaths(page: Page): Promise<string[]> {
-  const actualCachedMapAssetPaths = await page.evaluate(async () => {
-    const mapCache = await caches.open('map-assets');
+async function readCachedMapAssetPaths(): Promise<string[]> {
+  const mapCache = await caches.open('map-assets');
 
-    const cachedRequests = await mapCache.keys();
+  const cachedRequests = await mapCache.keys();
 
-    const cachedMapAssetPaths = cachedRequests.map(
-      (request) => new URL(request.url).pathname,
-    );
+  const cachedMapAssetPaths = cachedRequests.map(
+    ({ url }) => new URL(url).pathname,
+  );
 
-    return cachedMapAssetPaths;
-  });
-
-  return actualCachedMapAssetPaths;
+  return cachedMapAssetPaths;
 }
 
 test.use({
+  hasTouch: true,
   geolocation: { latitude: 51.507351, longitude: -0.127758 },
   permissions: ['geolocation'],
   /*
@@ -61,14 +58,9 @@ test.describe('Map asset loading and caching', () => {
     await expect(
       page.getByRole('heading', { name: 'National parks near you' }),
     ).toBeVisible();
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
-    });
-    await expect
-      .poll(() =>
-        page.evaluate(() => navigator.serviceWorker.controller !== null),
-      )
-      .toBe(true);
+    await page.waitForFunction(
+      () => navigator.serviceWorker.controller !== null,
+    );
   });
 
   test('does not download map assets on Home after the service worker activates', () => {
@@ -78,7 +70,7 @@ test.describe('Map asset loading and caching', () => {
   test('downloads the map code, worker and styles when the user opens Map', async ({
     page,
   }) => {
-    await openMapFromHome(page);
+    await page.getByRole('link', { name: 'Map', exact: true }).tap();
 
     await expect
       .poll(() => actualRequestedMapAssetPaths)
@@ -88,26 +80,27 @@ test.describe('Map asset loading and caching', () => {
   test('retains the downloaded map assets in the PWA cache after navigating to other pages', async ({
     page,
   }) => {
-    await openMapFromHome(page);
+    await page.getByRole('link', { name: 'Map', exact: true }).tap();
 
     await expect
-      .poll(() => readCachedMapAssetPaths(page))
+      .poll(() => page.evaluate(readCachedMapAssetPaths))
       .toEqual(expect.arrayContaining(expectedMapAssetPaths));
 
-    const expectedRetainedMapAssetPaths = await readCachedMapAssetPaths(page);
+    const expectedRetainedMapAssetPaths = await page.evaluate(
+      readCachedMapAssetPaths,
+    );
 
-    const otherPages = [
-      { name: 'Home', path: '/home' },
-      { name: 'National Parks', path: '/national-parks' },
-    ];
+    const otherPages = navigationItems.filter(
+      ({ destination }) => destination !== '/map',
+    );
 
-    for (const destination of otherPages) {
-      await page
-        .getByRole('link', { name: destination.name, exact: true })
-        .click();
-      await expect(page).toHaveURL(destination.path);
+    for (const { label, destination } of otherPages) {
+      await page.getByRole('link', { name: label, exact: true }).tap();
+      await expect(page).toHaveURL(destination);
 
-      const actualCachedMapAssetPaths = await readCachedMapAssetPaths(page);
+      const actualCachedMapAssetPaths = await page.evaluate(
+        readCachedMapAssetPaths,
+      );
 
       expect(actualCachedMapAssetPaths).toEqual(
         expect.arrayContaining(expectedRetainedMapAssetPaths),

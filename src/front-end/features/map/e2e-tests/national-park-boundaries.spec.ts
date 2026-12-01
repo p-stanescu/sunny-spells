@@ -1,81 +1,55 @@
-import { expect, test, type Page } from '@playwright/test';
+import { test } from '@playwright/test';
+import { expect, geowright } from 'geowright';
 import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
-import { readRenderedParkIds } from './test-helpers/readRenderedParkIds.ts';
 import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
-import { openMapFromNavigation } from './test-helpers/openMapFromNavigation.ts';
-import { zoomIntoNorthYorkMoors } from './test-helpers/zoomIntoNorthYorkMoors.ts';
 
-async function readRenderedParkNames(
-  page: Page,
-): Promise<(string | undefined)[] | undefined> {
-  const actualParkNames = await page.evaluate(() => {
-    const renderedLabels = globalThis.__mapPageE2EMap?.queryRenderedFeatures({
-      layers: ['national-park-boundaries-label'],
-    });
+test.use({ hasTouch: true });
 
-    const parkNames = renderedLabels?.flatMap(({ layer }) => {
-      if (layer.type === 'symbol') {
-        const parkName = layer.layout?.['text-field']
-          ?.toString()
-          .replace(/\s+/g, ' ');
-
-        return [parkName];
-      }
-
-      return [];
-    });
-
-    return parkNames;
-  });
-
-  return actualParkNames;
-}
-
-test.use({
-  geolocation: { latitude: 51.507351, longitude: -0.127758 },
-  permissions: ['geolocation'],
-});
 test.beforeEach(async ({ page }) => {
   await mockMapWeatherData(page);
+  await page.goto('/map');
 });
 
 test.describe('National park boundaries', () => {
-  const { northYorkMoors } = nationalParks;
+  test('shows national park boundaries across the UK when the map first opens', async ({
+    page,
+  }) => {
+    const map = geowright(page, { failureScreenshots: false });
 
-  test.describe('success test cases', () => {
-    test('shows national park boundaries across the UK when the map first opens', async ({
-      page,
-    }) => {
-      const expectedParkIds = Object.values(nationalParks).map(({ id }) => id);
+    for (const { id } of Object.values(nationalParks)) {
+      await expect(map).toHaveFeature({
+        layer: 'national-park-boundaries-fill',
+        where: { id },
+      });
+      await expect(map).toHaveFeature({
+        layer: 'national-park-boundaries-outline',
+        where: { id },
+      });
+    }
+  });
 
-      const boundaryLayerIds = [
-        'national-park-boundaries-fill',
-        'national-park-boundaries-outline',
-      ];
+  test('lets the user view a park boundary and read its name after zooming in', async ({
+    page,
+  }) => {
+    const map = geowright(page, { failureScreenshots: false });
 
-      await openMapFromNavigation(page);
+    const { northYorkMoors } = nationalParks;
 
-      for (const layerId of boundaryLayerIds) {
-        await expect
-          .poll(() => readRenderedParkIds(page, layerId))
-          .toEqual(expect.arrayContaining(expectedParkIds));
-      }
+    const { lon, lat } = northYorkMoors.points[0].coordinate;
+
+    const parkLocation = { lng: lon, lat };
+
+    for (let zoomStep = 0; zoomStep < 4; zoomStep += 1) {
+      await map.doubleTapAt(parkLocation);
+    }
+
+    await expect(map).toHaveFeature({
+      layer: 'national-park-boundaries-outline',
+      where: { id: northYorkMoors.id },
     });
-
-    test('lets the user view a park boundary and read its name after zooming in', async ({
-      page,
-    }) => {
-      await openMapFromNavigation(page);
-      await zoomIntoNorthYorkMoors(page);
-
-      await expect
-        .poll(() =>
-          readRenderedParkIds(page, 'national-park-boundaries-outline'),
-        )
-        .toContain(northYorkMoors.id);
-      await expect
-        .poll(() => readRenderedParkNames(page))
-        .toContain(northYorkMoors.name);
+    await expect(map).toHaveFeature({
+      layer: 'national-park-boundaries-label',
+      where: { id: northYorkMoors.id, label: /^North York\s+Moors$/ },
     });
   });
 });

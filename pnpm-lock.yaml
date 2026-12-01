@@ -123,6 +123,9 @@ importers:
       eslint-plugin-sonarjs:
         specifier: 4.1.0
         version: 4.1.0(eslint@10.5.0(jiti@2.7.0))
+      geowright:
+        specifier: ^0.1.1
+        version: 0.1.1(@playwright/test@1.61.1)
       globals:
         specifier: ^17.6.0
         version: 17.6.0
@@ -2484,6 +2487,13 @@ packages:
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
+
+  geowright@0.1.1:
+    resolution: {integrity: sha512-7daRHzw92lQQWPshqbe0JweFa6En393RFCNs/wjVBxpFmvmE9BRozzqzK04QEoxvrleBKNWqXe7PTOUKFzXfQg==}
+    engines: {node: '>=22.12'}
+    hasBin: true
+    peerDependencies:
+      '@playwright/test': '>=1.49.0'
 
   get-intrinsic@1.3.0:
     resolution: {integrity: sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==}
@@ -6421,6 +6431,13 @@ snapshots:
   generator-function@2.0.1: {}
 
   gensync@1.0.0-beta.2: {}
+
+  geowright@0.1.1(@playwright/test@1.61.1):
+    dependencies:
+      '@maplibre/geojson-vt': 6.1.1
+      '@maplibre/vt-pbf': 4.3.2
+      '@playwright/test': 1.61.1
+      '@types/geojson': 7946.0.16
 
   get-intrinsic@1.3.0:
     dependencies:

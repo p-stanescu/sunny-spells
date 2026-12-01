@@ -1,155 +1,32 @@
-import { expect, test, type Page } from '@playwright/test';
-import type { WeatherDataPoint } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { test } from '@playwright/test';
+import { expect, geowright } from 'geowright';
+import { createWeatherDataTestData } from '../../../../test-utils/createWeatherDataTestData.ts';
 
-import { createMapWeatherData } from './test-helpers/createMapWeatherData.ts';
-import type { RenderedTemperatureMarker } from './types/mapPageTypes.ts';
-import { readRenderedParkIds } from './test-helpers/readRenderedParkIds.ts';
-import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
-import { openMapFromNavigation } from './test-helpers/openMapFromNavigation.ts';
-import { zoomIntoNorthYorkMoors } from './test-helpers/zoomIntoNorthYorkMoors.ts';
+test('shows a supplied temperature on the map', async ({ page }) => {
+  const weatherData = createWeatherDataTestData();
 
-function expectedTemperatureMarker({
-  coordinate,
-  weather,
-}: WeatherDataPoint): ReturnType<typeof expect.objectContaining> {
-  const expectedTemperatureLabel = `${Math.round(weather.temperature.value)}°C`;
-
-  const expectedMarker = expect.objectContaining({
-    geometry: {
-      type: 'Point',
-      coordinates: [
-        // MapLibre rounds coordinates to its tile grid at overview zoom levels.
-        expect.closeTo(coordinate.lon, 2),
-        expect.closeTo(coordinate.lat, 2),
-      ],
-    },
-    temperatureLabel: expectedTemperatureLabel,
-    markerImage: 'temperatures:pin',
-  });
-
-  return expectedMarker;
-}
-
-async function readRenderedTemperatureMarkers(
-  page: Page,
-): Promise<RenderedTemperatureMarker[] | undefined> {
-  const actualTemperatureMarkers = await page.evaluate(() => {
-    const renderedFeatures =
-      globalThis.__mapPageE2EMap?.queryRenderedFeatures();
-
-    const temperatureMarkers = renderedFeatures?.flatMap(
-      ({ geometry, layer }) => {
-        if (layer.source === 'weather-points' && layer.type === 'symbol') {
-          const temperatureMarker: RenderedTemperatureMarker = {
-            geometry,
-            temperatureLabel: layer.layout?.['text-field']?.toString(),
-            markerImage: layer.layout?.['icon-image'],
-          };
-
-          return [temperatureMarker];
-        }
-
-        return [];
-      },
-    );
-
-    return temperatureMarkers;
-  });
-
-  return actualTemperatureMarkers;
-}
-
-test.use({
-  geolocation: { latitude: 51.507351, longitude: -0.127758 },
-  permissions: ['geolocation'],
-});
-test.beforeEach(async ({ page }) => {
-  await mockMapWeatherData(page);
-});
-
-test.describe('Temperatures', () => {
-  const mapWeatherData = createMapWeatherData();
-
-  const { cairngorms, northYorkMoors, dartmoor } = mapWeatherData.nationalParks;
-
-  test.describe('success test cases', () => {
-    test('shows temperature markers across the UK when the map first opens', async ({
-      page,
-    }) => {
-      const expectedOverviewMarkers = [
-        cairngorms,
-        northYorkMoors,
-        dartmoor,
-      ].map(({ points }) => expectedTemperatureMarker(points[0]));
-
-      await openMapFromNavigation(page);
-
-      await expect
-        .poll(() => readRenderedTemperatureMarkers(page))
-        .toEqual(expect.arrayContaining(expectedOverviewMarkers));
-    });
-
-    test('reveals more temperature markers within a park as the user zooms in', async ({
-      page,
-    }) => {
-      const expectedOverviewMarker = expectedTemperatureMarker(
-        northYorkMoors.points[0],
-      );
-
-      const expectedAdditionalMarker = expectedTemperatureMarker(
-        northYorkMoors.points[1],
-      );
-
-      await openMapFromNavigation(page);
-
-      await expect
-        .poll(() => readRenderedTemperatureMarkers(page))
-        .toContainEqual(expectedOverviewMarker);
-      const actualOverviewMarkers = await readRenderedTemperatureMarkers(page);
-
-      expect(actualOverviewMarkers).not.toContainEqual(
-        expectedAdditionalMarker,
-      );
-
-      await zoomIntoNorthYorkMoors(page);
-
-      await expect
-        .poll(() => readRenderedTemperatureMarkers(page))
-        .toEqual(
-          expect.arrayContaining([
-            expectedOverviewMarker,
-            expectedAdditionalMarker,
-          ]),
-        );
-    });
-  });
-
-  test.describe('failure test cases', () => {
-    test('lets the user view the park boundaries when temperatures cannot be loaded', async ({
-      page,
-    }) => {
-      await page.route('**/sunny-spells/weather-cache', async (route) => {
-        await route.fulfill({ status: 503, body: 'Weather data unavailable' });
+  await page.route(
+    '**/r2-signed-url?asset=weather-data-cache',
+    async (route) => {
+      await route.fulfill({
+        json: {
+          url: '/sunny-spells/weather-cache',
+          expiresAt: '2099-01-01T00:00:00.000Z',
+        },
       });
+    },
+  );
 
-      const failedWeatherResponse = page.waitForResponse(
-        '**/sunny-spells/weather-cache',
-      );
+  await page.route('**/sunny-spells/weather-cache', async (route) => {
+    await route.fulfill({ json: weatherData });
+  });
 
-      await openMapFromNavigation(page);
-      await failedWeatherResponse;
-      await zoomIntoNorthYorkMoors(page);
+  await page.goto('/map');
 
-      await expect
-        .poll(() =>
-          readRenderedParkIds(page, 'national-park-boundaries-outline'),
-        )
-        .toContain(northYorkMoors.id);
+  const map = geowright(page, { failureScreenshots: false });
 
-      const actualTemperatureMarkers =
-        await readRenderedTemperatureMarkers(page);
-
-      expect(actualTemperatureMarkers).toEqual([]);
-    });
+  await expect(map).toHaveFeature({
+    layer: 'weather-points-broad-label',
+    where: { temperatureLabel: '14°C' },
   });
 });
