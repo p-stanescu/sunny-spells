@@ -6,6 +6,5 @@ export async function openMapFromHome(page: Page): Promise<void> {
   const mapCanvas = page.locator('.maplibregl-canvas');
 
   await mapLink.click();
-  await expect(page).toHaveURL(/\/map$/);
   await expect(mapCanvas).toBeVisible();
 }

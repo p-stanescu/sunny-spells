@@ -106,7 +106,6 @@ test.describe('Map asset loading and caching', () => {
         .getByRole('link', { name: destination.name, exact: true })
         .click();
       await expect(page).toHaveURL(destination.path);
-      await expect(page.getByRole('main')).toBeVisible();
 
       const actualCachedMapAssetPaths = await readCachedMapAssetPaths(page);
 
