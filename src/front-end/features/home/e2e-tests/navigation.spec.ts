@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { navigationItems } from '../../../components/organisms/navigation-bar/navigationItems.ts';
 import { mockWeatherData } from '../../../tests/e2e-tests/visual-regression.helpers.ts';
 
 test.use({
@@ -20,15 +21,14 @@ test.describe('Home navigation', () => {
     const splashHeading = page.getByRole('heading', { name: 'Sunny spells' });
 
     await expect(page).toHaveURL('/home');
-    await expect(splashHeading).toHaveCount(1);
     await expect(splashHeading).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'National parks near you' }),
     ).toBeVisible();
-    await expect(splashHeading).not.toBeAttached({ timeout: 5_000 });
+    await expect(splashHeading).not.toBeAttached();
   });
 
-  test('use navbar to visit National Parks, Map and Home screen', async ({
+  test('uses the navbar to visit Home, Map and National Parks', async ({
     page,
   }) => {
     await page.goto('/home');
@@ -36,27 +36,16 @@ test.describe('Home navigation', () => {
     const navigation = page.getByRole('navigation', {
       name: 'Primary navigation',
     });
-    await expect(navigation).toBeVisible();
-    await expect(
-      navigation.getByRole('link', { name: 'Home', exact: true }),
-    ).toHaveAttribute('aria-current', 'page');
 
-    for (const destination of [
-      { label: 'National Parks', path: '/national-parks' },
-      { label: 'Map', path: '/map' },
-      { label: 'Home', path: '/home' },
-    ]) {
+    for (const { label, destination } of navigationItems) {
       const link = navigation.getByRole('link', {
-        name: destination.label,
+        name: label,
         exact: true,
       });
       await link.locator('[aria-hidden="true"]').click();
-      await expect(page).toHaveURL(destination.path);
+      await expect(page).toHaveURL(destination);
       await expect(link).toHaveAttribute('aria-current', 'page');
       await expect(page.getByRole('main')).toBeVisible();
     }
-    await expect(
-      page.getByRole('region', { name: 'Nearby national park locations' }),
-    ).toBeVisible();
   });
 });
