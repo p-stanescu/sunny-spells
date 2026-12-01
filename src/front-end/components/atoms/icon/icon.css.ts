@@ -2,9 +2,9 @@ import { style } from '@vanilla-extract/css';
 
 import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-import nationalParkIcon from '../../../assets/icons/adventure-ecology-forest-svgrepo-com.svg';
-import mapPinIcon from '../../../assets/icons/map-pin-svgrepo-com.svg';
-import tentIcon from '../../../assets/icons/tent-1-svgrepo-com.svg';
+import nationalParkIcon from '../../../images/icons/adventure-ecology-forest-svgrepo-com.svg';
+import mapPinIcon from '../../../images/icons/map-pin-svgrepo-com.svg';
+import tentIcon from '../../../images/icons/tent-1-svgrepo-com.svg';
 
 export const icon = style({
   // Structure

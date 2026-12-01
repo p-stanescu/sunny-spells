@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { weatherData } from '../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
-import { getNationalParkImage } from '../../../../assets/national-parks/getNationalParkImage.ts';
+import { getNationalParkImage } from '../../../../images/national-parks/getNationalParkImage.ts';
 import { NearbyParkCard } from '../NearbyParkCard.tsx';
 
 describe('NearbyParkCard', () => {

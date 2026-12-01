@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { getNationalParkImage } from '../../../assets/national-parks/getNationalParkImage.ts';
+import { getNationalParkImage } from '../../../images/national-parks/getNationalParkImage.ts';
 import { Image } from '../../../components/atoms/image/Image.tsx';
 import { Heading } from '../../../components/atoms/typorgraphy/heading/heading.tsx';
 import { formatTemperatureCelsius } from '../../../utilities/formatTemperatureCelsius.ts';

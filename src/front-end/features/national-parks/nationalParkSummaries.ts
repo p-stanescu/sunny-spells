@@ -4,7 +4,7 @@ import type {
   NationalParkKey,
 } from '../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 
-import { getNationalParkImage } from '../../assets/national-parks/getNationalParkImage.ts';
+import { getNationalParkImage } from '../../images/national-parks/getNationalParkImage.ts';
 
 export type NationalParkSummary = Readonly<
   Pick<NationalPark, 'id' | 'name'> & {

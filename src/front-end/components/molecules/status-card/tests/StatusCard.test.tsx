@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import locationServicesDisabledIcon from '../../../../assets/icons/location-services-disabled.svg';
+import locationServicesDisabledIcon from '../../../../images/icons/location-services-disabled.svg';
 import { StatusCard } from '../StatusCard.tsx';
 
 describe('StatusCard', () => {

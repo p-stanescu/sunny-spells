@@ -1,5 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
-import resetMapViewIcon from '../../assets/icons/reset-map-view.svg';
+import resetMapViewIcon from '../../images/icons/reset-map-view.svg';
 
 import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 

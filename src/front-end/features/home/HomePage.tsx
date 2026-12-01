@@ -1,7 +1,7 @@
 import * as styles from './homePage.css.ts';
 
-import homeBanner from '../../assets/banners/home-banner.webp';
-import riverMotif from '../../assets/overlays/river-motif.svg';
+import homeBanner from '../../images/banners/home-banner.webp';
+import riverMotif from '../../images/overlays/river-motif.svg';
 
 import { Image } from '../../components/atoms/image/Image.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
