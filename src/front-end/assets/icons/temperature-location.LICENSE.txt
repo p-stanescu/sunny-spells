@@ -1,7 +1,0 @@
-Original pin artwork created for Sunny Spells.
-Vector source: temperature-location.svg
-Raster assets: public/map/temperature-markers/sprite.png and sprite@2x.png.
-Both retain the original 192 × 240 pixels and pixelRatio 3 to preserve the
-pin's appearance and 64 × 80 logical size on standard and high-DPI displays.
-
-This image contains no third-party artwork and uses the project's ISC licence.
