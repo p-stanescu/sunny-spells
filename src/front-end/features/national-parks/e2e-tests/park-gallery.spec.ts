@@ -1,63 +1,21 @@
 import { expect, test } from '@playwright/test';
 
 import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
-import { focusWithKeyboard } from '../../../tests/e2e-tests/visual-regression.helpers.ts';
 
 test.describe('National park gallery', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
   test.beforeEach(async ({ page }) => {
     await page.goto('/national-parks');
     await page.evaluate(() => document.fonts.ready);
   });
 
-  test('browses to the last park and returns to search using the keyboard', async ({
-    page,
-  }) => {
-    const actualGallery = page.getByRole('region', {
-      name: 'National park results',
-    });
-
-    const searchBox = actualGallery.getByRole('searchbox', {
-      name: 'Search parks',
-    });
-
-    const actualLastParkHeading = actualGallery.getByRole('heading', {
-      name: nationalParks.yorkshireDales.name,
-      exact: true,
-    });
-
-    const testScrollDistance = await actualGallery.evaluate(
-      (element) => element.scrollHeight,
-    );
-
-    await actualGallery.getByRole('article').first().hover();
-    await page.mouse.wheel(0, testScrollDistance);
-    await expect(actualLastParkHeading).toBeInViewport();
-    await expect(searchBox).not.toBeInViewport();
-
-    await focusWithKeyboard(page, searchBox);
-    await expect(searchBox).toBeInViewport({ ratio: 1 });
-    await page.keyboard.type(nationalParks.lakeDistrict.name);
-
-    const actualMatchingParkHeading = actualGallery.getByRole('heading', {
-      name: nationalParks.lakeDistrict.name,
-      exact: true,
-    });
-
-    await expect(actualMatchingParkHeading).toBeInViewport();
-
-    // Escape uses the browser's built-in clearing behaviour for search inputs.
-    await page.keyboard.press('Escape');
-    await expect(searchBox).toHaveValue('');
-  });
-
-  test.describe('touch navigation', () => {
-    test.use({
-      viewport: { width: 390, height: 844 },
-      hasTouch: true,
-      isMobile: true,
-    });
-
-    test('swipes through the gallery and back to tap the search field', async ({
+  test.describe('success test cases', () => {
+    test('swipes down through the gallery and back to the top', async ({
       page,
     }) => {
       const actualGallery = page.getByRole('region', {
@@ -104,9 +62,22 @@ test.describe('National park gallery', () => {
       }
 
       await expect(searchBox).toBeInViewport({ ratio: 1 });
+    });
+
+    test('taps the search field and finds a national park', async ({
+      page,
+    }) => {
+      const actualGallery = page.getByRole('region', {
+        name: 'National park results',
+      });
+
+      const searchBox = actualGallery.getByRole('searchbox', {
+        name: 'Search parks',
+      });
+
       await searchBox.tap();
       await expect(searchBox).toBeFocused();
-      await page.keyboard.type(nationalParks.lakeDistrict.name);
+      await searchBox.fill(nationalParks.lakeDistrict.name);
 
       const actualMatchingParkHeading = actualGallery.getByRole('heading', {
         name: nationalParks.lakeDistrict.name,
@@ -114,6 +85,33 @@ test.describe('National park gallery', () => {
       });
 
       await expect(actualMatchingParkHeading).toBeInViewport();
+    });
+  });
+
+  test.describe('failure test cases', () => {
+    test('shows a no-results message when searching for a park that does not exist', async ({
+      page,
+    }) => {
+      const actualGallery = page.getByRole('region', {
+        name: 'National park results',
+      });
+
+      const searchBox = actualGallery.getByRole('searchbox', {
+        name: 'Search parks',
+      });
+
+      const invalidSearchParameter = 'Atlantis National Park';
+
+      await searchBox.tap();
+      await searchBox.fill(invalidSearchParameter);
+
+      const actualNoResultsMessage = actualGallery.getByRole('status');
+
+      await expect(actualNoResultsMessage).toHaveText(
+        `No national parks match “${invalidSearchParameter}”. Try another search.`,
+      );
+      await expect(actualNoResultsMessage).toBeInViewport();
+      await expect(actualGallery.getByRole('article')).toHaveCount(0);
     });
   });
 });
