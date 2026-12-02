@@ -1,4 +1,8 @@
-import { createNationalParkBoundaryFeatureCollection } from './create-national-parks-boundaries/createNationalParkBoundaryFeatureCollection.ts';
+// Official source: ONS National Parks (December 2022) Boundaries GB BGC (V3).
+// Generalised to 20 metres and clipped to the Mean High Water coastline.
+// Coordinates are rounded to six decimal places to reduce the download size.
+// https://www.data.gov.uk/dataset/6c0403ff-83ff-4f45-90c6-fa166a4c8f0f
+import nationalParkBoundariesUrl from './nationalParkBoundaries.json?url';
 import { NATIONAL_PARK_LABEL_POINTS } from './nationalParkLabelPoints.ts';
 import {
   NATIONAL_PARK_BOUNDARY_FILL_LAYER,
@@ -13,12 +17,9 @@ export function displayNationalParkBoundaries(map: MapInstance): void {
     map.getSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID) === undefined;
 
   if (boundarySourceIsMissing === true) {
-    const nationalParkBoundaryFeatureCollection =
-      createNationalParkBoundaryFeatureCollection();
-
     map.addSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID, {
       type: 'geojson',
-      data: nationalParkBoundaryFeatureCollection,
+      data: nationalParkBoundariesUrl,
     });
     map.addLayer(NATIONAL_PARK_BOUNDARY_FILL_LAYER);
     map.addLayer(NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER);

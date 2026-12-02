@@ -1,7 +1,7 @@
 import type { GeoJSONSource, Map } from 'maplibre-gl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createNationalParkBoundaryFeatureCollection } from '../create-national-parks-boundaries/createNationalParkBoundaryFeatureCollection.ts';
+import nationalParkBoundariesUrl from '../nationalParkBoundaries.json?url';
 import { NATIONAL_PARK_LABEL_POINTS } from '../nationalParkLabelPoints.ts';
 import {
   NATIONAL_PARK_BOUNDARY_FILL_LAYER,
@@ -25,7 +25,7 @@ describe('displayNationalParkBoundaries', () => {
 
   beforeEach(() => vi.resetAllMocks());
 
-  it('adds the boundary and label sources and layers in display order', () => {
+  it('loads boundaries from their URL and adds the boundary and label layers', () => {
     displayNationalParkBoundaries(initializedMap);
 
     const expectedSources = [
@@ -33,7 +33,7 @@ describe('displayNationalParkBoundaries', () => {
         NATIONAL_PARK_BOUNDARY_SOURCE_ID,
         {
           type: 'geojson',
-          data: createNationalParkBoundaryFeatureCollection(),
+          data: nationalParkBoundariesUrl,
         },
       ],
       [

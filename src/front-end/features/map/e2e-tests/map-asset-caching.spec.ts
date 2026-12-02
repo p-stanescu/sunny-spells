@@ -39,18 +39,24 @@ test('loads map assets only when Map opens and retains them after navigating awa
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
   const mapAssetUrlPattern =
-    /\/assets\/(?:map|maplibre-gl-worker)-[^/]+\.(?:js|css)$/;
+    /\/assets\/(?:map|maplibre-gl-worker|nationalParkBoundaries)-[^/]+\.(?:js|css|json)$/;
 
   expect(actualRequestedUrls).not.toContainEqual(
     expect.stringMatching(mapAssetUrlPattern),
   );
 
+  const nationalParkBoundariesResponse = page.waitForResponse(
+    /\/assets\/nationalParkBoundaries-[^/]+\.json$/,
+  );
+
   await page.getByRole('link', { name: 'Map', exact: true }).tap();
+  await nationalParkBoundariesResponse;
 
   const expectedMapAssetUrls = [
     expect.stringMatching(/\/map-[^/]+\.js$/),
     expect.stringMatching(/\/maplibre-gl-worker-[^/]+\.js$/),
     expect.stringMatching(/\/map-[^/]+\.css$/),
+    expect.stringMatching(/\/nationalParkBoundaries-[^/]+\.json$/),
   ];
 
   await expect

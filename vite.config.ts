@@ -34,12 +34,13 @@ export default defineConfig(({ mode }) => {
             '**/map-*.js',
             '**/maplibre-gl-worker-*.js',
             '**/map-*.css',
+            '**/nationalParkBoundaries-*.json',
           ],
           runtimeCaching: [
             {
               urlPattern: ({ url, sameOrigin }) =>
                 sameOrigin === true &&
-                /\/assets\/(?:map|maplibre-gl-worker)-[^/]+\.(?:js|css)$/.test(
+                /\/assets\/(?:map|maplibre-gl-worker|nationalParkBoundaries)-[^/]+\.(?:js|css|json)$/.test(
                   url.pathname,
                 ),
               handler: 'CacheFirst',
