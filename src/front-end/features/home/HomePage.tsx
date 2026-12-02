@@ -16,6 +16,7 @@ export function HomePage() {
         src={homeBanner}
         alt="Two hikers with backpacks looking across a valley of fields and wooded hills"
         loading="eager"
+        fetchPriority="high"
       />
 
       <header className={styles.header}>

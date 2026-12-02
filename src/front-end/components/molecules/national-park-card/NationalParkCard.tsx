@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import type { NationalPark } from '../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 
 import { Image } from '../../atoms/image/Image.tsx';
@@ -10,12 +10,15 @@ type NationalParkCardProps = Readonly<{
   name: NationalPark['name'];
   description: string;
   imageSrc: string;
-}>;
+}> &
+  Pick<ComponentProps<'img'>, 'loading' | 'fetchPriority'>;
 
 export function NationalParkCard({
   name,
   description,
   imageSrc,
+  loading = 'lazy',
+  fetchPriority = 'auto',
 }: NationalParkCardProps): ReactNode {
   return (
     <article className={styles.card}>
@@ -23,7 +26,8 @@ export function NationalParkCard({
         className={styles.image}
         src={imageSrc}
         alt={`${name} landscape`}
-        loading="lazy"
+        loading={loading}
+        fetchPriority={fetchPriority}
       />
       <div className={styles.content}>
         <Heading headingSize="h2" className={styles.heading}>

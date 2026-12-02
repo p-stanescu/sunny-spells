@@ -30,15 +30,23 @@ export function NationalParksPage(): ReactNode {
 
         {matchingParks.length > 0 ? (
           <ul className={styles.parkGrid}>
-            {matchingParks.map(({ id, name, description, imageSrc }) => (
-              <li key={id}>
-                <NationalParkCard
-                  name={name}
-                  description={description}
-                  imageSrc={imageSrc}
-                />
-              </li>
-            ))}
+            {matchingParks.map(
+              ({ id, name, description, imageSrc }, parkIndex) => {
+                const isFirstPark = parkIndex === 0;
+
+                return (
+                  <li key={id}>
+                    <NationalParkCard
+                      name={name}
+                      description={description}
+                      imageSrc={imageSrc}
+                      loading={isFirstPark ? 'eager' : 'lazy'}
+                      fetchPriority={isFirstPark ? 'high' : 'auto'}
+                    />
+                  </li>
+                );
+              },
+            )}
           </ul>
         ) : (
           <p className={styles.emptySearchState} role="status">
