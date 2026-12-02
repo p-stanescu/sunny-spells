@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import { nationalParks } from '../../geo-location-data/national-parks/nationalParks.ts';
 import type { GeoLocationPoint } from '../../geo-location-data/types/geoLocationDataTypes.ts';
@@ -62,7 +62,7 @@ const WeatherDataNationalParkSchema = z.object({
   id: NationalParkIdSchema,
   name: z.string(),
   designation: AreaDesignationSchema,
-  points: z.array(WeatherDataPointSchema).readonly(),
+  points: z.readonly(z.array(WeatherDataPointSchema)),
 });
 
 const WeatherDataNationalParksSchema = z.record(

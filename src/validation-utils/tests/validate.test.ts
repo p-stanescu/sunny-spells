@@ -1,5 +1,6 @@
 import { assert, describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import * as mini from 'zod/mini';
 
 import { validate } from '../validate.ts';
 
@@ -9,6 +10,8 @@ const TestSchema = z.object({
 });
 
 describe('validate', () => {
+  const miniTestSchema = mini.object({ name: mini.string() });
+
   it('should return a success result with parsed data when data is valid', () => {
     const data = { name: 'Alice', age: 30 };
 
@@ -44,5 +47,23 @@ describe('validate', () => {
 
     assert(result.ok === true);
     expect(result.value).toBe('hello');
+  });
+
+  it('returns parsed data from a Zod Mini schema', () => {
+    const expectedValidatedData = { name: 'Alice' };
+
+    const actualResult = validate(miniTestSchema, expectedValidatedData);
+
+    assert(actualResult.ok === true);
+    expect(actualResult.value).toEqual(expectedValidatedData);
+  });
+
+  it('returns the field path and English error message for invalid Zod Mini data', () => {
+    const actualResult = validate(miniTestSchema, { name: 123 });
+
+    assert(actualResult.ok === false);
+    expect(actualResult.error.message).toBe(
+      'name: Invalid input: expected string, received number',
+    );
   });
 });

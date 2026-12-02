@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import type { $ZodError } from 'zod/v4/core';
 
 /**
 Formats a ZodError into a human-readable string.
@@ -14,7 +14,7 @@ with multiple issues separated by a comma.
 "user.age: Invalid input: expected number, received string"
 */
 
-export function formatZodError(error: z.ZodError): string {
+export function formatZodError(error: $ZodError): string {
   const formattedIssues = error.issues
     .map((i) => `${i.path.join('.')}: ${i.message}`)
     .join(', ');

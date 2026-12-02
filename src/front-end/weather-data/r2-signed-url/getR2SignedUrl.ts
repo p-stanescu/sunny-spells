@@ -1,7 +1,7 @@
 import axios from 'axios';
 
+import { R2SignedUrlResponseSchema } from '../../../back-end/adapters/object-storage/r2/validation-schemas/R2SignedUrlResponseSchema.ts';
 import { validate } from '../../../validation-utils/validate.ts';
-import { r2SignedUrlResponseSchema } from './validation-schemas/r2SignedUrlValidationSchemas.ts';
 
 /**
  * Retrieves the URL to fetch the weather-data cache from.
@@ -23,7 +23,7 @@ export async function getR2SignedUrl(): Promise<string> {
     params: { asset: 'weather-data-cache' },
   });
 
-  const validationResult = validate(r2SignedUrlResponseSchema, response.data);
+  const validationResult = validate(R2SignedUrlResponseSchema, response.data);
 
   if (validationResult.ok === false) {
     throw validationResult.error;
