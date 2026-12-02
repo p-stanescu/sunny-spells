@@ -5,7 +5,11 @@ import boundaries from '../nationalParkBoundaries.json' with { type: 'json' };
 import { nationalParkBoundaryPropertiesConfiguration } from '../nationalParkBoundariesConfiguration.ts';
 
 // Validate the raw JSON before treating its coordinates as GeoJSON geometry.
-const polygonCoordinatesSchema = z.array(z.array(z.array(z.number())));
+const coordinatePrecisionInDegrees = 0.000001;
+
+const coordinateSchema = z.number().multipleOf(coordinatePrecisionInDegrees);
+
+const polygonCoordinatesSchema = z.array(z.array(z.array(coordinateSchema)));
 
 const boundaryGeometrySchema = z.discriminatedUnion('type', [
   z.object({
