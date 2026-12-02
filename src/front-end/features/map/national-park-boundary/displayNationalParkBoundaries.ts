@@ -1,6 +1,11 @@
-// Official source: ONS National Parks (December 2022) Boundaries GB BGC (V3).
-// Generalised to 20 metres and clipped to the Mean High Water coastline.
-// Coordinates are rounded to six decimal places to reduce the download size.
+// Display outline derived from ONS National Parks GB BFE (V4), December 2022.
+// Initially simplified with Mapshaper 0.8.16 at 50 metres, then smoothed at 200 metres.
+// A further simplification retains roughly 90% of each park's points, at six decimal places.
+// Tiny islands and adjacent Pembrokeshire coastline are excluded from smoothing.
+// Narrow river and offshore extensions are trimmed using BGC (V3) as a land reference.
+// The Kielder Water spurs and Eryri's internal exclusion are also omitted for display.
+// The original ONS data remains the reference for precise park boundaries.
+// https://www.data.gov.uk/dataset/e3f4695b-ad37-4e1c-8471-757e0709dbdf
 // https://www.data.gov.uk/dataset/6c0403ff-83ff-4f45-90c6-fa166a4c8f0f
 import nationalParkBoundariesUrl from './nationalParkBoundaries.json?url';
 import { NATIONAL_PARK_LABEL_POINTS } from './nationalParkLabelPoints.ts';

@@ -45,8 +45,8 @@ export const NATIONAL_PARK_BOUNDARY_FILL_LAYER: FillLayerSpecification = {
 };
 
 /**
- * A solid green outline grows from three pixels at zoom five to five pixels at
- * zoom ten so that the park remains legible across map scales.
+ * A thin green outline grows from one pixel at zoom five to two at zoom ten,
+ * keeping narrow park areas legible without obscuring the underlying map.
  */
 export const NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER: LineLayerSpecification = {
   id: 'national-park-boundaries-outline',
@@ -54,7 +54,7 @@ export const NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER: LineLayerSpecification = {
   source: NATIONAL_PARK_BOUNDARY_SOURCE_ID,
   paint: {
     'line-color': '#1F5F2A',
-    'line-width': ['interpolate', ['linear'], ['zoom'], 5, 3, 10, 5],
+    'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1, 10, 2],
   },
   layout: {
     'line-cap': 'round',
