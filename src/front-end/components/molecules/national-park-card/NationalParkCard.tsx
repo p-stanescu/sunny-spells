@@ -10,8 +10,9 @@ type NationalParkCardProps = Readonly<{
   name: NationalPark['name'];
   description: string;
   imageSrc: string;
-}> &
-  Pick<ComponentProps<'img'>, 'loading' | 'fetchPriority'>;
+  loading?: ComponentProps<'img'>['loading'];
+  fetchPriority?: ComponentProps<'img'>['fetchPriority'];
+}>;
 
 export function NationalParkCard({
   name,
