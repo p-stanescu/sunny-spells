@@ -7,6 +7,12 @@ import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts'
 
 export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
 
+server.use('*', async (context, next): Promise<void> => {
+  // Enforce the declared content type on every response, including errors.
+  context.header('X-Content-Type-Options', 'nosniff');
+  await next();
+});
+
 server.use(
   '/sunny-spells/*',
   cors({

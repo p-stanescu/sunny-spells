@@ -39,6 +39,7 @@ describe('GET /sunny-spells/r2-signed-url', () => {
       };
 
       expect(response.status).toBe(200);
+      expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
       expect(response.headers.get('Cache-Control')).toBe('no-store');
 
       const signedUrl = new URL(responseBody.url);
@@ -67,6 +68,7 @@ describe('GET /sunny-spells/r2-signed-url', () => {
       const responseBody = await response.json();
 
       expect(response.status).toBe(400);
+      expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
 
       expect(responseBody).toStrictEqual({
         ok: false,
@@ -111,6 +113,7 @@ describe('GET /sunny-spells/r2-signed-url', () => {
       const responseBody = await response.json();
 
       expect(response.status).toBe(500);
+      expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
 
       expect(responseBody).toStrictEqual({
         ok: false,
@@ -131,11 +134,45 @@ describe('GET /sunny-spells/r2-signed-url', () => {
       const responseBody = await response.json();
 
       expect(response.status).toBe(500);
+      expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
 
       expect(responseBody).toStrictEqual({
         ok: false,
         error: 'Internal server error',
       });
     });
+  });
+});
+
+describe('API response headers', () => {
+  it('protects unmatched routes', async () => {
+    const response = await server.request(
+      '/missing',
+      undefined,
+      validEnvironment,
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+
+  it('protects CORS preflight responses', async () => {
+    const response = await server.request(
+      '/sunny-spells/r2-signed-url',
+      {
+        method: 'OPTIONS',
+        headers: {
+          Origin: validEnvironment.FRONTEND_ORIGIN,
+          'Access-Control-Request-Method': 'GET',
+        },
+      },
+      validEnvironment,
+    );
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(
+      validEnvironment.FRONTEND_ORIGIN,
+    );
   });
 });

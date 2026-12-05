@@ -71,6 +71,8 @@ test.describe('Security headers success test cases', () => {
       );
       expect(headers['content-security-policy']).not.toContain("'unsafe-eval'");
       expect(headers['x-frame-options']).toBe('DENY');
+      expect(headers['cross-origin-opener-policy']).toBe('same-origin');
+      expect(headers['content-security-policy']).toContain("frame-src 'none'");
       expect(headers['permissions-policy']).toBe(
         'geolocation=(self), camera=(), microphone=()',
       );
@@ -141,6 +143,32 @@ test.describe('Security headers success test cases', () => {
 });
 
 test.describe('Security headers failure test cases', () => {
+  test('blocks frames embedded by the application', async ({ page }) => {
+    // No framing restrictions on this response: the parent CSP must block it.
+    await page.route('**/frame-content', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<!doctype html><h1>Embedded page</h1>',
+      }),
+    );
+    await page.goto('/national-parks');
+
+    await page.evaluate(() => {
+      const frame = document.createElement('iframe');
+      frame.src = '/frame-content';
+      document.body.append(frame);
+    });
+
+    await expect
+      .poll(() => page.evaluate(() => globalThis.__securityPolicyViolations))
+      .toEqual(expect.arrayContaining([expect.stringContaining('frame-src:')]));
+    await expect(
+      page
+        .frameLocator('iframe')
+        .getByRole('heading', { name: 'Embedded page' }),
+    ).toHaveCount(0);
+  });
+
   test('blocks inline scripts, external scripts and connections to unapproved origins', async ({
     page,
   }) => {
