@@ -3,40 +3,38 @@ node_modules/
 .pnpm-store/
 
 # Compiled output
-dist/
-dist-workers/
-.wrangler/
+/dist/
+/dist-workers/
+/.wrangler/
 
-# Test coverage
-coverage/
-playwright-report/
-test-results/
+# Test output (including HTML reports if explicitly requested)
+/coverage/
+/playwright-report/
+/test-results/
 
-# TypeScript cache
-*.tsbuildinfo
+# Build and test caches
+/.tanstack/
+/.vite-cache/
 
-# TanStack Router temporary files
-.tanstack/
-
-# Environment variables
+# Local environment values; example files can be committed
 .env
-.env.local
-.env.development
+.env.*
+!.env.example
+!.env.*.example
 
-# Design sources
-.design-sources
-
-# Vitest cache files
-.vite-cache
+# Generated local weather data
 /src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json
-todo.txt
 
-# Terraform
+# Local design sources and project notes
+/.design-sources/
+/spec/
+/todo.txt
+/src/back-end/adapters/openMeteo/todo.txt
+
+# Terraform working files, state, plans and local variable values
 .terraform/
 *.tfstate
 *.tfstate.*
-.tfstate.backup
-*.terraform-version
 tfplan
 *.tfplan
 *.tfvars
@@ -46,7 +44,8 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 crash.log
+crash.*.log
 
-#VS Code
-spec
-.VSCodeCounter
+# Local editor reports and macOS metadata
+/.VSCodeCounter/
+.DS_Store
