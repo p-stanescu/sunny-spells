@@ -1,24 +1,23 @@
-node_modules
-dist
-build
-coverage
-reports
+# Generated output and caches (also protect these when formatting from an editor)
+/dist/
+/dist-workers/
+/coverage/
+/playwright-report/
+/test-results/
+/.vite-cache/
+/.wrangler/
+/.tanstack/
+.terraform/
 
-.vite-cache
-.wrangler
-.turbo
+# Files maintained by package and route generators
+/pnpm-lock.yaml
+/src/front-end/routeTree.gen.ts
 
-.git
-.vscode
+# Generated local weather data
+/src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json
 
-pnpm-lock.yaml
-package-lock.json
+# Static boundary data is intentionally minified
+/src/front-end/features/map/national-park-boundary/nationalParkBoundaries.json
 
-lefthook.yml
-gitleaks.toml
-
-util-scripts/**
-src/back-end/application/geo-location-data/source-boundaries/*.geojson
-src/front-end/routeTree.gen.ts
-# Static boundary data is intentionally minified.
-src/front-end/features/map/national-park-boundary/display-national-parks/nationalParkBoundaries.json
+# Cloudflare header syntax must not be reformatted as Markdown
+/public/_headers
