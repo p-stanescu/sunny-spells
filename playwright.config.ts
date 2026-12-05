@@ -10,6 +10,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   // Missing baselines must fail ordinary runs; updates are an explicit action.
   updateSnapshots: 'none',
+  // Use text output only; do not generate an HTML playwright-report directory.
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: APPLICATION_URL,
