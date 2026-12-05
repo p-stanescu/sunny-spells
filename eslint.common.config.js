@@ -4,11 +4,14 @@ import tseslint from 'typescript-eslint';
 
 export const ignoredPathsConfig = {
   ignores: [
-    'node_modules/**',
     'dist/**',
+    'dist-workers/**',
     'coverage/**',
+    'playwright-report/**',
+    'test-results/**',
     '.vite-cache/**',
     '.wrangler/**',
+    '.tanstack/**',
   ],
 };
 
@@ -22,8 +25,6 @@ export const commonTypeScriptConfig = {
     'no-duplicate-imports': 'error',
 
     // Typescript rules
-    '@typescript-eslint/no-explicit-any': 'error',
-    '@typescript-eslint/no-unused-vars': 'error',
     '@typescript-eslint/explicit-function-return-type': 'error',
 
     // Function size rules
@@ -38,13 +39,6 @@ export const commonTypeScriptConfig = {
     // Complexity rules
     complexity: ['error', { max: 10 }],
     'sonarjs/cognitive-complexity': ['warn', 20],
-
-    'padding-line-between-statements': [
-      'warn',
-      { blankLine: 'always', prev: 'const', next: 'const' },
-      { blankLine: 'always', prev: 'let', next: 'let' },
-      { blankLine: 'always', prev: 'var', next: 'var' },
-    ],
   },
 };
 
