@@ -4,8 +4,7 @@ set -euo pipefail
 
 confirm() {
   printf "%s [y/N] " "$1"
-  read -r reply
-  if [ "$reply" = "y" ] || [ "$reply" = "Y" ]; then
+  if read -r reply && [[ "$reply" == [yY] ]]; then
     return 0
   else
     printf "⏭️  Cancelled.\n\n"

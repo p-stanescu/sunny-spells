@@ -4,10 +4,6 @@ set -euo pipefail
 
 source util-scripts/load-deployment-env.sh
 
-# --------------// Frontend build \\----------------
-
-pnpm build:app
-
 # --------------// Cloudflare Pages deployment \\----------------
 
 export WRANGLER_SEND_METRICS="false"
