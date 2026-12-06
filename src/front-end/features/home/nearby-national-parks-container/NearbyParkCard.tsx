@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import { getNationalParkImage } from '../../../images/national-parks/getNationalParkImage.ts';
 import { Image } from '../../../components/atoms/image/Image.tsx';
 import { Heading } from '../../../components/atoms/typorgraphy/heading/heading.tsx';
@@ -11,7 +9,7 @@ export function NearbyParkCard({
   park,
   point,
   distanceMiles,
-}: NearbyParkCardProps): ReactNode {
+}: NearbyParkCardProps) {
   const temperature = formatTemperatureCelsius(point.weather.temperature.value);
 
   const roundedDistance = Math.round(distanceMiles);

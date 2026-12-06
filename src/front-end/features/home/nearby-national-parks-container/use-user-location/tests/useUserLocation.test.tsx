@@ -102,16 +102,6 @@ describe('useUserLocation', () => {
   });
 
   describe('failure test cases', () => {
-    it('should return an unavailable state when geolocation is unsupported', () => {
-      vi.stubGlobal('navigator', {
-        permissions: { query: mockPermissionsQuery },
-      });
-
-      const { result: actualLocation } = renderHook(() => useUserLocation());
-
-      expect(actualLocation.current).toEqual(expectedUnavailableState);
-    });
-
     it('should return a permission-denied state when access is initially blocked', async () => {
       simulateLocationPermissionChange('denied');
 

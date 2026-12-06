@@ -130,20 +130,10 @@ export function useUserLocation(): UserLocationState {
   useEffect(() => {
     const permissionSubscriptionController = new AbortController();
 
-    const isLocationSupported = navigator.geolocation !== undefined;
-
-    if (isLocationSupported === true) {
-      void subscribeToLocationPermissionChanges(
-        setUserLocation,
-        permissionSubscriptionController.signal,
-      );
-    } else if (isLocationSupported === false) {
-      setUserLocation({
-        userLocationStatus: 'error',
-        coordinate: null,
-        error: 'location-unavailable',
-      });
-    }
+    void subscribeToLocationPermissionChanges(
+      setUserLocation,
+      permissionSubscriptionController.signal,
+    );
 
     return (): void => {
       permissionSubscriptionController.abort();
