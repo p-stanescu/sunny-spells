@@ -3,7 +3,8 @@ import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { parseEnv } from 'node:util';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 
 import {
@@ -70,8 +71,15 @@ const pwaOptions = {
   },
 } satisfies Partial<VitePWAOptions>;
 
-export default defineConfig(({ mode, command, isPreview }) => {
-  const env = loadEnv(mode, process.cwd(), 'LOCAL_');
+export default defineConfig(({ command, isPreview }) => {
+  const env = parseEnv(
+    readFileSync(new URL('./.env.local', import.meta.url), 'utf8'),
+  );
+
+  if (env.LOCAL_API_SERVER_URL === undefined) {
+    throw new Error('LOCAL_API_SERVER_URL is missing from .env.local');
+  }
+
   const testMap =
     command === 'serve' && !isPreview && process.env.TEST_MAP === '1';
   const frontendApiBaseUrl =
