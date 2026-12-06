@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
 
 import { logger } from '../../logger-utils/createLogger.ts';
 import { sunnySpellsRouter } from './routes.ts';
@@ -7,11 +8,7 @@ import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts'
 
 export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
 
-server.use('*', async (context, next): Promise<void> => {
-  // Enforce the declared content type on every response, including errors.
-  context.header('X-Content-Type-Options', 'nosniff');
-  await next();
-});
+server.use('*', secureHeaders());
 
 server.use(
   '/sunny-spells/*',
