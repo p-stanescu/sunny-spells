@@ -7,7 +7,7 @@ import {
   focusWithKeyboard,
   mockWeatherData,
   preparePageForScreenshot,
-} from '../../../../tests/e2e-tests/visual-regression.helpers.ts';
+} from '../../../../../test-utils/playwrightHelpers.ts';
 
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },

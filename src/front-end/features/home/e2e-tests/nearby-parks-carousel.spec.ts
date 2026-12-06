@@ -3,7 +3,7 @@ import { test } from '@playwright/test';
 import {
   expectSlideAligned,
   mockWeatherData,
-} from '../../../tests/e2e-tests/visual-regression.helpers.ts';
+} from '../../../../test-utils/playwrightHelpers.ts';
 
 test.describe('Nearby parks carousel', () => {
   const expectedCarouselName = 'Nearby national park locations';

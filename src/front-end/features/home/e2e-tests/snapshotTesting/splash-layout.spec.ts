@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { mockWeatherData } from '../../../../tests/e2e-tests/visual-regression.helpers.ts';
+import { mockWeatherData } from '../../../../../test-utils/playwrightHelpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await mockWeatherData(page);

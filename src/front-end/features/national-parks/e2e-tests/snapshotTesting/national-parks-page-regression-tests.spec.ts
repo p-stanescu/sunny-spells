@@ -4,7 +4,7 @@ import {
   expectKeyboardFocus,
   focusWithKeyboard,
   preparePageForScreenshot,
-} from '../../../../tests/e2e-tests/visual-regression.helpers.ts';
+} from '../../../../../test-utils/playwrightHelpers.ts';
 
 test.use({
   colorScheme: 'light',

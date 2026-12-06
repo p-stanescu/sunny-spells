@@ -1,10 +1,11 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { createWeatherDataTestData } from '../../../test-utils/createWeatherDataTestData.ts';
+import { createWeatherDataTestData } from './createWeatherDataTestData.ts';
 
 export async function mockWeatherData(page: Page): Promise<void> {
   await page.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
     route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
       json: {
         url: '/visual-test-weather-cache',
         expiresAt: '2099-01-01T00:00:00.000Z',

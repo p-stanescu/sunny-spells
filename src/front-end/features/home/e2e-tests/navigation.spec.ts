@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { navigationItems } from '../../../components/organisms/navigation-bar/navigationItems.ts';
-import { mockWeatherData } from '../../../tests/e2e-tests/visual-regression.helpers.ts';
+import { mockWeatherData } from '../../../../test-utils/playwrightHelpers.ts';
 
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
