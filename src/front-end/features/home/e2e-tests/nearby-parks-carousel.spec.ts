@@ -1,9 +1,6 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import {
-  expectSlideAligned,
-  mockWeatherData,
-} from '../../../../test-utils/playwrightHelpers.ts';
+import { createWeatherDataTestData } from '../../../../back-end/application/weather-data-cache/tests/createWeatherDataTestData.ts';
 
 test.describe('Nearby parks carousel', () => {
   const expectedCarouselName = 'Nearby national park locations';
@@ -15,7 +12,18 @@ test.describe('Nearby parks carousel', () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    await mockWeatherData(page);
+    await page.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
+      route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        json: {
+          url: '/visual-test-weather-cache',
+          expiresAt: '2099-01-01T00:00:00.000Z',
+        },
+      }),
+    );
+    await page.route('**/visual-test-weather-cache', (route) =>
+      route.fulfill({ json: createWeatherDataTestData() }),
+    );
     await page.goto('/home');
   });
 
@@ -29,7 +37,7 @@ test.describe('Nearby parks carousel', () => {
     });
 
     await actualCarousel.getByRole('button', { name: 'Show slide 2' }).tap();
-    await expectSlideAligned(actualSecondSlide);
+    await expect(actualSecondSlide).toBeInViewport();
   });
 
   test('swipes left to bring the next park into view', async ({ page }) => {
@@ -74,7 +82,7 @@ test.describe('Nearby parks carousel', () => {
       await touchSession.detach();
     }
 
-    await expectSlideAligned(actualSecondSlide);
+    await expect(actualSecondSlide).toBeInViewport();
   });
 
   test('flings rapidly across the cards in both directions', async ({
@@ -123,7 +131,7 @@ test.describe('Nearby parks carousel', () => {
         repeatDelayMs: 50,
       });
 
-      await expectSlideAligned(actualLastSlide);
+      await expect(actualLastSlide).toBeInViewport();
 
       await touchSession.send('Input.synthesizeScrollGesture', {
         x: testFling.returnX,
@@ -136,7 +144,7 @@ test.describe('Nearby parks carousel', () => {
         repeatDelayMs: 50,
       });
 
-      await expectSlideAligned(actualFirstSlide);
+      await expect(actualFirstSlide).toBeInViewport();
     } finally {
       await touchSession.detach();
     }

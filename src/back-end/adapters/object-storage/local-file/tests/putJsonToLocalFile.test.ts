@@ -3,7 +3,7 @@ import { access, readFile, rm } from 'node:fs/promises';
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../../logger-utils/createLogger.ts';
-import { createWeatherDataTestData } from '../../../../../test-utils/createWeatherDataTestData.ts';
+import { createWeatherDataTestData } from '../../../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
 import { putJsonToLocalFile } from '../putJsonToLocalFile.ts';
 
 vi.mock('../../../../../logger-utils/createLogger.ts', () => ({

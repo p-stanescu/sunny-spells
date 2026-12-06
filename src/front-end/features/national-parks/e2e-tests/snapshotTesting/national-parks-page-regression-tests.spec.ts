@@ -1,10 +1,45 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import {
-  expectKeyboardFocus,
-  focusWithKeyboard,
-  preparePageForScreenshot,
-} from '../../../../../test-utils/playwrightHelpers.ts';
+async function expectKeyboardFocus(locator: Locator): Promise<void> {
+  await expect(locator).toBeFocused();
+  await expect(locator).toHaveCSS('outline-style', 'solid');
+  await expect(locator).toHaveCSS('outline-width', '3px');
+}
+
+async function focusWithKeyboard(page: Page, locator: Locator): Promise<void> {
+  for (let tabCount = 0; tabCount < 12; tabCount += 1) {
+    await page.keyboard.press('Tab');
+    const focused = await locator.evaluate(
+      (element) => element === document.activeElement,
+    );
+    if (focused === true) return;
+  }
+  await expect(locator).toBeFocused();
+}
+
+async function preparePageForScreenshot(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // Pin native scrollbar geometry without overriding the app's overflow or gutter rules.
+    // macOS overlay-scrollbar preferences otherwise change the gallery's available width.
+    const scrollbarStyle = document.createElement('style');
+    scrollbarStyle.textContent =
+      ':has(> main)::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
+    document.head.append(scrollbarStyle);
+    for (const image of document.images) {
+      image.loading = 'eager';
+    }
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.images).every(
+          (image) => image.complete && image.naturalWidth > 0,
+        ),
+      ),
+    )
+    .toBe(true);
+}
 
 test.use({
   colorScheme: 'light',

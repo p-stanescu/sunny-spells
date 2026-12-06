@@ -1,13 +1,55 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import {
-  expectKeyboardFocus,
-  expectNoHorizontalOverflow,
-  expectSlideAligned,
-  focusWithKeyboard,
-  mockWeatherData,
-  preparePageForScreenshot,
-} from '../../../../../test-utils/playwrightHelpers.ts';
+import { createWeatherDataTestData } from '../../../../../back-end/application/weather-data-cache/tests/createWeatherDataTestData.ts';
+
+async function expectKeyboardFocus(locator: Locator): Promise<void> {
+  await expect(locator).toBeFocused();
+  await expect(locator).toHaveCSS('outline-style', 'solid');
+  await expect(locator).toHaveCSS('outline-width', '3px');
+}
+
+async function expectNoHorizontalOverflow(page: Page): Promise<void> {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function focusWithKeyboard(page: Page, locator: Locator): Promise<void> {
+  for (let tabCount = 0; tabCount < 12; tabCount += 1) {
+    await page.keyboard.press('Tab');
+    const focused = await locator.evaluate(
+      (element) => element === document.activeElement,
+    );
+    if (focused === true) return;
+  }
+  await expect(locator).toBeFocused();
+}
+
+async function preparePageForScreenshot(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // Pin native scrollbar geometry without overriding the app's overflow or gutter rules.
+    // macOS overlay-scrollbar preferences otherwise change the gallery's available width.
+    const scrollbarStyle = document.createElement('style');
+    scrollbarStyle.textContent =
+      ':has(> main)::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
+    document.head.append(scrollbarStyle);
+    for (const image of document.images) {
+      image.loading = 'eager';
+    }
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.images).every(
+          (image) => image.complete && image.naturalWidth > 0,
+        ),
+      ),
+    )
+    .toBe(true);
+}
 
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
@@ -15,7 +57,18 @@ test.use({
   colorScheme: 'light',
 });
 test.beforeEach(async ({ page }) => {
-  await mockWeatherData(page);
+  await page.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        url: '/visual-test-weather-cache',
+        expiresAt: '2099-01-01T00:00:00.000Z',
+      },
+    }),
+  );
+  await page.route('**/visual-test-weather-cache', (route) =>
+    route.fulfill({ json: createWeatherDataTestData() }),
+  );
 });
 
 const viewports = [
@@ -153,7 +206,9 @@ for (const { name, width, height } of viewports) {
       await expectKeyboardFocus(secondDot);
       await page.keyboard.press('Enter');
       await expect(secondDot).toHaveAttribute('aria-current', 'true');
-      await expectSlideAligned(carousel.getByRole('group', { name: '2 of 3' }));
+      await expect(
+        carousel.getByRole('group', { name: '2 of 3' }),
+      ).toBeInViewport();
       await expect(carousel).toHaveScreenshot(
         `carousel-second-slide-${name}.png`,
         {

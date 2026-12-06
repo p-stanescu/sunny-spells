@@ -4,7 +4,7 @@ import { logger } from '../../../logger-utils/createLogger.ts';
 import { putJsonToR2 } from '../../adapters/object-storage/r2/putJsonToR2.ts';
 import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
-import { createWeatherDataTestData } from '../../../test-utils/createWeatherDataTestData.ts';
+import { createWeatherDataTestData } from '../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
 import cloudflareWeatherDataCacheWorker, {
   weatherDataCacheWorker,
 } from '../weatherDataCacheWorker.ts';

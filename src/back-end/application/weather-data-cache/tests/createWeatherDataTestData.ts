@@ -1,7 +1,7 @@
-import { geoLocationData } from '../back-end/application/geo-location-data/geoLocationData.ts';
-import { extractGeoLocationPoints } from '../back-end/application/weather-data-cache/extractGeoLocationPoints.ts';
-import { createWeatherData } from '../back-end/application/weather-data-cache/createWeatherData.ts';
-import type { GeoLocationWeatherData } from '../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { geoLocationData } from '../../geo-location-data/geoLocationData.ts';
+import { extractGeoLocationPoints } from '../extractGeoLocationPoints.ts';
+import { createWeatherData } from '../createWeatherData.ts';
+import type { GeoLocationWeatherData } from '../types/weatherDataCacheTypes.ts';
 
 export function createWeatherDataTestData(
   generatedAt = '2026-06-14T12:00:00.000Z',

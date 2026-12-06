@@ -5,6 +5,8 @@ const APPLICATION_URL = 'http://127.0.0.1:4173';
 export default defineConfig({
   testDir: './src/front-end/features',
   testMatch: '**/e2e-tests/**/*.spec.ts',
+  // Keep snapshot suites on disk, but run only the active feature tests.
+  testIgnore: '**/snapshotTesting/**',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,

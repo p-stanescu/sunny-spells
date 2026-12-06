@@ -1,4 +1,4 @@
-import { createWeatherDataTestData } from '../../../../../test-utils/createWeatherDataTestData.ts';
+import { createWeatherDataTestData } from '../../../../../back-end/application/weather-data-cache/tests/createWeatherDataTestData.ts';
 import type {
   GeoLocationWeatherData,
   WeatherDataNationalPark,

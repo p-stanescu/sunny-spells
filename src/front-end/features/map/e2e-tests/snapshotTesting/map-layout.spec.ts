@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { mockWeatherData } from '../../../../../test-utils/playwrightHelpers.ts';
+import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
 
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
@@ -16,7 +16,7 @@ for (const viewport of [
   test.describe(`AppLayout at ${viewport.width} by ${viewport.height}`, () => {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize(viewport);
-      await mockWeatherData(page);
+      await mockMapWeatherData(page);
     });
 
     test('fills the content area with the map without scrolling', async ({

@@ -1,9 +1,20 @@
 import { expect, test } from '@playwright/test';
 
-import { mockWeatherData } from '../../../../../test-utils/playwrightHelpers.ts';
+import { createWeatherDataTestData } from '../../../../../back-end/application/weather-data-cache/tests/createWeatherDataTestData.ts';
 
 test.beforeEach(async ({ page }) => {
-  await mockWeatherData(page);
+  await page.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: {
+        url: '/visual-test-weather-cache',
+        expiresAt: '2099-01-01T00:00:00.000Z',
+      },
+    }),
+  );
+  await page.route('**/visual-test-weather-cache', (route) =>
+    route.fulfill({ json: createWeatherDataTestData() }),
+  );
 });
 
 test('keeps splash artwork within 430 by 932', async ({ page }) => {

@@ -21,40 +21,35 @@ const R2_SIGNED_URL_RESPONSE = {
   },
 };
 
-function createWrapper(retry: boolean | number = false) {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry,
-        retryDelay: 0,
-      },
-    },
-  });
-
-  return function Wrapper({ children }: PropsWithChildren) {
-    return (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-  };
-}
-
 describe('useWeatherDataCache', () => {
+  let queryClient: QueryClient;
+
+  const QueryClientWrapper = ({ children }: PropsWithChildren) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+
   beforeEach(() => {
+    queryClient = new QueryClient();
     vi.clearAllMocks();
     vi.stubEnv('VITE_API_BASE_URL', '/sunny-spells');
   });
 
   afterEach(() => {
+    queryClient.clear();
     vi.unstubAllEnvs();
   });
 
-  it('does not retry a failed request', async () => {
+  it('does not retry a failed request even when the client enables retries', async () => {
+    queryClient.setDefaultOptions({
+      queries: { retry: 3, retryDelay: 0 },
+    });
+
     const requestError = new Error('Request failed with status code 500');
 
     vi.mocked(axios.get).mockRejectedValue(requestError);
 
     const { result } = renderHook(() => useWeatherDataCache(), {
-      wrapper: createWrapper(3),
+      wrapper: QueryClientWrapper,
     });
 
     await waitFor(() => {
@@ -70,14 +65,12 @@ describe('useWeatherDataCache', () => {
       .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
       .mockResolvedValueOnce({ data: weatherData });
 
-    const wrapper = createWrapper();
-
     const firstConsumer = renderHook(() => useWeatherDataCache(), {
-      wrapper,
+      wrapper: QueryClientWrapper,
     });
 
     const secondConsumer = renderHook(() => useWeatherDataCache(), {
-      wrapper,
+      wrapper: QueryClientWrapper,
     });
 
     expect(firstConsumer.result.current.isPending).toBe(true);

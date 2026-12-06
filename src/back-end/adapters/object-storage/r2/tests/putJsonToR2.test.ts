@@ -1,7 +1,7 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../../../logger-utils/createLogger.ts';
-import { createWeatherDataTestData } from '../../../../../test-utils/createWeatherDataTestData.ts';
+import { createWeatherDataTestData } from '../../../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
 import { putJsonToR2 } from '../putJsonToR2.ts';
 import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../weatherDataCacheObjectKey.ts';
 
