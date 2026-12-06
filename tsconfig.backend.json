@@ -1,5 +1,5 @@
 {
-  "extends": "./tsconfig.base.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["es2022"],
     "types": ["node", "vitest/globals", "@cloudflare/workers-types"]
@@ -11,6 +11,5 @@
     "src/formatting-utils/**/*.ts",
     "src/url-builder-utils/**/*.ts",
     "src/validation-utils/**/*.ts"
-  ],
-  "exclude": ["node_modules", "coverage", "dist", ".vite-cache"]
+  ]
 }

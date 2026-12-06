@@ -1,11 +1,35 @@
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./tsconfig.frontend.json"
-    },
-    {
-      "path": "./tsconfig.backend.json"
-    }
+  "compilerOptions": {
+    // Module resolution and output: Vite, esbuild and tsx handle transpilation.
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+
+    // Shared type safety checks.
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": true,
+
+    // Module syntax and import checks.
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedSideEffectImports": true,
+
+    // Tooling runs in Node; frontend and backend configs override these types.
+    "lib": ["es2022"],
+    "types": ["node"]
+  },
+  // Tooling: type-check the Vite, Vitest and Playwright configuration files.
+  "include": [
+    "vite.config.ts",
+    "vite.e2e.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
   ]
 }
