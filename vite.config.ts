@@ -1,83 +1,149 @@
-import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import {
+  tanstackRouter,
+  type Config as RouterConfig,
+} from '@tanstack/router-plugin/vite';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
-import { VitePWA } from 'vite-plugin-pwa';
+import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
+const routerOptions = {
+  autoCodeSplitting: true,
+  codeSplittingOptions: {
+    splitBehavior: ({ routeId }) => {
+      return routeId === '/map' ? [['component']] : [];
+    },
+  },
+  routesDirectory: './src/front-end/routes',
+  generatedRouteTree: './src/front-end/routeTree.gen.ts',
+} satisfies Partial<RouterConfig>;
 
-  return {
-    plugins: [
-      tanstackRouter({
-        target: 'react',
-        autoCodeSplitting: true,
-        codeSplittingOptions: {
-          splitBehavior: ({ routeId }) => {
-            if (routeId === '/map') {
-              return [['component']];
-            }
-
-            return [];
-          },
+const pwaOptions = {
+  registerType: 'autoUpdate',
+  // Keep the small sprite image/metadata pairs available offline and in sync.
+  includeAssets: ['map/temperature-markers/*.{png,json}'],
+  workbox: {
+    // Download map assets when the map opens, then cache them for reuse.
+    globIgnores: [
+      '**/map-*.js',
+      '**/maplibre-gl-worker-*.js',
+      '**/map-*.css',
+      '**/nationalParkBoundaries-*.json',
+    ],
+    runtimeCaching: [
+      {
+        // Hashed application images are immutable; download them as viewed.
+        urlPattern: ({ url, sameOrigin }) =>
+          sameOrigin && /^\/assets\/.*\.(?:webp|svg|png)$/.test(url.pathname),
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'app-images',
+          expiration: { maxEntries: 32 },
         },
-        routesDirectory: './src/front-end/routes',
-        generatedRouteTree: './src/front-end/routeTree.gen.ts',
-      }),
-      react(),
-      vanillaExtractPlugin(),
-      VitePWA({
-        registerType: 'autoUpdate',
-        workbox: {
-          // Download map assets when the map opens, then cache them for reuse.
-          globIgnores: [
-            '**/map-*.js',
-            '**/maplibre-gl-worker-*.js',
-            '**/map-*.css',
-            '**/nationalParkBoundaries-*.json',
-          ],
-          runtimeCaching: [
+      },
+      {
+        // Prefer a fresh signed URL, with a short offline fallback.
+        urlPattern: ({ url, sameOrigin }) =>
+          (sameOrigin || url.hostname.endsWith('.workers.dev')) &&
+          url.pathname.endsWith('/r2-signed-url') &&
+          url.searchParams.get('asset') === 'weather-data-cache',
+        handler: 'NetworkFirst',
+        options: {
+          cacheName: 'weather-url',
+          networkTimeoutSeconds: 3,
+          cacheableResponse: { statuses: [200] },
+          expiration: { maxEntries: 1, maxAgeSeconds: 15 * 60 },
+        },
+      },
+      {
+        // Keep the latest snapshot when offline, even if its signature changes.
+        urlPattern: ({ url }) =>
+          url.hostname.endsWith('.r2.cloudflarestorage.com') &&
+          url.pathname.endsWith('/geo-location-weather-data.json'),
+        handler: 'NetworkFirst',
+        options: {
+          cacheName: 'weather-data',
+          networkTimeoutSeconds: 3,
+          cacheableResponse: { statuses: [200] },
+          plugins: [
             {
-              urlPattern: ({ url, sameOrigin }) =>
-                sameOrigin === true &&
-                /\/assets\/(?:map|maplibre-gl-worker|nationalParkBoundaries)-[^/]+\.(?:js|css|json)$/.test(
-                  url.pathname,
-                ),
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'map-assets',
-                expiration: { maxEntries: 6 },
+              // Signed query parameters change; the weather object stays the same.
+              cacheKeyWillBeUsed: async ({ request }) => {
+                const url = new URL(request.url);
+                url.search = '';
+                return url.href;
               },
             },
           ],
+          expiration: { maxEntries: 1, maxAgeSeconds: 15 * 60 },
         },
-        manifest: {
-          id: '/',
-          name: 'Sunny Spells',
-          short_name: 'Sunny Spells',
-          description: 'Discover UK national parks and their weather.',
-          start_url: '/',
-          scope: '/',
-          display: 'standalone',
-          theme_color: '#F6F8EF',
-          background_color: '#F6F8EF',
-          icons: [
-            {
-              src: '/icons/pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: '/icons/pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-          ],
+      },
+      {
+        urlPattern: ({ url, sameOrigin }) =>
+          sameOrigin === true &&
+          /\/assets\/(?:map|maplibre-gl-worker|nationalParkBoundaries)-[^/]+\.(?:js|css|json)$/.test(
+            url.pathname,
+          ),
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'map-assets',
+          expiration: { maxEntries: 6 },
         },
-      }),
+      },
     ],
+  },
+  manifest: {
+    id: '/',
+    name: 'Sunny Spells',
+    short_name: 'Sunny Spells',
+    description: 'Discover UK national parks and their weather.',
+    theme_color: '#F6F8EF',
+    background_color: '#F6F8EF',
+    icons: [
+      {
+        src: '/icons/pwa-192x192.png',
+        sizes: '192x192',
+        type: 'image/png',
+      },
+      {
+        src: '/icons/pwa-512x512.png',
+        sizes: '512x512',
+        type: 'image/png',
+      },
+    ],
+  },
+} satisfies Partial<VitePWAOptions>;
+
+export default defineConfig(({ mode, command, isPreview }) => {
+  const env = loadEnv(mode, process.cwd(), 'LOCAL_');
+  const testMap =
+    command === 'serve' && !isPreview && process.env.TEST_MAP === '1';
+
+  return {
+    plugins: [
+      tanstackRouter(routerOptions),
+      react(),
+      vanillaExtractPlugin(),
+      VitePWA(pwaOptions),
+    ],
+
+    // Expose the real map to browser tests only when their dev server requests it.
+    resolve: {
+      alias: testMap
+        ? {
+            './create-map/createMap.ts': fileURLToPath(
+              new URL(
+                './src/front-end/features/map/e2e-tests/test-helpers/createMapForTests.ts',
+                import.meta.url,
+              ),
+            ),
+          }
+        : {},
+    },
+
+    // Production previews must not forward requests to the local development API.
+    preview: { proxy: {} },
 
     server: {
       proxy: {

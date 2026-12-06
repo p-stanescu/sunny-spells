@@ -16,9 +16,9 @@
     "safe-install": "bash ./util-scripts/safe-install.sh",
     "clear:node-modules": "rm -rf node_modules",
     "typecheck": "pnpm typecheck:frontend && pnpm typecheck:backend && tsc -p tsconfig.json",
-    "typecheck:frontend": "tsc -p tsconfig.frontend.json",
+    "typecheck:frontend": "tsc -p src/front-end/tsconfig.json",
     "typecheck:backend": "tsc -p tsconfig.backend.json",
-    "typecheck:watch": "tsc -p tsconfig.frontend.json --watch",
+    "typecheck:watch": "tsc -p src/front-end/tsconfig.json --watch",
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:e2e": "playwright test",
@@ -100,6 +100,7 @@
     "maplibre-gl": "^6.4.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
+    "workbox-window": "^7.4.1",
     "zod": "4.4.3"
   }
 }
