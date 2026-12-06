@@ -2,20 +2,18 @@
 
 set -euo pipefail
 
-source src/infrastructure-as-code/.env
-source public.deployment.vars.env
+source util-scripts/load-deployment-env.sh
 
 # --------------// Frontend build \\----------------
 
-util-scripts/build/frontend.sh
+pnpm build:app
 
 # --------------// Cloudflare Pages deployment \\----------------
 
-export CLOUDFLARE_API_TOKEN="${CLOUDFLARE_API_TOKEN:-${TF_VAR_cloudflare_api_token:-}}"
-export CLOUDFLARE_ACCOUNT_ID="$TF_VAR_cloudflare_account_id"
 export WRANGLER_SEND_METRICS="false"
 
 printf "\n🚀 Deploying the frontend to Cloudflare Pages...\n\n"
-pnpm exec wrangler pages deploy dist --project-name "$PAGES_PROJECT_NAME"
+# The build generates wrangler.json with the shared project name and output directory.
+pnpm exec wrangler pages deploy
 
 printf "\n✅ Frontend deployed successfully.\n"

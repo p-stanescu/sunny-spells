@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
+import { r2Origin } from '../../../../deployment.config.ts';
 import { createWeatherDataTestData } from '../../../test-utils/createWeatherDataTestData.ts';
 
-const weatherUrl =
-  'https://38eafe79873ed0b84788dd11b2af6bec.r2.cloudflarestorage.com/weather-data/geo-location-weather-data.json';
+const weatherUrl = `${r2Origin}/weather-data/geo-location-weather-data.json`;
 
 test.use({
   serviceWorkers: 'allow',
@@ -20,6 +20,7 @@ test.beforeEach(async ({ context }, testInfo) => {
   // Context routes also handle requests made by the service worker.
   await context.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
     route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
       json: {
         url: `${weatherUrl}?X-Amz-Signature=first`,
         expiresAt: '2099-01-01T00:00:00.000Z',

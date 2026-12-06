@@ -14,8 +14,6 @@ confirm() {
 }
 
 infrastructure_directory="src/infrastructure-as-code"
-infrastructure_environment="${infrastructure_directory}/.env"
-infrastructure_secrets="${infrastructure_directory}/.env.local"
 plan_file="sunny-spells.tfplan"
 
 # --------------// Terraform plan \\----------------
@@ -24,17 +22,7 @@ util-scripts/terraform/plan.sh
 
 # --------------// Environment loading \\----------------
 
-set -a
-
-if [ -f "$infrastructure_environment" ]; then
-  source "$infrastructure_environment"
-fi
-
-if [ -f "$infrastructure_secrets" ]; then
-  source "$infrastructure_secrets"
-fi
-
-set +a
+source util-scripts/load-deployment-env.sh
 
 # --------------// Terraform apply \\----------------
 

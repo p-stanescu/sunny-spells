@@ -11,6 +11,7 @@
 
 # Files maintained by package and route generators
 /pnpm-lock.yaml
+/wrangler.json
 /src/front-end/routeTree.gen.ts
 
 # Generated local weather data
@@ -20,4 +21,4 @@
 /src/front-end/features/map/national-park-boundary/nationalParkBoundaries.json
 
 # Cloudflare header syntax must not be reformatted as Markdown
-/public/_headers
+/util-scripts/build/_headers.template

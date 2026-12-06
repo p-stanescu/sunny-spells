@@ -6,12 +6,18 @@ import { logger } from '../../logger-utils/createLogger.ts';
 import { sunnySpellsRouter } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 
+// The Worker build replaces this with the validated value from .env.local.
+const apiBasePath = process.env.API_BASE_PATH;
+if (!apiBasePath) {
+  throw new Error('API_BASE_PATH must be configured');
+}
+
 export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
 
 server.use('*', secureHeaders());
 
 server.use(
-  '/sunny-spells/*',
+  `${apiBasePath}/*`,
   cors({
     origin: (origin, context) =>
       origin === context.env.FRONTEND_ORIGIN ? origin : null,
@@ -20,7 +26,7 @@ server.use(
   }),
 );
 
-server.route('/sunny-spells', sunnySpellsRouter);
+server.route(apiBasePath, sunnySpellsRouter);
 
 /*
 Final safety net for unexpected errors thrown during Hono request processing.

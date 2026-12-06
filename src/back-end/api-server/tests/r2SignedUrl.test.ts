@@ -12,6 +12,8 @@ vi.mock('../../../logger-utils/createLogger.ts', () => ({
   },
 }));
 
+const apiBasePath = process.env.API_BASE_PATH;
+
 const validEnvironment: ApiServerEnvironment = {
   FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev',
   CLOUDFLARE_ACCOUNT_ID: 'test-account-id',
@@ -20,7 +22,7 @@ const validEnvironment: ApiServerEnvironment = {
   WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
 };
 
-describe('GET /sunny-spells/r2-signed-url', () => {
+describe('GET API signed URL', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -28,7 +30,7 @@ describe('GET /sunny-spells/r2-signed-url', () => {
   describe('success test case', () => {
     it('should generate a signed URL for the weather data cache asset', async () => {
       const response = await server.request(
-        '/sunny-spells/r2-signed-url?asset=weather-data-cache',
+        `${apiBasePath}/r2-signed-url?asset=weather-data-cache`,
         undefined,
         validEnvironment,
       );
@@ -60,7 +62,7 @@ describe('GET /sunny-spells/r2-signed-url', () => {
   describe('failure test cases', () => {
     it('should reject a request without an asset', async () => {
       const response = await server.request(
-        '/sunny-spells/r2-signed-url',
+        `${apiBasePath}/r2-signed-url`,
         undefined,
         validEnvironment,
       );
@@ -83,7 +85,7 @@ describe('GET /sunny-spells/r2-signed-url', () => {
 
     it('should reject an unknown asset', async () => {
       const response = await server.request(
-        '/sunny-spells/r2-signed-url?asset=unknown-asset',
+        `${apiBasePath}/r2-signed-url?asset=unknown-asset`,
         undefined,
         validEnvironment,
       );
@@ -105,7 +107,7 @@ describe('GET /sunny-spells/r2-signed-url', () => {
       };
 
       const response = await server.request(
-        '/sunny-spells/r2-signed-url?asset=weather-data-cache',
+        `${apiBasePath}/r2-signed-url?asset=weather-data-cache`,
         undefined,
         invalidEnvironment,
       );
@@ -128,7 +130,7 @@ describe('GET /sunny-spells/r2-signed-url', () => {
 
     it('should return an internal error when an unexpected exception occurs', async () => {
       const response = await server.request(
-        '/sunny-spells/r2-signed-url?asset=weather-data-cache',
+        `${apiBasePath}/r2-signed-url?asset=weather-data-cache`,
       );
 
       const responseBody = await response.json();
@@ -158,7 +160,7 @@ describe('API response headers', () => {
 
   it('protects CORS preflight responses', async () => {
     const response = await server.request(
-      '/sunny-spells/r2-signed-url',
+      `${apiBasePath}/r2-signed-url`,
       {
         method: 'OPTIONS',
         headers: {

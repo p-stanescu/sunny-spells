@@ -16,9 +16,9 @@
 # style-src 'self': load stylesheets only from this origin; block inline style elements
 # style-src-attr 'unsafe-inline': allow style attributes used for map and UI positioning and animation
 # img-src: allow images from this origin, data/blob URLs and the map provider
-# connect-src: allow requests to this origin, the API, R2 and the map provider; update URLs if hostnames change
+# connect-src: allow requests to this origin, the configured API and R2 origins, and the map provider
 # worker-src 'self': allow same-origin workers for MapLibre and the PWA service worker
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://sunny-spells-api-worker.petru-38e.workers.dev https://38eafe79873ed0b84788dd11b2af6bec.r2.cloudflarestorage.com https://tiles.openfreemap.org; worker-src 'self'
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' {{API_ORIGIN}} {{R2_ORIGIN}} https://tiles.openfreemap.org; worker-src 'self'
 # Separate this site's windows from cross-origin windows to restrict opener interactions
   Cross-Origin-Opener-Policy: same-origin
 # Prevents framing to protect against clickjacking, including in older browsers

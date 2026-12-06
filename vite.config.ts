@@ -4,9 +4,44 @@ import {
 } from '@tanstack/router-plugin/vite';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import react from '@vitejs/plugin-react';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
+
+import {
+  apiBaseUrl,
+  apiOrigin,
+  deployment,
+  r2Origin,
+} from './deployment.config.ts';
+
+// Wrangler and Pages headers cannot import env files; generate them on every build.
+const deploymentFiles = (frontendApiOrigin: string): Plugin => ({
+  name: 'deployment-files',
+  apply: 'build',
+  generateBundle() {
+    const headers = readFileSync(
+      new URL('./util-scripts/build/_headers.template', import.meta.url),
+      'utf8',
+    )
+      .replaceAll('{{API_ORIGIN}}', frontendApiOrigin)
+      .replaceAll('{{R2_ORIGIN}}', r2Origin);
+
+    this.emitFile({ type: 'asset', fileName: '_headers', source: headers });
+  },
+  writeBundle() {
+    const wrangler = {
+      name: deployment.PAGES_PROJECT_NAME,
+      pages_build_output_dir: './dist',
+      compatibility_date: deployment.PAGES_COMPATIBILITY_DATE,
+    };
+    writeFileSync(
+      new URL('./wrangler.json', import.meta.url),
+      JSON.stringify(wrangler, null, 2) + '\n',
+    );
+  },
+});
 
 const routerOptions = {
   autoCodeSplitting: true,
@@ -116,12 +151,26 @@ const pwaOptions = {
 } satisfies Partial<VitePWAOptions>;
 
 export default defineConfig(({ mode, command, isPreview }) => {
-  const env = loadEnv(mode, process.cwd(), 'LOCAL_');
+  const env = loadEnv(mode, process.cwd(), ['LOCAL_', 'VITE_']);
   const testMap =
     command === 'serve' && !isPreview && process.env.TEST_MAP === '1';
+  const frontendApiBaseUrl =
+    env.VITE_API_BASE_URL ??
+    (command === 'build' ? apiBaseUrl : deployment.API_BASE_PATH);
+  const frontendApiUrl = new URL(frontendApiBaseUrl, apiOrigin);
+  if (!['https:', 'http:'].includes(frontendApiUrl.protocol)) {
+    throw new Error(
+      'VITE_API_BASE_URL must be an HTTP(S) URL or a relative path',
+    );
+  }
 
   return {
+    // Tests can override the URL; normal builds and local development share the route.
+    define: {
+      'import.meta.env.VITE_API_BASE_URL': JSON.stringify(frontendApiBaseUrl),
+    },
     plugins: [
+      deploymentFiles(frontendApiUrl.origin),
       tanstackRouter(routerOptions),
       react(),
       vanillaExtractPlugin(),
@@ -147,10 +196,11 @@ export default defineConfig(({ mode, command, isPreview }) => {
 
     server: {
       proxy: {
-        '/sunny-spells': {
+        [deployment.API_BASE_PATH]: {
           target: env.LOCAL_API_SERVER_URL,
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/sunny-spells/, '/dev'),
+          rewrite: (path) =>
+            `/dev${path.slice(deployment.API_BASE_PATH.length)}`,
         },
       },
     },

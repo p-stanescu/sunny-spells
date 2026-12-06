@@ -5,6 +5,8 @@ node_modules/
 # Compiled output
 /dist/
 /dist-workers/
+# Generated from .env.local by Vite.
+/wrangler.json
 /.wrangler/
 
 # Test output (including HTML reports if explicitly requested)

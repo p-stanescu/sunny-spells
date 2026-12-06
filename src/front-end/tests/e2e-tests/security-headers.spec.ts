@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+import { apiBaseUrl, r2Origin } from '../../../../deployment.config.ts';
 import { createWeatherDataTestData } from '../../../test-utils/createWeatherDataTestData.ts';
 
-const WEATHER_API_URL =
-  'https://sunny-spells-api-worker.petru-38e.workers.dev/sunny-spells/r2-signed-url?asset=weather-data-cache';
+const WEATHER_API_URL = `${apiBaseUrl}/r2-signed-url?asset=weather-data-cache`;
 
-const WEATHER_CACHE_URL =
-  'https://38eafe79873ed0b84788dd11b2af6bec.r2.cloudflarestorage.com/weather-data-cache.json';
+const WEATHER_CACHE_URL = `${r2Origin}/weather-data-cache.json`;
 
 declare global {
   var __securityPolicyViolations: string[];
