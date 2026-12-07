@@ -4,7 +4,7 @@ import { localServer } from './localServer.ts';
 serve(
   {
     fetch: localServer.fetch,
-    port: 8787,
+    port: Number(process.env.BACKEND_PORT),
   },
   (info) => {
     console.log(

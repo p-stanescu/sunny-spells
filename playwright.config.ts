@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
+import { loadEnv } from 'vite';
 
 process.env.PLAYWRIGHT_TEST = 'true';
 
-const APPLICATION_URL = 'http://localhost:5173';
+const env = loadEnv('development', process.cwd(), '');
+const APPLICATION_URL = `http://localhost:${env.FRONTEND_PORT}`;
 
 export default defineConfig({
   testDir: './src/front-end/features',

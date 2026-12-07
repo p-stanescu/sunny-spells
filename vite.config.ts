@@ -68,11 +68,13 @@ export default defineConfig(({ command, mode }) => {
     },
 
     server: {
+      port: Number(env.FRONTEND_PORT),
+      strictPort: true,
       headers: createSecurityHeaders('development'),
       // Vite only uses this proxy when serving locally, not when building.
       proxy: {
         [env.API_BASE_PATH]: {
-          target: env.LOCAL_API_SERVER_URL,
+          target: `http://localhost:${env.BACKEND_PORT}`,
           changeOrigin: true,
         },
       },
