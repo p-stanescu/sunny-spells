@@ -71,10 +71,9 @@ export default defineConfig(({ command, mode }) => {
       headers: createSecurityHeaders('development'),
       // Vite only uses this proxy when serving locally, not when building.
       proxy: {
-        [env.VITE_API_BASE_URL]: {
+        [env.API_BASE_PATH]: {
           target: env.LOCAL_API_SERVER_URL,
           changeOrigin: true,
-          rewrite: (path) => path.replace(env.VITE_API_BASE_URL, '/dev'),
         },
       },
     },

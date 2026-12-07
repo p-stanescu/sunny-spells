@@ -23,14 +23,14 @@ describe('getR2SignedUrl unit test cases', () => {
     it('should request against the configured relative API base path', async () => {
       vi.mocked(axios.get).mockResolvedValue({
         data: {
-          url: '/dev/weather-cache',
+          url: '/sunny-spells/weather-cache',
           expiresAt: '2026-08-17T18:00:00.000Z',
         },
       });
 
       const result = await getR2SignedUrl();
 
-      expect(result).toBe('/dev/weather-cache');
+      expect(result).toBe('/sunny-spells/weather-cache');
       expect(axios.get).toHaveBeenCalledTimes(1);
       expect(axios.get).toHaveBeenCalledWith('/sunny-spells/r2-signed-url', {
         params: { asset: 'weather-data-cache' },
@@ -82,7 +82,7 @@ describe('getR2SignedUrl unit test cases', () => {
 
     it('should reject a response without an expiresAt field', async () => {
       vi.mocked(axios.get).mockResolvedValue({
-        data: { url: '/dev/weather-cache' },
+        data: { url: '/sunny-spells/weather-cache' },
       });
 
       await expect(getR2SignedUrl()).rejects.toThrow('expiresAt');

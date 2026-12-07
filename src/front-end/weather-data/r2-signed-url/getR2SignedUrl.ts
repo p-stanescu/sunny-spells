@@ -6,9 +6,9 @@ import { validate } from '../../../validation-utils/validate.ts';
 /**
  * Retrieves the URL to fetch the weather-data cache from.
  *
- * Locally, the Vite dev server proxy rewrites this request to the local dev
- * server's own weather-cache route. In production it resolves to a
- * temporary R2 signed URL.
+ * Locally, the API returns the weather-cache route, which Vite proxies to
+ * the local server without changing its path. In production, the API
+ * returns a temporary R2 signed URL.
  *
  * @returns The URL to fetch the weather-data cache from.
  */

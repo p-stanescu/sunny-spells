@@ -7,6 +7,7 @@ import { putJsonToLocalFile } from '../../../adapters/object-storage/local-file/
 import { getTemperaturesForCoordinates } from '../../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
 import { createWeatherDataTestData } from '../../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
+import { apiBasePath } from '../../apiRouteConfiguration.ts';
 import { localServer } from '../localServer.ts';
 
 vi.mock('node:fs/promises', () => {
@@ -49,7 +50,7 @@ function createFileSystemError(code: string): NodeJS.ErrnoException {
   return Object.assign(new Error(`File system error: ${code}`), { code });
 }
 
-describe('GET /dev/weather-cache', () => {
+describe('local API weather cache', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -64,7 +65,7 @@ describe('GET /dev/weather-cache', () => {
       JSON.stringify(cachedWeatherData),
     );
 
-    const response = await localServer.request('/dev/weather-cache');
+    const response = await localServer.request(`${apiBasePath}/weather-cache`);
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -85,7 +86,7 @@ describe('GET /dev/weather-cache', () => {
       value: firstGeneratedWeatherData,
     });
 
-    const response = await localServer.request('/dev/weather-cache');
+    const response = await localServer.request(`${apiBasePath}/weather-cache`);
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -107,7 +108,7 @@ describe('GET /dev/weather-cache', () => {
       error: new Error('Failed to generate weather data'),
     });
 
-    const response = await localServer.request('/dev/weather-cache');
+    const response = await localServer.request(`${apiBasePath}/weather-cache`);
 
     expect(response.status).toBe(500);
     expect(await response.json()).toStrictEqual({
@@ -122,7 +123,7 @@ describe('GET /dev/weather-cache', () => {
 
     vi.mocked(fileSystem.access).mockRejectedValue(error);
 
-    const response = await localServer.request('/dev/weather-cache');
+    const response = await localServer.request(`${apiBasePath}/weather-cache`);
 
     expect(response.status).toBe(500);
     expect(await response.json()).toStrictEqual({

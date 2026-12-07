@@ -16,7 +16,7 @@ vi.mock('axios', () => ({
 
 const R2_SIGNED_URL_RESPONSE = {
   data: {
-    url: '/dev/weather-cache',
+    url: '/sunny-spells/weather-cache',
     expiresAt: '2026-08-17T18:00:00.000Z',
   },
 };

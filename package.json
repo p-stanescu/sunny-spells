@@ -9,7 +9,7 @@
     "pnpm": ">=11.0.0 <12.0.0"
   },
   "scripts": {
-    "dev:api": "tsx src/back-end/api-server/localDevServer/index.ts",
+    "dev:api": "tsx --env-file=.env.development src/back-end/api-server/localDevServer/index.ts",
     "dev:app": "vite",
     "build:app": "vite build",
     "build:cloudflare-workers": "tsx util-scripts/build/cloudflare-workers.ts",

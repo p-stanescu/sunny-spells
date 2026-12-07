@@ -3,11 +3,9 @@ import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 
 import { logger } from '../../logger-utils/createLogger.ts';
+import { apiBasePath } from './apiRouteConfiguration.ts';
 import { sunnySpellsRouter } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
-
-// The Worker build replaces this with the validated path from .env.production.
-const apiBasePath = process.env.API_BASE_PATH;
 
 export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
 

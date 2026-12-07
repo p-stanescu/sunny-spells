@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../../../logger-utils/createLogger.ts';
+import { apiBasePath } from '../apiRouteConfiguration.ts';
 import { server } from '../server.ts';
 import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
 
@@ -11,8 +12,6 @@ vi.mock('../../../logger-utils/createLogger.ts', () => ({
     warn: vi.fn(),
   },
 }));
-
-const apiBasePath = process.env.API_BASE_PATH;
 
 const validEnvironment: ApiServerEnvironment = {
   FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev',

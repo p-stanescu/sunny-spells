@@ -5,6 +5,7 @@ import { putJsonToLocalFile } from '../../adapters/object-storage/local-file/put
 import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
 import type { GeoLocationWeatherData } from '../../application/weather-data-cache/types/weatherDataCacheTypes.ts';
+import { apiBasePath } from '../apiRouteConfiguration.ts';
 import { checkFileExists } from './utils/checkFileExists.ts';
 
 export const localDevRouter = new Hono();
@@ -51,7 +52,7 @@ localDevRouter.get('/r2-signed-url', (context) => {
   context.header('Cache-Control', 'no-store');
 
   return context.json({
-    url: '/sunny-spells/weather-cache',
+    url: `${apiBasePath}/weather-cache`,
     expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1_000).toISOString(),
   });
 });
