@@ -28,13 +28,9 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'Pixel 7',
       use: {
-        ...devices['Desktop Chrome'],
-        viewport: {
-          width: 1280,
-          height: 900,
-        },
+        ...devices['Pixel 7'],
       },
     },
   ],
