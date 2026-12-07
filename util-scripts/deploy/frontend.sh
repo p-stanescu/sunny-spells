@@ -9,7 +9,6 @@ source util-scripts/load-deployment-env.sh
 export WRANGLER_SEND_METRICS="false"
 
 printf "\n🚀 Deploying the frontend to Cloudflare Pages...\n\n"
-# The build generates wrangler.json with the shared project name and output directory.
-pnpm exec wrangler pages deploy
+pnpm exec wrangler pages deploy dist --project-name "$PAGES_PROJECT_NAME"
 
 printf "\n✅ Frontend deployed successfully.\n"

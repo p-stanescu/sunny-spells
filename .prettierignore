@@ -11,7 +11,6 @@
 
 # Files maintained by package and route generators
 /pnpm-lock.yaml
-/wrangler.json
 /src/front-end/routeTree.gen.ts
 
 # Generated local weather data

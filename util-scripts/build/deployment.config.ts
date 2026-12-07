@@ -13,7 +13,6 @@ export const deployment = z
     VITE_API_BASE_URL: z.url({ protocol: /^https$/ }),
     CLOUDFLARE_ACCOUNT_ID: z.string().regex(/^[a-f0-9]{32}$/),
     PAGES_PROJECT_NAME: deploymentName,
-    PAGES_COMPATIBILITY_DATE: z.iso.date(),
     SUNNY_SPELLS_API_WORKER_NAME: deploymentName,
     SUNNY_SPELLS_WEATHER_CACHE_WORKER_NAME: deploymentName,
   })
