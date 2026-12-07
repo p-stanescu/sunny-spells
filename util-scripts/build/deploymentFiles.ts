@@ -1,5 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
+
+import { createSecurityHeaders } from '../security-headers/createSecurityHeaders.ts';
+import { setPagesHeaders } from '../security-headers/setPagesHeaders.ts';
 
 // Validate deployment settings inside build hooks so local development does not need them.
 export const deploymentFiles: Plugin = {
@@ -8,14 +11,8 @@ export const deploymentFiles: Plugin = {
   apply: 'build',
   async generateBundle() {
     const { apiOrigin, r2Origin } = await import('./deployment.config.ts');
-    const headers = readFileSync(
-      new URL('./_headers.template', import.meta.url),
-      'utf8',
-    )
-      .replaceAll('{{API_ORIGIN}}', apiOrigin)
-      .replaceAll('{{R2_ORIGIN}}', r2Origin);
-
-    this.emitFile({ type: 'asset', fileName: '_headers', source: headers });
+    const headers = createSecurityHeaders('production', [apiOrigin, r2Origin]);
+    setPagesHeaders(this, headers);
   },
   async writeBundle() {
     const { deployment } = await import('./deployment.config.ts');

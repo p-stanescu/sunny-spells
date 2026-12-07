@@ -6,6 +6,7 @@ import { defineConfig, loadEnv } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 
 import { deploymentFiles } from './util-scripts/build/deploymentFiles.ts';
+import { createSecurityHeaders } from './util-scripts/security-headers/createSecurityHeaders.ts';
 
 const routerOptions = {
   autoCodeSplitting: true,
@@ -70,6 +71,7 @@ export default defineConfig(({ command, mode }) => {
     },
 
     server: {
+      headers: createSecurityHeaders('development'),
       // Vite only uses this proxy when serving locally, not when building.
       proxy: {
         [env.VITE_API_BASE_URL]: {
