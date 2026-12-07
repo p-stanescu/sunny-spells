@@ -16,11 +16,10 @@ node_modules/
 /.tanstack/
 /.vite-cache/
 
-# Local and production environment values; example files can be committed
+# Local and production environment values
 .env
 .env.*
-!.env.example
-!.env.*.example
+.env.*.example
 
 # Generated local weather data
 /src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json

@@ -1,8 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { loadEnv } from 'vite';
 
-process.env.PLAYWRIGHT_TEST = 'true';
-
 const env = loadEnv('development', process.cwd(), '');
 const APPLICATION_URL = `http://localhost:${env.FRONTEND_PORT}`;
 
@@ -36,8 +34,9 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm dev:app',
+    // Override Playwright's '1' so Vite enables the map test wrapper.
+    env: { PLAYWRIGHT_TEST: 'true' },
     url: APPLICATION_URL,
-    reuseExistingServer: true,
     timeout: 120_000,
   },
 });
