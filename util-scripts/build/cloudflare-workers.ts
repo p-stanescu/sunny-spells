@@ -13,7 +13,7 @@ await build({
   format: 'esm',
   outdir: 'dist-workers',
   outExtension: { '.js': '.mjs' },
-  // Embed only the API path; Workers never read the local file or its credentials.
+  // Embed only the API path; Workers never read the environment file or its credentials.
   define: {
     'process.env.API_BASE_PATH': JSON.stringify(deployment.API_BASE_PATH),
   },

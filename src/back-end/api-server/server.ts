@@ -6,7 +6,7 @@ import { logger } from '../../logger-utils/createLogger.ts';
 import { sunnySpellsRouter } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 
-// The Worker build replaces this with the validated value from .env.local.
+// The Worker build replaces this with the validated value from .env.production.
 const apiBasePath = process.env.API_BASE_PATH;
 if (!apiBasePath) {
   throw new Error('API_BASE_PATH must be configured');

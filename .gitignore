@@ -5,7 +5,7 @@ node_modules/
 # Compiled output
 /dist/
 /dist-workers/
-# Generated from .env.local by Vite.
+# Generated from .env.production by Vite.
 /wrangler.json
 /.wrangler/
 
@@ -18,7 +18,7 @@ node_modules/
 /.tanstack/
 /.vite-cache/
 
-# Local environment values; example files can be committed
+# Local and production environment values; example files can be committed
 .env
 .env.*
 !.env.example

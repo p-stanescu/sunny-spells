@@ -1,6 +1,6 @@
-if [ -f .env.local ]; then
+if [ -f .env.development ]; then
   set -a
-  . ./.env.local
+  . ./.env.development
   set +a
 fi
 

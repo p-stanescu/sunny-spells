@@ -3,12 +3,11 @@ import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseEnv } from 'node:util';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 
 import {
-  apiBaseUrl,
+  apiBasePath,
   apiOrigin,
   deployment,
   r2Origin,
@@ -71,25 +70,13 @@ const pwaOptions = {
   },
 } satisfies Partial<VitePWAOptions>;
 
-export default defineConfig(({ command, isPreview }) => {
-  const env = parseEnv(
-    readFileSync(new URL('./.env.local', import.meta.url), 'utf8'),
-  );
-
-  if (env.LOCAL_API_SERVER_URL === undefined) {
-    throw new Error('LOCAL_API_SERVER_URL is missing from .env.local');
-  }
-
-  const testMap =
-    command === 'serve' && !isPreview && process.env.TEST_MAP === '1';
-  const frontendApiBaseUrl =
-    command === 'build' ? apiBaseUrl : deployment.API_BASE_PATH;
+export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'LOCAL_API_SERVER_URL');
+  const testMap = command === 'serve' && process.env.PLAYWRIGHT_TEST === 'true';
 
   return {
-    // Builds use Cloudflare; local development uses the API proxy below.
-    define: {
-      'import.meta.env.VITE_API_BASE_URL': JSON.stringify(frontendApiBaseUrl),
-    },
+    // Keep Vanilla Extract's internal Vite server in the same mode as the build.
+    mode,
     plugins: [
       deploymentFiles,
       tanstackRouter(routerOptions),
@@ -112,18 +99,17 @@ export default defineConfig(({ command, isPreview }) => {
         : {},
     },
 
-    // Production previews must not forward requests to the local development API.
-    preview: { proxy: {} },
-
     server: {
-      proxy: {
-        [deployment.API_BASE_PATH]: {
-          target: env.LOCAL_API_SERVER_URL,
-          changeOrigin: true,
-          rewrite: (path) =>
-            `/dev${path.slice(deployment.API_BASE_PATH.length)}`,
-        },
-      },
+      proxy:
+        mode === 'development'
+          ? {
+              [apiBasePath]: {
+                target: env.LOCAL_API_SERVER_URL,
+                changeOrigin: true,
+                rewrite: (path) => `/dev${path.slice(apiBasePath.length)}`,
+              },
+            }
+          : {},
     },
   };
 });

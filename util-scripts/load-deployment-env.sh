@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
 # Sourced by deployment scripts from the repository root.
-# Settings and credentials live in the ignored root .env.local file.
+# Settings and credentials live in the ignored root .env.production file.
 set -a
-source .env.local
+source .env.production
 set +a
 
 # Map the shared settings to the names expected by Terraform and Wrangler.
