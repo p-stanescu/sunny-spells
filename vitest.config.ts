@@ -1,7 +1,8 @@
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-import { deployment } from './deployment.config.ts';
+const env = loadEnv('development', process.cwd(), '');
 
 export default defineConfig({
   plugins: [vanillaExtractPlugin()],
@@ -11,7 +12,7 @@ export default defineConfig({
   cacheDir: '.vite-cache',
 
   test: {
-    env: { API_BASE_PATH: deployment.API_BASE_PATH },
+    env: { API_BASE_PATH: env.VITE_API_BASE_URL },
     globals: true,
     environment: 'jsdom',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],

@@ -1,6 +1,6 @@
 import { build } from 'esbuild';
 
-import { deployment } from '../../deployment.config.ts';
+import { apiBasePath } from './deployment.config.ts';
 
 await build({
   entryPoints: {
@@ -15,7 +15,7 @@ await build({
   outExtension: { '.js': '.mjs' },
   // Embed only the API path; Workers never read the environment file or its credentials.
   define: {
-    'process.env.API_BASE_PATH': JSON.stringify(deployment.API_BASE_PATH),
+    'process.env.API_BASE_PATH': JSON.stringify(apiBasePath),
   },
   logLevel: 'info',
 });
