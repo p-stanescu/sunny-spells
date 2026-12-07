@@ -11,8 +11,8 @@
   "scripts": {
     "dev:api": "tsx src/back-end/api-server/localDevServer/index.ts",
     "dev:app": "vite",
-    "build:app": "vite build",
-    "build:cloudflare-workers": "tsx util-scripts/build/cloudflare-workers.ts",
+    "build:app": "bash util-scripts/build/build.sh .env.production vite build",
+    "build:cloudflare-workers": "bash util-scripts/build/build.sh .env.production tsx util-scripts/build/cloudflare-workers.ts",
     "safe-install": "bash ./util-scripts/safe-install.sh",
     "clear:node-modules": "rm -rf node_modules",
     "typecheck": "pnpm typecheck:frontend && pnpm typecheck:backend && tsc -p tsconfig.json",

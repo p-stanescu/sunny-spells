@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 
-// Load deployment settings inside build hooks so development needs no production env file.
+// Validate deployment settings inside build hooks so local development does not need them.
 export const deploymentFiles: Plugin = {
   name: 'deployment-files',
   // Vite runs this plugin only during builds, not when serving the app locally.

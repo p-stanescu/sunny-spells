@@ -1,17 +1,10 @@
 /// <reference types="node" />
 
-import { readFileSync } from 'node:fs';
-import { URL } from 'node:url';
-import { parseEnv } from 'node:util';
 import { z } from 'zod';
-
-const env = parseEnv(
-  readFileSync(new URL('../../.env.production', import.meta.url), 'utf8'),
-);
 
 const deploymentName = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
-// Select only the public settings used by the build; Zod strips credential fields.
+// Validate the public settings supplied by build.sh; Zod strips credential fields.
 export const deployment = z
   .object({
     VITE_API_BASE_URL: z.url({ protocol: /^https$/ }),
@@ -21,7 +14,7 @@ export const deployment = z
     SUNNY_SPELLS_API_WORKER_NAME: deploymentName,
     SUNNY_SPELLS_WEATHER_CACHE_WORKER_NAME: deploymentName,
   })
-  .parse(env);
+  .parse(process.env);
 
 const apiUrl = new URL(deployment.VITE_API_BASE_URL);
 
