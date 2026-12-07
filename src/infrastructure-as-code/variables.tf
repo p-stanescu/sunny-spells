@@ -41,6 +41,12 @@ variable "r2_secret_access_key" {
 }
 
 # Cloudflare Worker variables
+variable "api_base_path" {
+  description = "The URL path prefix for the API Worker"
+  type        = string
+  nullable    = false
+}
+
 variable "sunny_spells_api_worker_name" {
   description = "Name of the public API Worker"
   type        = string

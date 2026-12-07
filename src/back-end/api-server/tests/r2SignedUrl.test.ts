@@ -14,6 +14,7 @@ vi.mock('../../../logger-utils/createLogger.ts', () => ({
 }));
 
 const validEnvironment: ApiServerEnvironment = {
+  API_BASE_PATH: apiBasePath,
   FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev',
   CLOUDFLARE_ACCOUNT_ID: 'test-account-id',
   R2_ACCESS_KEY_ID: 'test-access-key-id',

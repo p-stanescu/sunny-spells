@@ -10,7 +10,6 @@ const deploymentName = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 // Validate public production settings; Zod strips credential fields.
 export const deployment = z
   .object({
-    API_BASE_PATH: z.string().min(1),
     VITE_API_BASE_URL: z.url({ protocol: /^https$/ }),
     CLOUDFLARE_ACCOUNT_ID: z.string().regex(/^[a-f0-9]{32}$/),
     PAGES_PROJECT_NAME: deploymentName,

@@ -4,4 +4,7 @@ import type { GenerateR2SignedUrlEnvironment } from '../../adapters/object-stora
  * Cloudflare Worker variables and secrets used by the API server.
  */
 export type ApiServerEnvironment = GenerateR2SignedUrlEnvironment &
-  Readonly<{ FRONTEND_ORIGIN: string }>;
+  Readonly<{
+    API_BASE_PATH: string;
+    FRONTEND_ORIGIN: string;
+  }>;

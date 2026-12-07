@@ -1,6 +1,7 @@
 locals {
   api_worker_compatibility_date = "2026-09-03"
   api_worker_public_bindings = {
+    API_BASE_PATH            = var.api_base_path
     FRONTEND_ORIGIN          = local.frontend_origin
     CLOUDFLARE_ACCOUNT_ID    = var.cloudflare_account_id
     WEATHER_DATA_BUCKET_NAME = cloudflare_r2_bucket.weather_data.name
