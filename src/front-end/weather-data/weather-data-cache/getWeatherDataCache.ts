@@ -15,9 +15,17 @@ export async function getWeatherDataCache(): Promise<GeoLocationWeatherData> {
 
   const response = await axios.get<unknown>(signedUrl);
 
-  const validationResult = validate(GeoLocationWeatherDataSchema, response.data);
+  const validationResult = validate(
+    GeoLocationWeatherDataSchema,
+    response.data,
+  );
 
   if (validationResult.ok === false) {
+    /*
+    TanStack Query needs a rejected promise to mark this request as failed.
+    Returning an error object would count as successful data. The consuming
+    feature hook maps the query's error state to its user-facing error type.
+    */
     throw validationResult.error;
   }
 

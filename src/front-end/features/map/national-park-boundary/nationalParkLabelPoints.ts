@@ -1,6 +1,4 @@
 import { getNationalParkIdentity } from '../../../utilities/getNationalParkIdentity.ts';
-// Interior label anchors derived from the official park polygons in Web Mercator.
-// Visibility is brought forward one zoom level from the interior-fit estimate.
 import type { NationalParkLabelFeatureCollection } from './types/nationalParkRenderingTypes.ts';
 
 export const NATIONAL_PARK_LABEL_POINTS: NationalParkLabelFeatureCollection = {
