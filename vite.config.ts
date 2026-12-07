@@ -39,15 +39,12 @@ const pwaOptions = {
 } satisfies Partial<VitePWAOptions>;
 
 export default defineConfig(({ command, mode }) => {
-  // Development loads .env.development; builds use the environment supplied by build.sh.
-  const envDir = mode === 'development' ? process.cwd() : false;
-  const env = loadEnv(mode, envDir, '');
+  const env = loadEnv(mode, process.cwd(), '');
   const testMap = command === 'serve' && process.env.PLAYWRIGHT_TEST === 'true';
 
   return {
     // Keep Vanilla Extract's internal Vite server in the same mode as the build.
     mode,
-    envDir,
     plugins: [
       deploymentFiles,
       tanstackRouter(routerOptions),

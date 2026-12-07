@@ -1,10 +1,13 @@
 /// <reference types="node" />
 
+import { loadEnvFile } from 'node:process';
 import { z } from 'zod';
+
+loadEnvFile(new URL('../../.env.production', import.meta.url));
 
 const deploymentName = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
-// Validate the public settings supplied by build.sh; Zod strips credential fields.
+// Validate public production settings; Zod strips credential fields.
 export const deployment = z
   .object({
     VITE_API_BASE_URL: z.url({ protocol: /^https$/ }),

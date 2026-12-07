@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 
 import { createSecurityHeaders } from '../security-headers/createSecurityHeaders.ts';
-import { setPagesHeaders } from '../security-headers/setPagesHeaders.ts';
+import { setCloudflarePagesHeaders } from '../security-headers/setCloudflarePagesHeaders.ts';
 
 // Validate deployment settings inside build hooks so local development does not need them.
 export const deploymentFiles: Plugin = {
@@ -12,7 +12,7 @@ export const deploymentFiles: Plugin = {
   async generateBundle() {
     const { apiOrigin, r2Origin } = await import('./deployment.config.ts');
     const headers = createSecurityHeaders('production', [apiOrigin, r2Origin]);
-    setPagesHeaders(this, headers);
+    setCloudflarePagesHeaders(this, headers);
   },
   async writeBundle() {
     const { deployment } = await import('./deployment.config.ts');

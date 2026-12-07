@@ -6,7 +6,7 @@ import { logger } from '../../logger-utils/createLogger.ts';
 import { sunnySpellsRouter } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 
-// The Worker build replaces this with the validated path from the selected environment.
+// The Worker build replaces this with the validated path from .env.production.
 const apiBasePath = process.env.API_BASE_PATH;
 
 export const server = new Hono<{ Bindings: ApiServerEnvironment }>();

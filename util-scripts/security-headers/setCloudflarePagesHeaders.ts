@@ -1,6 +1,6 @@
 import type { Rolldown } from 'vite';
 
-export function setPagesHeaders(
+export function setCloudflarePagesHeaders(
   buildContext: Rolldown.PluginContext,
   headers: Record<string, string>,
 ): void {
