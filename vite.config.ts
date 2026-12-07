@@ -5,9 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 
-import { deploymentFiles } from './util-scripts/build/deploymentFiles.ts';
-import { createSecurityHeaders } from './util-scripts/security-headers/createSecurityHeaders.ts';
-
 const routerOptions = {
   autoCodeSplitting: true,
   routesDirectory: './src/front-end/routes',
@@ -38,15 +35,32 @@ const pwaOptions = {
   },
 } satisfies Partial<VitePWAOptions>;
 
-export default defineConfig(({ command, mode }) => {
+const localSecureHeaders = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'X-Frame-Options': 'DENY',
+  'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()',
+  // Allow Vite's injected scripts, styles and live reload.
+  'Content-Security-Policy':
+    "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org ws://localhost:*; worker-src 'self'",
+};
+
+export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const testMap = command === 'serve' && process.env.PLAYWRIGHT_TEST === 'true';
+
+  // Vite only uses this proxy when serving locally, not when building.
+  const localProxyServer = {
+    [env.API_BASE_PATH]: {
+      target: `http://localhost:${env.BACKEND_PORT}`,
+      changeOrigin: true,
+    },
+  };
 
   return {
     // Keep Vanilla Extract's internal Vite server in the same mode as the build.
     mode,
     plugins: [
-      deploymentFiles,
       tanstackRouter(routerOptions),
       react(),
       vanillaExtractPlugin(),
@@ -55,29 +69,24 @@ export default defineConfig(({ command, mode }) => {
 
     // Expose the real map to browser tests only when their dev server requests it.
     resolve: {
-      alias: testMap
-        ? {
-            './create-map/createMap.ts': fileURLToPath(
-              new URL(
-                './src/front-end/features/map/e2e-tests/test-helpers/createMapForTests.ts',
-                import.meta.url,
+      alias:
+        process.env.PLAYWRIGHT_TEST === 'true'
+          ? {
+              './create-map/createMap.ts': fileURLToPath(
+                new URL(
+                  './src/front-end/features/map/e2e-tests/test-helpers/createMapForTests.ts',
+                  import.meta.url,
+                ),
               ),
-            ),
-          }
-        : {},
+            }
+          : {},
     },
 
     server: {
       port: Number(env.FRONTEND_PORT),
       strictPort: true,
-      headers: createSecurityHeaders('development'),
-      // Vite only uses this proxy when serving locally, not when building.
-      proxy: {
-        [env.API_BASE_PATH]: {
-          target: `http://localhost:${env.BACKEND_PORT}`,
-          changeOrigin: true,
-        },
-      },
+      headers: localSecureHeaders,
+      proxy: localProxyServer,
     },
   };
 });

@@ -40,7 +40,7 @@
     "terraform:apply": "bash util-scripts/terraform/apply.sh",
     "deploy:backend": "pnpm build:cloudflare-workers && pnpm terraform:apply",
     "deploy:frontend": "pnpm build:app && bash util-scripts/deploy/frontend.sh",
-    "deploy": "bash util-scripts/deploy/all.sh"
+    "deploy": "bash util-scripts/deploy/deploy-all.sh"
   },
   "author": "p-stanescu",
   "license": "ISC",

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-# Sourced by deployment scripts from the repository root.
-# Settings and credentials live in the ignored root .env.production file.
 set -a
 source .env.production
 set +a

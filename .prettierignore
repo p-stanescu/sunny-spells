@@ -20,4 +20,4 @@
 /src/front-end/features/map/national-park-boundary/nationalParkBoundaries.json
 
 # Cloudflare header syntax must not be reformatted as Markdown
-/util-scripts/build/_headers.template
+/public/_headers
