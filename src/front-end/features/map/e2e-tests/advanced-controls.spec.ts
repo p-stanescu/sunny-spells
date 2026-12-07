@@ -29,8 +29,11 @@ test.describe('Advanced controls', () => {
     const { zoom: initialZoom } = await map.viewState();
 
     await page.getByRole('button', { name: 'Find my location' }).tap();
-    await expect(map).toHaveView({ center: expectedUserLocation });
     await expect(page.locator('.maplibregl-user-location-dot')).toBeVisible();
+
+    // The flight from the UK overview can exceed the view assertion's timeout.
+    await map.waitForIdle();
+    await expect(map).toHaveView({ center: expectedUserLocation });
 
     const { zoom: actualLocationZoom } = await map.viewState();
 
