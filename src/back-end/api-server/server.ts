@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
+import { z } from 'zod';
 
 import { logger } from '../../logger-utils/createLogger.ts';
-import { apiBasePath } from './apiRouteConfiguration.ts';
 import { sunnySpellsRouter } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 
@@ -12,7 +12,7 @@ export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
 server.use('*', secureHeaders());
 
 server.use(
-  `${apiBasePath}/*`,
+  `${process.env.API_BASE_PATH}/*`,
   cors({
     origin: (origin, context) =>
       origin === context.env.FRONTEND_ORIGIN ? origin : null,
@@ -21,7 +21,10 @@ server.use(
   }),
 );
 
-server.route(apiBasePath, sunnySpellsRouter);
+server.route(
+  z.string().min(1).parse(process.env.API_BASE_PATH),
+  sunnySpellsRouter,
+);
 
 /*
 Final safety net for unexpected errors thrown during Hono request processing.

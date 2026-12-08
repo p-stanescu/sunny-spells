@@ -7,7 +7,6 @@ import { putJsonToLocalFile } from '../../../adapters/object-storage/local-file/
 import { getTemperaturesForCoordinates } from '../../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
 import { createWeatherDataTestData } from '../../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
-import { apiBasePath } from '../../apiRouteConfiguration.ts';
 import { localServer } from '../localServer.ts';
 
 vi.mock('node:fs/promises', () => {
@@ -65,7 +64,9 @@ describe('local API weather cache', () => {
       JSON.stringify(cachedWeatherData),
     );
 
-    const response = await localServer.request(`${apiBasePath}/weather-cache`);
+    const response = await localServer.request(
+      `${process.env.API_BASE_PATH}/weather-cache`,
+    );
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -86,7 +87,9 @@ describe('local API weather cache', () => {
       value: firstGeneratedWeatherData,
     });
 
-    const response = await localServer.request(`${apiBasePath}/weather-cache`);
+    const response = await localServer.request(
+      `${process.env.API_BASE_PATH}/weather-cache`,
+    );
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -108,7 +111,9 @@ describe('local API weather cache', () => {
       error: new Error('Failed to generate weather data'),
     });
 
-    const response = await localServer.request(`${apiBasePath}/weather-cache`);
+    const response = await localServer.request(
+      `${process.env.API_BASE_PATH}/weather-cache`,
+    );
 
     expect(response.status).toBe(500);
     expect(await response.json()).toStrictEqual({
@@ -123,7 +128,9 @@ describe('local API weather cache', () => {
 
     vi.mocked(fileSystem.access).mockRejectedValue(error);
 
-    const response = await localServer.request(`${apiBasePath}/weather-cache`);
+    const response = await localServer.request(
+      `${process.env.API_BASE_PATH}/weather-cache`,
+    );
 
     expect(response.status).toBe(500);
     expect(await response.json()).toStrictEqual({

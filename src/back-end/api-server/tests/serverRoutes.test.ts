@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { apiBasePath } from '../apiRouteConfiguration.ts';
 import { server } from '../server.ts';
 import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
 
@@ -10,7 +9,7 @@ describe('local development routes', () => {
       FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev',
     };
     const response = await server.request(
-      `${apiBasePath}/weather-cache`,
+      `${process.env.API_BASE_PATH}/weather-cache`,
       undefined,
       testEnvironment,
     );
