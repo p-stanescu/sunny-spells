@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2022"],
+    "types": ["node", "vitest/globals", "@cloudflare/workers-types"]
+  },
+  "include": [
+    "**/*.ts",
+    "../logger-utils/**/*.ts",
+    "../result-utils/**/*.ts",
+    "../formatting-utils/**/*.ts",
+    "../url-builder-utils/**/*.ts",
+    "../validation-utils/**/*.ts"
+  ]
+}

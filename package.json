@@ -17,7 +17,7 @@
     "clear:node-modules": "rm -rf node_modules",
     "typecheck": "pnpm typecheck:frontend && pnpm typecheck:backend && tsc -p tsconfig.json",
     "typecheck:frontend": "tsc -p src/front-end/tsconfig.json",
-    "typecheck:backend": "tsc -p tsconfig.backend.json",
+    "typecheck:backend": "tsc -p src/back-end/tsconfig.json",
     "typecheck:watch": "tsc -p src/front-end/tsconfig.json --watch",
     "test": "vitest run",
     "test:watch": "vitest watch",
