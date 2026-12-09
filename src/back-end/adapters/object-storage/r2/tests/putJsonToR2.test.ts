@@ -3,7 +3,6 @@ import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '../../../../../logger-utils/createLogger.ts';
 import { createWeatherDataTestData } from '../../../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
 import { putJsonToR2 } from '../putJsonToR2.ts';
-import { WEATHER_DATA_CACHE_OBJECT_KEY } from '../weatherDataCacheObjectKey.ts';
 
 vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
   logger: {
@@ -15,6 +14,8 @@ vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
 const weatherData = createWeatherDataTestData('2026-08-15T12:00:00.000Z');
 
 describe('putJsonToR2 unit test cases', () => {
+  const testObjectKey = 'test-weather-data.json';
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -28,7 +29,7 @@ describe('putJsonToR2 unit test cases', () => {
       const result = await putJsonToR2(
         {
           bucket,
-          key: WEATHER_DATA_CACHE_OBJECT_KEY,
+          key: testObjectKey,
         },
         weatherData,
       );
@@ -40,7 +41,7 @@ describe('putJsonToR2 unit test cases', () => {
       expect(bucket.put).toHaveBeenCalledTimes(1);
 
       expect(bucket.put).toHaveBeenCalledWith(
-        WEATHER_DATA_CACHE_OBJECT_KEY,
+        testObjectKey,
         JSON.stringify(weatherData),
         {
           httpMetadata: {
@@ -52,7 +53,7 @@ describe('putJsonToR2 unit test cases', () => {
       expect(logger.info).toHaveBeenCalledWith(
         'Successfully put JSON object to R2',
         {
-          key: WEATHER_DATA_CACHE_OBJECT_KEY,
+          key: testObjectKey,
         },
       );
     });
@@ -69,7 +70,7 @@ describe('putJsonToR2 unit test cases', () => {
       const result = await putJsonToR2(
         {
           bucket,
-          key: WEATHER_DATA_CACHE_OBJECT_KEY,
+          key: testObjectKey,
         },
         weatherData,
       );
@@ -84,7 +85,7 @@ describe('putJsonToR2 unit test cases', () => {
         'Unexpected error in putJsonToR2',
         {
           error,
-          key: WEATHER_DATA_CACHE_OBJECT_KEY,
+          key: testObjectKey,
         },
       );
     });

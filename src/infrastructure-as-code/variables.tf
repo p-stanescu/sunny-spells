@@ -26,6 +26,12 @@ variable "weather_data_bucket_name" {
   default = "sunny-spells-weather-data"
 }
 
+variable "weather_data_cache_object_key" {
+  description = "The R2 object key used to store and retrieve the weather data cache"
+  type        = string
+  nullable    = false
+}
+
 variable "r2_access_key_id" {
   description = "R2 access key ID used by the API Worker to sign URLs"
   type        = string

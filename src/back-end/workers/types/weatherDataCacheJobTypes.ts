@@ -9,4 +9,5 @@
  */
 export type WeatherDataCacheJobEnvironment = {
   readonly WEATHER_DATA_BUCKET: R2Bucket;
+  readonly WEATHER_DATA_CACHE_OBJECT_KEY: string;
 };

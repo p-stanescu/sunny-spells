@@ -12,6 +12,8 @@ vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
 }));
 
 describe('generateR2SignedUrl', () => {
+  const testWeatherDataCacheObjectKey = 'test-weather-data.json';
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -23,6 +25,7 @@ describe('generateR2SignedUrl', () => {
         R2_ACCESS_KEY_ID: 'test-access-key-id',
         R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
         WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
+        WEATHER_DATA_CACHE_OBJECT_KEY: testWeatherDataCacheObjectKey,
       });
 
       assert(result.ok === true);
@@ -33,7 +36,7 @@ describe('generateR2SignedUrl', () => {
         'https://test-account-id.r2.cloudflarestorage.com',
       );
       expect(signedUrl.pathname).toBe(
-        '/test-weather-data/geo-location-weather-data.json',
+        `/test-weather-data/${testWeatherDataCacheObjectKey}`,
       );
       expect(signedUrl.searchParams.get('X-Amz-Algorithm')).toBe(
         'AWS4-HMAC-SHA256',
@@ -53,6 +56,7 @@ describe('generateR2SignedUrl', () => {
         R2_ACCESS_KEY_ID: 'test-access-key-id',
         R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
         WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
+        WEATHER_DATA_CACHE_OBJECT_KEY: testWeatherDataCacheObjectKey,
       });
 
       assert(result.ok === false);

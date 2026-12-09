@@ -20,6 +20,7 @@ const validEnvironment: ApiServerEnvironment = {
   R2_ACCESS_KEY_ID: 'test-access-key-id',
   R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
   WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
+  WEATHER_DATA_CACHE_OBJECT_KEY: 'test-weather-data.json',
 };
 
 describe('GET API signed URL', () => {
@@ -48,7 +49,7 @@ describe('GET API signed URL', () => {
 
       expect(responseBody.expiresAt).toEqual(expect.any(String));
       expect(signedUrl.pathname).toBe(
-        '/test-weather-data/geo-location-weather-data.json',
+        `/test-weather-data/${validEnvironment.WEATHER_DATA_CACHE_OBJECT_KEY}`,
       );
       expect(signedUrl.searchParams.get('X-Amz-Expires')).toBe('21600');
 

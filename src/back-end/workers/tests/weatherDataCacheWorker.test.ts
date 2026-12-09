@@ -29,6 +29,8 @@ vi.mock('../../adapters/object-storage/r2/putJsonToR2.ts', () => ({
 }));
 
 describe('weatherDataCacheWorker unit test cases', () => {
+  const testWeatherDataCacheObjectKey = 'test-weather-data.json';
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -41,6 +43,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
 
       const env = {
         WEATHER_DATA_BUCKET: bucket,
+        WEATHER_DATA_CACHE_OBJECT_KEY: testWeatherDataCacheObjectKey,
       };
 
       const weatherData = createWeatherDataTestData('2026-06-20T12:00:00.000Z');
@@ -78,7 +81,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
       expect(putJsonToR2).toHaveBeenCalledWith(
         {
           bucket,
-          key: 'geo-location-weather-data.json',
+          key: testWeatherDataCacheObjectKey,
         },
         weatherData,
       );
@@ -108,6 +111,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
           } as ScheduledController,
           {
             WEATHER_DATA_BUCKET: undefined as unknown as R2Bucket,
+            WEATHER_DATA_CACHE_OBJECT_KEY: testWeatherDataCacheObjectKey,
           },
           {} as ExecutionContext,
         ),
@@ -129,6 +133,7 @@ describe('weatherDataCacheWorker unit test cases', () => {
 
       const env = {
         WEATHER_DATA_BUCKET: bucket,
+        WEATHER_DATA_CACHE_OBJECT_KEY: testWeatherDataCacheObjectKey,
       };
 
       const error = new Error('Weather data cache failed');

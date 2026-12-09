@@ -1,10 +1,11 @@
 locals {
   api_worker_compatibility_date = "2026-09-03"
   api_worker_public_bindings = {
-    API_BASE_PATH            = var.api_base_path
-    FRONTEND_ORIGIN          = local.frontend_origin
-    CLOUDFLARE_ACCOUNT_ID    = var.cloudflare_account_id
-    WEATHER_DATA_BUCKET_NAME = cloudflare_r2_bucket.weather_data.name
+    API_BASE_PATH                 = var.api_base_path
+    FRONTEND_ORIGIN               = local.frontend_origin
+    CLOUDFLARE_ACCOUNT_ID         = var.cloudflare_account_id
+    WEATHER_DATA_BUCKET_NAME      = cloudflare_r2_bucket.weather_data.name
+    WEATHER_DATA_CACHE_OBJECT_KEY = var.weather_data_cache_object_key
   }
 
   weather_cache_worker_compatibility_date = "2026-09-03"
@@ -48,6 +49,11 @@ resource "cloudflare_workers_script" "weather_cache" {
   content            = file("${local.worker_bundle_directory}/weather-data-cache-worker.mjs")
   module             = true
   compatibility_date = local.weather_cache_worker_compatibility_date
+
+  plain_text_binding {
+    name = "WEATHER_DATA_CACHE_OBJECT_KEY"
+    text = var.weather_data_cache_object_key
+  }
 
   r2_bucket_binding {
     name        = "WEATHER_DATA_BUCKET"

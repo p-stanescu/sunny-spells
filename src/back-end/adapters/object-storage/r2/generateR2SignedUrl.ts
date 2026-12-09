@@ -8,11 +8,8 @@ import {
 } from '../../../../result-utils/result.ts';
 import { createExpiryDate } from './createExpiryDate.ts';
 import { formatToAwsDate } from './formatToAwsDate.ts';
-import type {
-  GenerateR2SignedUrlEnvironment,
-  GenerateR2SignedUrlResult,
-} from './types/r2StorageTypes.ts';
-import { WEATHER_DATA_CACHE_OBJECT_KEY } from './weatherDataCacheObjectKey.ts';
+import type { GenerateR2SignedUrlResult } from './types/GenerateR2SignedUrlResult.ts';
+import type { GenerateR2SignedUrlEnvironment } from './types/r2StorageTypes.ts';
 
 /**
  Generates a temporary GET URL for one object through Cloudflare R2's
@@ -27,6 +24,7 @@ export async function generateR2SignedUrl({
   R2_ACCESS_KEY_ID: accessKeyId,
   R2_SECRET_ACCESS_KEY: secretAccessKey,
   WEATHER_DATA_BUCKET_NAME: bucketName,
+  WEATHER_DATA_CACHE_OBJECT_KEY: objectKey,
 }: GenerateR2SignedUrlEnvironment): Promise<
   Result<GenerateR2SignedUrlResult, unknown>
 > {
@@ -36,7 +34,7 @@ export async function generateR2SignedUrl({
     const issuedAt = new Date();
 
     const objectUrl = new URL(
-      `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${WEATHER_DATA_CACHE_OBJECT_KEY}`,
+      `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${objectKey}`,
     );
 
     objectUrl.searchParams.set(
@@ -66,7 +64,7 @@ export async function generateR2SignedUrl({
 
     logger.info('Successfully generated R2 signed URL', {
       bucketName,
-      objectKey: WEATHER_DATA_CACHE_OBJECT_KEY,
+      objectKey,
       expiresAt,
     });
 
