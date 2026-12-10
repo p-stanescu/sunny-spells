@@ -3,21 +3,11 @@ import type { GeographicCoordinate } from '../../../application/geo-location-dat
 export function formatCoordinatesForQueryParameters(
   coordinates: ReadonlyArray<GeographicCoordinate>,
 ): { latitude: string; longitude: string } {
-  const latitudes: number[] = [];
-
-  const longitudes: number[] = [];
-
-  for (const { lat, lon } of coordinates) {
-    latitudes.push(lat);
-    longitudes.push(lon);
-  }
-
-  const latitudeQueryParameter = latitudes.join(',');
-
-  const longitudeQueryParameter = longitudes.join(',');
+  const latitudes = coordinates.map(({ lat }) => lat);
+  const longitudes = coordinates.map(({ lon }) => lon);
 
   return {
-    latitude: latitudeQueryParameter,
-    longitude: longitudeQueryParameter,
+    latitude: latitudes.join(','),
+    longitude: longitudes.join(','),
   };
 }
