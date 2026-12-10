@@ -40,5 +40,3 @@ server.onError((error, context) => {
     500,
   );
 });
-
-export default server;

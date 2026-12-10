@@ -29,25 +29,6 @@ export type GeographicCoordinate = Readonly<{
 }>;
 
 /**
- * Describes the real-world feature represented by a GeoLocationPoint.
- *
- * A point may represent an official weather station or a settlement.
- * The coordinate describes where the feature is located; this type
- * describes what the feature is.
- */
-export type GeoLocationPointType = GeoLocationPoint['type'];
-
-/**
- * A directional zone within a larger geographic area.
- *
- * Used to divide a geographic area into broad zones based on compass
- * directions, such as north, south-west or central. A GeoLocationPoint
- * is assigned to one of these zones to describe which part of the
- * larger area it belongs.
- */
-export type GeoLocationZone = GeoLocationPoint['zone'];
-
-/**
  * A named geographic point.
  *
  * A GeoLocationPoint is built from a name, identifier, coordinate,
@@ -58,14 +39,6 @@ export type GeoLocationZone = GeoLocationPoint['zone'];
  * as a National Park.
  */
 export type GeoLocationPoint = NationalPark['points'][number];
-
-/**
- * The formal designation of a larger geographic area.
- *
- * This describes what kind of recognised area the object represents.
- * At present this is limited to National Parks.
- */
-export type AreaDesignation = NationalPark['designation'];
 
 /**
  * Stable geographic identifier for a National Park.

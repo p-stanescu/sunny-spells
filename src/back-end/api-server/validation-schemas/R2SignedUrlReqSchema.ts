@@ -5,5 +5,3 @@ export const R2SignedUrlReqSchema = z
     asset: z.literal('weather-data-cache'),
   })
   .strict();
-
-export type R2SignedUrlReq = z.infer<typeof R2SignedUrlReqSchema>;

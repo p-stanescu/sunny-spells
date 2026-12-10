@@ -1,6 +1,14 @@
 import { access, readFile, rm } from 'node:fs/promises';
 
-import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { logger } from '../../../../../logger-utils/createLogger.ts';
 import { createWeatherDataTestData } from '../../../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
@@ -32,6 +40,8 @@ async function removeTestWeatherDataCache(): Promise<void> {
 }
 
 describe('putJsonToLocalFile integration test cases', () => {
+  afterEach(removeTestWeatherDataCache);
+
   beforeEach(async () => {
     vi.clearAllMocks();
 
