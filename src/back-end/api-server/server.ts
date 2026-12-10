@@ -14,12 +14,12 @@ if (!apiBasePath) {
   throw new Error('API_BASE_PATH environment variable is required');
 }
 
-server.use('*', secureHeaders());
-
 server.use(
-  `${apiBasePath}/*`,
+  '*',
+  secureHeaders(),
   cors({
     origin: (_origin, context) => context.env.FRONTEND_ORIGIN,
+    allowMethods: ['GET'],
   }),
 );
 
