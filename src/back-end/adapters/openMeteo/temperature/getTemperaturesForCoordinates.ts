@@ -33,13 +33,13 @@ export async function getTemperaturesForCoordinates({
       return failure(error);
     }
 
-    const [latitudeQueryParameter, longitudeQueryParameter] =
+    const { latitude, longitude } =
       formatCoordinatesForQueryParameters(coordinates);
 
     const response = await axios.get('https://api.open-meteo.com/v1/forecast', {
       params: {
-        latitude: latitudeQueryParameter,
-        longitude: longitudeQueryParameter,
+        latitude,
+        longitude,
         // Temperature is measured 2 metres above the ground as standard
         current: 'temperature_2m',
       },

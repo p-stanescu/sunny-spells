@@ -2,7 +2,7 @@ import type { GeographicCoordinate } from '../../../application/geo-location-dat
 
 export function formatCoordinatesForQueryParameters(
   coordinates: ReadonlyArray<GeographicCoordinate>,
-): [latitudeQueryParameter: string, longitudeQueryParameter: string] {
+): { latitude: string; longitude: string } {
   const latitudes: number[] = [];
 
   const longitudes: number[] = [];
@@ -16,10 +16,8 @@ export function formatCoordinatesForQueryParameters(
 
   const longitudeQueryParameter = longitudes.join(',');
 
-  const formattedCoordinateQueryParameters: [string, string] = [
-    latitudeQueryParameter,
-    longitudeQueryParameter,
-  ];
-
-  return formattedCoordinateQueryParameters;
+  return {
+    latitude: latitudeQueryParameter,
+    longitude: longitudeQueryParameter,
+  };
 }

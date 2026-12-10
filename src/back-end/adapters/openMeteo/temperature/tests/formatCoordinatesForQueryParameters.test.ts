@@ -10,7 +10,10 @@ describe('formatCoordinatesForQueryParameters unit test cases', () => {
         { lat: 52.706, lon: 1.409 },
       ]);
 
-      expect(result).toEqual(['54.35857,52.706', '-0.66999,1.409']);
+      expect(result).toEqual({
+        latitude: '54.35857,52.706',
+        longitude: '-0.66999,1.409',
+      });
     });
   });
 });
