@@ -8,16 +8,22 @@ import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts'
 
 export const server = new Hono<{ Bindings: ApiServerEnvironment }>();
 
+const apiBasePath = process.env.API_BASE_PATH;
+
+if (!apiBasePath) {
+  throw new Error('API_BASE_PATH environment variable is required');
+}
+
 server.use('*', secureHeaders());
 
 server.use(
-  `${process.env.API_BASE_PATH}/*`,
+  `${apiBasePath}/*`,
   cors({
     origin: (_origin, context) => context.env.FRONTEND_ORIGIN,
   }),
 );
 
-server.route(`${process.env.API_BASE_PATH}`, sunnySpellsRouter);
+server.route(apiBasePath, sunnySpellsRouter);
 
 /*
 Final safety net for unexpected errors thrown during Hono request processing.
