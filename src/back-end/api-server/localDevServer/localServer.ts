@@ -1,6 +1,5 @@
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
-import { z } from 'zod';
 
 import { logger } from '../../../logger-utils/createLogger.ts';
 import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
@@ -8,13 +7,20 @@ import { localDevRouter } from './localDevRoutes.ts';
 
 export const localServer = new Hono<{ Bindings: ApiServerEnvironment }>();
 
+const apiBasePath = process.env.API_BASE_PATH;
+
+if (!apiBasePath) {
+  throw new Error('API_BASE_PATH environment variable is required');
+}
+
 localServer.use('*', secureHeaders());
 
-localServer.route(
-  z.string().min(1).parse(process.env.API_BASE_PATH),
-  localDevRouter,
-);
+localServer.route(apiBasePath, localDevRouter);
 
+/*
+Final safety net for unexpected errors thrown during Hono request processing.
+Expected failures should be handled by the route before reaching this boundary.
+*/
 localServer.onError((error, context) => {
   logger.error('Unexpected local API server error', { error });
 
