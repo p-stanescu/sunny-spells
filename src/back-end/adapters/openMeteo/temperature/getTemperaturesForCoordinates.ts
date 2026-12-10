@@ -59,12 +59,9 @@ export async function getTemperaturesForCoordinates({
     );
 
     if (temperaturesValidationResult.ok === false) {
-      logger.error(
-        'Open Meteo response failed validation for temperature data shape or coordinate count',
-        {
-          error: temperaturesValidationResult.error.message,
-        },
-      );
+      logger.error('Open Meteo response failed validation', {
+        error: temperaturesValidationResult.error.message,
+      });
 
       return failure(temperaturesValidationResult.error);
     }

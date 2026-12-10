@@ -84,7 +84,7 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
       );
     });
 
-    it('should return a failure result when the number of temperatures does not match the number of coordinates', async () => {
+    it('should log a validation failure when the response entry count does not match the requested coordinate count', async () => {
       vi.mocked(axios.get).mockResolvedValue({
         data: [
           {
@@ -106,7 +106,7 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
       );
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Open Meteo response failed validation for temperature data shape or coordinate count',
+        'Open Meteo response failed validation',
         {
           error: result.error.message,
         },
@@ -134,7 +134,7 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
       );
     });
 
-    it('should return a failure result when validation fails', async () => {
+    it('should log a validation failure when a temperature is not numeric', async () => {
       const openMeteoApiResponse = [
         {
           current: {
@@ -160,14 +160,18 @@ describe('getTemperaturesForCoordinates unit test cases', () => {
 
       assert(result.ok === false && result.error instanceof Error);
 
+      expect(result.error.message).toContain('1.current.temperature_2m');
+
       expect(axios.get).toHaveBeenCalledTimes(1);
 
       expect(logger.error).toHaveBeenCalledWith(
-        'Open Meteo response failed validation for temperature data shape or coordinate count',
+        'Open Meteo response failed validation',
         {
           error: result.error.message,
         },
       );
+
+      expect(logger.info).not.toHaveBeenCalled();
     });
   });
 });

@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { CurrentTemperatureResponseSchema } from './CurrentTemperatureResponseSchema.ts';
 
 /**
-Validates an OpenMeteo response containing current temperatures for multiple
-coordinates and transforms each entry into a temperature.
+Defines the response structure for multiple coordinates and transforms each
+valid entry into a temperature.
 
-The adapter applies the expected response length before validation.
+The adapter adds the expected array length to this schema, then calls validate
+once to check both the response structure and the number of entries.
 */
 export const TemperaturesForCoordinatesResponseSchema = z.array(
   CurrentTemperatureResponseSchema,
