@@ -9,7 +9,6 @@
     "../logger-utils/**/*.ts",
     "../result-utils/**/*.ts",
     "../formatting-utils/**/*.ts",
-    "../url-builder-utils/**/*.ts",
     "../validation-utils/**/*.ts"
   ]
 }
