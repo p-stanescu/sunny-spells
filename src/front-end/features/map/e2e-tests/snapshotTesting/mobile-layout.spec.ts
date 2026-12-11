@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [320, 390, 430]) {
-  test(`map and controls fit above navigation at ${width}px`, async ({
+  test(`map fills the viewport with controls above navigation at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 932 });
@@ -16,7 +16,8 @@ for (const width of [320, 390, 430]) {
     const navigationBounds = await page.getByRole('navigation').boundingBox();
     expect(navigationBounds).not.toBeNull();
     if (mapBounds && navigationBounds) {
-      expect(mapBounds.y + mapBounds.height).toBeLessThanOrEqual(
+      expect(mapBounds.height).toBe(932);
+      expect(controlBounds!.y + controlBounds!.height).toBeLessThan(
         navigationBounds.y,
       );
     }

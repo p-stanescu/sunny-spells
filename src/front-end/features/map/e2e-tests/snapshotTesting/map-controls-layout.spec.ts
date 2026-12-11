@@ -18,7 +18,9 @@ test.describe('Map overview layout', () => {
     await openMap(page, 'overview');
   });
 
-  test('fills the map container above navigation', async ({ page }) => {
+  test('fills the viewport behind the floating navigation', async ({
+    page,
+  }) => {
     const mapContainer = page.getByLabel(
       'Interactive map of UK national parks',
     );
@@ -54,7 +56,10 @@ test.describe('Map overview layout', () => {
     }
 
     expect(containerBounds.width).toBe(1280);
-    expect(containerBounds.y + containerBounds.height).toBe(navigationBounds.y);
+    expect(containerBounds.height).toBe(900);
+    expect(containerBounds.y + containerBounds.height).toBeGreaterThan(
+      navigationBounds.y + navigationBounds.height,
+    );
   });
 
   for (const width of [320, 430]) {

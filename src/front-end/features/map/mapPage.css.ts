@@ -2,10 +2,15 @@ import { globalStyle, style } from '@vanilla-extract/css';
 import resetMapViewIcon from '../../images/icons/reset-map-view.svg';
 
 import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
+import { navigationBottomClearance } from '../../components/template/app-layout/appLayout.css.ts';
 
 export const mapPage = style({
   // Structure
   height: '100%',
+});
+
+globalStyle(`${mapPage} .maplibregl-ctrl-bottom-right`, {
+  bottom: navigationBottomClearance,
 });
 
 globalStyle(`${mapPage} .maplibregl-ctrl-group button`, {

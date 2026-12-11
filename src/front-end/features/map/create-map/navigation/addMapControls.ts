@@ -1,4 +1,9 @@
-import { GeolocateControl, type IControl, type Map } from 'maplibre-gl';
+import {
+  AttributionControl,
+  GeolocateControl,
+  type IControl,
+  type Map,
+} from 'maplibre-gl';
 import { createAnimatedZoomControl } from './createAnimatedZoomControl.ts';
 import { createResetMapViewControl } from './createResetMapViewControl.ts';
 import {
@@ -8,6 +13,8 @@ import {
 
 /** Bottom controls are inserted in reverse order: reset, location, then zoom. */
 export function addMapControls(map: Map): void {
+  map.addControl(new AttributionControl(), 'top-right');
+
   const geolocateControl = new GeolocateControl({
     positionOptions: {
       enableHighAccuracy: true,

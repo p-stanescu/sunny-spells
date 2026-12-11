@@ -22,6 +22,7 @@ maplibregl.setWorkerUrl(mapLibreWorkerUrl);
 export function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
   const mapOptions: maplibregl.MapOptions = {
     container: mapContainer,
+    attributionControl: false,
     style: 'https://tiles.openfreemap.org/styles/liberty',
     bounds: [
       [-6.5, 49.8],

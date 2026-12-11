@@ -40,6 +40,16 @@ for (const viewport of [
       expect(mapBounds).not.toBeNull();
       expect(mapBounds!.width).toBeCloseTo(contentBounds!.width, 0);
       expect(mapBounds!.height).toBeCloseTo(contentBounds!.height, 0);
+      expect(mapBounds!.width).toBe(viewport.width);
+      expect(mapBounds!.height).toBe(viewport.height);
+      const attribution = page.locator('.maplibregl-ctrl-attrib');
+      await expect(attribution).toBeVisible();
+      const attributionBounds = await attribution.boundingBox();
+      expect(attributionBounds!.y).toBeLessThanOrEqual(10);
+      expect(attributionBounds!.x).toBeGreaterThanOrEqual(0);
+      expect(
+        attributionBounds!.x + attributionBounds!.width,
+      ).toBeLessThanOrEqual(viewport.width);
       expect(
         await content.evaluate(
           (element) => element.scrollHeight - element.clientHeight,
