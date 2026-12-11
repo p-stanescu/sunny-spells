@@ -12,9 +12,7 @@ export default defineConfig({
   fullyParallel: true,
   // Missing baselines must fail ordinary runs; updates are an explicit action.
   updateSnapshots: 'none',
-  // Print results, then discard artifacts and last-run metadata.
-  reporter: [['list'], ['./scripts/testing/playwrightCleanupReporter.ts']],
-  preserveOutput: 'never',
+  reporter: 'list',
   use: {
     baseURL: APPLICATION_URL,
     // Block service workers so requests consistently reach the test mocks.
