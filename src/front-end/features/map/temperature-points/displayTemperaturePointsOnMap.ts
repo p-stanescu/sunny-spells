@@ -4,7 +4,7 @@ import type {
   WeatherDataNationalParks,
   WeatherDataPoint,
 } from '../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
-import { logger } from '../../../../logger-utils/createLogger.ts';
+import { logger } from '../../../../shared-utils/logger/createLogger.ts';
 import { formatTemperatureCelsius } from '../../../utilities/formatTemperatureCelsius.ts';
 import type { TemperaturePointMap } from './types/temperatureRenderingTypes.ts';
 import { NATIONAL_PARK_BOUNDARY_LABEL_LAYER } from '../national-park-boundary/nationalParkBoundaryLayerConfiguration.ts';

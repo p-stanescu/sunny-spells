@@ -2,7 +2,7 @@ import fileSystem from 'node:fs/promises';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../../../../logger-utils/createLogger.ts';
+import { logger } from '../../../../shared-utils/logger/createLogger.ts';
 import { putJsonToLocalFile } from '../../../adapters/object-storage/local-file/putJsonToLocalFile.ts';
 import { getTemperaturesForCoordinates } from '../../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { createWeatherDataCache } from '../../../application/weather-data-cache/createWeatherDataCache.ts';
@@ -26,7 +26,7 @@ vi.mock(
   }),
 );
 
-vi.mock('../../../../logger-utils/createLogger.ts', () => ({
+vi.mock('../../../../shared-utils/logger/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),

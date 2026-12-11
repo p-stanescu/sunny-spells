@@ -1,12 +1,12 @@
 import axios from 'axios';
 
-import { logger } from '../../../../logger-utils/createLogger.ts';
+import { logger } from '../../../../shared-utils/logger/createLogger.ts';
 import {
   failure,
   success,
   type Result,
-} from '../../../../result-utils/result.ts';
-import { validate } from '../../../../validation-utils/validate.ts';
+} from '../../../../shared-utils/result/result.ts';
+import { validate } from '../../../../shared-utils/validation/validate.ts';
 import type { GetTemperaturesForCoordinatesArgs } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
 import { formatCoordinatesForQueryParameters } from './formatCoordinatesForQueryParameters.ts';
 import {

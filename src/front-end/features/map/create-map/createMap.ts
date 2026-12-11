@@ -1,6 +1,6 @@
 import * as maplibregl from 'maplibre-gl';
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { logger } from '../../../../logger-utils/createLogger.ts';
+import { logger } from '../../../../shared-utils/logger/createLogger.ts';
 import { applyMapLabelStyles } from './labels/applyMapLabelStyles.ts';
 import { addMapControls } from './navigation/addMapControls.ts';
 import { applyMapTemperatureMarkers } from './markers/applyMapTemperatureMarkers.ts';

@@ -1,12 +1,12 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../../../../logger-utils/createLogger.ts';
+import { logger } from '../../../../shared-utils/logger/createLogger.ts';
 import { geoLocationData } from '../../geo-location-data/geoLocationData.ts';
 import { createWeatherDataCache } from '../createWeatherDataCache.ts';
 import { extractCoordinates } from '../extractCoordinates.ts';
 import type { GetTemperaturesForCoordinates } from '../types/createWeatherDataCacheTypes.ts';
 
-vi.mock('../../../../logger-utils/createLogger.ts', () => ({
+vi.mock('../../../../shared-utils/logger/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),

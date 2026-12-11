@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 
-import { logger } from '../../../logger-utils/createLogger.ts';
+import { logger } from '../../../shared-utils/logger/createLogger.ts';
 import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
 import { localDevRouter } from './localDevRoutes.ts';
 

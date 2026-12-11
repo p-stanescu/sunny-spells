@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { secureHeaders } from 'hono/secure-headers';
 
-import { logger } from '../../logger-utils/createLogger.ts';
+import { logger } from '../../shared-utils/logger/createLogger.ts';
 import { sunnySpellsRouter } from './routes.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 

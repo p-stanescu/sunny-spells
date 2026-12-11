@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 
-import { logger } from '../../logger-utils/createLogger.ts';
-import { validate } from '../../validation-utils/validate.ts';
+import { logger } from '../../shared-utils/logger/createLogger.ts';
+import { validate } from '../../shared-utils/validation/validate.ts';
 import { generateR2SignedUrl } from '../adapters/object-storage/r2/generateR2SignedUrl.ts';
 import type { ApiServerEnvironment } from './types/apiServerEnvironmentTypes.ts';
 import { R2SignedUrlReqSchema } from './validation-schemas/R2SignedUrlReqSchema.ts';

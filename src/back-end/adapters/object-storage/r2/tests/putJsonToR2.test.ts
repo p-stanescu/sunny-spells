@@ -1,10 +1,10 @@
 import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { logger } from '../../../../../logger-utils/createLogger.ts';
+import { logger } from '../../../../../shared-utils/logger/createLogger.ts';
 import { createWeatherDataTestData } from '../../../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
 import { putJsonToR2 } from '../putJsonToR2.ts';
 
-vi.mock('../../../../../logger-utils/createLogger.ts', () => ({
+vi.mock('../../../../../shared-utils/logger/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),

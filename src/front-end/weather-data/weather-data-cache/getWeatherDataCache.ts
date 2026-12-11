@@ -2,7 +2,7 @@ import axios from 'axios';
 
 import type { GeoLocationWeatherData } from '../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { GeoLocationWeatherDataSchema } from '../../../back-end/application/weather-data-cache/validation-schemas/weatherDataCacheValidationSchemas.ts';
-import { validate } from '../../../validation-utils/validate.ts';
+import { validate } from '../../../shared-utils/validation/validate.ts';
 import { getR2SignedUrl } from '../r2-signed-url/getR2SignedUrl.ts';
 
 /**

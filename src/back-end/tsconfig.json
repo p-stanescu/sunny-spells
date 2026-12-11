@@ -6,9 +6,9 @@
   },
   "include": [
     "**/*.ts",
-    "../logger-utils/**/*.ts",
-    "../result-utils/**/*.ts",
-    "../formatting-utils/**/*.ts",
-    "../validation-utils/**/*.ts"
+    "../shared-utils/logger/**/*.ts",
+    "../shared-utils/result/**/*.ts",
+    "../shared-utils/formatting/**/*.ts",
+    "../shared-utils/validation/**/*.ts"
   ]
 }

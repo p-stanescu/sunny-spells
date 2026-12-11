@@ -1,9 +1,9 @@
-import { logger } from '../../../../logger-utils/createLogger.ts';
+import { logger } from '../../../../shared-utils/logger/createLogger.ts';
 import {
   failure,
   success,
   type Result,
-} from '../../../../result-utils/result.ts';
+} from '../../../../shared-utils/result/result.ts';
 
 import type { R2ObjectData, R2ObjectLocation } from './types/r2StorageTypes.ts';
 

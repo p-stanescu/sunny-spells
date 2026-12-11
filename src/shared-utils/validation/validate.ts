@@ -1,8 +1,8 @@
 import { en } from 'zod/locales';
 import { type $ZodType, safeParse } from 'zod/v4/core';
 
-import { formatZodError } from '../formatting-utils/formatZodError.ts';
-import { type Result, failure, success } from '../result-utils/result.ts';
+import { formatZodError } from '../formatting/formatZodError.ts';
+import { type Result, failure, success } from '../result/result.ts';
 
 const validationErrorMessages = en();
 

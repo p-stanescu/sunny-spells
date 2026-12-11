@@ -1,4 +1,4 @@
-import { logger } from '../../logger-utils/createLogger.ts';
+import { logger } from '../../shared-utils/logger/createLogger.ts';
 import { putJsonToR2 } from '../adapters/object-storage/r2/putJsonToR2.ts';
 import type { R2ObjectLocation } from '../adapters/object-storage/r2/types/r2StorageTypes.ts';
 import { getTemperaturesForCoordinates } from '../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';

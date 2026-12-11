@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 import { R2SignedUrlResponseSchema } from '../../../back-end/adapters/object-storage/r2/validation-schemas/R2SignedUrlResponseSchema.ts';
-import { validate } from '../../../validation-utils/validate.ts';
+import { validate } from '../../../shared-utils/validation/validate.ts';
 
 /**
  * Retrieves the URL to fetch the weather-data cache from.
