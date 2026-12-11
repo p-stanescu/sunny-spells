@@ -7,6 +7,7 @@
 /.vite-cache/
 /.wrangler/
 /.tanstack/
+/.pnpm-store/
 .terraform/
 
 # Files maintained by package and route generators

@@ -18,6 +18,7 @@ paths = [
   '''^test-results/''',
 
   # Local tool caches.
+  '''^\.pnpm-store/''',
   '''^\.vite-cache/''',
   '''^\.wrangler/''',
   '''^\.tanstack/''',

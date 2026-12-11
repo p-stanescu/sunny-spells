@@ -3,7 +3,10 @@ import { Map } from 'maplibre-gl';
 import { createAnimatedZoomControl } from '../createAnimatedZoomControl.ts';
 
 describe('createAnimatedZoomControl', () => {
-  const map = vi.mockObject(Map.prototype);
+  const unsubscribe = vi.fn();
+  const map = Object.assign(vi.mockObject(Map.prototype), {
+    _store: { subscribe: () => unsubscribe },
+  });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -49,5 +52,6 @@ describe('createAnimatedZoomControl', () => {
 
     control.onRemove(map);
     expect(container.isConnected).toBe(false);
+    expect(unsubscribe).toHaveBeenCalledTimes(2);
   });
 });
