@@ -1,6 +1,4 @@
-import type { Logger } from './loggerTypes.ts';
-
-type LogLevel = 'info' | 'warn' | 'error';
+import type { Logger, LogLevel } from './types/loggerTypes.ts';
 
 /**
  * Creates an application log and sends it to the runtime console.
@@ -13,12 +11,14 @@ function createApplicationLog(
   message: string,
   metadata: Record<string, unknown> = {},
 ): void {
-  console[level]({
+  const logData = {
     ...metadata,
     level,
     message,
     timestamp: new Date().toISOString(),
-  });
+  };
+
+  console[level](logData);
 }
 
 export const logger: Logger = {

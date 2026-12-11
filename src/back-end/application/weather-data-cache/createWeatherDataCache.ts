@@ -1,10 +1,7 @@
 import { logger } from '../../../shared-utils/logger/createLogger.ts';
 
-import {
-  failure,
-  success,
-  type Result,
-} from '../../../shared-utils/result/result.ts';
+import { failure, success } from '../../../shared-utils/result/result.ts';
+import type { Result } from '../../../shared-utils/result/types/resultTypes.ts';
 import type { CreateWeatherDataCacheArgs } from './types/createWeatherDataCacheTypes.ts';
 import type { GeoLocationWeatherData } from './types/weatherDataCacheTypes.ts';
 

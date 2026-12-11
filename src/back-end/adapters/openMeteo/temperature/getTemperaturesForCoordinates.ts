@@ -1,11 +1,8 @@
 import axios from 'axios';
 
 import { logger } from '../../../../shared-utils/logger/createLogger.ts';
-import {
-  failure,
-  success,
-  type Result,
-} from '../../../../shared-utils/result/result.ts';
+import { failure, success } from '../../../../shared-utils/result/result.ts';
+import type { Result } from '../../../../shared-utils/result/types/resultTypes.ts';
 import { validate } from '../../../../shared-utils/validation/validate.ts';
 import type { GetTemperaturesForCoordinatesArgs } from '../../../application/weather-data-cache/types/createWeatherDataCacheTypes.ts';
 import { formatCoordinatesForQueryParameters } from './formatCoordinatesForQueryParameters.ts';

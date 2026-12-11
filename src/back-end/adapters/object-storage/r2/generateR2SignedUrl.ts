@@ -1,11 +1,8 @@
 import { AwsClient } from 'aws4fetch';
 
 import { logger } from '../../../../shared-utils/logger/createLogger.ts';
-import {
-  failure,
-  success,
-  type Result,
-} from '../../../../shared-utils/result/result.ts';
+import { failure, success } from '../../../../shared-utils/result/result.ts';
+import type { Result } from '../../../../shared-utils/result/types/resultTypes.ts';
 import { createExpiryDate } from './createExpiryDate.ts';
 import { formatToAwsDate } from './formatToAwsDate.ts';
 import type { GenerateR2SignedUrlResult } from './types/GenerateR2SignedUrlResult.ts';

@@ -1,11 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 
 import { logger } from '../../../../shared-utils/logger/createLogger.ts';
-import {
-  failure,
-  success,
-  type Result,
-} from '../../../../shared-utils/result/result.ts';
+import { failure, success } from '../../../../shared-utils/result/result.ts';
+import type { Result } from '../../../../shared-utils/result/types/resultTypes.ts';
 
 import type { LocalCachePaths } from './types/localFileStorageTypes.ts';
 import type { GeoLocationWeatherData } from '../../../application/weather-data-cache/types/weatherDataCacheTypes.ts';

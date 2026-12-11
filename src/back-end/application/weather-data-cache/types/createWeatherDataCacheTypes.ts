@@ -1,4 +1,4 @@
-import type { Result } from '../../../../shared-utils/result/result.ts';
+import type { Result } from '../../../../shared-utils/result/types/resultTypes.ts';
 import type { GeographicCoordinate } from '../../geo-location-data/types/geoLocationDataTypes.ts';
 import type { GeoLocationWeatherData } from './weatherDataCacheTypes.ts';
 
