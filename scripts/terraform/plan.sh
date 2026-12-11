@@ -7,7 +7,7 @@ plan_file="sunny-spells.tfplan"
 
 # --------------// Environment loading \\----------------
 
-source util-scripts/load-deployment-env.sh
+source scripts/load-deployment-env.sh
 
 # --------------// Worker bundle validation \\----------------
 

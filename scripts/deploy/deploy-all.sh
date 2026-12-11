@@ -13,6 +13,6 @@ pnpm build:app
 pnpm terraform:apply
 
 # Upload the existing build. If this fails, the backend remains deployed.
-bash util-scripts/deploy/frontend.sh
+bash scripts/deploy/frontend.sh
 
 printf '\n✅ Backend and frontend deployment commands completed successfully.\n'

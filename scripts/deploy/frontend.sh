@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-source util-scripts/load-deployment-env.sh
+source scripts/load-deployment-env.sh
 
 # --------------// Cloudflare Pages deployment \\----------------
 

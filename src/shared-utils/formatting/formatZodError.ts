@@ -15,8 +15,13 @@ with multiple issues separated by a comma.
 */
 
 export function formatZodError(error: $ZodError): string {
-  const formattedIssues = error.issues
-    .map((i) => `${i.path.join('.')}: ${i.message}`)
-    .join(', ');
+  const issueMessages = error.issues.map((issue) => {
+    const fieldPath = issue.path.join('.');
+
+    return `${fieldPath}: ${issue.message}`;
+  });
+
+  const formattedIssues = issueMessages.join(', ');
+
   return formattedIssues;
 }

@@ -17,11 +17,11 @@ plan_file="sunny-spells.tfplan"
 
 # --------------// Terraform plan \\----------------
 
-util-scripts/terraform/plan.sh
+scripts/terraform/plan.sh
 
 # --------------// Environment loading \\----------------
 
-source util-scripts/load-deployment-env.sh
+source scripts/load-deployment-env.sh
 
 # --------------// Terraform apply \\----------------
 

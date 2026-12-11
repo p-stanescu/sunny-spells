@@ -30,6 +30,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
-    "util-scripts/build/cloudflare-workers.ts"
+    "scripts/build/cloudflare-workers.ts",
+    "scripts/testing/playwrightCleanupReporter.ts"
   ]
 }
