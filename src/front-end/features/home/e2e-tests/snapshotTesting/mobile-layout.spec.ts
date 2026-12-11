@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { openMap } from '../../../map/e2e-tests/snapshotTesting/test-helpers/openMap.ts';
 import { mockMapWeatherData } from '../../../map/e2e-tests/test-helpers/mockMapWeatherData.ts';
 
 test.use({
@@ -20,6 +21,10 @@ const viewports = [
   { width: 924, height: 412 },
   { width: 932, height: 430 },
   { width: 768, height: 1024 },
+  { width: 1032, height: 1376 },
+  { width: 1024, height: 768 },
+  { width: 1180, height: 820 },
+  { width: 1376, height: 1032 },
   { width: 1280, height: 900 },
   { width: 1920, height: 1080 },
 ];
@@ -62,6 +67,23 @@ async function expectNavigationLayout(
   }
 }
 
+async function expectSlimNavigation(page: Page): Promise<void> {
+  const navigation = page.getByRole('navigation', {
+    name: 'Primary navigation',
+  });
+  const bounds = await navigation.boundingBox();
+  expect(bounds!.height).toBeLessThanOrEqual(80);
+  for (const link of await navigation.getByRole('link').all()) {
+    const label = await link.locator(':scope > span').last().boundingBox();
+    const icon = await link.locator('[aria-hidden="true"]').boundingBox();
+    expect(label!.x + label!.width).toBeLessThan(icon!.x);
+    expect(label!.y + label!.height / 2).toBeCloseTo(
+      icon!.y + icon!.height / 2,
+      0,
+    );
+  }
+}
+
 async function expectHomeGaps(page: Page): Promise<void> {
   const header = await page
     .getByRole('main')
@@ -92,6 +114,12 @@ async function expectHomeLayout(
   height: number,
 ): Promise<void> {
   const selectors = page.getByLabel('Choose carousel slide');
+  if (width >= 1024 && height >= 600 && width > height) {
+    await expectSlimNavigation(page);
+    await expectBannerEdges(page);
+    await expectParkGrid(page);
+    return;
+  }
   await expect(selectors).toBeVisible();
   const photo = await page
     .locator('article')
@@ -119,6 +147,109 @@ async function expectHomeLayout(
   }
 }
 
+async function expectBannerEdges(page: Page): Promise<void> {
+  const banner = page.getByRole('img', { name: /^Two hikers/ });
+  const bounds = await banner.boundingBox();
+  expect(bounds!.y).toBeCloseTo(0, 0);
+  expect(bounds!.x + bounds!.width).toBeCloseTo(page.viewportSize()!.width, 0);
+  await expect(banner).toHaveCSS('border-top-right-radius', '0px');
+  await expect(banner).toHaveCSS('border-bottom-right-radius', '0px');
+  await expect(banner).toHaveCSS('border-top-left-radius', '0px');
+  await expect(banner).toHaveCSS('border-bottom-left-radius', '24px');
+}
+
+async function expectParkGrid(page: Page): Promise<void> {
+  await expect(page.getByLabel('Choose carousel slide')).toBeHidden();
+  const cards = page.getByRole('article');
+  await expect(cards).toHaveCount(3);
+  const bounds = await cards.evaluateAll((elements) =>
+    elements.map((element) => {
+      const card = element.getBoundingClientRect();
+      const photo = element.querySelector('img')!.getBoundingClientRect();
+      return {
+        x: card.x,
+        y: card.y,
+        right: card.right,
+        photoWidth: photo.width,
+        photoHeight: photo.height,
+      };
+    }),
+  );
+  for (const [index, card] of bounds.entries()) {
+    expect(card.y).toBeCloseTo(bounds[0].y, 0);
+    expect(card.photoHeight).toBeGreaterThanOrEqual(card.photoWidth - 1);
+    if (index > 0) expect(card.x).toBeGreaterThan(bounds[index - 1].right);
+  }
+  const viewportWidth = page.viewportSize()!.width;
+  expect(bounds[0].x).toBeGreaterThan(0);
+  expect(bounds[2].right).toBeLessThan(viewportWidth);
+
+  // On these tablet sizes the cards should clear the dock before any scrolling.
+  const initialCardBottom = await cards
+    .last()
+    .evaluate((element) => element.getBoundingClientRect().bottom);
+  const initialNavbar = await page.getByRole('navigation').boundingBox();
+  expect(initialCardBottom).toBeLessThan(initialNavbar!.y);
+
+  await cards.last().scrollIntoViewIfNeeded();
+  for (const card of await cards.all()) {
+    await expect(card).toBeInViewport({ ratio: 1 });
+    const name = await card.getByRole('heading').boundingBox();
+    const place = await card.getByText(/^Near /).boundingBox();
+    const temperature = await card
+      .getByLabel(/^Current temperature/)
+      .boundingBox();
+    expect(place!.x).toBeCloseTo(name!.x, 0);
+    expect(place!.y).toBeGreaterThan(name!.y + name!.height);
+    expect(temperature!.x).toBeGreaterThan(name!.x + name!.width);
+    expect(temperature!.y).toBeCloseTo(name!.y, 0);
+  }
+  const cardBottom = await cards
+    .last()
+    .evaluate((element) => element.getBoundingClientRect().bottom);
+  const navbar = await page.getByRole('navigation').boundingBox();
+  expect(navbar!.y - cardBottom).toBeCloseTo(16, 0);
+}
+
+test('tablet rotation restores usable carousel controls', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await mockMapWeatherData(page);
+  await page.goto('/home');
+  const secondDot = page.getByRole('button', { name: 'Show slide 2' });
+  await secondDot.click();
+  await expect(secondDot).toHaveAttribute('aria-current', 'true');
+
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await expectParkGrid(page);
+  // Hidden pagination must also be absent from keyboard navigation.
+  await page.getByRole('link', { name: 'National Parks', exact: true }).focus();
+  await page.keyboard.press(
+    browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab',
+  );
+  await page.keyboard.press(
+    browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab',
+  );
+  await expect(
+    page.getByRole('link', { name: 'Home', exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press(
+    browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab',
+  );
+  await expect(page.getByRole('button', { name: /^Show slide/ })).toHaveCount(
+    0,
+  );
+
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await expect(secondDot).toBeVisible();
+  await secondDot.focus();
+  await page.keyboard.press('Enter');
+  await expect(secondDot).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('group', { name: '2 of 3' })).toBeInViewport();
+});
+
 for (const { width, height } of viewports) {
   test(`home layout and navigation fit at ${width} by ${height}`, async ({
     page,
@@ -131,6 +262,8 @@ for (const { width, height } of viewports) {
     });
 
     await expect(navigation).toBeVisible();
+    await expect(page.getByRole('article')).toHaveCount(3);
+    await loadImages(page);
     await expectNavigationLayout(page, width, height);
 
     await expectHomeLayout(page, width, height);
@@ -160,5 +293,140 @@ for (const { width, height } of viewports) {
     await expect(
       navigation.getByRole('link', { name: 'Home', exact: true }),
     ).toHaveCSS('outline-style', 'solid');
+  });
+}
+
+const breakpointViewports = [
+  { width: 600, height: 900, grid: false, rail: false },
+  { width: 601, height: 900, grid: false, rail: false },
+  { width: 844, height: 500, grid: false, rail: true },
+  { width: 844, height: 501, grid: false, rail: false },
+  { width: 1023, height: 768, grid: false, rail: false },
+  { width: 1024, height: 768, grid: true, rail: false },
+  { width: 1024, height: 599, grid: false, rail: false },
+  { width: 1024, height: 600, grid: true, rail: false },
+];
+
+async function expectNoContentOverflow(page: Page): Promise<void> {
+  const overflow = await page
+    .getByRole('main')
+    .locator('..')
+    .evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function loadImages(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      Array.from(document.images, async (image) => {
+        image.loading = 'eager';
+        await image.decode();
+      }),
+    );
+  });
+}
+
+for (const { width, height, grid, rail } of breakpointViewports) {
+  for (const route of ['home', 'national-parks', 'map']) {
+    test(`breakpoint ${route} at ${width} by ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await mockMapWeatherData(page);
+      if (route === 'map') await openMap(page, 'overview');
+      else await page.goto(`/${route}`);
+      if (route === 'home')
+        await expect(page.getByRole('article')).toHaveCount(3);
+      await loadImages(page);
+      await expectNoContentOverflow(page);
+      const navigation = page.getByRole('navigation');
+      const bounds = await navigation.boundingBox();
+      expect(bounds!.y).toBeGreaterThanOrEqual(0);
+      expect(bounds!.y + bounds!.height).toBeLessThan(height);
+      expect(bounds!.height > bounds!.width).toBe(rail);
+      if (route === 'home') {
+        await expect(page.getByLabel('Choose carousel slide')).toBeVisible({
+          visible: !grid,
+        });
+        const photo = await page
+          .getByRole('article')
+          .first()
+          .getByRole('img')
+          .boundingBox();
+        expect(photo!.height).toBeGreaterThanOrEqual(photo!.width - 1);
+        if (grid) await expectSlimNavigation(page);
+      }
+      await expect(page).toHaveScreenshot(
+        `breakpoint-${route}-${width}x${height}.png`,
+      );
+    });
+  }
+}
+
+async function expectReadableCard(page: Page): Promise<void> {
+  const card = page.getByRole('article').first();
+  const summary = card.locator(':scope > div').last();
+  await summary.scrollIntoViewIfNeeded();
+  for (const text of await summary.locator(':scope > *').all()) {
+    await expect(text).toBeInViewport({ ratio: 1 });
+    const bounds = await text.boundingBox();
+    const cardBounds = await card.boundingBox();
+    expect(bounds!.x).toBeGreaterThan(cardBounds!.x);
+    expect(bounds!.x + bounds!.width).toBeLessThan(
+      cardBounds!.x + cardBounds!.width,
+    );
+    expect(
+      await text.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+  }
+  const name = await card.getByRole('heading').boundingBox();
+  const temperature = await card
+    .getByLabel(/^Current temperature/)
+    .boundingBox();
+  expect(name!.x + name!.width).toBeLessThan(temperature!.x);
+}
+
+for (const { name, width, height, textSize } of [
+  { name: 'phone long names', width: 375, height: 667, textSize: '100%' },
+  { name: 'tablet long names', width: 1024, height: 768, textSize: '100%' },
+  {
+    name: 'tablet portrait larger text',
+    width: 768,
+    height: 1024,
+    textSize: '200%',
+  },
+  {
+    name: 'tablet landscape larger text',
+    width: 1376,
+    height: 1032,
+    textSize: '200%',
+  },
+]) {
+  test(`${name} remain readable without horizontal scrolling`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await context.setGeolocation({ latitude: 56.1, longitude: -4.6 });
+    await mockMapWeatherData(page);
+    await page.goto('/home');
+    await expect(
+      page.getByRole('article').first().getByRole('heading'),
+    ).toHaveText('Loch Lomond & The Trossachs');
+    await page.addStyleTag({ content: `html { font-size: ${textSize}; }` });
+    await loadImages(page);
+    await expectNoContentOverflow(page);
+    await expectReadableCard(page);
+    await expect(page).toHaveScreenshot(`${name.replaceAll(' ', '-')}.png`);
+    const navigation = page.getByRole('navigation');
+    for (const link of await navigation.getByRole('link').all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      expect(
+        await link.evaluate(
+          (element) => element.scrollWidth - element.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(1);
+    }
   });
 }

@@ -4,6 +4,8 @@ import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const slideSelectorContainer = style({
   // Structure
+  // Keep the controls above the carousel's overlapping shadow area.
+  zIndex: 1,
   marginInline: 'auto',
   display: 'flex',
   gap: '1.7rem',

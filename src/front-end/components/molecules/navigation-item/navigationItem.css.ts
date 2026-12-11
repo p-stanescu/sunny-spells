@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+  WIDE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const navigationLink = style({
   // Structure
@@ -31,6 +34,12 @@ export const navigationLink = style({
       gridTemplateRows: '1fr',
       placeItems: 'center',
     },
+    [WIDE_MEDIA_QUERY]: {
+      display: 'flex',
+      flexDirection: 'row-reverse',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
   },
 });
 
@@ -55,5 +64,6 @@ export const iconSurface = style({
       width: '2.75rem',
       padding: '0.375rem',
     },
+    [WIDE_MEDIA_QUERY]: { width: 'auto' },
   },
 });

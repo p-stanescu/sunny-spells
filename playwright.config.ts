@@ -37,6 +37,14 @@ export default defineConfig({
         viewport: { width: 1280, height: 900 },
       },
     },
+    {
+      name: 'webkit-ipad',
+      testMatch: '**/snapshotTesting/**/*.spec.ts',
+      grep: /tablet|breakpoint|larger text|long names/,
+      use: {
+        ...devices['iPad Pro 11'],
+      },
+    },
   ],
   webServer: {
     command: 'pnpm dev:app --bypass-lock',

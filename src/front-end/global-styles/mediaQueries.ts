@@ -1,5 +1,8 @@
 export const MOBILE_MEDIA_QUERY = '(max-width: 600px)';
 
+export const WIDE_MEDIA_QUERY =
+  '(min-width: 1024px) and (min-height: 600px) and (orientation: landscape)';
+
 /**
  * Matches a phone rotated to landscape, without matching wide desktop
  * browser windows (which are also wider than tall, but not short enough

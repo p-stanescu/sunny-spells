@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css';
+import { WIDE_MEDIA_QUERY } from '../mediaQueries.ts';
 
 export const homeHeading = style({
   // Structure
@@ -7,6 +8,9 @@ export const homeHeading = style({
   // Skin
   fontSize: 'clamp(1.5rem, 8vw, 3.5rem)',
   lineHeight: 1.05,
+  '@media': {
+    [WIDE_MEDIA_QUERY]: { fontSize: 'clamp(2rem, 4vw, 3.5rem)' },
+  },
 });
 
 export const nationalParksHeading = style({

@@ -7,8 +7,13 @@ async function expectKeyboardFocus(locator: Locator): Promise<void> {
 }
 
 async function focusWithKeyboard(page: Page, locator: Locator): Promise<void> {
+  // WebKit uses Option+Tab to include buttons and links in keyboard navigation.
+  const tabKey =
+    page.context().browser()?.browserType().name() === 'webkit'
+      ? 'Alt+Tab'
+      : 'Tab';
   for (let tabCount = 0; tabCount < 12; tabCount += 1) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey);
     const focused = await locator.evaluate(
       (element) => element === document.activeElement,
     );
@@ -50,6 +55,10 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
   { name: 'narrow-mobile', width: 320, height: 700 },
   { name: 'landscape', width: 844, height: 390 },
+  { name: 'tablet-portrait', width: 1032, height: 1376 },
+  { name: 'small-tablet-portrait', width: 768, height: 1024 },
+  { name: 'tablet-landscape', width: 1376, height: 1032 },
+  { name: 'small-tablet-landscape', width: 1024, height: 768 },
 ];
 
 for (const { name, width, height } of viewports) {

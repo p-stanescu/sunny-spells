@@ -9,10 +9,13 @@ test.use({
 });
 test.beforeEach(async ({ page }) => {
   await mockMapWeatherData(page);
-  await openMap(page, 'detail');
 });
 
 test.describe('Map page visual regression test cases', () => {
+  test.beforeEach(async ({ page }) => {
+    await openMap(page, 'detail');
+  });
+
   test('matches the current readable map presentation', async ({ page }) => {
     await expect(
       page.getByLabel('Interactive map of UK national parks'),
@@ -40,3 +43,26 @@ test.describe('Map page visual regression test cases', () => {
     ).toHaveScreenshot('named-weather-markers.png', { caret: 'hide' });
   });
 });
+
+for (const { name, width, height } of [
+  { name: 'tablet-portrait', width: 1032, height: 1376 },
+  { name: 'small-tablet-portrait', width: 768, height: 1024 },
+  { name: 'tablet-landscape', width: 1376, height: 1032 },
+  { name: 'small-tablet-landscape', width: 1024, height: 768 },
+]) {
+  test.describe(name, () => {
+    test.use({ viewport: { width, height } });
+
+    test('keeps the map, attribution and floating navigation visible', async ({
+      page,
+    }) => {
+      await openMap(page, 'overview');
+      await expect(page).toHaveScreenshot(`map-overview-${name}.png`);
+      await page.evaluate(() =>
+        globalThis.__mapPageE2EMap?.jumpTo({ center: [-3.2, 55.2], zoom: 6 }),
+      );
+      await waitForMapToFinishRendering(page);
+      await expect(page).toHaveScreenshot(`map-detail-${name}.png`);
+    });
+  });
+}

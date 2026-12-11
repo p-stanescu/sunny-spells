@@ -47,7 +47,10 @@ export function NearbyNationalParksContainer() {
   return (
     <div className={styles.nearbyNationalParksContainer}>
       {nearbyNationalParks.status === 'success' ? (
-        <Carousel label="Nearby national park locations">
+        <Carousel
+          label="Nearby national park locations"
+          layout="responsive-grid"
+        >
           {nearbyNationalParks.nearbyNationalParkPoints.map(
             ({ park, point, distanceMiles }) => (
               <NearbyParkCard

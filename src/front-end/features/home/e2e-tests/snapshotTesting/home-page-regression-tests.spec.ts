@@ -17,8 +17,13 @@ async function expectNoHorizontalOverflow(page: Page): Promise<void> {
 }
 
 async function focusWithKeyboard(page: Page, locator: Locator): Promise<void> {
+  // WebKit uses Option+Tab to include buttons and links in keyboard navigation.
+  const tabKey =
+    page.context().browser()?.browserType().name() === 'webkit'
+      ? 'Alt+Tab'
+      : 'Tab';
   for (let tabCount = 0; tabCount < 12; tabCount += 1) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey);
     const focused = await locator.evaluate(
       (element) => element === document.activeElement,
     );
@@ -76,6 +81,10 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
   { name: 'narrow-mobile', width: 320, height: 700 },
   { name: 'landscape', width: 844, height: 390 },
+  { name: 'tablet-portrait', width: 1032, height: 1376 },
+  { name: 'small-tablet-portrait', width: 768, height: 1024 },
+  { name: 'tablet-landscape', width: 1376, height: 1032 },
+  { name: 'small-tablet-landscape', width: 1024, height: 768 },
 ];
 
 for (const { name, width, height } of viewports) {
@@ -198,19 +207,31 @@ for (const { name, width, height } of viewports) {
       });
     });
 
-    test('preserves the selected carousel slide appearance', async ({
-      page,
-    }) => {
+    test('preserves park browsing and keyboard controls', async ({ page }) => {
       await page.goto('/home');
       const carousel = page.getByRole('region', {
         name: 'Nearby national park locations',
       });
       await expect(carousel.locator('article')).toHaveCount(3);
       await preparePageForScreenshot(page);
+      if (width >= 1024 && height >= 600 && width > height) {
+        await expect(page.getByLabel('Choose carousel slide')).toBeHidden();
+        const homeLink = page.getByRole('link', { name: 'Home', exact: true });
+        await focusWithKeyboard(page, homeLink);
+        await expectKeyboardFocus(homeLink);
+        for (const card of await carousel.getByRole('article').all()) {
+          await expect(card).toBeInViewport({ ratio: 1 });
+        }
+        return;
+      }
       const firstDot = page.getByRole('button', { name: 'Show slide 1' });
       await focusWithKeyboard(page, firstDot);
       await expectKeyboardFocus(firstDot);
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(
+        page.context().browser()?.browserType().name() === 'webkit'
+          ? 'Alt+Tab'
+          : 'Tab',
+      );
       const secondDot = page.getByRole('button', { name: 'Show slide 2' });
       await expectKeyboardFocus(secondDot);
       await page.keyboard.press('Enter');

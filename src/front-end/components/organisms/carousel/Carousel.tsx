@@ -5,7 +5,11 @@ import * as styles from './carousel.css.ts';
 import type { CarouselProps } from './types/carouselTypes.ts';
 import { useCarousel } from './use-carousel/useCarousel.ts';
 
-export function Carousel({ label, children }: CarouselProps): ReactNode {
+export function Carousel({
+  label,
+  children,
+  layout = 'carousel',
+}: CarouselProps): ReactNode {
   const slides = Children.toArray(children);
 
   const slideCount = slides.length;
@@ -27,6 +31,7 @@ export function Carousel({ label, children }: CarouselProps): ReactNode {
   return (
     <section
       className={styles.carouselContainer}
+      data-layout={layout}
       aria-label={label}
       aria-roledescription="carousel"
     >

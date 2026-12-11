@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  WIDE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const card = style({
   // Structure
@@ -21,6 +24,10 @@ export const card = style({
 
   '@media': {
     [MOBILE_MEDIA_QUERY]: { gap: '1rem', borderRadius: '1.5rem' },
+    [WIDE_MEDIA_QUERY]: {
+      gap: '1rem',
+      fontSize: 'clamp(1.25rem, 2vw, 1.5rem)',
+    },
   },
 });
 
@@ -73,7 +80,11 @@ export const distanceBadge = style({
   fontWeight: 600,
 
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { top: '0.75rem', left: '0.75rem', fontSize: '1rem' },
+    [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: {
+      top: '0.75rem',
+      left: '0.75rem',
+      fontSize: '1rem',
+    },
   },
 });
 
@@ -85,7 +96,9 @@ export const summary = style({
   gap: '0.5rem 1rem',
   padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem)',
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { padding: '0 0.5rem 0.5rem' },
+    [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: {
+      padding: '0 0.5rem 0.5rem',
+    },
   },
 });
 
@@ -100,6 +113,7 @@ export const pointName = style({
   overflowWrap: 'anywhere',
   '@media': {
     [MOBILE_MEDIA_QUERY]: { fontSize: '1.25rem' },
+    [WIDE_MEDIA_QUERY]: { fontSize: 'inherit' },
   },
 });
 

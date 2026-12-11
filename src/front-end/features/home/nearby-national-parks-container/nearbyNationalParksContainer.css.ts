@@ -1,6 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  WIDE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const nearbyNationalParksContainer = style({
   display: 'grid',
@@ -13,6 +16,13 @@ export const nearbyNationalParksContainer = style({
       flex: '1 0 auto',
       minHeight: 'min-content',
       marginTop: '0.5rem',
+    },
+    [WIDE_MEDIA_QUERY]: {
+      gridArea: 'parks',
+      width: '100%',
+      maxWidth: 'none',
+      minHeight: 0,
+      margin: 0,
     },
   },
 });
