@@ -1,4 +1,8 @@
 import { style } from '@vanilla-extract/css';
+import {
+  navigationBottomClearance,
+  navigationSideClearance,
+} from '../app-layout/appLayout.css.ts';
 
 export const layout = style({
   // Structure
@@ -8,4 +12,6 @@ export const layout = style({
   maxWidth: '64rem',
   marginInline: 'auto',
   padding: 'clamp(2rem, 6vw, 4rem) 0 3rem',
+  paddingBottom: `max(3rem, ${navigationBottomClearance})`,
+  paddingLeft: navigationSideClearance,
 });

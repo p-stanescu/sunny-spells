@@ -16,14 +16,15 @@ export function NavigationItem({ label, destination }: NavigationItemData) {
   const iconName = iconNames[destination];
 
   const navigationItem = (
-    <li className={styles.navigationItem}>
+    <li>
       <Link
         to={destination}
         aria-label={label}
         className={styles.navigationLink}
-        activeProps={{ className: styles.activeNavigationLink }}
       >
-        <Icon name={iconName} />
+        <span className={styles.iconSurface}>
+          <Icon name={iconName} />
+        </span>
         <IconLabel label={label} />
       </Link>
     </li>

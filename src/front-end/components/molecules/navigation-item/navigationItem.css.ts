@@ -1,59 +1,59 @@
 import { style } from '@vanilla-extract/css';
 
-import {
-  MOBILE_MEDIA_QUERY,
-  MOBILE_LANDSCAPE_MEDIA_QUERY,
-} from '../../../global-styles/mediaQueries.ts';
+import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-export const navigationItem = style({
+export const navigationLink = style({
   // Structure
-  minWidth: 0,
+  display: 'grid',
+  gridTemplateRows: 'min-content 1fr',
+  placeItems: 'start center',
+  gap: 'clamp(0.25rem, 1cqi, 0.5rem)',
+  height: '100%',
+  padding: '0.25rem 0',
+
+  // Skin
+  color: '#68736D',
+  textDecoration: 'none',
+  borderRadius: '1.5rem',
 
   selectors: {
-    '&:not(:first-child)': {
-      borderLeft: '0.0625rem solid #243C328B',
-      '@media': {
-        [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-          borderLeft: 'none',
-          borderTop: '0.0625rem solid #243C328B',
-        },
-      },
+    '&[aria-current="page"]': {
+      color: '#243C32',
+    },
+    '&:focus-visible': {
+      outline: '0.1875rem solid currentColor',
+      outlineOffset: '0.125rem',
     },
   },
 
   '@media': {
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      display: 'grid',
+      gridTemplateRows: '1fr',
       placeItems: 'center',
     },
   },
 });
 
-export const navigationLink = style({
+export const iconSurface = style({
   // Structure
   display: 'grid',
-  gridTemplateRows: 'min-content auto',
-  placeItems: 'end center',
-  gap: '0.5rem',
-  padding: '0.75rem 0.5rem',
+  placeItems: 'center',
+  width: 'clamp(4.5rem, 18cqi, 9rem)',
+  padding: '0.25rem 0.75rem',
 
   // Skin
-  color: '#68736D',
-  textDecoration: 'none',
+  borderRadius: '999rem',
 
-  '@media': {
-    [MOBILE_MEDIA_QUERY]: {
-      gap: '0.25rem',
-      padding: '0.5rem 0.25rem',
-      minHeight: '4.5rem',
-    },
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      gridTemplateRows: '1fr',
-      alignItems: 'center',
+  selectors: {
+    '[aria-current="page"] &': {
+      backgroundColor: '#DEE6D8',
     },
   },
-});
 
-export const activeNavigationLink = style({
-  color: '#243C32',
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      width: '2.75rem',
+      padding: '0.375rem',
+    },
+  },
 });

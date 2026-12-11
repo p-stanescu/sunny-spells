@@ -7,8 +7,6 @@ const APPLICATION_URL = `http://localhost:${env.FRONTEND_PORT}`;
 export default defineConfig({
   testDir: './src/front-end/features',
   testMatch: '**/e2e-tests/**/*.spec.ts',
-  // Keep snapshot suites on disk, but run only the active feature tests.
-  testIgnore: '**/snapshotTesting/**',
   fullyParallel: true,
   // Missing baselines must fail ordinary runs; updates are an explicit action.
   updateSnapshots: 'none',
@@ -26,13 +24,22 @@ export default defineConfig({
   projects: [
     {
       name: 'Pixel 7',
+      testIgnore: '**/snapshotTesting/**',
       use: {
         ...devices['Pixel 7'],
       },
     },
+    {
+      name: 'chromium',
+      testMatch: '**/snapshotTesting/**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 900 },
+      },
+    },
   ],
   webServer: {
-    command: 'pnpm dev:app',
+    command: 'pnpm dev:app --bypass-lock',
     // Override Playwright's '1' so Vite enables the map test wrapper.
     env: { PLAYWRIGHT_TEST: 'true' },
     url: APPLICATION_URL,
