@@ -1,5 +1,38 @@
 import { expect, test } from '@playwright/test';
 
+for (const viewport of [
+  { width: 667, height: 375 },
+  { width: 924, height: 412 },
+]) {
+  test(`gallery photos fill the card height at ${viewport.width} by ${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/national-parks');
+    const card = page.locator('article').filter({
+      has: page.getByRole('heading', {
+        name: 'Loch Lomond & The Trossachs',
+        exact: true,
+      }),
+    });
+    await card.scrollIntoViewIfNeeded();
+    const photo = card.getByRole('img');
+    await photo.evaluate((image: HTMLImageElement) => image.decode());
+    const cardBounds = await card.boundingBox();
+    const photoBounds = await photo.boundingBox();
+    if (!cardBounds || !photoBounds)
+      throw new Error('Park card is not visible');
+
+    const topGap = photoBounds.y - cardBounds.y;
+    const bottomGap =
+      cardBounds.y + cardBounds.height - (photoBounds.y + photoBounds.height);
+    expect(bottomGap).toBeCloseTo(topGap, 0);
+    await expect(card).toHaveScreenshot(
+      `park-photo-${viewport.width}x${viewport.height}.png`,
+    );
+  });
+}
+
 // The visual regression suite already checks overflow at 320px and 390px.
 test('national parks content fits at 430px', async ({ page }) => {
   await page.setViewportSize({ width: 430, height: 932 });
@@ -16,6 +49,8 @@ test('national parks content fits at 430px', async ({ page }) => {
 
 for (const viewport of [
   { width: 390, height: 844 },
+  { width: 430, height: 932 },
+  { width: 600, height: 900 },
   { width: 844, height: 390 },
   { width: 1280, height: 900 },
 ]) {
@@ -47,7 +82,11 @@ for (const viewport of [
         navigationBounds.x + navigationBounds.width,
       );
     } else {
-      expect(lastCard.y + lastCard.height).toBeLessThan(navigationBounds.y);
+      const cardGap = await page
+        .getByRole('main')
+        .evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
+      const navigationGap = navigationBounds.y - (lastCard.y + lastCard.height);
+      expect(navigationGap).toBeCloseTo(cardGap, 0);
     }
   });
 }

@@ -19,9 +19,8 @@ export function AppLayout() {
         <div className={layoutStyles.content}>
           {/* The Outlet component renders the current route's page inside this shared layout */}
           <Outlet />
+          <NavigationBar />
         </div>
-
-        <NavigationBar />
       </div>
     </>
   );

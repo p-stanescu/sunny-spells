@@ -19,6 +19,7 @@ export function NavigationItem({ label, destination }: NavigationItemData) {
     <li>
       <Link
         to={destination}
+        viewTransition
         aria-label={label}
         className={styles.navigationLink}
       >

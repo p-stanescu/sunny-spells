@@ -12,3 +12,14 @@ globalStyle('body', {
 globalStyle('button, input, textarea, select', {
   font: 'inherit',
 });
+
+globalStyle('::view-transition-old(root), ::view-transition-new(root)', {
+  animationDuration: '100ms',
+  '@media': {
+    '(prefers-reduced-motion: reduce)': { animation: 'none' },
+  },
+});
+
+// Show the current navigation throughout the page cross-fade.
+globalStyle('::view-transition-old(navigation)', { display: 'none' });
+globalStyle('::view-transition-new(navigation)', { animation: 'none' });

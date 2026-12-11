@@ -4,10 +4,6 @@ import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const slideSelectorContainer = style({
   // Structure
-  position: 'absolute',
-  bottom: '1.25rem',
-  left: 0,
-  right: 0,
   marginInline: 'auto',
   display: 'flex',
   gap: '1.7rem',
@@ -21,7 +17,7 @@ export const slideSelectorContainer = style({
   backgroundColor: '#DDE3DC',
 
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { gap: '0.85rem', bottom: '0.75rem' },
+    [MOBILE_MEDIA_QUERY]: { gap: '0.85rem' },
   },
 });
 

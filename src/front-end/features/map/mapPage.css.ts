@@ -1,16 +1,24 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 import resetMapViewIcon from '../../images/icons/reset-map-view.svg';
 
-import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
-import { navigationBottomClearance } from '../../components/template/app-layout/appLayout.css.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+} from '../../global-styles/mediaQueries.ts';
 
 export const mapPage = style({
   // Structure
   height: '100%',
+  selectors: {
+    'main&': { position: 'absolute', inset: 0 },
+  },
 });
 
 globalStyle(`${mapPage} .maplibregl-ctrl-bottom-right`, {
-  bottom: navigationBottomClearance,
+  bottom: '10rem',
+  '@media': {
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: { bottom: 0 },
+  },
 });
 
 globalStyle(`${mapPage} .maplibregl-ctrl-group button`, {

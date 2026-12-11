@@ -25,6 +25,7 @@ export const image = style({
   // Structure
   width: 'calc(100% - 1.25rem)',
   aspectRatio: '4 / 3',
+  alignSelf: 'stretch',
   margin: '0.625rem',
   objectFit: 'cover',
 

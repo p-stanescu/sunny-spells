@@ -3,15 +3,21 @@ import { style } from '@vanilla-extract/css';
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const carouselContainer = style({
-  position: 'relative',
   display: 'grid',
+  gridTemplateRows: '1fr auto',
   minHeight: 0,
+  paddingBottom: '1.5rem',
+  '@media': {
+    [MOBILE_MEDIA_QUERY]: { paddingBottom: '1rem' },
+  },
 });
 
 export const viewport = style({
   display: 'flex',
   gap: '2rem',
   marginInline: '2rem',
+  // Let the card shadow extend behind the selectors without adding layout space.
+  marginBottom: '-4rem',
 
   overflowX: 'auto',
   overflowY: 'hidden',
@@ -25,6 +31,7 @@ export const viewport = style({
   '@media': {
     [MOBILE_MEDIA_QUERY]: {
       marginInline: 0,
+      marginBottom: '-2.75rem',
     },
   },
 });

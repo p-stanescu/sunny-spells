@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
+import { MOBILE_MEDIA_QUERY } from '../../global-styles/mediaQueries.ts';
 
 export { homeHeading } from '../../global-styles/blocks/headings.css.ts';
 
@@ -11,6 +12,9 @@ export const bannerImage = style({
 
   // Skin
   borderRadius: '0 0 0.25rem 0.25rem',
+  '@media': {
+    [MOBILE_MEDIA_QUERY]: { maxHeight: '12dvh' },
+  },
 });
 
 export const header = style({
@@ -20,11 +24,14 @@ export const header = style({
   paddingTop: '2rem',
   paddingLeft: '1.5rem',
   paddingRight: '1.5rem',
+  '@media': {
+    [MOBILE_MEDIA_QUERY]: { paddingTop: '1rem' },
+  },
 });
 
 export const headerContent = style({
   // Skin
-  fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
+  fontSize: 'clamp(1rem, 4.5vw, 2.5rem)',
   lineHeight: 1.45,
 });
 

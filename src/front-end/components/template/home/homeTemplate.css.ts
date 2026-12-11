@@ -1,22 +1,23 @@
 import { style } from '@vanilla-extract/css';
-import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 import {
-  navigationBottomClearance,
-  navigationSideClearance,
-} from '../app-layout/appLayout.css.ts';
+  MOBILE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const layout = style({
   // Structure
   display: 'grid',
   gridTemplateRows: 'auto auto 1fr',
-  minHeight: '100%',
-  paddingBottom: navigationBottomClearance,
-  paddingLeft: navigationSideClearance,
+  flex: '1 0 auto',
+  minWidth: 0,
 
   '@media': {
     [MOBILE_MEDIA_QUERY]: {
       display: 'flex',
       flexDirection: 'column',
+    },
+    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+      flex: 1,
     },
   },
 });

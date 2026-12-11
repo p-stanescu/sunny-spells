@@ -8,11 +8,16 @@ test.use({
 });
 
 const viewports = [
+  { width: 320, height: 568 },
   { width: 320, height: 932 },
+  { width: 375, height: 667 },
   { width: 390, height: 844 },
+  { width: 412, height: 924 },
   { width: 430, height: 932 },
   { width: 568, height: 320 },
+  { width: 667, height: 375 },
   { width: 844, height: 390 },
+  { width: 924, height: 412 },
   { width: 932, height: 430 },
   { width: 768, height: 1024 },
   { width: 1280, height: 900 },
@@ -57,8 +62,67 @@ async function expectNavigationLayout(
   }
 }
 
+async function expectHomeGaps(page: Page): Promise<void> {
+  const header = await page
+    .getByRole('main')
+    .locator(':scope > header')
+    .boundingBox();
+  const carousel = await page
+    .getByRole('region', { name: 'Nearby national park locations' })
+    .boundingBox();
+  if (!header || !carousel) throw new Error('Home content is not visible');
+  const headerToCarousel = carousel.y - (header.y + header.height);
+  expect(headerToCarousel).toBeGreaterThanOrEqual(0);
+  expect(headerToCarousel).toBeLessThanOrEqual(24);
+
+  const card = await page.locator('article').first().boundingBox();
+  const dots = await page.getByLabel('Choose carousel slide').boundingBox();
+  const navbar = await page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .boundingBox();
+  if (!card || !dots || !navbar) throw new Error('Home content is not visible');
+  const cardToDots = dots.y - (card.y + card.height);
+  const dotsToNavigation = navbar.y - (dots.y + dots.height);
+  expect(dotsToNavigation).toBeCloseTo(cardToDots, 0);
+}
+
+async function expectHomeLayout(
+  page: Page,
+  width: number,
+  height: number,
+): Promise<void> {
+  const selectors = page.getByLabel('Choose carousel slide');
+  await expect(selectors).toBeVisible();
+  const photo = await page
+    .locator('article')
+    .first()
+    .getByRole('img')
+    .boundingBox();
+  if (!photo) throw new Error('Carousel photo is not visible');
+  expect(photo.height).toBeGreaterThanOrEqual(photo.width - 1);
+
+  const scroller = page.getByRole('main').locator('..');
+  if ((width === 375 && height === 667) || height <= 500) {
+    const scrollableHeight = await scroller.evaluate(
+      (element) => element.scrollHeight - element.clientHeight,
+    );
+    expect(scrollableHeight).toBeGreaterThan(0);
+  }
+  await scroller.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect(selectors).toBeInViewport({ ratio: 1 });
+  if (height > 500) await expectHomeGaps(page);
+
+  if ([375, 412, 667, 924].includes(width)) {
+    await expect(page).toHaveScreenshot(`home-${width}x${height}.png`);
+  }
+}
+
 for (const { width, height } of viewports) {
-  test(`rounded navigation fits at ${width} by ${height}`, async ({ page }) => {
+  test(`home layout and navigation fit at ${width} by ${height}`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
     await mockMapWeatherData(page);
     await page.goto('/home');
@@ -69,6 +133,8 @@ for (const { width, height } of viewports) {
     await expect(navigation).toBeVisible();
     await expectNavigationLayout(page, width, height);
 
+    await expectHomeLayout(page, width, height);
+
     // Keep changing map tiles and gallery images out of the rounded corners.
     await page.addStyleTag({ content: 'main { visibility: hidden; }' });
 
@@ -77,8 +143,12 @@ for (const { width, height } of viewports) {
       await link.click();
       await expect(link).toHaveAttribute('aria-current', 'page');
       await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
-      await expect(navigation).toHaveScreenshot(
+      const navigationBounds = await navigation.boundingBox();
+      if (!navigationBounds) throw new Error('Navigation is not visible');
+      // Capture the sticky navbar without scrolling it into view.
+      await expect(page).toHaveScreenshot(
         `navigation-${label.toLowerCase().replaceAll(' ', '-')}-${width}x${height}.png`,
+        { clip: navigationBounds },
       );
     }
 

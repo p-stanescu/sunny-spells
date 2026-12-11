@@ -4,11 +4,14 @@ import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQuerie
 
 export const navbar = style({
   // Structure
-  gridArea: 'navigation',
+  position: 'sticky',
+  bottom: 'max(1rem, env(safe-area-inset-bottom))',
+  flexShrink: 0,
   zIndex: 1,
+  viewTransitionName: 'navigation',
   containerType: 'inline-size',
   width: 'min(48rem, calc(100% - 1.5rem))',
-  margin: '0.75rem auto',
+  margin: 'auto auto 0',
   marginBottom: 'max(1rem, env(safe-area-inset-bottom))',
 
   // Skin
@@ -18,7 +21,10 @@ export const navbar = style({
 
   '@media': {
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      width: 'auto',
+      order: -1,
+      width: '4rem',
+      height: 'calc((100dvh - 1.5rem) * 0.9025)',
+      top: 'calc(0.75rem + (100dvh - 1.5rem) * 0.04875)',
       margin: 'calc(0.75rem + (100dvh - 1.5rem) * 0.04875) 0.5rem',
     },
   },

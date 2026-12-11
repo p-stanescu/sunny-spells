@@ -24,6 +24,27 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('Home navigation', () => {
+  test('changes pages without a fade when reduced motion is requested', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/home');
+    await page
+      .getByRole('link', { name: 'National Parks', exact: true })
+      .click();
+
+    await expect(page).toHaveURL('/national-parks');
+    await expect(page.getByRole('main')).toBeVisible();
+    const pageAnimation = await page.evaluate(
+      () =>
+        getComputedStyle(
+          document.documentElement,
+          '::view-transition-new(root)',
+        ).animationName,
+    );
+    expect(pageAnimation).toBe('none');
+  });
+
   test('arrives through the splash screen before it fades away', async ({
     page,
   }) => {

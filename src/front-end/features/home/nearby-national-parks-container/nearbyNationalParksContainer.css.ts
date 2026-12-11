@@ -6,13 +6,13 @@ export const nearbyNationalParksContainer = style({
   display: 'grid',
   width: 'calc(100% - 3rem)',
   maxWidth: '59.8rem',
-  minHeight: 'min-content',
-  height: 'clamp(28rem, 70dvh, 56rem)',
-  margin: '1.5rem auto 2rem',
+  minHeight: 'clamp(25rem, 61dvh, 49rem)',
+  margin: '1.5rem auto 0',
   '@media': {
     [MOBILE_MEDIA_QUERY]: {
-      flex: '1 0 28rem',
-      marginBlock: '0.5rem',
+      flex: '1 0 auto',
+      minHeight: 'min-content',
+      marginTop: '0.5rem',
     },
   },
 });

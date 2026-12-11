@@ -112,6 +112,15 @@ for (const { name, width, height } of viewports) {
         maxDiffPixelRatio: 0,
         threshold: 0.1,
       });
+      if (height > 500) {
+        await page
+          .getByRole('main')
+          .locator('..')
+          .evaluate((element) => {
+            element.scrollTop = element.scrollHeight;
+          });
+        await expect(page).toHaveScreenshot(`home-bottom-${name}.png`);
+      }
     });
 
     test('preserves the loading and weather-error appearance', async ({

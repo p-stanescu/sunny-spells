@@ -5,7 +5,7 @@ export const homeHeading = style({
   margin: 0,
 
   // Skin
-  fontSize: 'clamp(2rem, 8vw, 3.5rem)',
+  fontSize: 'clamp(1.5rem, 8vw, 3.5rem)',
   lineHeight: 1.05,
 });
 

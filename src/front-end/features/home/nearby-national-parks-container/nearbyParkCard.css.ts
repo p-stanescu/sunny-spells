@@ -5,7 +5,7 @@ import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 export const card = style({
   // Structure
   display: 'grid',
-  gridTemplateRows: 'minmax(0, 1fr) auto',
+  gridTemplateRows: '1fr auto',
   gap: '1.5rem',
   padding: '0.75rem',
   overflow: 'hidden',
@@ -14,7 +14,7 @@ export const card = style({
   border: '0.0625rem solid #243C328B',
   borderRadius: '2rem',
   backgroundColor: '#FCFCF8',
-  boxShadow: '0 1.035rem 2.76rem #243C3238',
+  boxShadow: '0 0.125rem 0.3rem #243C320A, 0 0.75rem 2rem #243C3217',
   color: '#29332C',
   fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
   lineHeight: 1.2,
@@ -38,6 +38,9 @@ export const parkName = style({
 export const imagePanel = style({
   // Structure
   position: 'relative',
+  width: '100%',
+  aspectRatio: '1',
+  alignSelf: 'stretch',
   overflow: 'hidden',
 
   // Skin
