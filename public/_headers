@@ -6,3 +6,6 @@
   X-Frame-Options: DENY
   Permissions-Policy: geolocation=(self), camera=(), microphone=()
   Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://sunny-spells-api-worker.petru-38e.workers.dev https://38eafe79873ed0b84788dd11b2af6bec.r2.cloudflarestorage.com; worker-src 'self'
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

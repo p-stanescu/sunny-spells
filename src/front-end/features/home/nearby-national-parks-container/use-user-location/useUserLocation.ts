@@ -6,8 +6,6 @@ import type { UserLocationState } from './types/userLocationTypes.ts';
 export function getUserCoordinates(
   setUserLocation: (state: UserLocationState) => void,
 ): void {
-  const fifteenSecondsTimeout = 15_000;
-
   setUserLocation({
     userLocationStatus: 'loading',
     coordinate: null,
@@ -45,7 +43,7 @@ export function getUserCoordinates(
         });
       }
     },
-    { timeout: fifteenSecondsTimeout },
+    { maximumAge: 60_000, timeout: 15_000 },
   );
 }
 

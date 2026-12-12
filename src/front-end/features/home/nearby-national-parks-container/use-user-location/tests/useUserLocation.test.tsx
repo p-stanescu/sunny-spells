@@ -86,6 +86,28 @@ describe('useUserLocation', () => {
   });
 
   describe('success test cases', () => {
+    it('should allow a browser-cached position up to one minute old on a return visit', async () => {
+      const position = { ...testPosition, timestamp: Date.now() };
+      mockGetCurrentPosition.mockImplementation((onSuccess) =>
+        onSuccess(position),
+      );
+
+      const firstVisit = renderHook(() => useUserLocation());
+      await waitFor(() =>
+        expect(firstVisit.result.current).toEqual(expectedSuccessState),
+      );
+      firstVisit.unmount();
+
+      const returnVisit = renderHook(() => useUserLocation());
+      await waitFor(() =>
+        expect(returnVisit.result.current).toEqual(expectedSuccessState),
+      );
+
+      expect(mockGetCurrentPosition).toHaveBeenCalledTimes(2);
+      const [, , options] = mockGetCurrentPosition.mock.calls[1];
+      expect(options?.maximumAge).toBe(60_000);
+    });
+
     it('should return loading initially and the successful location when coordinates arrive', async () => {
       mockGetCurrentPosition.mockImplementation((onSuccess) =>
         onSuccess(testPosition),
