@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { getActiveSlideIndex } from './getActiveSlideIndex.ts';
 import type { UseCarouselReturn } from './types/useCarouselTypes.ts';
@@ -14,15 +14,6 @@ export const handleSlideClick = (
   clickedSlide.scrollIntoView({ block: 'nearest', inline: 'start' });
 };
 
-export const handleSlideScroll = (
-  viewport: HTMLDivElement,
-  setActiveSlideIndex: Dispatch<SetStateAction<number>>,
-): void => {
-  const nextActiveSlideIndex = getActiveSlideIndex(viewport);
-
-  setActiveSlideIndex(nextActiveSlideIndex);
-};
-
 export function useCarousel(): UseCarouselReturn {
   const viewportRef = useRef<HTMLDivElement>(null);
 
@@ -34,6 +25,6 @@ export function useCarousel(): UseCarouselReturn {
     handleSlideClick: (clickedSlideIndex) =>
       handleSlideClick(viewportRef.current!, clickedSlideIndex),
     handleSlideScroll: (event) =>
-      handleSlideScroll(event.currentTarget, setActiveSlideIndex),
+      setActiveSlideIndex(getActiveSlideIndex(event.currentTarget)),
   };
 }

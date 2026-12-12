@@ -1,22 +1,21 @@
 export function getActiveSlideIndex(viewport: HTMLDivElement): number {
-  const slides = viewport.querySelectorAll<HTMLDivElement>(':scope > div');
+  const slides = viewport.children as HTMLCollectionOf<HTMLDivElement>;
+  if (slides.length < 2) return 0;
 
+  const { scrollLeft } = viewport;
+  const viewportPosition = slides[0].offsetLeft + scrollLeft;
+  let closestDistance = Math.abs(scrollLeft);
   let activeSlideIndex = 0;
 
-  slides.forEach((slide, slideIndex) => {
-    const viewportPosition = slides[0].offsetLeft + viewport.scrollLeft;
-
-    const distanceFromViewport = Math.abs(slide.offsetLeft - viewportPosition);
-
-    const activeSlideDistanceFromViewport = Math.abs(
-      slides[activeSlideIndex].offsetLeft - viewportPosition,
-    );
+  for (let index = 1; index < slides.length; index++) {
+    const distance = Math.abs(slides[index].offsetLeft - viewportPosition);
 
     // The later slide wins when two slides are equally close.
-    if (distanceFromViewport <= activeSlideDistanceFromViewport) {
-      activeSlideIndex = slideIndex;
+    if (distance <= closestDistance) {
+      closestDistance = distance;
+      activeSlideIndex = index;
     }
-  });
+  }
 
   return activeSlideIndex;
 }
