@@ -8,6 +8,8 @@ export const GALLERY_WIDE_MEDIA_QUERY = '(min-width: 1024px)';
 export const WIDE_MEDIA_QUERY =
   '(min-width: 1024px) and (min-height: 600px) and (orientation: landscape)';
 
+export const HOME_BANNER_MEDIA_QUERY = `(min-width: 768px) and (orientation: portrait), ${WIDE_MEDIA_QUERY}`;
+
 export const LARGE_SIDEBAR_MEDIA_QUERY =
   '(min-width: 960px) and (orientation: landscape)';
 

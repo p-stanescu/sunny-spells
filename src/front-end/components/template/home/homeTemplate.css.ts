@@ -1,8 +1,12 @@
 import { style } from '@vanilla-extract/css';
 import {
+  HOME_BANNER_MEDIA_QUERY,
   MOBILE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
+
+// Centre the cards in an 80rem column with at least 2rem on either side.
+const gutter = 'max(2rem, 50% - 40rem)';
 
 export const layout = style({
   // Structure
@@ -16,15 +20,15 @@ export const layout = style({
       display: 'flex',
       flexDirection: 'column',
     },
-    [WIDE_MEDIA_QUERY]: {
+    [HOME_BANNER_MEDIA_QUERY]: {
       gridTemplateAreas: '"intro banner" "parks parks"',
       gridTemplateColumns: '3fr 2fr',
       gridTemplateRows: 'auto 1fr',
-      gap: '1.5rem',
-      width: 'calc(100% - 4rem)',
-      maxWidth: '80rem',
-      marginInline: 'auto',
-      paddingTop: '1.5rem',
+    },
+    [WIDE_MEDIA_QUERY]: {
+      gridTemplateAreas: '". intro banner banner" ". parks parks ."',
+      gridTemplateColumns: `${gutter} 3fr 2fr ${gutter}`,
+      rowGap: '1.5rem',
       paddingBottom: '1rem',
     },
   },

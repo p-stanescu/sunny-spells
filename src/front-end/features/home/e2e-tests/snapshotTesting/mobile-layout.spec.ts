@@ -140,6 +140,38 @@ async function expectBannerEdges(page: Page): Promise<void> {
   await expect(banner).toHaveCSS('border-bottom-left-radius', '24px');
 }
 
+test('the home banner grows with width and moves beside the heading on a portrait tablet', async ({
+  page,
+}) => {
+  await mockMapWeatherData(page);
+  await page.goto('/home');
+  const banner = page.getByRole('img', { name: /^Two hikers/ });
+  const intro = page.locator('main > header');
+
+  for (const { width, height, bannerHeight } of [
+    { width: 320, height: 568, bannerHeight: 80 },
+    { width: 375, height: 667, bannerHeight: 80 },
+    { width: 390, height: 844, bannerHeight: 84 },
+    { width: 390, height: 620, bannerHeight: 84 },
+    { width: 412, height: 924, bannerHeight: 91 },
+    { width: 767, height: 1024, bannerHeight: 192 },
+  ]) {
+    await page.setViewportSize({ width, height });
+    const photo = await banner.boundingBox();
+    expect(photo!.width).toBe(width);
+    expect(photo!.height).toBeCloseTo(bannerHeight, 0);
+    expect((await intro.boundingBox())!.y).toBeCloseTo(photo!.height, 0);
+  }
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expectBannerEdges(page);
+  const heading = await intro.boundingBox();
+  const photo = await banner.boundingBox();
+  expect(photo!.x).toBeCloseTo(heading!.x + heading!.width, 0);
+  expect(photo!.y).toBe(heading!.y);
+  await expect(page.getByLabel('Choose carousel slide')).toBeVisible();
+});
+
 async function expectParkGrid(page: Page): Promise<void> {
   await expect(page.getByLabel('Choose carousel slide')).toBeHidden();
   const cards = page.getByRole('article');

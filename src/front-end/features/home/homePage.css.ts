@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import {
+  HOME_BANNER_MEDIA_QUERY,
   MOBILE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
@@ -9,22 +10,21 @@ export { pageHeading as homeHeading } from '../../global-styles/global.css.ts';
 export const bannerImage = style({
   // Structure
   width: '100%',
-  aspectRatio: '4 / 1',
+  // Scale from 80px at 375px wide to 192px at 768px wide.
+  height: 'clamp(5rem, 28.5vw - 1.68rem, 12rem)',
   objectFit: 'cover',
-  objectPosition: 'center 55%',
 
   // Skin
   borderRadius: '0 0 0.25rem 0.25rem',
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { maxHeight: '12dvh' },
-    [WIDE_MEDIA_QUERY]: {
+    [HOME_BANNER_MEDIA_QUERY]: {
       gridArea: 'banner',
-      alignSelf: 'stretch',
-      marginTop: '-1.5rem',
-      // Extend across the centred content's gutter and the sidebar.
-      width: 'calc(100% + 8.5rem + max(2rem, (100vw - 80rem - 8.5rem) / 2))',
-      aspectRatio: '3 / 1',
+      minHeight: '100%',
       borderRadius: '0 0 0 1.5rem',
+    },
+    [WIDE_MEDIA_QUERY]: {
+      // Extend behind the sidebar.
+      width: 'calc(100% + 8.5rem)',
     },
   },
 });
@@ -37,11 +37,12 @@ export const header = style({
   paddingInline: '1.5rem',
   '@media': {
     [MOBILE_MEDIA_QUERY]: { paddingTop: '1rem' },
-    [WIDE_MEDIA_QUERY]: {
+    [HOME_BANNER_MEDIA_QUERY]: {
       gridArea: 'intro',
-      padding: 0,
+      paddingBlock: '1.5rem',
       alignContent: 'center',
     },
+    [WIDE_MEDIA_QUERY]: { padding: '1.5rem 1.5rem 0 0' },
   },
 });
 

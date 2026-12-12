@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
 import {
+  HOME_BANNER_MEDIA_QUERY,
   MOBILE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
@@ -17,8 +18,8 @@ export const nearbyNationalParksContainer = style({
       minHeight: 'min-content',
       marginTop: '0.5rem',
     },
+    [HOME_BANNER_MEDIA_QUERY]: { gridArea: 'parks' },
     [WIDE_MEDIA_QUERY]: {
-      gridArea: 'parks',
       width: '100%',
       maxWidth: 'none',
       minHeight: 0,
