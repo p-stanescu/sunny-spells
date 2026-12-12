@@ -10,6 +10,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // Let Vite bundle the map's module worker and its shared dependencies.
 maplibregl.setWorkerUrl(mapLibreWorkerUrl);
 
+// MapLibre recommends prewarming in single-page apps so later map visits reuse the same workers.
+maplibregl.prewarm();
+
 /**
  * Constructs and configures the `maplibregl.Map` instance for the map feature.
  * The constructor receives the React-owned container div and the initial map
