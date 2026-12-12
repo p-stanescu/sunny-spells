@@ -42,15 +42,16 @@ async function expectNavigationLayout(
   expect(bounds.x).toBeGreaterThan(0);
   expect(bounds.y + bounds.height).toBeLessThan(height);
 
-  if (width > 500) {
+  if (width > height) {
     expect(bounds.x).toBeGreaterThan(width / 2);
     expect(bounds.height).toBeGreaterThan(bounds.width);
     expect(width - bounds.x - bounds.width).toBeLessThanOrEqual(16);
     expect(bounds.y + bounds.height / 2).toBeCloseTo(height / 2, 0);
   } else {
-    expect(bounds.height).toBeLessThanOrEqual(100);
-    expect(bounds.width).toBeCloseTo(width - 24, 0);
+    expect(bounds.height).toBeLessThanOrEqual(width <= 600 ? 100 : 112);
+    expect(bounds.width).toBeCloseTo(Math.min(768, width - 24), 0);
     expect(bounds.x).toBeCloseTo((width - bounds.width) / 2, 0);
+    expect(bounds.y + bounds.height).toBeCloseTo(height - 16, 0);
   }
 
   for (const link of await navigation.getByRole('link').all()) {
@@ -132,8 +133,7 @@ async function expectBannerEdges(page: Page): Promise<void> {
   const banner = page.getByRole('img', { name: /^Two hikers/ });
   const bounds = await banner.boundingBox();
   expect(bounds!.y).toBeCloseTo(0, 0);
-  const navigation = await page.getByRole('navigation').boundingBox();
-  expect(bounds!.x + bounds!.width).toBeCloseTo(navigation!.x - 16, 0);
+  expect(bounds!.x + bounds!.width).toBeCloseTo(page.viewportSize()!.width, 0);
   await expect(banner).toHaveCSS('border-top-right-radius', '0px');
   await expect(banner).toHaveCSS('border-bottom-right-radius', '0px');
   await expect(banner).toHaveCSS('border-top-left-radius', '0px');
@@ -294,7 +294,7 @@ test('tablet park names scale with the shorter side and stay the same size on ro
   await expect(parkName).toHaveCSS('font-size', largerSize);
 });
 
-test('tablet rotation restores usable carousel controls', async ({
+test('tablet rotation restores the bottom navbar and carousel controls', async ({
   page,
   browserName,
 }) => {
@@ -307,6 +307,7 @@ test('tablet rotation restores usable carousel controls', async ({
 
   await page.setViewportSize({ width: 1180, height: 820 });
   await expectParkGrid(page);
+  await expectNavigationLayout(page, 1180, 820);
   // Hidden pagination must also be absent from keyboard navigation.
   await page.getByRole('link', { name: 'National Parks', exact: true }).focus();
   await page.keyboard.press(
@@ -327,6 +328,7 @@ test('tablet rotation restores usable carousel controls', async ({
 
   await page.setViewportSize({ width: 820, height: 1180 });
   await expect(secondDot).toBeVisible();
+  await expectNavigationLayout(page, 820, 1180);
   await secondDot.focus();
   await page.keyboard.press('Enter');
   await expect(secondDot).toHaveAttribute('aria-current', 'true');
@@ -386,6 +388,8 @@ const breakpointViewports = [
   { width: 601, height: 900, grid: false },
   { width: 844, height: 500, grid: false },
   { width: 844, height: 501, grid: false },
+  { width: 960, height: 1440, grid: false },
+  { width: 1440, height: 960, grid: true },
   { width: 1023, height: 768, grid: false },
   { width: 1024, height: 768, grid: true },
   { width: 1024, height: 599, grid: false },
@@ -432,6 +436,7 @@ for (const { width, height, grid } of breakpointViewports) {
       }
       await expectNavigationLayout(page, width, height);
       if (route === 'home') {
+        if (grid) await expectBannerEdges(page);
         await expect(page.getByLabel('Choose carousel slide')).toBeVisible({
           visible: !grid,
         });

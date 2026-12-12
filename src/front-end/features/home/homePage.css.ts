@@ -21,9 +21,9 @@ export const bannerImage = style({
       gridArea: 'banner',
       alignSelf: 'stretch',
       marginTop: '-1.5rem',
-      // Reach the page edge beyond the centred content's gutter.
-      width: 'calc(100% + max(2rem, (100cqi - 80rem - 8.5rem) / 2))',
-      aspectRatio: '5 / 2',
+      // Extend across the centred content's gutter and the sidebar.
+      width: 'calc(100% + 8.5rem + max(2rem, (100vw - 80rem - 8.5rem) / 2))',
+      aspectRatio: '3 / 1',
       borderRadius: '0 0 0 1.5rem',
     },
   },

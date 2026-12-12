@@ -81,6 +81,7 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 430, height: 932 },
   { width: 600, height: 900 },
+  { width: 960, height: 1440 },
   { width: 844, height: 390 },
   { width: 1280, height: 900 },
 ]) {
@@ -110,14 +111,15 @@ for (const viewport of [
 
     expect(navigationBounds.x).toBe(initialNavigation!.x);
     expect(navigationBounds.y).toBeCloseTo(initialNavigation!.y, 0);
-    if (viewport.width > 500) {
+    const landscape = viewport.width > viewport.height;
+    if (landscape) {
       expect(lastCard.x + lastCard.width).toBeLessThan(navigationBounds.x);
     }
     const cardGap = await page
       .getByRole('main')
       .getByRole('list')
       .evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
-    const bottom = viewport.width > 500 ? viewport.height : navigationBounds.y;
+    const bottom = landscape ? viewport.height : navigationBounds.y;
     expect(bottom - lastCard.y - lastCard.height).toBeCloseTo(cardGap, 0);
   });
 }

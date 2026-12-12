@@ -1,7 +1,10 @@
 import { style } from '@vanilla-extract/css';
 
 import { cornerRadius } from '../../../global-styles/global.css.ts';
-import { SIDEBAR_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  LARGE_SIDEBAR_MEDIA_QUERY,
+  SIDEBAR_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const navbar = style({
   // Structure
@@ -11,7 +14,7 @@ export const navbar = style({
   zIndex: 1,
   viewTransitionName: 'navigation',
   containerType: 'inline-size',
-  width: 'calc(100% - 1.5rem)',
+  width: 'min(48rem, calc(100% - 1.5rem))',
   margin: 'auto auto max(1rem, env(safe-area-inset-bottom))',
 
   // Skin
@@ -29,7 +32,7 @@ export const navbar = style({
       bottom: 'auto',
       margin: '0 0.5rem',
     },
-    '(min-width: 960px)': {
+    [LARGE_SIDEBAR_MEDIA_QUERY]: {
       width: '6.5rem',
       height: '24rem',
       top: 'max(1rem, 50dvh - 12rem)',
@@ -43,7 +46,7 @@ export const navigationList = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
   margin: 0,
-  padding: 'clamp(0.25rem, 0.7cqi, 0.375rem) 0.25rem',
+  padding: 'clamp(0.25rem, 0.7vw, 0.375rem) 0.25rem',
 
   // Skin
   listStyle: 'none',

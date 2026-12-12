@@ -8,7 +8,7 @@ export const navigationLink = style({
   flexDirection: 'column',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: 'clamp(0.25rem, 1cqi, 0.5rem)',
+  gap: 'clamp(0.25rem, 1vw, 0.5rem)',
   paddingBlock: '0.25rem',
   height: '100%',
 
@@ -30,7 +30,7 @@ export const navigationLink = style({
 export const iconSurface = style({
   display: 'grid',
   placeItems: 'center',
-  width: 'clamp(4.5rem, 18cqi, 9rem)',
+  width: 'clamp(4.5rem, 17vw, 9rem)',
   padding: '0.25rem 0.75rem',
   '@container': {
     '(max-width: 7rem)': { width: 'auto', padding: '0.375rem' },

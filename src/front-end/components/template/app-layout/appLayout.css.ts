@@ -7,7 +7,6 @@ export const layout = style({
   display: 'flex',
   flexDirection: 'column',
   height: '100dvh',
-  containerType: 'inline-size',
   overflowY: 'auto',
   scrollPaddingBottom: '10rem',
   overscrollBehaviorY: 'contain',

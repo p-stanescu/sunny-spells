@@ -8,5 +8,8 @@ export const GALLERY_WIDE_MEDIA_QUERY = '(min-width: 1024px)';
 export const WIDE_MEDIA_QUERY =
   '(min-width: 1024px) and (min-height: 600px) and (orientation: landscape)';
 
-// A keyboard can make a portrait phone wider than it is tall.
-export const SIDEBAR_MEDIA_QUERY = '(min-width: 501px)';
+export const LARGE_SIDEBAR_MEDIA_QUERY =
+  '(min-width: 960px) and (orientation: landscape)';
+
+// On smaller screens the keyboard alone can make a portrait viewport wider than tall.
+export const SIDEBAR_MEDIA_QUERY = `(min-width: 501px) and (min-aspect-ratio: 8/5), ${LARGE_SIDEBAR_MEDIA_QUERY}`;

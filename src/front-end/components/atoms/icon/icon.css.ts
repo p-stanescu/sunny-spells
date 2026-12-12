@@ -7,9 +7,9 @@ import tentIcon from '../../../images/icons/tent-1-svgrepo-com.svg';
 export const icon = style({
   // Structure
   display: 'grid',
-  width: 'clamp(1.75rem, 8cqi, 3rem)',
+  width: 'clamp(1.75rem, 7.5vw, 3rem)',
   '@container': {
-    '(max-width: 7rem)': { width: 'clamp(1.75rem, 55cqi, 2.25rem)' },
+    '(max-width: 7rem)': { width: 'clamp(1.75rem, 3.5vw, 2.25rem)' },
   },
   aspectRatio: '1',
 });
