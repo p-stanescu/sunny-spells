@@ -48,7 +48,8 @@ export const viewport = style({
       selectors: {
         [`${carouselContainer}[data-layout="responsive-grid"] &`]: {
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          gridTemplateColumns:
+            'repeat(auto-fit, minmax(min(100%, 15rem), 1fr))',
           gap: '1.5rem',
           margin: 0,
           overflow: 'visible',

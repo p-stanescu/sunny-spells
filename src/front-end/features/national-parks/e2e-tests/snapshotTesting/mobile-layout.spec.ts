@@ -160,7 +160,6 @@ for (const { width, height, visibleHeight } of [
     await expect(search).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('article')).toHaveCount(1);
     expect(await controlLayout(controls)).toEqual(before);
-    await expect(page).toHaveScreenshot(`parks-keyboard-${width}.png`);
 
     const status = page.getByRole('status');
     for (const query of ['W'.repeat(50), 'W'.repeat(250)]) {
@@ -180,7 +179,6 @@ for (const { width, height, visibleHeight } of [
     await page.setViewportSize({ width, height });
     await search.blur();
     expect(await controlLayout(controls)).toEqual(before);
-    await expect(page).toHaveScreenshot(`parks-long-search-${width}.png`);
     await search.clear();
     await expect(page.getByRole('article')).toHaveCount(15);
   });

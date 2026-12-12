@@ -1,5 +1,9 @@
 import { style } from '@vanilla-extract/css';
-import { cornerRadius, pageHeading } from '../../global-styles/global.css.ts';
+import {
+  cornerRadius,
+  pageHeading,
+  secondaryTextColor,
+} from '../../global-styles/global.css.ts';
 import {
   GALLERY_TABLET_MEDIA_QUERY,
   GALLERY_WIDE_MEDIA_QUERY,
@@ -54,12 +58,11 @@ export const emptySearchState = style({
   // Structure
   minWidth: 0,
   padding: '2rem 1.25rem',
-  overflowWrap: 'anywhere',
 
   // Skin
   border: '0.0625rem dashed #AEB8B0',
   borderRadius: cornerRadius,
 
-  color: '#526158',
+  color: secondaryTextColor,
   textAlign: 'center',
 });

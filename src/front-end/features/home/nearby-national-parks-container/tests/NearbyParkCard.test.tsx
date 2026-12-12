@@ -26,7 +26,7 @@ describe('NearbyParkCard', () => {
 
     expect(actualParkImage).toHaveAttribute('src', imageSrc);
     expect(
-      screen.getByRole('heading', { name: lakeDistrict.name }),
+      screen.getByRole('heading', { level: 2, name: lakeDistrict.name }),
     ).toBeVisible();
     expect(
       screen.getByText(`Near ${lakeDistrict.points[0].name}`),

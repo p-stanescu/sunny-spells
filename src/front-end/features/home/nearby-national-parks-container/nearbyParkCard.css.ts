@@ -4,6 +4,8 @@ import {
   cardTitle,
   cornerRadius,
   pillRadius,
+  secondaryTextColor,
+  smallTextSize,
 } from '../../../global-styles/global.css.ts';
 import {
   MOBILE_MEDIA_QUERY,
@@ -12,6 +14,7 @@ import {
 
 export const card = style({
   // Structure
+  containerType: 'inline-size',
   display: 'grid',
   gridTemplateRows: '1fr auto',
   gap: '1.5rem',
@@ -24,35 +27,21 @@ export const card = style({
   backgroundColor: '#FCFCF8',
   boxShadow: '0 0.125rem 0.3rem #243C320A, 0 0.75rem 2rem #243C3217',
   color: '#29332C',
+  fontSize: smallTextSize,
 
   '@media': {
     [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: { gap: '1rem' },
   },
 });
 
-export const parkName = style([
-  cardTitle,
-  {
-    maxWidth: '18ch',
-    textWrap: 'balance',
-    overflowWrap: 'anywhere',
-  },
-]);
-
-export const imagePanel = style({
-  // Structure
-  position: 'relative',
-  width: '100%',
-  aspectRatio: '1',
-  alignSelf: 'stretch',
-  overflow: 'hidden',
-});
+export const parkName = style([cardTitle, { maxWidth: '18ch' }]);
 
 export const image = style({
   // Structure
-  display: 'block',
+  gridArea: '1 / 1',
   width: '100%',
-  height: '100%',
+  aspectRatio: '1',
+  alignSelf: 'stretch',
   objectFit: 'cover',
 
   // Skin
@@ -62,22 +51,24 @@ export const image = style({
 
 export const distanceBadge = style({
   // Structure
-  position: 'absolute',
-  top: '1rem',
-  left: '1rem',
-  padding: '0.5rem 1rem',
+  gridArea: '1 / 1',
+  placeSelf: 'start',
+  margin: '0.75rem',
+  padding: '0.25em 0.75em',
 
   // Skin
   border: '0.0625rem solid #243C321A',
   borderRadius: pillRadius,
   backgroundColor: '#F6F8EFF0',
   color: '#3F4C43',
-  fontWeight: 600,
 
-  '@media': {
-    [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: {
-      top: '0.75rem',
-      left: '0.75rem',
+  '@container': {
+    '(max-width: 12rem)': {
+      gridArea: 'auto',
+      margin: '0 0.5rem',
+      padding: 0,
+      border: 0,
+      background: 'none',
     },
   },
 });
@@ -89,6 +80,9 @@ export const summary = style({
   alignItems: 'start',
   gap: '0.5rem 1rem',
   padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem)',
+  '@container': {
+    '(max-width: 12rem)': { display: 'flex', flexDirection: 'column' },
+  },
   '@media': {
     [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: {
       padding: '0 0.5rem 0.5rem',
@@ -97,9 +91,8 @@ export const summary = style({
 });
 
 export const pointName = style({
-  color: '#788176',
+  color: secondaryTextColor,
   fontWeight: 600,
-  overflowWrap: 'anywhere',
 });
 
 export const temperature = style({

@@ -20,7 +20,7 @@ export function HomePage() {
       />
 
       <header className={styles.header}>
-        <Heading headingSize="h2" className={styles.homeHeading}>
+        <Heading headingSize="h1" className={styles.homeHeading}>
           National parks near you
         </Heading>
 

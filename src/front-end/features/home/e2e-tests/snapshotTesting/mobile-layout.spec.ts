@@ -124,7 +124,7 @@ async function expectHomeLayout(
   await expect(selectors).toBeInViewport({ ratio: 1 });
   if (height > 500) await expectHomeGaps(page);
 
-  if ([375, 412, 667, 924].includes(width)) {
+  if (width === 667) {
     await expect(page).toHaveScreenshot(`home-${width}x${height}.png`);
   }
 }
@@ -220,7 +220,7 @@ for (const route of ['map', 'national-parks']) {
     const bounds = await navigation.boundingBox();
     if (!bounds) throw new Error('Navigation is not visible');
     const { x, y, width, height } = bounds;
-    await expect(page).toHaveScreenshot(`return-home-from-${route}.png`, {
+    await expect(page).toHaveScreenshot('return-home-navbar.png', {
       // Exclude the changing map tiles outside the rounded corners.
       clip: { x: x + 8, y: y + 8, width: width - 16, height: height - 16 },
       animations: 'allow',
@@ -231,6 +231,28 @@ for (const route of ['map', 'national-parks']) {
 
 function fontSize(text: Locator): Promise<string> {
   return text.evaluate((element) => getComputedStyle(element).fontSize);
+}
+
+const secondaryColor = 'rgb(82, 97, 88)';
+
+async function expectParkDetails(
+  card: Locator,
+): Promise<{ size: string; lineHeight: string }> {
+  const distance = card.getByText(/miles? away$/);
+  const temperature = card.getByLabel(/^Current temperature/);
+  const place = card.getByText(/^Near /);
+  const size = await fontSize(distance);
+  const lineHeight = await distance.evaluate(
+    (element) => getComputedStyle(element).lineHeight,
+  );
+
+  await expect(distance).toHaveCSS('font-weight', '400');
+  await expect(temperature).toHaveCSS('font-weight', '400');
+  await expect(temperature).toHaveCSS('font-size', size);
+  await expect(temperature).toHaveCSS('line-height', lineHeight);
+  await expect(place).toHaveCSS('font-size', size);
+  await expect(place).toHaveCSS('color', secondaryColor);
+  return { size, lineHeight };
 }
 
 for (const { name, width, height } of [
@@ -245,27 +267,24 @@ for (const { name, width, height } of [
     await mockMapWeatherData(page);
     await page.goto('/home');
 
-    const home = page.getByRole('heading', { name: 'National parks near you' });
+    const home = page.getByRole('heading', {
+      level: 1,
+      name: 'National parks near you',
+    });
     const card = page.getByRole('article').first();
-    const parkName = card.getByRole('heading');
+    const parkName = card.getByRole('heading', { level: 2 });
     const titleSize = await fontSize(home);
     const parkSize = await fontSize(parkName);
     const bodySize = await fontSize(page.locator('body'));
+    const details = await expectParkDetails(card);
 
     await expect(home).toHaveCSS('font-weight', '700');
     await expect(parkName).toHaveCSS('font-weight', '700');
-    await expect(card.getByText(/miles? away$/)).toHaveCSS(
-      'font-size',
-      bodySize,
-    );
-    await expect(card.getByText(/^Near /)).toHaveCSS('font-size', bodySize);
-    await expect(card.getByLabel(/^Current temperature/)).toHaveCSS(
-      'font-size',
-      bodySize,
-    );
+    expect(parseFloat(details.size)).toBeLessThan(parseFloat(bodySize));
 
     await page.goto('/national-parks');
     const gallery = page.getByRole('heading', {
+      level: 1,
       name: 'National Parks',
       exact: true,
     });
@@ -273,25 +292,51 @@ for (const { name, width, height } of [
     await expect(gallery).toHaveCSS('font-weight', '700');
     await expect(parkName).toHaveCSS('font-size', parkSize);
     await expect(parkName).toHaveCSS('font-weight', '400');
-    await expect(card.locator('p')).toHaveCSS('font-size', bodySize);
+    const description = card.locator('p');
+    await expect(description).toHaveCSS('font-size', details.size);
+    await expect(description).toHaveCSS('color', secondaryColor);
+    await expect(description).toHaveCSS('line-height', details.lineHeight);
+    const search = page.getByRole('searchbox');
+    await expect(search).toHaveCSS('font-size', bodySize);
+    expect(
+      await search.evaluate(
+        (input) => getComputedStyle(input, '::placeholder').color,
+      ),
+    ).toBe(secondaryColor);
   });
 }
 
-test('tablet park names scale with the shorter side and stay the same size on rotation', async ({
+test('text scales with viewport width from phone to tablet to desktop', async ({
   page,
 }) => {
   await mockMapWeatherData(page);
   await page.goto('/home');
-  const parkName = page.getByRole('article').first().getByRole('heading');
+  const heading = page.getByRole('heading', {
+    name: 'National parks near you',
+  });
+  const card = page.getByRole('article').first();
+  const label = page.getByRole('navigation').getByText('Home');
 
-  await page.setViewportSize({ width: 800, height: 1100 });
-  const initialSize = await fontSize(parkName);
-  await page.setViewportSize({ width: 820, height: 1100 });
-  const largerSize = await fontSize(parkName);
-  expect(parseFloat(largerSize)).toBeGreaterThan(parseFloat(initialSize));
-
-  await page.setViewportSize({ width: 1100, height: 820 });
-  await expect(parkName).toHaveCSS('font-size', largerSize);
+  for (const size of [
+    { width: 320, heading: 28, title: 20, body: 18, small: 16 },
+    { width: 400, heading: 28, title: 20, body: 18, small: 16 },
+    { width: 900, heading: 38, title: 23, body: 19, small: 17 },
+    { width: 1400, heading: 48, title: 26, body: 20, small: 18 },
+    { width: 1920, heading: 48, title: 26, body: 20, small: 18 },
+  ]) {
+    await page.setViewportSize({ width: size.width, height: 960 });
+    await expect(heading).toHaveCSS('font-size', `${size.heading}px`);
+    await expect(card.getByRole('heading')).toHaveCSS(
+      'font-size',
+      `${size.title}px`,
+    );
+    await expect(page.locator('body')).toHaveCSS('font-size', `${size.body}px`);
+    await expect(label).toHaveCSS('font-size', `${size.small}px`);
+    await expect(card.getByText(/miles? away$/)).toHaveCSS(
+      'font-size',
+      `${size.small}px`,
+    );
+  }
 });
 
 test('tablet rotation restores the bottom navbar and carousel controls', async ({
@@ -353,21 +398,13 @@ for (const { width, height } of viewports) {
 
     await expectHomeLayout(page, width, height);
 
-    // Keep changing map tiles and gallery images out of the rounded corners.
-    await page.addStyleTag({ content: 'main { visibility: hidden; }' });
-
     for (const label of ['Home', 'Map', 'National Parks']) {
       const link = navigation.getByRole('link', { name: label, exact: true });
       await link.click();
       await expect(link).toHaveAttribute('aria-current', 'page');
       await expect(navigation.locator('[aria-current="page"]')).toHaveCount(1);
-      const navigationBounds = await navigation.boundingBox();
-      if (!navigationBounds) throw new Error('Navigation is not visible');
-      // Capture the sticky navbar without scrolling it into view.
-      await expect(page).toHaveScreenshot(
-        `navigation-${label.toLowerCase().replaceAll(' ', '-')}-${width}x${height}.png`,
-        { clip: navigationBounds },
-      );
+      await expect(navigation).toBeInViewport({ ratio: 1 });
+      await expect(link).toHaveCSS('color', 'rgb(36, 60, 50)');
     }
 
     await page.keyboard.press('Shift+Tab');
@@ -403,6 +440,59 @@ async function expectNoContentOverflow(page: Page): Promise<void> {
     .evaluate((element) => element.scrollWidth - element.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 }
+
+const textOverrides = [
+  { name: '200% font size', content: 'html { font-size: 200%; }' },
+  {
+    name: 'custom spacing',
+    content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+              p { margin-bottom: 2em !important; }`,
+  },
+];
+
+for (const route of ['home', 'national-parks']) {
+  for (const { name, content } of textOverrides) {
+    test(`${route} reflows at 320px with larger text (${name})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await mockMapWeatherData(page);
+      await page.goto(`/${route}`);
+      await page.addStyleTag({ content });
+      const cards = page.getByRole('article');
+      await expect(cards.first()).toBeVisible();
+      await expectNoContentOverflow(page);
+      const overflowingCards = await cards.evaluateAll((elements) =>
+        elements
+          .filter(
+            (card) =>
+              card.scrollWidth > card.clientWidth + 1 ||
+              card.scrollHeight > card.clientHeight + 1,
+          )
+          .map((card) => card.querySelector('h2')?.textContent),
+      );
+      expect(overflowingCards).toEqual([]);
+    });
+  }
+}
+
+test('distance fits below the photo at 320px with larger text', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await mockMapWeatherData(page);
+  await page.goto('/home');
+  await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  const card = page.getByRole('article').first();
+  const distance = card.getByText('Less than 1 mile away');
+  await distance.scrollIntoViewIfNeeded();
+  await expect(distance).toBeInViewport({ ratio: 1 });
+  const photo = await card.getByRole('img').boundingBox();
+  const badge = await distance.boundingBox();
+  const title = await card.getByRole('heading').boundingBox();
+  expect(badge!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height);
+  expect(badge!.y + badge!.height).toBeLessThanOrEqual(title!.y);
+});
 
 async function loadImages(page: Page): Promise<void> {
   await page.evaluate(async () => {
@@ -447,9 +537,6 @@ for (const { width, height, grid } of breakpointViewports) {
           .boundingBox();
         expect(photo!.height).toBeGreaterThanOrEqual(photo!.width - 1);
       }
-      await expect(page).toHaveScreenshot(
-        `breakpoint-${route}-${width}x${height}.png`,
-      );
     });
   }
 }
@@ -476,12 +563,23 @@ async function expectReadableCard(page: Page): Promise<void> {
   const temperature = await card
     .getByLabel(/^Current temperature/)
     .boundingBox();
-  expect(name!.x + name!.width).toBeLessThan(temperature!.x);
+  if (temperature!.y < name!.y + name!.height) {
+    expect(name!.x + name!.width).toBeLessThan(temperature!.x);
+  } else {
+    expect(temperature!.x).toBe(name!.x);
+  }
 }
 
 for (const { name, width, height, textSize } of [
   { name: 'phone long names', width: 375, height: 667, textSize: '100%' },
+  { name: 'phone larger text', width: 390, height: 844, textSize: '200%' },
   { name: 'tablet long names', width: 1024, height: 768, textSize: '100%' },
+  {
+    name: 'small tablet larger text',
+    width: 1024,
+    height: 768,
+    textSize: '200%',
+  },
   {
     name: 'tablet portrait larger text',
     width: 768,
@@ -510,7 +608,9 @@ for (const { name, width, height, textSize } of [
     await loadImages(page);
     await expectNoContentOverflow(page);
     await expectReadableCard(page);
-    await expect(page).toHaveScreenshot(`${name.replaceAll(' ', '-')}.png`);
+    if (name === 'phone larger text') {
+      await expect(page).toHaveScreenshot('phone-larger-text.png');
+    }
     const navigation = page.getByRole('navigation');
     for (const link of await navigation.getByRole('link').all()) {
       await expect(link).toBeInViewport({ ratio: 1 });

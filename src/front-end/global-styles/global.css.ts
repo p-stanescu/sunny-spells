@@ -3,6 +3,8 @@ import { globalStyle, style } from '@vanilla-extract/css';
 // Design tokens
 export const cornerRadius = '1.5rem';
 export const pillRadius = '2.5rem';
+export const secondaryTextColor = '#526158';
+export const smallTextSize = 'clamp(1rem, 0.95rem + 0.2vw, 1.125rem)';
 
 // Reset
 globalStyle('*, *::before, *::after', {
@@ -17,32 +19,32 @@ globalStyle('button, input, textarea, select', {
   font: 'inherit',
 });
 
-// Page defaults
+// All four text sizes scale between viewport widths of 25rem and 87.5rem.
 globalStyle('body', {
   backgroundColor: '#F6F8EF',
   fontFamily: 'system-ui, sans-serif',
-  fontSize: 'clamp(1rem, 0.875rem + 0.5vw, 1.25rem)',
-  lineHeight: 1.45,
+  fontSize: 'clamp(1.125rem, 1.075rem + 0.2vw, 1.25rem)',
+  lineHeight: 1.5,
+  overflowWrap: 'anywhere',
 });
 
 // Shared typography
+globalStyle('h1, h2, nav', {
+  lineHeight: 1.2,
+  textWrap: 'balance',
+});
+
 export const pageHeading = style({
-  fontSize: 'clamp(1.5rem, 1.25rem + 2vw, 3rem)',
-  lineHeight: 1.1,
+  fontSize: 'clamp(1.75rem, 1.25rem + 2vw, 3rem)',
 });
 
 export const cardTitle = style({
-  fontSize: 'clamp(1.25rem, 1rem + 1vw, 1.5rem)',
-  '@media': {
-    '(min-width: 50rem)': { fontSize: 'clamp(1.5rem, 1rem + 1vmin, 1.625rem)' },
-  },
-  lineHeight: 1.2,
+  fontSize: 'clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem)',
 });
 
 export const labelText = style({
-  fontSize: 'clamp(0.8125rem, 0.6875rem + 0.75vw, 1.125rem)',
+  fontSize: smallTextSize,
   fontWeight: 600,
-  lineHeight: 1.25,
 });
 
 // View transitions

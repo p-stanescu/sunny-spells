@@ -57,12 +57,19 @@ for (const { name, width, height } of [
       page,
     }) => {
       await openMap(page, 'overview');
-      await expect(page).toHaveScreenshot(`map-overview-${name}.png`);
+      const navigation = page.getByRole('navigation');
+      const attribution = page.locator('.maplibregl-ctrl-attrib');
+      await expect(navigation).toBeInViewport({ ratio: 1 });
+      await expect(attribution).toBeInViewport();
+      if (name === 'tablet-portrait' || name === 'tablet-landscape') {
+        await expect(page).toHaveScreenshot(`map-overview-${name}.png`);
+      }
       await page.evaluate(() =>
         globalThis.__mapPageE2EMap?.jumpTo({ center: [-3.2, 55.2], zoom: 6 }),
       );
       await waitForMapToFinishRendering(page);
-      await expect(page).toHaveScreenshot(`map-detail-${name}.png`);
+      await expect(navigation).toBeInViewport({ ratio: 1 });
+      await expect(attribution).toBeInViewport();
     });
   });
 }

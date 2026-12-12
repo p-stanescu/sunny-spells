@@ -13,7 +13,6 @@ export const navbar = style({
   flexShrink: 0,
   zIndex: 1,
   viewTransitionName: 'navigation',
-  containerType: 'inline-size',
   width: 'min(48rem, calc(100% - 1.5rem))',
   margin: 'auto auto max(1rem, env(safe-area-inset-bottom))',
 
@@ -34,7 +33,8 @@ export const navbar = style({
     },
     [LARGE_SIDEBAR_MEDIA_QUERY]: {
       width: '6.5rem',
-      height: '24rem',
+      // Keep the normal height above the keyboard, but let enlarged text use the available space.
+      height: 'clamp(384px, 100svh - 2rem, 24rem)',
       top: 'max(1rem, 50dvh - 12rem)',
       marginInline: '1rem',
     },

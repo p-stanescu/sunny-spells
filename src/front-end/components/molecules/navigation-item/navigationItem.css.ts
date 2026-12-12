@@ -4,6 +4,7 @@ import { cornerRadius, pillRadius } from '../../../global-styles/global.css.ts';
 
 export const navigationLink = style({
   // Structure
+  containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -33,7 +34,10 @@ export const iconSurface = style({
   width: 'clamp(4.5rem, 17vw, 9rem)',
   padding: '0.25rem 0.75rem',
   '@container': {
-    '(max-width: 7rem)': { width: 'auto', padding: '0.375rem' },
+    '(max-width: 7rem)': {
+      width: 'auto',
+      padding: 'clamp(0.25rem, 1vw, 0.375rem)',
+    },
   },
   borderRadius: pillRadius,
   selectors: {

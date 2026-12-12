@@ -1,6 +1,11 @@
 import { style } from '@vanilla-extract/css';
 
-import { cardTitle, cornerRadius } from '../../../global-styles/global.css.ts';
+import {
+  cardTitle,
+  cornerRadius,
+  secondaryTextColor,
+  smallTextSize,
+} from '../../../global-styles/global.css.ts';
 import {
   MOBILE_MEDIA_QUERY,
   GALLERY_TABLET_MEDIA_QUERY,
@@ -72,11 +77,10 @@ export const heading = style([
   {
     color: '#243C32',
     fontWeight: 400,
-    textWrap: 'balance',
-    overflowWrap: 'anywhere',
   },
 ]);
 
 export const description = style({
-  color: '#526158',
+  color: secondaryTextColor,
+  fontSize: smallTextSize,
 });

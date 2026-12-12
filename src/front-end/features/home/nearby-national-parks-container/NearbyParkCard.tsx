@@ -21,17 +21,15 @@ export function NearbyParkCard({
 
   return (
     <article className={styles.card}>
-      <div className={styles.imagePanel}>
-        <Image
-          className={styles.image}
-          src={getNationalParkImage(park.id)}
-          alt={`${park.name} landscape`}
-          loading="eager"
-        />
-        <p className={styles.distanceBadge}>{distanceLabel}</p>
-      </div>
+      <Image
+        className={styles.image}
+        src={getNationalParkImage(park.id)}
+        alt={`${park.name} landscape`}
+        loading="eager"
+      />
+      <p className={styles.distanceBadge}>{distanceLabel}</p>
       <div className={styles.summary}>
-        <Heading headingSize="h3" className={styles.parkName}>
+        <Heading headingSize="h2" className={styles.parkName}>
           {park.name}
         </Heading>
         <p className={styles.pointName}>Near {point.name}</p>

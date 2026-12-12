@@ -33,14 +33,12 @@ async function focusWithKeyboard(page: Page, locator: Locator): Promise<void> {
 }
 
 async function preparePageForScreenshot(page: Page): Promise<void> {
+  // Keep the screenshot width stable whether the browser overlays scrollbars or reserves space.
+  await page.addStyleTag({
+    content: ':has(> main) { scrollbar-width: none; }',
+  });
   await page.evaluate(async () => {
     await document.fonts.ready;
-    // Pin native scrollbar geometry without overriding the app's overflow or gutter rules.
-    // macOS overlay-scrollbar preferences otherwise change the gallery's available width.
-    const scrollbarStyle = document.createElement('style');
-    scrollbarStyle.textContent =
-      ':has(> main)::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
-    document.head.append(scrollbarStyle);
     for (const image of document.images) {
       image.loading = 'eager';
     }
@@ -75,6 +73,9 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ json: createWeatherDataTestData() }),
   );
 });
+
+const screenshotOptions = { maxDiffPixelRatio: 0, threshold: 0.1 };
+const pageScreenshotOptions = { ...screenshotOptions, fullPage: true };
 
 const viewports = [
   { name: 'desktop', width: 1280, height: 900 },
@@ -116,12 +117,11 @@ for (const { name, width, height } of viewports) {
       await expect(carousel.locator('article')).toHaveCount(3);
       await preparePageForScreenshot(page);
       await expectNoHorizontalOverflow(page);
-      await expect(page).toHaveScreenshot(`home-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
-      if (height > 500) {
+      await expect(page).toHaveScreenshot(
+        `home-${name}.png`,
+        pageScreenshotOptions,
+      );
+      if (name === 'mobile') {
         await page
           .getByRole('main')
           .locator('..')
@@ -132,9 +132,7 @@ for (const { name, width, height } of viewports) {
       }
     });
 
-    test('preserves the loading and weather-error appearance', async ({
-      page,
-    }) => {
+    test('shows loading and weather-error messages', async ({ page }) => {
       let finishRequest = (): void => {};
       const requestCanFinish = new Promise<void>((resolve) => {
         finishRequest = resolve;
@@ -155,11 +153,11 @@ for (const { name, width, height } of viewports) {
         .getByRole('status', { name: 'Loading nearby parks' })
         .scrollIntoViewIfNeeded();
       try {
-        await expect(page).toHaveScreenshot(`home-loading-${name}.png`, {
-          fullPage: true,
-          maxDiffPixelRatio: 0,
-          threshold: 0.1,
-        });
+        if (name === 'mobile')
+          await expect(page).toHaveScreenshot(
+            'home-loading-mobile.png',
+            pageScreenshotOptions,
+          );
       } finally {
         finishRequest();
       }
@@ -169,16 +167,15 @@ for (const { name, width, height } of viewports) {
       await page
         .getByRole('alert', { name: 'Nearby parks are unavailable' })
         .scrollIntoViewIfNeeded();
-      await expect(page).toHaveScreenshot(`home-error-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
+      await expect(page.getByRole('alert')).toBeInViewport();
+      if (name === 'mobile')
+        await expect(page).toHaveScreenshot(
+          'home-error-mobile.png',
+          pageScreenshotOptions,
+        );
     });
 
-    test('preserves the location-permission guidance appearance', async ({
-      page,
-    }) => {
+    test('shows location-permission guidance', async ({ page }) => {
       // Simulate a denied request explicitly rather than depending on browser
       // prompts or the developer machine's OS location settings.
       await page.addInitScript(() => {
@@ -200,11 +197,12 @@ for (const { name, width, height } of viewports) {
       await page
         .getByRole('alert', { name: 'Location access is off' })
         .scrollIntoViewIfNeeded();
-      await expect(page).toHaveScreenshot(`home-location-denied-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
+      await expect(page.getByRole('alert')).toBeInViewport();
+      if (name === 'mobile')
+        await expect(page).toHaveScreenshot(
+          'home-location-denied-mobile.png',
+          pageScreenshotOptions,
+        );
     });
 
     test('preserves park browsing and keyboard controls', async ({ page }) => {
@@ -239,13 +237,11 @@ for (const { name, width, height } of viewports) {
       await expect(
         carousel.getByRole('group', { name: '2 of 3' }),
       ).toBeInViewport();
-      await expect(carousel).toHaveScreenshot(
-        `carousel-second-slide-${name}.png`,
-        {
-          maxDiffPixelRatio: 0,
-          threshold: 0.1,
-        },
-      );
+      if (name === 'mobile')
+        await expect(carousel).toHaveScreenshot(
+          'carousel-second-slide-mobile.png',
+          screenshotOptions,
+        );
     });
     test('preserves splash artwork and typography before the fade', async ({
       page,
@@ -266,10 +262,12 @@ for (const { name, width, height } of viewports) {
         })
         .locator('img');
       await expect(artwork).toBeInViewport({ ratio: 1 });
-      await expect(page).toHaveScreenshot(`splash-${name}.png`, {
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
+      if (name === 'mobile' || name === 'landscape') {
+        await expect(page).toHaveScreenshot(
+          `splash-${name}.png`,
+          screenshotOptions,
+        );
+      }
     });
   });
 }

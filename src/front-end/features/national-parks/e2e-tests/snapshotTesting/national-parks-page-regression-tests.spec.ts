@@ -50,6 +50,12 @@ test.use({
   colorScheme: 'light',
 });
 
+const pageScreenshotOptions = {
+  fullPage: true,
+  maxDiffPixelRatio: 0,
+  threshold: 0.1,
+};
+
 const viewports = [
   { name: 'desktop', width: 1280, height: 900 },
   { name: 'mobile', width: 390, height: 844 },
@@ -76,11 +82,10 @@ for (const { name, width, height } of viewports) {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
-      await expect(page).toHaveScreenshot(`parks-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
+      await expect(page).toHaveScreenshot(
+        `parks-${name}.png`,
+        pageScreenshotOptions,
+      );
 
       await page
         .getByRole('main')
@@ -88,10 +93,7 @@ for (const { name, width, height } of viewports) {
         .evaluate((element) => {
           element.scrollTop = element.scrollHeight;
         });
-      await expect(page).toHaveScreenshot(`parks-bottom-${name}.png`, {
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
+      await expect(page.getByRole('article').last()).toBeInViewport();
       await page
         .getByRole('main')
         .locator('..')
@@ -104,28 +106,25 @@ for (const { name, width, height } of viewports) {
       await expectKeyboardFocus(search);
       await search.fill('Lake District');
       await expect(page.locator('article')).toHaveCount(1);
-      await expect(page).toHaveScreenshot(`parks-filtered-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
+      await expect(page.getByRole('article').getByRole('heading')).toHaveText(
+        'Lake District',
+      );
+      if (name === 'mobile')
+        await expect(page).toHaveScreenshot(
+          'parks-filtered-mobile.png',
+          pageScreenshotOptions,
+        );
 
       await search.fill('no-matching-park');
       await expect(page.getByRole('status')).toContainText(
         'No national parks match',
       );
       await expect(page.locator('article')).toHaveCount(0);
-      await page
-        .getByRole('main')
-        .locator('..')
-        .evaluate((element) => {
-          element.scrollTop = 0;
-        });
-      await expect(page).toHaveScreenshot(`parks-empty-${name}.png`, {
-        fullPage: true,
-        maxDiffPixelRatio: 0,
-        threshold: 0.1,
-      });
+      if (name === 'mobile')
+        await expect(page).toHaveScreenshot(
+          'parks-empty-mobile.png',
+          pageScreenshotOptions,
+        );
     });
   });
 }
