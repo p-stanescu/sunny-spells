@@ -1,10 +1,10 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { style } from '@vanilla-extract/css';
 import {
   MOBILE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
 
-export { homeHeading } from '../../global-styles/blocks/headings.css.ts';
+export { pageHeading as homeHeading } from '../../global-styles/global.css.ts';
 
 export const bannerImage = style({
   // Structure
@@ -44,19 +44,6 @@ export const header = style({
       alignContent: 'center',
     },
   },
-});
-
-export const headerContent = style({
-  // Skin
-  fontSize: 'clamp(1rem, 4.5vw, 2.5rem)',
-  lineHeight: 1.45,
-  '@media': {
-    [WIDE_MEDIA_QUERY]: { fontSize: 'clamp(1.25rem, 2vw, 1.75rem)' },
-  },
-});
-
-globalStyle(`${headerContent} > *`, {
-  margin: 0,
 });
 
 export const introOverlay = style({

@@ -24,9 +24,7 @@ export function HomePage() {
           National parks near you
         </Heading>
 
-        <div className={styles.headerContent}>
-          <p>Explore and discover the current conditions of nearby parks</p>
-        </div>
+        <p>Explore and discover the current conditions of nearby parks</p>
 
         <Image
           src={riverMotif}

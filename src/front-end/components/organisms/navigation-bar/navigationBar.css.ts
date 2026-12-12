@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
+import { cornerRadius } from '../../../global-styles/global.css.ts';
 import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const navbar = style({
@@ -17,7 +18,7 @@ export const navbar = style({
   // Skin
   backgroundColor: '#FDFDF8',
   border: '0.0625rem solid #DDE1D6',
-  borderRadius: 'clamp(1.5rem, 3vw, 2rem)',
+  borderRadius: cornerRadius,
 
   '@media': {
     [MOBILE_LANDSCAPE_MEDIA_QUERY]: {

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { openMap } from '../../../map/e2e-tests/snapshotTesting/test-helpers/openMap.ts';
 import { mockMapWeatherData } from '../../../map/e2e-tests/test-helpers/mockMapWeatherData.ts';
@@ -211,6 +211,71 @@ async function expectParkGrid(page: Page): Promise<void> {
   expect(navbar!.y - cardBottom).toBeCloseTo(16, 0);
 }
 
+function fontSize(text: Locator): Promise<string> {
+  return text.evaluate((element) => getComputedStyle(element).fontSize);
+}
+
+for (const { name, width, height } of [
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'small tablet', width: 1024, height: 768 },
+  { name: 'large tablet', width: 1376, height: 1032 },
+]) {
+  test(`Home and National Parks share a type scale on a ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await mockMapWeatherData(page);
+    await page.goto('/home');
+
+    const home = page.getByRole('heading', { name: 'National parks near you' });
+    const card = page.getByRole('article').first();
+    const parkName = card.getByRole('heading');
+    const titleSize = await fontSize(home);
+    const parkSize = await fontSize(parkName);
+    const bodySize = await fontSize(page.locator('body'));
+
+    await expect(home).toHaveCSS('font-weight', '700');
+    await expect(parkName).toHaveCSS('font-weight', '700');
+    await expect(card.getByText(/miles? away$/)).toHaveCSS(
+      'font-size',
+      bodySize,
+    );
+    await expect(card.getByText(/^Near /)).toHaveCSS('font-size', bodySize);
+    await expect(card.getByLabel(/^Current temperature/)).toHaveCSS(
+      'font-size',
+      bodySize,
+    );
+
+    await page.goto('/national-parks');
+    const gallery = page.getByRole('heading', {
+      name: 'National Parks',
+      exact: true,
+    });
+    await expect(gallery).toHaveCSS('font-size', titleSize);
+    await expect(gallery).toHaveCSS('font-weight', '700');
+    await expect(parkName).toHaveCSS('font-size', parkSize);
+    await expect(parkName).toHaveCSS('font-weight', '400');
+    await expect(card.locator('p')).toHaveCSS('font-size', bodySize);
+  });
+}
+
+test('tablet park names scale with the shorter side and stay the same size on rotation', async ({
+  page,
+}) => {
+  await mockMapWeatherData(page);
+  await page.goto('/home');
+  const parkName = page.getByRole('article').first().getByRole('heading');
+
+  await page.setViewportSize({ width: 800, height: 1100 });
+  const initialSize = await fontSize(parkName);
+  await page.setViewportSize({ width: 820, height: 1100 });
+  const largerSize = await fontSize(parkName);
+  expect(parseFloat(largerSize)).toBeGreaterThan(parseFloat(initialSize));
+
+  await page.setViewportSize({ width: 1100, height: 820 });
+  await expect(parkName).toHaveCSS('font-size', largerSize);
+});
+
 test('tablet rotation restores usable carousel controls', async ({
   page,
   browserName,
@@ -339,6 +404,12 @@ for (const { width, height, grid, rail } of breakpointViewports) {
       await loadImages(page);
       await expectNoContentOverflow(page);
       const navigation = page.getByRole('navigation');
+      await expect(navigation).toHaveCSS('border-radius', '24px');
+      if (route !== 'map') {
+        const card = page.getByRole('article').first();
+        await expect(card).toHaveCSS('border-radius', '24px');
+        await expect(card.getByRole('img')).toHaveCSS('border-radius', '24px');
+      }
       const bounds = await navigation.boundingBox();
       expect(bounds!.y).toBeGreaterThanOrEqual(0);
       expect(bounds!.y + bounds!.height).toBeLessThan(height);

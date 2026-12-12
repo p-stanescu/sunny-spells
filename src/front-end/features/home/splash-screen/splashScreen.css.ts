@@ -47,9 +47,6 @@ export const overlay = style({
 });
 
 export const heading = style({
-  // Structure
-  margin: 0,
-
   // Skin
   fontSize: 'clamp(1.5rem, min(8vw, 7dvh), 5rem)',
   lineHeight: 1,
@@ -57,7 +54,6 @@ export const heading = style({
 
 export const subheading = style({
   // Structure
-  margin: 0,
   display: 'grid',
   gap: '0.15rem',
 

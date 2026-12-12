@@ -1,10 +1,11 @@
 import { style } from '@vanilla-extract/css';
+import { cornerRadius, pageHeading } from '../../global-styles/global.css.ts';
 import {
   TABLET_PORTRAIT_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
 
-export { nationalParksHeading } from '../../global-styles/blocks/headings.css.ts';
+export const nationalParksHeading = style([pageHeading, { color: '#243C32' }]);
 
 const wideColumns = 'repeat(auto-fill, minmax(min(100%, 28rem), 1fr))';
 
@@ -52,15 +53,12 @@ export const parkGrid = style({
 
 export const emptySearchState = style({
   // Structure
-  margin: 0,
   padding: '2rem 1.25rem',
 
   // Skin
   border: '0.0625rem dashed #AEB8B0',
-  borderRadius: '1rem',
+  borderRadius: cornerRadius,
 
   color: '#526158',
-  fontSize: '1.125rem',
-  lineHeight: 1.5,
   textAlign: 'center',
 });

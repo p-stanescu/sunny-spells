@@ -1,5 +1,9 @@
 import { style } from '@vanilla-extract/css';
 
+import { cornerRadius } from '../../../global-styles/global.css.ts';
+
+export { cardTitle as heading } from '../../../global-styles/global.css.ts';
+
 export const card = style({
   // Structure
   display: 'grid',
@@ -18,7 +22,7 @@ export const errorCard = style([
   card,
   {
     border: '0.1875rem dashed #243C3247',
-    borderRadius: 'clamp(1.5rem, 5vw, 3rem)',
+    borderRadius: cornerRadius,
     backgroundColor: '#FCFCF8',
   },
 ]);
@@ -34,23 +38,7 @@ export const message = style({
 
 export const errorMessage = style([message, { justifyItems: 'center' }]);
 
-export const heading = style({
-  // Structure
-  margin: 0,
-
-  // Skin
-  fontSize: 'clamp(2rem, 6vw, 3.5rem)',
-  fontWeight: 700,
-  lineHeight: 1.1,
-});
-
 export const description = style({
-  // Structure
-  margin: 0,
-
-  // Skin
-  fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
-  lineHeight: 1.4,
   color: '#6A706A',
 });
 

@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
+import { cornerRadius } from '../../../global-styles/global.css.ts';
 import {
   MOBILE_LANDSCAPE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
@@ -17,7 +18,7 @@ export const navigationLink = style({
   // Skin
   color: '#68736D',
   textDecoration: 'none',
-  borderRadius: '1.5rem',
+  borderRadius: cornerRadius,
 
   selectors: {
     '&[aria-current="page"]': {

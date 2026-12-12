@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
+import { cardTitle, cornerRadius } from '../../../global-styles/global.css.ts';
 import {
   MOBILE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
@@ -15,32 +16,24 @@ export const card = style({
 
   // Skin
   border: '0.0625rem solid #243C328B',
-  borderRadius: '2rem',
+  borderRadius: cornerRadius,
   backgroundColor: '#FCFCF8',
   boxShadow: '0 0.125rem 0.3rem #243C320A, 0 0.75rem 2rem #243C3217',
   color: '#29332C',
-  fontSize: 'clamp(1.25rem, 4.5vw, 2.5rem)',
-  lineHeight: 1.2,
 
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { gap: '1rem', borderRadius: '1.5rem' },
-    [WIDE_MEDIA_QUERY]: {
-      gap: '1rem',
-      fontSize: 'clamp(1.25rem, 2vw, 1.5rem)',
-    },
+    [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: { gap: '1rem' },
   },
 });
 
-export const parkName = style({
-  // Structure
-  margin: 0,
-  maxWidth: '18ch',
-
-  // Skin
-  font: 'inherit',
-  lineHeight: 1.05,
-  textWrap: 'balance',
-});
+export const parkName = style([
+  cardTitle,
+  {
+    maxWidth: '18ch',
+    textWrap: 'balance',
+    overflowWrap: 'anywhere',
+  },
+]);
 
 export const imagePanel = style({
   // Structure
@@ -49,10 +42,6 @@ export const imagePanel = style({
   aspectRatio: '1',
   alignSelf: 'stretch',
   overflow: 'hidden',
-
-  // Skin
-  borderRadius: '1.5rem',
-  backgroundColor: '#B8C3B1',
 });
 
 export const image = style({
@@ -61,6 +50,10 @@ export const image = style({
   width: '100%',
   height: '100%',
   objectFit: 'cover',
+
+  // Skin
+  borderRadius: cornerRadius,
+  backgroundColor: '#B8C3B1',
 });
 
 export const distanceBadge = style({
@@ -68,7 +61,6 @@ export const distanceBadge = style({
   position: 'absolute',
   top: '1rem',
   left: '1rem',
-  margin: 0,
   padding: '0.5rem 1rem',
 
   // Skin
@@ -76,14 +68,12 @@ export const distanceBadge = style({
   borderRadius: '999rem',
   backgroundColor: '#F6F8EFF0',
   color: '#3F4C43',
-  fontSize: '2rem',
   fontWeight: 600,
 
   '@media': {
     [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: {
       top: '0.75rem',
       left: '0.75rem',
-      fontSize: '1rem',
     },
   },
 });
@@ -103,26 +93,12 @@ export const summary = style({
 });
 
 export const pointName = style({
-  // Structure
-  margin: 0,
-
-  // Skin
   color: '#788176',
-  fontSize: '2rem',
   fontWeight: 600,
   overflowWrap: 'anywhere',
-  '@media': {
-    [MOBILE_MEDIA_QUERY]: { fontSize: '1.25rem' },
-    [WIDE_MEDIA_QUERY]: { fontSize: 'inherit' },
-  },
 });
 
 export const temperature = style({
-  // Structure
   gridColumn: 2,
   gridRow: '1 / 3',
-  margin: 0,
-
-  // Skin
-  lineHeight: 1,
 });
