@@ -1,6 +1,10 @@
 import { style } from '@vanilla-extract/css';
 
-import { cardTitle, cornerRadius } from '../../../global-styles/global.css.ts';
+import {
+  cardTitle,
+  cornerRadius,
+  pillRadius,
+} from '../../../global-styles/global.css.ts';
 import {
   MOBILE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
@@ -65,7 +69,7 @@ export const distanceBadge = style({
 
   // Skin
   border: '0.0625rem solid #243C321A',
-  borderRadius: '999rem',
+  borderRadius: pillRadius,
   backgroundColor: '#F6F8EFF0',
   color: '#3F4C43',
   fontWeight: 600,

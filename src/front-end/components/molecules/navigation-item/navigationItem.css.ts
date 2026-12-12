@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
-import { cornerRadius } from '../../../global-styles/global.css.ts';
+import { cornerRadius, pillRadius } from '../../../global-styles/global.css.ts';
 
 export const navigationLink = style({
   // Structure
@@ -35,7 +35,7 @@ export const iconSurface = style({
   '@container': {
     '(max-width: 7rem)': { width: 'auto', padding: '0.375rem' },
   },
-  borderRadius: '999rem',
+  borderRadius: pillRadius,
   selectors: {
     '[aria-current="page"] &': {
       backgroundColor: '#DEE6D8',

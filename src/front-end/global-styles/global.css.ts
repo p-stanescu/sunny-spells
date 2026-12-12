@@ -1,6 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
 export const cornerRadius = '1.5rem';
+export const pillRadius = '2.5rem';
 
 globalStyle('*, *::before, *::after', {
   boxSizing: 'border-box',

@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
+import { pillRadius } from '../../../global-styles/global.css.ts';
 import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const slideSelectorContainer = style({
@@ -15,7 +16,7 @@ export const slideSelectorContainer = style({
   pointerEvents: 'none',
 
   // Skin
-  borderRadius: '999rem',
+  borderRadius: pillRadius,
   backgroundColor: '#DDE3DC',
 
   '@media': {
