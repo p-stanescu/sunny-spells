@@ -1,11 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-async function expectKeyboardFocus(locator: Locator): Promise<void> {
-  await expect(locator).toBeFocused();
-  await expect(locator).toHaveCSS('outline-style', 'solid');
-  await expect(locator).toHaveCSS('outline-width', '3px');
-}
-
 async function focusWithKeyboard(page: Page, locator: Locator): Promise<void> {
   // WebKit uses Option+Tab to include buttons and links in keyboard navigation.
   const tabKey =
@@ -103,7 +97,8 @@ for (const { name, width, height } of viewports) {
 
       const search = page.getByRole('searchbox', { name: 'Search parks' });
       await focusWithKeyboard(page, search);
-      await expectKeyboardFocus(search);
+      await expect(search).toBeFocused();
+      await expect(search).toHaveCSS('outline-style', 'none');
       await search.fill('Lake District');
       await expect(page.locator('article')).toHaveCount(1);
       await expect(page.getByRole('article').getByRole('heading')).toHaveText(

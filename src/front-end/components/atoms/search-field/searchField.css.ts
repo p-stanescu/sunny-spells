@@ -18,6 +18,7 @@ export const input = style({
   padding: 'clamp(0.75rem, 2vw, 1rem) clamp(1rem, 2.5vw, 1.25rem)',
 
   // Skin
+  outline: 'none',
   border: '0.0625rem solid #757E7147',
   borderRadius: '1.75rem',
   backgroundColor: '#FFFEFA',
@@ -25,11 +26,4 @@ export const input = style({
 
   color: '#243C32',
   '::placeholder': { color: secondaryTextColor, opacity: 1 },
-
-  selectors: {
-    '&:focus-visible': {
-      // Skin
-      outline: '0.1875rem solid #476756',
-    },
-  },
 });
