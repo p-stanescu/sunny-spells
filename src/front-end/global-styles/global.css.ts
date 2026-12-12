@@ -1,24 +1,31 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
+// Design tokens
 export const cornerRadius = '1.5rem';
 export const pillRadius = '2.5rem';
 
+// Reset
 globalStyle('*, *::before, *::after', {
   boxSizing: 'border-box',
 });
 
-globalStyle('body', {
+globalStyle('body, h1, h2, h3, p', {
   margin: 0,
+});
+
+globalStyle('button, input, textarea, select', {
+  font: 'inherit',
+});
+
+// Page defaults
+globalStyle('body', {
   backgroundColor: '#F6F8EF',
   fontFamily: 'system-ui, sans-serif',
   fontSize: 'clamp(1rem, 0.875rem + 0.5vw, 1.25rem)',
   lineHeight: 1.45,
 });
 
-globalStyle('h1, h2, h3, p', {
-  margin: 0,
-});
-
+// Shared typography
 export const pageHeading = style({
   fontSize: 'clamp(1.5rem, 1.25rem + 2vw, 3rem)',
   lineHeight: 1.1,
@@ -38,10 +45,7 @@ export const labelText = style({
   lineHeight: 1.25,
 });
 
-globalStyle('button, input, textarea, select', {
-  font: 'inherit',
-});
-
+// View transitions
 globalStyle('::view-transition-old(root), ::view-transition-new(root)', {
   animationDuration: '100ms',
   '@media': {
