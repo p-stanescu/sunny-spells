@@ -3,14 +3,16 @@ import { useEffect, useState } from 'react';
 import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type { UserLocationState } from './types/userLocationTypes.ts';
 
+const loadingState: UserLocationState = {
+  userLocationStatus: 'loading',
+  coordinate: null,
+  error: null,
+};
+
 export function getUserCoordinates(
   setUserLocation: (state: UserLocationState) => void,
 ): void {
-  setUserLocation({
-    userLocationStatus: 'loading',
-    coordinate: null,
-    error: null,
-  });
+  setUserLocation(loadingState);
 
   navigator.geolocation.getCurrentPosition(
     (position: GeolocationPosition): void => {
@@ -119,11 +121,8 @@ export async function subscribeToLocationPermissionChanges(
 }
 
 export function useUserLocation(): UserLocationState {
-  const [userLocation, setUserLocation] = useState<UserLocationState>({
-    userLocationStatus: 'loading',
-    coordinate: null,
-    error: null,
-  });
+  const [userLocation, setUserLocation] =
+    useState<UserLocationState>(loadingState);
 
   useEffect(() => {
     const permissionSubscriptionController = new AbortController();

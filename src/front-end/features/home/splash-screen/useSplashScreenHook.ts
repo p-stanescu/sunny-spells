@@ -15,21 +15,19 @@ export const splashDuration = 3300;
  */
 
 export function useSplashScreenHook(): SplashScreenState {
-  const initialSplashPhase: SplashScreenPhase =
-    window.location.pathname === '/' ? 'visible' : 'hidden';
-
-  const [splashPhase, setSplashPhase] =
-    useState<SplashScreenPhase>(initialSplashPhase);
+  const [splashPhase, setSplashPhase] = useState<SplashScreenPhase>(() =>
+    window.location.pathname === '/' ? 'visible' : 'hidden',
+  );
 
   useEffect(() => {
+    if (splashPhase !== 'visible') return;
+
     const splashFadeTimeout = window.setTimeout(() => {
-      setSplashPhase((currentPhase) =>
-        currentPhase === 'visible' ? 'leaving' : currentPhase,
-      );
+      setSplashPhase('leaving');
     }, splashDuration);
 
     return (): void => window.clearTimeout(splashFadeTimeout);
-  }, []);
+  }, [splashPhase]);
 
   return { splashPhase, setSplashPhase };
 }

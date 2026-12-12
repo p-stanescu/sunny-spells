@@ -61,27 +61,19 @@ describe('SplashScreen unit test cases', () => {
 
   const directLinkTestCases = [
     { testPathname: '/home' },
+    { testPathname: '/map' },
     { testPathname: '/national-parks' },
   ];
 
   it.each(directLinkTestCases)(
-    'should keep the splash hidden when opening $testPathname directly',
+    'skips the splash and its timer when opening $testPathname directly',
     ({ testPathname }) => {
       window.history.replaceState(null, '', testPathname);
 
       render(<SplashScreen />);
 
-      const actualSplashScreen = screen.queryByRole('main');
-
-      expect(actualSplashScreen).not.toBeInTheDocument();
-
-      act(() => {
-        vi.advanceTimersByTime(splashDuration);
-      });
-
-      const actualSplashAfterDuration = screen.queryByRole('main');
-
-      expect(actualSplashAfterDuration).not.toBeInTheDocument();
+      expect(screen.queryByRole('main')).not.toBeInTheDocument();
+      expect(vi.getTimerCount()).toBe(0);
     },
   );
 });
