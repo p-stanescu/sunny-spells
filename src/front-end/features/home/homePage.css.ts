@@ -10,8 +10,7 @@ export { pageHeading as homeHeading } from '../../global-styles/global.css.ts';
 export const bannerImage = style({
   // Structure
   width: '100%',
-  // Scale from 80px at 375px wide to 192px at 768px wide.
-  height: 'clamp(5rem, 28.5vw - 1.68rem, 12rem)',
+  height: 'clamp(5rem, 25vw, 12rem)',
   objectFit: 'cover',
 
   // Skin

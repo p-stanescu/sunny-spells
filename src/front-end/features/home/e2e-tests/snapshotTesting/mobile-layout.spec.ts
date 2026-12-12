@@ -149,12 +149,13 @@ test('the home banner grows with width and moves beside the heading on a portrai
   const intro = page.locator('main > header');
 
   for (const { width, height, bannerHeight } of [
+    { width: 300, height: 568, bannerHeight: 80 },
     { width: 320, height: 568, bannerHeight: 80 },
-    { width: 375, height: 667, bannerHeight: 80 },
-    { width: 390, height: 844, bannerHeight: 84 },
-    { width: 390, height: 620, bannerHeight: 84 },
-    { width: 412, height: 924, bannerHeight: 91 },
-    { width: 767, height: 1024, bannerHeight: 192 },
+    { width: 375, height: 667, bannerHeight: 93.75 },
+    { width: 390, height: 844, bannerHeight: 97.5 },
+    { width: 390, height: 620, bannerHeight: 97.5 },
+    { width: 412, height: 924, bannerHeight: 103 },
+    { width: 767, height: 1024, bannerHeight: 191.75 },
   ]) {
     await page.setViewportSize({ width, height });
     const photo = await banner.boundingBox();
