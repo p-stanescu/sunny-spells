@@ -11,7 +11,6 @@ export const slideSelectorContainer = style({
   display: 'flex',
   gap: '1.7rem',
 
-  width: 'fit-content',
   padding: '0.6375rem 0.85rem',
   pointerEvents: 'none',
 

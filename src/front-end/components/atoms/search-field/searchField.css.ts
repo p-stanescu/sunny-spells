@@ -14,7 +14,6 @@ export const label = style({
 export const input = style({
   // Structure
   width: '100%',
-  minHeight: '3rem',
   scrollMarginBlock: '0.25rem',
   padding: 'clamp(0.75rem, 2vw, 1rem) clamp(1rem, 2.5vw, 1.25rem)',
 

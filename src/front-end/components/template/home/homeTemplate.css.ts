@@ -13,7 +13,6 @@ export const layout = style({
   display: 'grid',
   gridTemplateRows: 'auto auto 1fr',
   flex: '1 0 auto',
-  minWidth: 0,
 
   '@media': {
     [MOBILE_MEDIA_QUERY]: {

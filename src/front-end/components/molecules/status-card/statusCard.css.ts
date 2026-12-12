@@ -42,7 +42,7 @@ export const description = style({
   color: '#6A706A',
 });
 
-export const errorDescription = style([
-  description,
-  { maxWidth: '27ch', color: '#5D625C' },
-]);
+export const errorDescription = style({
+  maxWidth: '27ch',
+  color: '#5D625C',
+});

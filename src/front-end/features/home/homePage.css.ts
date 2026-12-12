@@ -31,7 +31,6 @@ export const bannerImage = style({
 export const header = style({
   // Structure
   display: 'grid',
-  minWidth: 0,
   paddingTop: '2rem',
   paddingInline: '1.5rem',
   '@media': {

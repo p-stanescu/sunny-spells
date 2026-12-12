@@ -35,7 +35,6 @@ export const header = style({
 export const parkGrid = style({
   // Structure
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: '1.25rem',
 
   margin: 0,
@@ -56,7 +55,6 @@ export const parkGrid = style({
 
 export const emptySearchState = style({
   // Structure
-  minWidth: 0,
   padding: '2rem 1.25rem',
 
   // Skin

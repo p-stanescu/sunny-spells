@@ -15,7 +15,7 @@ globalStyle('body, h1, h2, h3, p', {
   margin: 0,
 });
 
-globalStyle('button, input, textarea, select', {
+globalStyle('button, input', {
   font: 'inherit',
 });
 

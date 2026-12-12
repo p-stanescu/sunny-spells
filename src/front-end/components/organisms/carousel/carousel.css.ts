@@ -9,7 +9,6 @@ import { slideSelectorContainer } from '../../molecules/carousel-slide-selectors
 export const carouselContainer = style({
   display: 'grid',
   gridTemplateRows: '1fr auto',
-  minHeight: 0,
   paddingBottom: '1.5rem',
   '@media': {
     [MOBILE_MEDIA_QUERY]: { paddingBottom: '1rem' },
@@ -62,8 +61,6 @@ export const viewport = style({
 export const slide = style({
   display: 'grid',
   flex: '0 0 100%',
-
-  minWidth: 0,
   padding: '1.5rem 0 5.5rem',
 
   scrollSnapAlign: 'start',
