@@ -1,4 +1,5 @@
 import { style } from '@vanilla-extract/css';
+import { WIDE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const label = style({
   // Structure
@@ -24,6 +25,9 @@ export const input = style({
   color: '#243C32',
   fontSize: 'clamp(1rem, 0.375rem + 2.5vw, 2.25rem)',
   lineHeight: 1.3,
+  '@media': {
+    [WIDE_MEDIA_QUERY]: { fontSize: 'clamp(1.25rem, 2vw, 1.75rem)' },
+  },
 
   selectors: {
     '&:focus-visible': {

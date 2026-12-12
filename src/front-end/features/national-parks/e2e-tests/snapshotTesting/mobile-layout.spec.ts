@@ -1,6 +1,36 @@
 import { expect, test } from '@playwright/test';
 
 for (const viewport of [
+  { width: 768, height: 1024 },
+  { width: 1376, height: 1032 },
+]) {
+  test(`tablet gallery reflows to one column with larger text at ${viewport.width} by ${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/national-parks');
+    const cards = page.getByRole('article');
+    await expect(cards).toHaveCount(15);
+    const first = cards.first();
+    const second = cards.nth(1);
+    expect((await first.boundingBox())!.y).toBe(
+      (await second.boundingBox())!.y,
+    );
+
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    expect((await second.boundingBox())!.y).toBeGreaterThan(
+      (await first.boundingBox())!.y,
+    );
+    const scroller = page.getByRole('main').locator('..');
+    expect(
+      await scroller.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      ),
+    ).toBe(0);
+  });
+}
+
+for (const viewport of [
   { width: 667, height: 375 },
   { width: 924, height: 412 },
 ]) {
@@ -83,7 +113,7 @@ for (const viewport of [
       );
     } else {
       const cardGap = await page
-        .getByRole('main')
+        .getByRole('region', { name: 'National park results' })
         .evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
       const navigationGap = navigationBounds.y - (lastCard.y + lastCard.height);
       expect(navigationGap).toBeCloseTo(cardGap, 0);

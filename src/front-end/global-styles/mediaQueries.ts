@@ -1,5 +1,8 @@
 export const MOBILE_MEDIA_QUERY = '(max-width: 600px)';
 
+export const TABLET_PORTRAIT_MEDIA_QUERY =
+  '(min-width: 768px) and (orientation: portrait)';
+
 export const WIDE_MEDIA_QUERY =
   '(min-width: 1024px) and (min-height: 600px) and (orientation: landscape)';
 

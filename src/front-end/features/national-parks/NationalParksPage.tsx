@@ -14,19 +14,18 @@ export function NationalParksPage(): ReactNode {
 
   return (
     <NationalParksTemplate>
-      <header>
-        <Heading headingSize="h1" className={styles.nationalParksHeading}>
-          National Parks
-        </Heading>
-      </header>
-
       <section className={styles.gallery} aria-label="National park results">
-        <SearchField
-          label="Search parks"
-          placeholder="Search national parks"
-          value={nationalParkSearchQuery}
-          onSearchQueryChange={setNationalParkSearchQuery}
-        />
+        <header className={styles.header}>
+          <Heading headingSize="h1" className={styles.nationalParksHeading}>
+            National Parks
+          </Heading>
+          <SearchField
+            label="Search parks"
+            placeholder="Search national parks"
+            value={nationalParkSearchQuery}
+            onSearchQueryChange={setNationalParkSearchQuery}
+          />
+        </header>
 
         {matchingParks.length > 0 ? (
           <ul className={styles.parkGrid}>

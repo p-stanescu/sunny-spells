@@ -24,4 +24,7 @@ export const nationalParksHeading = style({
   fontWeight: 400,
   lineHeight: 1,
   letterSpacing: '-0.035em',
+  '@media': {
+    [WIDE_MEDIA_QUERY]: { fontSize: 'clamp(3rem, 5vw, 4.5rem)' },
+  },
 });
