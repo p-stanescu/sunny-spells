@@ -22,7 +22,7 @@ export const bannerImage = style({
       alignSelf: 'stretch',
       marginTop: '-1.5rem',
       // Reach the page edge beyond the centred content's gutter.
-      width: 'calc(100% + max(2rem, (100vw - 80rem) / 2))',
+      width: 'calc(100% + max(2rem, (100cqi - 80rem - 8.5rem) / 2))',
       aspectRatio: '5 / 2',
       borderRadius: '0 0 0 1.5rem',
     },
@@ -34,8 +34,7 @@ export const header = style({
   display: 'grid',
   minWidth: 0,
   paddingTop: '2rem',
-  paddingLeft: '1.5rem',
-  paddingRight: '1.5rem',
+  paddingInline: '1.5rem',
   '@media': {
     [MOBILE_MEDIA_QUERY]: { paddingTop: '1rem' },
     [WIDE_MEDIA_QUERY]: {

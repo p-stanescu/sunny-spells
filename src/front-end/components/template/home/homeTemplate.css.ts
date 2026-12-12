@@ -1,7 +1,6 @@
 import { style } from '@vanilla-extract/css';
 import {
   MOBILE_MEDIA_QUERY,
-  MOBILE_LANDSCAPE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
 
@@ -16,9 +15,6 @@ export const layout = style({
     [MOBILE_MEDIA_QUERY]: {
       display: 'flex',
       flexDirection: 'column',
-    },
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      flex: 1,
     },
     [WIDE_MEDIA_QUERY]: {
       gridTemplateAreas: '"intro banner" "parks parks"',

@@ -1,13 +1,13 @@
 import { style } from '@vanilla-extract/css';
 import { cornerRadius, pageHeading } from '../../global-styles/global.css.ts';
 import {
-  TABLET_PORTRAIT_MEDIA_QUERY,
-  WIDE_MEDIA_QUERY,
+  GALLERY_TABLET_MEDIA_QUERY,
+  GALLERY_WIDE_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
 
 export const nationalParksHeading = style([pageHeading, { color: '#243C32' }]);
 
-const wideColumns = 'repeat(auto-fill, minmax(min(100%, 28rem), 1fr))';
+const wideColumns = 'repeat(auto-fill, minmax(min(100%, 25rem), 1fr))';
 
 export const gallery = style({
   // Structure
@@ -21,7 +21,7 @@ export const header = style({
   gap: 'inherit',
   alignItems: 'center',
   '@media': {
-    [WIDE_MEDIA_QUERY]: {
+    [GALLERY_WIDE_MEDIA_QUERY]: {
       gridTemplateColumns: wideColumns,
       marginBottom: '1.5rem',
     },
@@ -40,20 +40,21 @@ export const parkGrid = style({
   // Skin
   listStyle: 'none',
   '@media': {
-    [TABLET_PORTRAIT_MEDIA_QUERY]: {
-      gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 20rem), 1fr))',
-      gap: 'inherit',
+    '(min-width: 768px)': { gap: 'inherit' },
+    [GALLERY_TABLET_MEDIA_QUERY]: {
+      gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 19rem), 1fr))',
     },
-    [WIDE_MEDIA_QUERY]: {
+    [GALLERY_WIDE_MEDIA_QUERY]: {
       gridTemplateColumns: wideColumns,
-      gap: 'inherit',
     },
   },
 });
 
 export const emptySearchState = style({
   // Structure
+  minWidth: 0,
   padding: '2rem 1.25rem',
+  overflowWrap: 'anywhere',
 
   // Skin
   border: '0.0625rem dashed #AEB8B0',

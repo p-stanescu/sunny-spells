@@ -3,7 +3,7 @@ import resetMapViewIcon from '../../images/icons/reset-map-view.svg';
 
 import {
   MOBILE_MEDIA_QUERY,
-  MOBILE_LANDSCAPE_MEDIA_QUERY,
+  SIDEBAR_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
 
 export const mapPage = style({
@@ -14,10 +14,15 @@ export const mapPage = style({
   },
 });
 
-globalStyle(`${mapPage} .maplibregl-ctrl-bottom-right`, {
+globalStyle(
+  `${mapPage} :is(.maplibregl-ctrl-top-left, .maplibregl-ctrl-bottom-left)`,
+  { left: 'env(safe-area-inset-left)' },
+);
+
+globalStyle(`${mapPage} .maplibregl-ctrl-bottom-left`, {
   bottom: '10rem',
   '@media': {
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: { bottom: 0 },
+    [SIDEBAR_MEDIA_QUERY]: { bottom: 'env(safe-area-inset-bottom)' },
   },
 });
 

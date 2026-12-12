@@ -1,7 +1,5 @@
 import { style } from '@vanilla-extract/css';
 
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
-
 import nationalParkIcon from '../../../images/icons/adventure-ecology-forest-svgrepo-com.svg';
 import mapPinIcon from '../../../images/icons/map-pin-svgrepo-com.svg';
 import tentIcon from '../../../images/icons/tent-1-svgrepo-com.svg';
@@ -10,13 +8,10 @@ export const icon = style({
   // Structure
   display: 'grid',
   width: 'clamp(1.75rem, 8cqi, 3rem)',
-  aspectRatio: '1',
-
-  '@media': {
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      width: '2rem',
-    },
+  '@container': {
+    '(max-width: 7rem)': { width: 'clamp(1.75rem, 55cqi, 2.25rem)' },
   },
+  aspectRatio: '1',
 });
 
 const svgIcon = style({

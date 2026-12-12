@@ -48,6 +48,7 @@ const localSecureHeaders = {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const isBrowserTest = process.env.PLAYWRIGHT_TEST === 'true';
 
   // Vite only uses this proxy when serving locally, not when building.
   const localProxyServer = {
@@ -69,22 +70,24 @@ export default defineConfig(({ mode }) => {
 
     // Expose the real map to browser tests only when their dev server requests it.
     resolve: {
-      alias:
-        process.env.PLAYWRIGHT_TEST === 'true'
-          ? {
-              './create-map/createMap.ts': fileURLToPath(
-                new URL(
-                  './src/front-end/features/map/e2e-tests/test-helpers/createMapForTests.ts',
-                  import.meta.url,
-                ),
+      alias: isBrowserTest
+        ? {
+            './create-map/createMap.ts': fileURLToPath(
+              new URL(
+                './src/front-end/features/map/e2e-tests/test-helpers/createMapForTests.ts',
+                import.meta.url,
               ),
-            }
-          : {},
+            ),
+          }
+        : {},
     },
 
     server: {
+      host: isBrowserTest ? 'localhost' : env.FRONTEND_HOST,
       port: Number(env.FRONTEND_PORT),
       strictPort: true,
+      // Keep infrastructure files and local caches outside the dev server.
+      fs: { allow: ['index.html', 'src/front-end', 'node_modules'] },
       headers: localSecureHeaders,
       proxy: localProxyServer,
     },

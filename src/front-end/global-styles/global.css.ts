@@ -8,8 +8,9 @@ globalStyle('*, *::before, *::after', {
 
 globalStyle('body', {
   margin: 0,
+  backgroundColor: '#F6F8EF',
   fontFamily: 'system-ui, sans-serif',
-  fontSize: 'clamp(1rem, 0.8125rem + 0.75vmin, 1.25rem)',
+  fontSize: 'clamp(1rem, 0.875rem + 0.5vw, 1.25rem)',
   lineHeight: 1.45,
 });
 
@@ -18,17 +19,20 @@ globalStyle('h1, h2, h3, p', {
 });
 
 export const pageHeading = style({
-  fontSize: 'clamp(1.5rem, 1rem + 3.125vmin, 3rem)',
+  fontSize: 'clamp(1.5rem, 1.25rem + 2vw, 3rem)',
   lineHeight: 1.1,
 });
 
 export const cardTitle = style({
-  fontSize: 'clamp(1.25rem, 1rem + 1vmin, 1.625rem)',
+  fontSize: 'clamp(1.25rem, 1rem + 1vw, 1.5rem)',
+  '@media': {
+    '(min-width: 50rem)': { fontSize: 'clamp(1.5rem, 1rem + 1vmin, 1.625rem)' },
+  },
   lineHeight: 1.2,
 });
 
 export const labelText = style({
-  fontSize: 'clamp(0.8125rem, 0.6875rem + 0.75vmin, 1.125rem)',
+  fontSize: 'clamp(0.8125rem, 0.6875rem + 0.75vw, 1.125rem)',
   fontWeight: 600,
   lineHeight: 1.25,
 });
@@ -44,6 +48,8 @@ globalStyle('::view-transition-old(root), ::view-transition-new(root)', {
   },
 });
 
-// Show the current navigation throughout the page cross-fade.
-globalStyle('::view-transition-old(navigation)', { display: 'none' });
-globalStyle('::view-transition-new(navigation)', { animation: 'none' });
+// Keep the previous navbar underneath until WebKit paints the new one.
+globalStyle(
+  '::view-transition-old(navigation), ::view-transition-new(navigation)',
+  { animation: 'none' },
+);

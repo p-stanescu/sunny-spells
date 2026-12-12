@@ -1,7 +1,7 @@
 import { style } from '@vanilla-extract/css';
 
 import { cornerRadius } from '../../../global-styles/global.css.ts';
-import { MOBILE_LANDSCAPE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import { SIDEBAR_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
 export const navbar = style({
   // Structure
@@ -11,9 +11,8 @@ export const navbar = style({
   zIndex: 1,
   viewTransitionName: 'navigation',
   containerType: 'inline-size',
-  width: 'min(48rem, calc(100% - 1.5rem))',
-  margin: 'auto auto 0',
-  marginBottom: 'max(1rem, env(safe-area-inset-bottom))',
+  width: 'calc(100% - 1.5rem)',
+  margin: 'auto auto max(1rem, env(safe-area-inset-bottom))',
 
   // Skin
   backgroundColor: '#FDFDF8',
@@ -21,12 +20,20 @@ export const navbar = style({
   borderRadius: cornerRadius,
 
   '@media': {
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
-      order: -1,
-      width: '4rem',
-      height: 'calc((100dvh - 1.5rem) * 0.9025)',
-      top: 'calc(0.75rem + (100dvh - 1.5rem) * 0.04875)',
-      margin: 'calc(0.75rem + (100dvh - 1.5rem) * 0.04875) 0.5rem',
+    [SIDEBAR_MEDIA_QUERY]: {
+      gridColumn: 2,
+      alignSelf: 'start',
+      width: '3.5rem',
+      height: '16rem',
+      top: 'max(1rem, 50dvh - 8rem)',
+      bottom: 'auto',
+      margin: '0 0.5rem',
+    },
+    '(min-width: 960px)': {
+      width: '6.5rem',
+      height: '24rem',
+      top: 'max(1rem, 50dvh - 12rem)',
+      marginInline: '1rem',
     },
   },
 });
@@ -42,7 +49,7 @@ export const navigationList = style({
   listStyle: 'none',
 
   '@media': {
-    [MOBILE_LANDSCAPE_MEDIA_QUERY]: {
+    [SIDEBAR_MEDIA_QUERY]: {
       height: '100%',
       gridTemplateColumns: 'minmax(0, 1fr)',
       gridTemplateRows: 'repeat(3, 1fr)',

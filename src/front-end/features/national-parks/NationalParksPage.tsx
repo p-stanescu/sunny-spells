@@ -8,6 +8,8 @@ import { NationalParksTemplate } from '../../components/template/national-parks/
 import * as styles from './nationalParksPage.css.ts';
 import { useNationalParksGallerySearch } from './useNationalParksGallerySearch.ts';
 
+const maxQueryLengthInMessage = 50;
+
 export function NationalParksPage(): ReactNode {
   const { nationalParkSearchQuery, setNationalParkSearchQuery, matchingParks } =
     useNationalParksGallerySearch();
@@ -49,8 +51,9 @@ export function NationalParksPage(): ReactNode {
           </ul>
         ) : (
           <p className={styles.emptySearchState} role="status">
-            No national parks match “{nationalParkSearchQuery}”. Try another
-            search.
+            {nationalParkSearchQuery.length > maxQueryLengthInMessage
+              ? 'No national parks found. Try a shorter search.'
+              : `No national parks match “${nationalParkSearchQuery}”. Try another search.`}
           </p>
         )}
       </section>

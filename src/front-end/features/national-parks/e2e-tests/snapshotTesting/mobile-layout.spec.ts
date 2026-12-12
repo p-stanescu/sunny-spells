@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 for (const viewport of [
   { width: 768, height: 1024 },
@@ -84,7 +84,7 @@ for (const viewport of [
   { width: 844, height: 390 },
   { width: 1280, height: 900 },
 ]) {
-  test(`gallery scrolls behind navigation at ${viewport.width} by ${viewport.height}`, async ({
+  test(`navigation stays in place while the gallery scrolls at ${viewport.width} by ${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -98,6 +98,7 @@ for (const viewport of [
     const contentBounds = await content.boundingBox();
     expect(contentBounds?.height).toBe(viewport.height);
     expect(contentBounds?.width).toBe(viewport.width);
+    const initialNavigation = await navigation.boundingBox();
 
     await content.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
@@ -107,16 +108,136 @@ for (const viewport of [
     if (lastCard === null || navigationBounds === null)
       throw new Error('Gallery or navigation is not visible');
 
-    if (viewport.height <= 500) {
-      expect(lastCard.x).toBeGreaterThan(
-        navigationBounds.x + navigationBounds.width,
-      );
-    } else {
-      const cardGap = await page
-        .getByRole('region', { name: 'National park results' })
-        .evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
-      const navigationGap = navigationBounds.y - (lastCard.y + lastCard.height);
-      expect(navigationGap).toBeCloseTo(cardGap, 0);
+    expect(navigationBounds.x).toBe(initialNavigation!.x);
+    expect(navigationBounds.y).toBeCloseTo(initialNavigation!.y, 0);
+    if (viewport.width > 500) {
+      expect(lastCard.x + lastCard.width).toBeLessThan(navigationBounds.x);
     }
+    const cardGap = await page
+      .getByRole('main')
+      .getByRole('list')
+      .evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
+    const bottom = viewport.width > 500 ? viewport.height : navigationBounds.y;
+    expect(bottom - lastCard.y - lastCard.height).toBeCloseTo(cardGap, 0);
   });
 }
+
+// A browser can scroll the gallery and move the sticky navbar as its viewport
+// shrinks. The controls inside each should keep their size and spacing.
+function controlLayout(elements: Locator): Promise<DOMRectInit[]> {
+  return elements.evaluateAll((items) =>
+    items.map((item) => {
+      const { x, y, width, height } = item.getBoundingClientRect();
+      const section = item.closest('main, nav')!;
+      return { x, y: y - section.getBoundingClientRect().y, width, height };
+    }),
+  );
+}
+
+for (const { width, height, visibleHeight } of [
+  { width: 390, height: 737, visibleHeight: 368 },
+  { width: 844, height: 330, visibleHeight: 82 },
+  { width: 768, height: 1024, visibleHeight: 490 },
+  { width: 1024, height: 768, visibleHeight: 380 },
+]) {
+  test(`gallery follows the browser height without squeezing controls at the ${width}px breakpoint`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/national-parks');
+    const search = page.getByRole('searchbox');
+    await expect(search).toBeVisible();
+    const scroller = page.getByRole('main').locator('..');
+    const controls = page.locator('main h1, main input, nav a');
+    const before = await controlLayout(controls);
+    await search.click();
+    await page.setViewportSize({ width, height: visibleHeight });
+    await expect(scroller).toHaveCSS('height', `${visibleHeight}px`);
+    await search.fill('Lake District');
+    await search.scrollIntoViewIfNeeded();
+    await expect(search).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('article')).toHaveCount(1);
+    expect(await controlLayout(controls)).toEqual(before);
+    await expect(page).toHaveScreenshot(`parks-keyboard-${width}.png`);
+
+    const status = page.getByRole('status');
+    for (const query of ['W'.repeat(50), 'W'.repeat(250)]) {
+      await search.fill(query);
+      await expect(search).toHaveValue(query);
+      await expect(status).toBeVisible();
+      expect(await controlLayout(controls)).toEqual(before);
+      expect(
+        await scroller.evaluate(
+          (element) => element.scrollWidth - element.clientWidth,
+        ),
+      ).toBe(0);
+    }
+    await expect(status).toHaveText(
+      'No national parks found. Try a shorter search.',
+    );
+    await page.setViewportSize({ width, height });
+    await search.blur();
+    expect(await controlLayout(controls)).toEqual(before);
+    await expect(page).toHaveScreenshot(`parks-long-search-${width}.png`);
+    await search.clear();
+    await expect(page.getByRole('article')).toHaveCount(15);
+  });
+
+  test(`pressing Done keeps the gallery steady through keyboard dismissal at the ${width}px breakpoint`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/national-parks');
+    const search = page.getByRole('searchbox');
+    await search.click();
+    await search.fill('Lake District');
+    await expect(page.getByRole('article')).toHaveCount(1);
+    const gallery = page.locator('main h1, main input, article, nav a');
+    const before = await controlLayout(gallery);
+    const navigation = page.getByRole('navigation');
+    const scroller = page.getByRole('main').locator('..');
+    const initialNavigation = await navigation.boundingBox();
+
+    await page.setViewportSize({ width, height: visibleHeight });
+    await search.scrollIntoViewIfNeeded();
+    const openNavigation = await navigation.boundingBox();
+    // iOS Done can blur the input before the viewport grows back to full height.
+    await search.blur();
+    expect(await navigation.boundingBox()).toEqual(openNavigation);
+    expect(await controlLayout(gallery)).toEqual(before);
+
+    const halfway = Math.round((visibleHeight + height) / 2);
+    await page.setViewportSize({ width, height: halfway });
+    await expect(scroller).toHaveCSS('height', `${halfway}px`);
+    expect(await controlLayout(gallery)).toEqual(before);
+    await page.setViewportSize({ width, height });
+    await expect(scroller).toHaveCSS('height', `${height}px`);
+    expect(await navigation.boundingBox()).toEqual(initialNavigation);
+    expect(await controlLayout(gallery)).toEqual(before);
+  });
+}
+
+test('rotation repositions navigation while the search box stays focused across breakpoints', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 737 });
+  await page.goto('/national-parks');
+  const search = page.getByRole('searchbox');
+  const navigation = page.getByRole('navigation');
+  await search.click();
+  await page.setViewportSize({ width: 390, height: 368 });
+  await page.setViewportSize({ width: 844, height: 330 });
+  await expect(navigation).toBeInViewport({ ratio: 1 });
+  const landscape = await navigation.boundingBox();
+  expect(landscape!.x).toBeGreaterThan(700);
+  await page.setViewportSize({ width: 844, height: 82 });
+  await expect(search).toBeFocused();
+  expect(await navigation.boundingBox()).toMatchObject({
+    x: landscape!.x,
+    width: landscape!.width,
+    height: landscape!.height,
+  });
+  await page.setViewportSize({ width: 390, height: 737 });
+  await expect(navigation).toBeInViewport({ ratio: 1 });
+  expect((await navigation.boundingBox())!.y).toBeGreaterThan(600);
+});

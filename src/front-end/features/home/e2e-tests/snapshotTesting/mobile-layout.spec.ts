@@ -42,16 +42,14 @@ async function expectNavigationLayout(
   expect(bounds.x).toBeGreaterThan(0);
   expect(bounds.y + bounds.height).toBeLessThan(height);
 
-  if (width > height && height <= 500) {
-    expect(bounds.width).toBeLessThanOrEqual(64);
-    const contentBounds = await page
-      .getByRole('main')
-      .locator(':scope > header')
-      .boundingBox();
-    expect(contentBounds?.x).toBeGreaterThanOrEqual(bounds.x + bounds.width);
+  if (width > 500) {
+    expect(bounds.x).toBeGreaterThan(width / 2);
+    expect(bounds.height).toBeGreaterThan(bounds.width);
+    expect(width - bounds.x - bounds.width).toBeLessThanOrEqual(16);
+    expect(bounds.y + bounds.height / 2).toBeCloseTo(height / 2, 0);
   } else {
-    expect(bounds.height).toBeLessThanOrEqual(width <= 600 ? 100 : 144);
-    expect(bounds.width).toBeCloseTo(Math.min(768, width - 24), 0);
+    expect(bounds.height).toBeLessThanOrEqual(100);
+    expect(bounds.width).toBeCloseTo(width - 24, 0);
     expect(bounds.x).toBeCloseTo((width - bounds.width) / 2, 0);
   }
 
@@ -64,23 +62,6 @@ async function expectNavigationLayout(
         (element) => element.scrollWidth <= element.clientWidth,
       ),
     ).toBe(true);
-  }
-}
-
-async function expectSlimNavigation(page: Page): Promise<void> {
-  const navigation = page.getByRole('navigation', {
-    name: 'Primary navigation',
-  });
-  const bounds = await navigation.boundingBox();
-  expect(bounds!.height).toBeLessThanOrEqual(80);
-  for (const link of await navigation.getByRole('link').all()) {
-    const label = await link.locator(':scope > span').last().boundingBox();
-    const icon = await link.locator('[aria-hidden="true"]').boundingBox();
-    expect(label!.x + label!.width).toBeLessThan(icon!.x);
-    expect(label!.y + label!.height / 2).toBeCloseTo(
-      icon!.y + icon!.height / 2,
-      0,
-    );
   }
 }
 
@@ -104,8 +85,9 @@ async function expectHomeGaps(page: Page): Promise<void> {
     .boundingBox();
   if (!card || !dots || !navbar) throw new Error('Home content is not visible');
   const cardToDots = dots.y - (card.y + card.height);
-  const dotsToNavigation = navbar.y - (dots.y + dots.height);
-  expect(dotsToNavigation).toBeCloseTo(cardToDots, 0);
+  const bottom =
+    navbar.width > navbar.height ? navbar.y : page.viewportSize()!.height;
+  expect(bottom - (dots.y + dots.height)).toBeCloseTo(cardToDots, 0);
 }
 
 async function expectHomeLayout(
@@ -115,7 +97,6 @@ async function expectHomeLayout(
 ): Promise<void> {
   const selectors = page.getByLabel('Choose carousel slide');
   if (width >= 1024 && height >= 600 && width > height) {
-    await expectSlimNavigation(page);
     await expectBannerEdges(page);
     await expectParkGrid(page);
     return;
@@ -151,7 +132,8 @@ async function expectBannerEdges(page: Page): Promise<void> {
   const banner = page.getByRole('img', { name: /^Two hikers/ });
   const bounds = await banner.boundingBox();
   expect(bounds!.y).toBeCloseTo(0, 0);
-  expect(bounds!.x + bounds!.width).toBeCloseTo(page.viewportSize()!.width, 0);
+  const navigation = await page.getByRole('navigation').boundingBox();
+  expect(bounds!.x + bounds!.width).toBeCloseTo(navigation!.x - 16, 0);
   await expect(banner).toHaveCSS('border-top-right-radius', '0px');
   await expect(banner).toHaveCSS('border-bottom-right-radius', '0px');
   await expect(banner).toHaveCSS('border-top-left-radius', '0px');
@@ -180,18 +162,10 @@ async function expectParkGrid(page: Page): Promise<void> {
     expect(card.photoHeight).toBeGreaterThanOrEqual(card.photoWidth - 1);
     if (index > 0) expect(card.x).toBeGreaterThan(bounds[index - 1].right);
   }
-  const viewportWidth = page.viewportSize()!.width;
+  const navigation = await page.getByRole('navigation').boundingBox();
   expect(bounds[0].x).toBeGreaterThan(0);
-  expect(bounds[2].right).toBeLessThan(viewportWidth);
+  expect(bounds[2].right).toBeLessThan(navigation!.x);
 
-  // On these tablet sizes the cards should clear the dock before any scrolling.
-  const initialCardBottom = await cards
-    .last()
-    .evaluate((element) => element.getBoundingClientRect().bottom);
-  const initialNavbar = await page.getByRole('navigation').boundingBox();
-  expect(initialCardBottom).toBeLessThan(initialNavbar!.y);
-
-  await cards.last().scrollIntoViewIfNeeded();
   for (const card of await cards.all()) {
     await expect(card).toBeInViewport({ ratio: 1 });
     const name = await card.getByRole('heading').boundingBox();
@@ -207,8 +181,52 @@ async function expectParkGrid(page: Page): Promise<void> {
   const cardBottom = await cards
     .last()
     .evaluate((element) => element.getBoundingClientRect().bottom);
-  const navbar = await page.getByRole('navigation').boundingBox();
-  expect(navbar!.y - cardBottom).toBeCloseTo(16, 0);
+  expect(page.viewportSize()!.height - cardBottom).toBeCloseTo(16, 0);
+}
+
+for (const route of ['map', 'national-parks']) {
+  test(`navbar stays visible returning from ${route} to Home without location at the phone breakpoint`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 737 });
+    await mockMapWeatherData(page);
+    await page.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = (_success, error): void => {
+        error?.({
+          code: 2,
+          message: 'Location unavailable',
+          PERMISSION_DENIED: 1,
+          POSITION_UNAVAILABLE: 2,
+          TIMEOUT: 3,
+        });
+      };
+    });
+    await page.goto(`/${route}`);
+    const navigation = page.getByRole('navigation', {
+      name: 'Primary navigation',
+    });
+
+    // Pause halfway through the real fade. The DOM stays visible even if WebKit skips painting it.
+    await page.addStyleTag({
+      content: `::view-transition-old(root), ::view-transition-new(root) {
+        animation-play-state: paused;
+        animation-delay: -50ms;
+      }`,
+    });
+    await navigation.getByRole('link', { name: 'Home' }).click();
+    await expect(
+      page.getByRole('alert', { name: 'Location is unavailable' }),
+    ).toBeVisible();
+    const bounds = await navigation.boundingBox();
+    if (!bounds) throw new Error('Navigation is not visible');
+    const { x, y, width, height } = bounds;
+    await expect(page).toHaveScreenshot(`return-home-from-${route}.png`, {
+      // Exclude the changing map tiles outside the rounded corners.
+      clip: { x: x + 8, y: y + 8, width: width - 16, height: height - 16 },
+      animations: 'allow',
+    });
+    await expect(page.locator('html:active-view-transition')).toHaveCount(1);
+  });
 }
 
 function fontSize(text: Locator): Promise<string> {
@@ -362,14 +380,16 @@ for (const { width, height } of viewports) {
 }
 
 const breakpointViewports = [
-  { width: 600, height: 900, grid: false, rail: false },
-  { width: 601, height: 900, grid: false, rail: false },
-  { width: 844, height: 500, grid: false, rail: true },
-  { width: 844, height: 501, grid: false, rail: false },
-  { width: 1023, height: 768, grid: false, rail: false },
-  { width: 1024, height: 768, grid: true, rail: false },
-  { width: 1024, height: 599, grid: false, rail: false },
-  { width: 1024, height: 600, grid: true, rail: false },
+  { width: 500, height: 900, grid: false },
+  { width: 501, height: 900, grid: false },
+  { width: 600, height: 900, grid: false },
+  { width: 601, height: 900, grid: false },
+  { width: 844, height: 500, grid: false },
+  { width: 844, height: 501, grid: false },
+  { width: 1023, height: 768, grid: false },
+  { width: 1024, height: 768, grid: true },
+  { width: 1024, height: 599, grid: false },
+  { width: 1024, height: 600, grid: true },
 ];
 
 async function expectNoContentOverflow(page: Page): Promise<void> {
@@ -392,7 +412,7 @@ async function loadImages(page: Page): Promise<void> {
   });
 }
 
-for (const { width, height, grid, rail } of breakpointViewports) {
+for (const { width, height, grid } of breakpointViewports) {
   for (const route of ['home', 'national-parks', 'map']) {
     test(`breakpoint ${route} at ${width} by ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
@@ -410,10 +430,7 @@ for (const { width, height, grid, rail } of breakpointViewports) {
         await expect(card).toHaveCSS('border-radius', '24px');
         await expect(card.getByRole('img')).toHaveCSS('border-radius', '24px');
       }
-      const bounds = await navigation.boundingBox();
-      expect(bounds!.y).toBeGreaterThanOrEqual(0);
-      expect(bounds!.y + bounds!.height).toBeLessThan(height);
-      expect(bounds!.height > bounds!.width).toBe(rail);
+      await expectNavigationLayout(page, width, height);
       if (route === 'home') {
         await expect(page.getByLabel('Choose carousel slide')).toBeVisible({
           visible: !grid,
@@ -424,7 +441,6 @@ for (const { width, height, grid, rail } of breakpointViewports) {
           .getByRole('img')
           .boundingBox();
         expect(photo!.height).toBeGreaterThanOrEqual(photo!.width - 1);
-        if (grid) await expectSlimNavigation(page);
       }
       await expect(page).toHaveScreenshot(
         `breakpoint-${route}-${width}x${height}.png`,

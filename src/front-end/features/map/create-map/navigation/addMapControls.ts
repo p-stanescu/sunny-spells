@@ -13,7 +13,7 @@ import {
 
 /** Bottom controls are inserted in reverse order: reset, location, then zoom. */
 export function addMapControls(map: Map): void {
-  map.addControl(new AttributionControl(), 'top-right');
+  map.addControl(new AttributionControl(), 'top-left');
 
   const geolocateControl = new GeolocateControl({
     positionOptions: {
@@ -34,6 +34,6 @@ export function addMapControls(map: Map): void {
   ];
 
   for (const control of controls) {
-    map.addControl(control, 'bottom-right');
+    map.addControl(control, 'bottom-left');
   }
 }
