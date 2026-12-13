@@ -8,22 +8,16 @@ import {
 
 export const nearbyNationalParksContainer = style({
   display: 'grid',
-  width: 'calc(100% - 3rem)',
-  maxWidth: '59.8rem',
+  width: '100%',
+  maxWidth: '62.8rem',
   minHeight: 'clamp(25rem, 61dvh, 49rem)',
-  margin: '1.5rem auto 0',
+  paddingInline: '1.5rem',
   '@media': {
     [MOBILE_MEDIA_QUERY]: {
       flex: '1 0 auto',
       minHeight: 'min-content',
-      marginTop: '0.5rem',
     },
     [HOME_BANNER_MEDIA_QUERY]: { gridArea: 'parks' },
-    [WIDE_MEDIA_QUERY]: {
-      width: '100%',
-      maxWidth: 'none',
-      minHeight: 0,
-      margin: 0,
-    },
+    [WIDE_MEDIA_QUERY]: { maxWidth: 'none' },
   },
 });

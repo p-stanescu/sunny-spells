@@ -6,20 +6,13 @@ export const pillRadius = '2.5rem';
 export const secondaryTextColor = '#526158';
 export const smallTextSize = 'clamp(1rem, 1.9vw, 1.125rem)';
 
-// Reset
+// Element defaults
 globalStyle('*', {
   boxSizing: 'border-box',
 });
 
-globalStyle('body, h1, h2, h3, p', {
-  margin: 0,
-});
-
-globalStyle('button, input', {
-  font: 'inherit',
-});
-
 globalStyle('body', {
+  margin: 0,
   backgroundColor: '#F6F8EF',
   fontFamily: 'system-ui, sans-serif',
   fontSize: 'clamp(1.125rem, 2.1vw, 1.25rem)',
@@ -27,12 +20,26 @@ globalStyle('body', {
   overflowWrap: 'anywhere',
 });
 
-// Shared typography
-globalStyle('h1, h2, nav', {
+globalStyle('h1, h2', {
+  margin: 0,
   lineHeight: 1.2,
   textWrap: 'balance',
 });
 
+globalStyle('h3, p', {
+  margin: 0,
+});
+
+globalStyle('nav', {
+  lineHeight: 1.2,
+  textWrap: 'balance',
+});
+
+globalStyle('button, input', {
+  font: 'inherit',
+});
+
+// Shared typography
 export const pageHeading = style({
   color: '#243C32',
   fontSize: 'clamp(1.75rem, 4.2vw, 3rem)',
@@ -47,7 +54,29 @@ export const labelText = style({
   fontWeight: 600,
 });
 
-// View transitions
+// Shared park cards
+export const parkCard = style({
+  // Structure
+  display: 'grid',
+  overflow: 'hidden',
+
+  // Skin
+  borderRadius: cornerRadius,
+  boxShadow: '0 0 1.5rem #243C3214',
+});
+
+export const parkCardImage = style({
+  // Structure
+  alignSelf: 'stretch',
+  objectFit: 'cover',
+
+  // Skin
+  borderRadius: cornerRadius,
+  backgroundColor: '#B8C3B1',
+});
+
+// Navbar links trigger a page transition. Keep the crossfade to 100ms
+// and skip it when the user prefers reduced motion.
 globalStyle('::view-transition-old(root), ::view-transition-new(root)', {
   animationDuration: '100ms',
   '@media': {
@@ -55,7 +84,7 @@ globalStyle('::view-transition-old(root), ::view-transition-new(root)', {
   },
 });
 
-// Keep the previous navbar underneath until WebKit paints the new one.
+// Keeps the previous navbar underneath until WebKit paints the new one.
 globalStyle(
   '::view-transition-old(navigation), ::view-transition-new(navigation)',
   { animation: 'none' },

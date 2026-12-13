@@ -2,7 +2,8 @@ import { style } from '@vanilla-extract/css';
 
 import {
   cardTitle,
-  cornerRadius,
+  parkCard,
+  parkCardImage,
   secondaryTextColor,
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
@@ -12,47 +13,42 @@ import {
   GALLERY_WIDE_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
 
-export const card = style({
-  // Structure
-  display: 'grid',
-  height: '100%',
-  gridTemplateColumns: 'minmax(8.5rem, 46%) minmax(0, 1fr)',
-  overflow: 'hidden',
+export const card = style([
+  parkCard,
+  {
+    // Structure
+    height: '100%',
+    gridTemplateColumns: 'minmax(8.5rem, 46%) minmax(0, 1fr)',
+    '@media': {
+      [`${MOBILE_MEDIA_QUERY}, ${GALLERY_TABLET_MEDIA_QUERY}`]: {
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gridTemplateRows: 'auto 1fr',
+      },
+    },
 
-  // Skin
-  border: '0.0625rem solid #757E713D',
-  borderRadius: cornerRadius,
-  backgroundColor: '#FFFEFA',
-  boxShadow: '0 0.125rem 0.3rem #243C320A, 0 0.75rem 2rem #243C3217',
-  '@media': {
-    [`${MOBILE_MEDIA_QUERY}, ${GALLERY_TABLET_MEDIA_QUERY}`]: {
-      // Structure
-      gridTemplateColumns: 'minmax(0, 1fr)',
-      gridTemplateRows: 'auto 1fr',
+    // Skin
+    border: '0.0625rem solid #757E713D',
+    backgroundColor: '#FFFEFA',
+  },
+]);
+
+export const image = style([
+  parkCardImage,
+  {
+    // Structure
+    width: 'calc(100% - 1.25rem)',
+    aspectRatio: '4 / 3',
+    margin: '0.625rem',
+    '@media': {
+      [GALLERY_TABLET_MEDIA_QUERY]: {
+        aspectRatio: '6 / 5',
+        width: 'calc(100% - 2rem)',
+        margin: '1rem',
+      },
+      [GALLERY_WIDE_MEDIA_QUERY]: { aspectRatio: '1' },
     },
   },
-});
-
-export const image = style({
-  // Structure
-  width: 'calc(100% - 1.25rem)',
-  aspectRatio: '4 / 3',
-  alignSelf: 'stretch',
-  margin: '0.625rem',
-  objectFit: 'cover',
-
-  // Skin
-  borderRadius: cornerRadius,
-  backgroundColor: '#B8C3B1',
-  '@media': {
-    [GALLERY_TABLET_MEDIA_QUERY]: {
-      aspectRatio: '6 / 5',
-      width: 'calc(100% - 2rem)',
-      margin: '1rem',
-    },
-    [GALLERY_WIDE_MEDIA_QUERY]: { aspectRatio: '1' },
-  },
-});
+]);
 
 export const content = style({
   // Structure

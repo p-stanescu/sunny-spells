@@ -2,7 +2,8 @@ import { style } from '@vanilla-extract/css';
 
 import {
   cardTitle,
-  cornerRadius,
+  parkCard,
+  parkCardImage,
   pillRadius,
   secondaryTextColor,
   smallTextSize,
@@ -12,42 +13,37 @@ import {
   WIDE_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
 
-export const card = style({
-  // Structure
-  containerType: 'inline-size',
-  display: 'grid',
-  gridTemplateRows: '1fr auto',
-  gap: '1.5rem',
-  padding: '0.75rem',
-  overflow: 'hidden',
+export const card = style([
+  parkCard,
+  {
+    // Structure
+    containerType: 'inline-size',
+    gridTemplateRows: '1fr auto',
+    gap: '1.5rem',
+    padding: '0.75rem',
+    '@media': {
+      [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: { gap: '1rem' },
+    },
 
-  // Skin
-  border: '0.0625rem solid #243C328B',
-  borderRadius: cornerRadius,
-  backgroundColor: '#FCFCF8',
-  boxShadow: '0 0.125rem 0.3rem #243C320A, 0 0.75rem 2rem #243C3217',
-  color: '#29332C',
-  fontSize: smallTextSize,
-
-  '@media': {
-    [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: { gap: '1rem' },
+    // Skin
+    border: '0.0625rem solid #243C328B',
+    backgroundColor: '#FCFCF8',
+    color: '#29332C',
+    fontSize: smallTextSize,
   },
-});
+]);
 
 export const parkName = style([cardTitle, { maxWidth: '18ch' }]);
 
-export const image = style({
-  // Structure
-  gridArea: '1 / 1',
-  width: '100%',
-  aspectRatio: '1',
-  alignSelf: 'stretch',
-  objectFit: 'cover',
-
-  // Skin
-  borderRadius: cornerRadius,
-  backgroundColor: '#B8C3B1',
-});
+export const image = style([
+  parkCardImage,
+  {
+    // Structure
+    gridArea: '1 / 1',
+    width: '100%',
+    aspectRatio: '1',
+  },
+]);
 
 export const distanceBadge = style({
   // Structure
