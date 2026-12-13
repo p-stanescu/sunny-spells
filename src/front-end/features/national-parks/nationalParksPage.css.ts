@@ -1,15 +1,12 @@
 import { style } from '@vanilla-extract/css';
 import {
   cornerRadius,
-  pageHeading,
   secondaryTextColor,
 } from '../../global-styles/global.css.ts';
 import {
   GALLERY_TABLET_MEDIA_QUERY,
   GALLERY_WIDE_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
-
-export const nationalParksHeading = style([pageHeading, { color: '#243C32' }]);
 
 const wideColumns = 'repeat(auto-fill, minmax(min(100%, 25rem), 1fr))';
 

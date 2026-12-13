@@ -273,6 +273,7 @@ async function expectFontSize(text: Locator, pixels: number): Promise<void> {
   expect(parseFloat(await fontSize(text))).toBeCloseTo(pixels);
 }
 
+const pageHeadingColor = 'rgb(36, 60, 50)';
 const secondaryColor = 'rgb(82, 97, 88)';
 
 async function expectParkDetails(
@@ -318,7 +319,12 @@ for (const { name, width, height } of [
     const bodySize = await fontSize(page.locator('body'));
     const details = await expectParkDetails(card);
 
+    await expect(home).toHaveCSS('color', pageHeadingColor);
     await expect(home).toHaveCSS('font-weight', '700');
+    await expect(page.locator('main header p')).toHaveCSS(
+      'text-wrap',
+      'balance',
+    );
     await expect(parkName).toHaveCSS('font-weight', '700');
     expect(parseFloat(details.size)).toBeLessThan(parseFloat(bodySize));
 
@@ -329,6 +335,7 @@ for (const { name, width, height } of [
       exact: true,
     });
     await expect(gallery).toHaveCSS('font-size', titleSize);
+    await expect(gallery).toHaveCSS('color', pageHeadingColor);
     await expect(gallery).toHaveCSS('font-weight', '700');
     await expect(parkName).toHaveCSS('font-size', parkSize);
     await expect(parkName).toHaveCSS('font-weight', '400');

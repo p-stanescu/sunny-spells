@@ -1,11 +1,8 @@
 import { style } from '@vanilla-extract/css';
 import {
   HOME_BANNER_MEDIA_QUERY,
-  MOBILE_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
-
-export { pageHeading as homeHeading } from '../../global-styles/global.css.ts';
 
 export const bannerImage = style({
   // Structure
@@ -32,16 +29,14 @@ export const bannerImage = style({
 export const header = style({
   // Structure
   display: 'grid',
-  paddingTop: '2rem',
-  paddingInline: '1.5rem',
+  padding: 'clamp(1rem, 4vw, 1.5rem) 1.5rem 0',
+  textWrap: 'balance',
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { paddingTop: '1rem' },
     [HOME_BANNER_MEDIA_QUERY]: {
       gridArea: 'intro',
-      paddingBlock: '1.5rem',
       alignContent: 'center',
     },
-    [WIDE_MEDIA_QUERY]: { padding: '1.5rem 1.5rem 0 0' },
+    [WIDE_MEDIA_QUERY]: { paddingInlineStart: 0 },
   },
 });
 

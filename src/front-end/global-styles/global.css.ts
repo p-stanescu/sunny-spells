@@ -34,6 +34,7 @@ globalStyle('h1, h2, nav', {
 });
 
 export const pageHeading = style({
+  color: '#243C32',
   fontSize: 'clamp(1.75rem, 4.2vw, 3rem)',
 });
 

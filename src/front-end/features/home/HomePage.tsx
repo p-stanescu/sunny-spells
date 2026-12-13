@@ -1,4 +1,5 @@
 import * as styles from './homePage.css.ts';
+import { pageHeading } from '../../global-styles/global.css.ts';
 
 import homeBanner from '../../images/banners/home-banner.webp';
 import riverMotif from '../../images/overlays/river-motif.webp';
@@ -20,7 +21,7 @@ export function HomePage() {
       />
 
       <header className={styles.header}>
-        <Heading headingSize="h1" className={styles.homeHeading}>
+        <Heading headingSize="h1" className={pageHeading}>
           National parks near you
         </Heading>
 

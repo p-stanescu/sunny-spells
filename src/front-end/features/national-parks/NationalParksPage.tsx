@@ -5,6 +5,7 @@ import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx'
 import { NationalParkCard } from '../../components/molecules/national-park-card/NationalParkCard.tsx';
 import { NationalParksTemplate } from '../../components/template/national-parks/NationalParksTemplate.tsx';
 
+import { pageHeading } from '../../global-styles/global.css.ts';
 import * as styles from './nationalParksPage.css.ts';
 import { useNationalParksGallerySearch } from './useNationalParksGallerySearch.ts';
 
@@ -18,7 +19,7 @@ export function NationalParksPage(): ReactNode {
     <NationalParksTemplate>
       <section className={styles.gallery} aria-label="National park results">
         <header className={styles.header}>
-          <Heading headingSize="h1" className={styles.nationalParksHeading}>
+          <Heading headingSize="h1" className={pageHeading}>
             National Parks
           </Heading>
           <SearchField
