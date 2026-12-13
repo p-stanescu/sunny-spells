@@ -4,7 +4,7 @@ import { globalStyle, style } from '@vanilla-extract/css';
 export const cornerRadius = '1.5rem';
 export const pillRadius = '2.5rem';
 export const secondaryTextColor = '#526158';
-export const smallTextSize = 'clamp(1rem, 0.95rem + 0.2vw, 1.125rem)';
+export const smallTextSize = 'clamp(1rem, 1.9vw, 1.125rem)';
 
 // Reset
 globalStyle('*, *::before, *::after', {
@@ -19,11 +19,10 @@ globalStyle('button, input', {
   font: 'inherit',
 });
 
-// All four text sizes scale between viewport widths of 25rem and 87.5rem.
 globalStyle('body', {
   backgroundColor: '#F6F8EF',
   fontFamily: 'system-ui, sans-serif',
-  fontSize: 'clamp(1.125rem, 1.075rem + 0.2vw, 1.25rem)',
+  fontSize: 'clamp(1.125rem, 2.1vw, 1.25rem)',
   lineHeight: 1.5,
   overflowWrap: 'anywhere',
 });
@@ -35,11 +34,11 @@ globalStyle('h1, h2, nav', {
 });
 
 export const pageHeading = style({
-  fontSize: 'clamp(1.75rem, 1.25rem + 2vw, 3rem)',
+  fontSize: 'clamp(1.75rem, 4.2vw, 3rem)',
 });
 
 export const cardTitle = style({
-  fontSize: 'clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem)',
+  fontSize: 'clamp(1.25rem, 2.5vw, 1.625rem)',
 });
 
 export const labelText = style({

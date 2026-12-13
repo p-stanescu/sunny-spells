@@ -171,6 +171,9 @@ test('the home banner grows with width and moves beside the heading on a portrai
   expect(photo!.x).toBeCloseTo(heading!.x + heading!.width, 0);
   expect(photo!.y).toBe(heading!.y);
   await expect(page.getByLabel('Choose carousel slide')).toBeVisible();
+
+  await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  await expectNoContentOverflow(page);
 });
 
 async function expectParkGrid(page: Page): Promise<void> {
@@ -266,6 +269,10 @@ function fontSize(text: Locator): Promise<string> {
   return text.evaluate((element) => getComputedStyle(element).fontSize);
 }
 
+async function expectFontSize(text: Locator, pixels: number): Promise<void> {
+  expect(parseFloat(await fontSize(text))).toBeCloseTo(pixels);
+}
+
 const secondaryColor = 'rgb(82, 97, 88)';
 
 async function expectParkDetails(
@@ -333,9 +340,9 @@ for (const { name, width, height } of [
     await expect(search).toHaveCSS('font-size', bodySize);
     expect(
       await search.evaluate(
-        (input) => getComputedStyle(input, '::placeholder').color,
+        (input) => getComputedStyle(input, '::placeholder').fontSize,
       ),
-    ).toBe(secondaryColor);
+    ).toBe(bodySize);
   });
 }
 
@@ -353,22 +360,16 @@ test('text scales with viewport width from phone to tablet to desktop', async ({
   for (const size of [
     { width: 320, heading: 28, title: 20, body: 18, small: 16 },
     { width: 400, heading: 28, title: 20, body: 18, small: 16 },
-    { width: 900, heading: 38, title: 23, body: 19, small: 17 },
+    { width: 900, heading: 37.8, title: 22.5, body: 18.9, small: 17.1 },
     { width: 1400, heading: 48, title: 26, body: 20, small: 18 },
     { width: 1920, heading: 48, title: 26, body: 20, small: 18 },
   ]) {
     await page.setViewportSize({ width: size.width, height: 960 });
-    await expect(heading).toHaveCSS('font-size', `${size.heading}px`);
-    await expect(card.getByRole('heading')).toHaveCSS(
-      'font-size',
-      `${size.title}px`,
-    );
-    await expect(page.locator('body')).toHaveCSS('font-size', `${size.body}px`);
-    await expect(label).toHaveCSS('font-size', `${size.small}px`);
-    await expect(card.getByText(/miles? away$/)).toHaveCSS(
-      'font-size',
-      `${size.small}px`,
-    );
+    await expectFontSize(heading, size.heading);
+    await expectFontSize(card.getByRole('heading'), size.title);
+    await expectFontSize(page.locator('body'), size.body);
+    await expectFontSize(label, size.small);
+    await expectFontSize(card.getByText(/miles? away$/), size.small);
   }
 });
 

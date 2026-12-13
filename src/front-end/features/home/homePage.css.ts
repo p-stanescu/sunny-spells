@@ -9,7 +9,8 @@ export { pageHeading as homeHeading } from '../../global-styles/global.css.ts';
 
 export const bannerImage = style({
   // Structure
-  width: '100%',
+  justifySelf: 'stretch',
+  minWidth: 0,
   height: 'clamp(5rem, 25vw, 12rem)',
   objectFit: 'cover',
 
@@ -23,7 +24,7 @@ export const bannerImage = style({
     },
     [WIDE_MEDIA_QUERY]: {
       // Extend behind the sidebar.
-      width: 'calc(100% + 8.5rem)',
+      marginInlineEnd: '-8.5rem',
     },
   },
 });

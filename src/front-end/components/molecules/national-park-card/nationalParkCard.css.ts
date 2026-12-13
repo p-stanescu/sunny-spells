@@ -58,7 +58,7 @@ export const content = style({
   // Structure
   display: 'grid',
   alignContent: 'start',
-  gap: 'clamp(0.75rem, 0.5rem + 1vw, 1.25rem)',
+  gap: 'clamp(0.75rem, 2vw, 1.25rem)',
   padding: 'clamp(1rem, 3vw, 1.5rem)',
   '@media': {
     [`${MOBILE_MEDIA_QUERY}, ${GALLERY_TABLET_MEDIA_QUERY}`]: {
