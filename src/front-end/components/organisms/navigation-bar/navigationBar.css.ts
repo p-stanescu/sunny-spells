@@ -15,7 +15,6 @@ export const navbarLayout = style({
 
   '@media': {
     [SIDEBAR_MEDIA_QUERY]: {
-      gridColumn: 2,
       width: '3.5rem',
       height: '16rem',
       top: 'max(1rem, 50dvh - 8rem)',

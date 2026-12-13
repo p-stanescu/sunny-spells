@@ -10,11 +10,8 @@ export function AppLayout() {
       {/* Keep the home splash mounted through the redirect from / to /home. */}
       <SplashScreen />
 
-      <div
-        id="app-layout"
-        className={`${styles.appLayout} ${styles.pageScroll}`}
-      >
-        <div className={styles.pageContainer}>
+      <div id="app-layout" className={styles.appPageLayout}>
+        <div className={styles.appPageContainer}>
           <Outlet />
         </div>
         <NavigationBar />
