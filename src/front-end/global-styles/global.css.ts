@@ -7,7 +7,7 @@ export const secondaryTextColor = '#526158';
 export const smallTextSize = 'clamp(1rem, 1.9vw, 1.125rem)';
 
 // Reset
-globalStyle('*, *::before, *::after', {
+globalStyle('*', {
   boxSizing: 'border-box',
 });
 
