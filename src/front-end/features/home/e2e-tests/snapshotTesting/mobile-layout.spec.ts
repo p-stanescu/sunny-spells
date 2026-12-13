@@ -67,10 +67,7 @@ async function expectNavigationLayout(
 }
 
 async function expectHomeGaps(page: Page): Promise<void> {
-  const header = await page
-    .getByRole('main')
-    .locator(':scope > header')
-    .boundingBox();
+  const header = await page.locator('main header').boundingBox();
   const carousel = await page
     .getByRole('region', { name: 'Nearby national park locations' })
     .boundingBox();
@@ -146,7 +143,7 @@ test('the home banner grows with width and moves beside the heading on a portrai
   await mockMapWeatherData(page);
   await page.goto('/home');
   const banner = page.getByRole('img', { name: /^Two hikers/ });
-  const intro = page.locator('main > header');
+  const intro = page.locator('main header');
 
   for (const { width, height, bannerHeight } of [
     { width: 300, height: 568, bannerHeight: 80 },

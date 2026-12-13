@@ -96,24 +96,22 @@ for (const { name, width, height } of viewports) {
       page,
     }) => {
       await page.goto('/home');
-      const carousel = page.getByRole('region', {
+      const main = page.getByRole('main');
+      const introduction = main.locator(':scope > div').first();
+      const carousel = main.getByRole('region', {
         name: 'Nearby national park locations',
       });
 
-      const introduction = page.getByRole('main').locator(':scope > header');
-
+      await expect(
+        introduction.getByRole('img', { name: /^Two hikers/ }),
+      ).toBeVisible();
       await expect(
         introduction.getByRole('heading', { name: 'National parks near you' }),
       ).toBeVisible();
       await expect(introduction).toContainText(
         'Explore and discover the current conditions of nearby parks',
       );
-      await expect(
-        page
-          .getByRole('main')
-          .locator(':scope > header + div')
-          .getByRole('region', { name: 'Nearby national park locations' }),
-      ).toHaveAttribute('aria-label', 'Nearby national park locations');
+      await expect(carousel).toBeVisible();
       await expect(carousel.locator('article')).toHaveCount(3);
       await preparePageForScreenshot(page);
       await expectNoHorizontalOverflow(page);

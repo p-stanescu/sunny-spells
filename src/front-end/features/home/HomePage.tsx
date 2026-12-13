@@ -12,28 +12,30 @@ import { NearbyNationalParksContainer } from './nearby-national-parks-container/
 export function HomePage() {
   return (
     <HomeTemplate>
-      <Image
-        className={styles.bannerImage}
-        src={homeBanner}
-        alt="Two hikers with backpacks looking across a valley of fields and wooded hills"
-        loading="eager"
-        fetchPriority="high"
-      />
-
-      <header className={styles.header}>
-        <Heading headingSize="h1" className={pageHeading}>
-          National parks near you
-        </Heading>
-
-        <p>Explore and discover the current conditions of nearby parks</p>
-
+      <div className={styles.homeIntroduction}>
         <Image
-          src={riverMotif}
-          alt="Illustration of a winding river bordered by reeds"
-          className={styles.introOverlay}
+          className={styles.bannerImage}
+          src={homeBanner}
+          alt="Two hikers with backpacks looking across a valley of fields and wooded hills"
           loading="eager"
+          fetchPriority="high"
         />
-      </header>
+
+        <header className={styles.header}>
+          <Heading headingSize="h1" className={pageHeading}>
+            National parks near you
+          </Heading>
+
+          <p>Explore and discover the current conditions of nearby parks</p>
+
+          <Image
+            src={riverMotif}
+            alt="Illustration of a winding river bordered by reeds"
+            className={styles.introOverlay}
+            loading="eager"
+          />
+        </header>
+      </div>
 
       <NearbyNationalParksContainer />
     </HomeTemplate>
