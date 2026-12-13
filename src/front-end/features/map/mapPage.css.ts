@@ -7,11 +7,9 @@ import {
 } from '../../global-styles/mediaQueries.ts';
 
 export const mapPage = style({
-  // Structure
-  height: '100%',
-  selectors: {
-    'main&': { position: 'absolute', inset: 0 },
-  },
+  position: 'fixed',
+  inset: 0,
+  display: 'grid',
 });
 
 globalStyle(

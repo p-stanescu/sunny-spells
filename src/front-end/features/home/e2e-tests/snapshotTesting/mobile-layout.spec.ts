@@ -108,7 +108,7 @@ async function expectHomeLayout(
   if (!photo) throw new Error('Carousel photo is not visible');
   expect(photo.height).toBeGreaterThanOrEqual(photo.width - 1);
 
-  const scroller = page.getByRole('main').locator('..');
+  const scroller = page.locator('#app-layout');
   if ((width === 375 && height === 667) || height <= 500) {
     const scrollableHeight = await scroller.evaluate(
       (element) => element.scrollHeight - element.clientHeight,
@@ -215,6 +215,42 @@ async function expectParkGrid(page: Page): Promise<void> {
     .last()
     .evaluate((element) => element.getBoundingClientRect().bottom);
   expect(page.viewportSize()!.height - cardBottom).toBeCloseTo(16, 0);
+}
+
+for (const destination of ['National Parks', 'Map']) {
+  test(`opening ${destination} from scrolled Home keeps both edges visible at the phone breakpoint`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 737 });
+    await mockMapWeatherData(page);
+    await page.goto('/home');
+    await expect(page.getByRole('article')).toHaveCount(3);
+    const app = page.locator('#app-layout');
+    await app.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    expect(await app.evaluate((element) => element.scrollTop)).toBeGreaterThan(
+      0,
+    );
+
+    const navigation = page.getByRole('navigation');
+    const link = navigation.getByRole('link', {
+      name: destination,
+      exact: true,
+    });
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('html:active-view-transition')).toHaveCount(0);
+
+    // The browser bars can expand after following a link in portrait.
+    await page.setViewportSize({ width: 390, height: 664 });
+    await expect(app).toHaveJSProperty('scrollTop', 0);
+    const main = await page.getByRole('main').boundingBox();
+    expect(main!.y).toBeCloseTo(0, 0);
+    await expect(navigation).toBeInViewport({ ratio: 1 });
+    await navigation.getByRole('link', { name: 'Home' }).click();
+    await expect(page).toHaveURL('/home');
+  });
 }
 
 for (const route of ['map', 'national-parks']) {
@@ -473,8 +509,7 @@ const breakpointViewports = [
 
 async function expectNoContentOverflow(page: Page): Promise<void> {
   const overflow = await page
-    .getByRole('main')
-    .locator('..')
+    .locator('#app-layout')
     .evaluate((element) => element.scrollWidth - element.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 }

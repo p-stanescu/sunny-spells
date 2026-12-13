@@ -23,7 +23,7 @@ async function preparePageForScreenshot(page: Page): Promise<void> {
     // macOS overlay-scrollbar preferences otherwise change the gallery's available width.
     const scrollbarStyle = document.createElement('style');
     scrollbarStyle.textContent =
-      ':has(> main)::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
+      '#app-layout::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
     document.head.append(scrollbarStyle);
     for (const image of document.images) {
       image.loading = 'eager';
@@ -81,19 +81,13 @@ for (const { name, width, height } of viewports) {
         pageScreenshotOptions,
       );
 
-      await page
-        .getByRole('main')
-        .locator('..')
-        .evaluate((element) => {
-          element.scrollTop = element.scrollHeight;
-        });
+      await page.locator('#app-layout').evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
       await expect(page.getByRole('article').last()).toBeInViewport();
-      await page
-        .getByRole('main')
-        .locator('..')
-        .evaluate((element) => {
-          element.scrollTop = 0;
-        });
+      await page.locator('#app-layout').evaluate((element) => {
+        element.scrollTop = 0;
+      });
 
       const search = page.getByRole('searchbox', { name: 'Search parks' });
       await focusWithKeyboard(page, search);

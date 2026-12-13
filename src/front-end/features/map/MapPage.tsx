@@ -9,7 +9,6 @@ export function MapPage(): ReactElement {
     <main className={styles.mapPage}>
       <div
         ref={mapContainerRef}
-        className={styles.mapPage}
         aria-label="Interactive map of UK national parks"
         aria-busy={status === 'loading'}
       />

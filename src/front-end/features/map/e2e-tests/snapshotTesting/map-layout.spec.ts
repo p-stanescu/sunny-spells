@@ -23,9 +23,7 @@ for (const viewport of [
       page,
     }) => {
       await page.goto('/map');
-      const main = page.getByRole('main');
-
-      const content = main.locator('..');
+      const content = page.locator('#app-layout');
 
       const map = page.getByLabel('Interactive map of UK national parks', {
         exact: true,

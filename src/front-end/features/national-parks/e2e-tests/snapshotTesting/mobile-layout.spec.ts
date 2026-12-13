@@ -21,7 +21,7 @@ for (const viewport of [
     expect((await second.boundingBox())!.y).toBeGreaterThan(
       (await first.boundingBox())!.y,
     );
-    const scroller = page.getByRole('main').locator('..');
+    const scroller = page.locator('#app-layout');
     expect(
       await scroller.evaluate(
         (element) => element.scrollWidth - element.clientWidth,
@@ -90,7 +90,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/national-parks');
-    const content = page.getByRole('main').locator('..');
+    const content = page.locator('#app-layout');
     const navigation = page.getByRole('navigation', {
       name: 'Primary navigation',
     });
@@ -149,7 +149,7 @@ for (const { width, height, visibleHeight } of [
     await page.goto('/national-parks');
     const search = page.getByRole('searchbox');
     await expect(search).toBeVisible();
-    const scroller = page.getByRole('main').locator('..');
+    const scroller = page.locator('#app-layout');
     const controls = page.locator('main h1, main input, nav a');
     const before = await controlLayout(controls);
     await search.click();
@@ -195,7 +195,7 @@ for (const { width, height, visibleHeight } of [
     const gallery = page.locator('main h1, main input, article, nav a');
     const before = await controlLayout(gallery);
     const navigation = page.getByRole('navigation');
-    const scroller = page.getByRole('main').locator('..');
+    const scroller = page.locator('#app-layout');
     const initialNavigation = await navigation.boundingBox();
 
     await page.setViewportSize({ width, height: visibleHeight });
