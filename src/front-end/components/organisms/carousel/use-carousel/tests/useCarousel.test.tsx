@@ -4,7 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Carousel } from '../../Carousel.tsx';
-import { viewport as carouselViewportClassName } from '../../carousel.css.ts';
+import { carouselSlidesTrack } from '../../carousel.css.ts';
 
 describe('useCarousel unit test cases', () => {
   const testSlideOffsets = [32, 564, 1096];
@@ -30,12 +30,12 @@ describe('useCarousel unit test cases', () => {
     );
 
     // The scroll container has no accessible role; use its real style class.
-    const actualViewport = container.querySelector<HTMLDivElement>(
-      `.${carouselViewportClassName}`,
+    const actualSlidesTrack = container.querySelector<HTMLDivElement>(
+      `.${carouselSlidesTrack}`,
     );
 
-    if (actualViewport === null) {
-      throw new Error('The carousel viewport was not rendered');
+    if (actualSlidesTrack === null) {
+      throw new Error('The carousel slides track was not rendered');
     }
 
     const actualSlides = screen.queryAllByRole('group', {
@@ -50,7 +50,7 @@ describe('useCarousel unit test cases', () => {
       slide.scrollIntoView = vi.fn<HTMLElement['scrollIntoView']>();
     });
 
-    return { user, actualViewport, actualSlides };
+    return { user, actualSlidesTrack, actualSlides };
   };
 
   describe('success test cases', () => {
@@ -67,7 +67,7 @@ describe('useCarousel unit test cases', () => {
     });
 
     it('should scroll to the selected slide and update its selector only after scrolling', async () => {
-      const { user, actualViewport, actualSlides } = setupCarousel();
+      const { user, actualSlidesTrack, actualSlides } = setupCarousel();
 
       const testSlideIndex = 2;
 
@@ -92,7 +92,7 @@ describe('useCarousel unit test cases', () => {
         expectedInitialSelectorName,
       );
 
-      fireEvent.scroll(actualViewport, {
+      fireEvent.scroll(actualSlidesTrack, {
         target: { scrollLeft: testScrollLeft },
       });
 
@@ -106,7 +106,7 @@ describe('useCarousel unit test cases', () => {
     });
 
     it('should update the nearest slide while scrolling forward and back across gaps', () => {
-      const { actualViewport } = setupCarousel();
+      const { actualSlidesTrack } = setupCarousel();
 
       const testForwardScrollLeft = 750;
 
@@ -114,7 +114,7 @@ describe('useCarousel unit test cases', () => {
 
       const expectedForwardSelectorName = 'Show slide 2';
 
-      fireEvent.scroll(actualViewport, {
+      fireEvent.scroll(actualSlidesTrack, {
         target: { scrollLeft: testForwardScrollLeft },
       });
 
@@ -126,7 +126,7 @@ describe('useCarousel unit test cases', () => {
         expectedForwardSelectorName,
       );
 
-      fireEvent.scroll(actualViewport, {
+      fireEvent.scroll(actualSlidesTrack, {
         target: { scrollLeft: testReturnScrollLeft },
       });
 
@@ -171,9 +171,9 @@ describe('useCarousel unit test cases', () => {
         expectedSelectorCount,
         expectedCurrentSelectorName,
       }) => {
-        const { actualViewport } = setupCarousel(testSlideOffsets);
+        const { actualSlidesTrack } = setupCarousel(testSlideOffsets);
 
-        fireEvent.scroll(actualViewport, {
+        fireEvent.scroll(actualSlidesTrack, {
           target: { scrollLeft: testScrollLeft },
         });
 
@@ -201,9 +201,9 @@ describe('useCarousel unit test cases', () => {
 
       const expectedSelectorCount = 0;
 
-      const { actualViewport } = setupCarousel(emptySlideOffsets);
+      const { actualSlidesTrack } = setupCarousel(emptySlideOffsets);
 
-      fireEvent.scroll(actualViewport, {
+      fireEvent.scroll(actualSlidesTrack, {
         target: { scrollLeft: testScrollLeft },
       });
 

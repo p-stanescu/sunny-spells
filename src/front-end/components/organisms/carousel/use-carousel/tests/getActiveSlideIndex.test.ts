@@ -5,54 +5,54 @@ import { getActiveSlideIndex } from '../getActiveSlideIndex.ts';
 describe('getActiveSlideIndex unit test cases', () => {
   const testSlideOffsets = [32, 564, 1096];
 
-  const setupViewport = (
+  const setupSlidesTrack = (
     slideOffsets: ReadonlyArray<number>,
     scrollLeft: number,
   ): HTMLDivElement => {
-    const viewport = document.createElement('div');
+    const slidesTrack = document.createElement('div');
 
     // JSDOM does not calculate layout, so provide the slides' measured offsets.
     for (const offsetLeft of slideOffsets) {
       const slide = document.createElement('div');
 
       Object.defineProperty(slide, 'offsetLeft', { value: offsetLeft });
-      viewport.append(slide);
+      slidesTrack.append(slide);
     }
 
-    viewport.scrollLeft = scrollLeft;
+    slidesTrack.scrollLeft = scrollLeft;
 
-    return viewport;
+    return slidesTrack;
   };
 
   describe('success test case', () => {
     it.each([
-      { viewportLeft: 0, expectedIndex: 0 },
-      { viewportLeft: 532, expectedIndex: 1 },
-      { viewportLeft: 1064, expectedIndex: 2 },
-      { viewportLeft: 750, expectedIndex: 1 },
-      { viewportLeft: 900, expectedIndex: 2 },
-      { viewportLeft: -100, expectedIndex: 0 },
-      { viewportLeft: 1200, expectedIndex: 2 },
+      { scrollLeft: 0, expectedIndex: 0 },
+      { scrollLeft: 532, expectedIndex: 1 },
+      { scrollLeft: 1064, expectedIndex: 2 },
+      { scrollLeft: 750, expectedIndex: 1 },
+      { scrollLeft: 900, expectedIndex: 2 },
+      { scrollLeft: -100, expectedIndex: 0 },
+      { scrollLeft: 1200, expectedIndex: 2 },
     ])(
-      'returns the nearest slide index $expectedIndex when scrolled by $viewportLeft pixels, accounting for the initial slide offset',
-      ({ viewportLeft, expectedIndex }) => {
-        const viewport = setupViewport(testSlideOffsets, viewportLeft);
+      'returns the nearest slide index $expectedIndex when scrolled by $scrollLeft pixels, accounting for the initial slide offset',
+      ({ scrollLeft, expectedIndex }) => {
+        const slidesTrack = setupSlidesTrack(testSlideOffsets, scrollLeft);
 
-        const actualActiveSlideIndex = getActiveSlideIndex(viewport);
+        const actualActiveSlideIndex = getActiveSlideIndex(slidesTrack);
 
         expect(actualActiveSlideIndex).toBe(expectedIndex);
       },
     );
 
     it.each([
-      { viewportLeft: 266, expectedIndex: 1 },
-      { viewportLeft: 798, expectedIndex: 2 },
+      { scrollLeft: 266, expectedIndex: 1 },
+      { scrollLeft: 798, expectedIndex: 2 },
     ])(
-      'returns the later slide index $expectedIndex when scrolling $viewportLeft pixels places two slides equally close',
-      ({ viewportLeft, expectedIndex }) => {
-        const viewport = setupViewport(testSlideOffsets, viewportLeft);
+      'returns the later slide index $expectedIndex when scrolling $scrollLeft pixels places two slides equally close',
+      ({ scrollLeft, expectedIndex }) => {
+        const slidesTrack = setupSlidesTrack(testSlideOffsets, scrollLeft);
 
-        const actualActiveSlideIndex = getActiveSlideIndex(viewport);
+        const actualActiveSlideIndex = getActiveSlideIndex(slidesTrack);
 
         expect(actualActiveSlideIndex).toBe(expectedIndex);
       },
@@ -61,9 +61,9 @@ describe('getActiveSlideIndex unit test cases', () => {
     it('returns index 0 when scrolling past the start of the only slide', () => {
       const singleSlideOffsets = [32];
 
-      const viewport = setupViewport(singleSlideOffsets, 100);
+      const slidesTrack = setupSlidesTrack(singleSlideOffsets, 100);
 
-      const actualActiveSlideIndex = getActiveSlideIndex(viewport);
+      const actualActiveSlideIndex = getActiveSlideIndex(slidesTrack);
 
       expect(actualActiveSlideIndex).toBe(0);
     });
@@ -71,19 +71,19 @@ describe('getActiveSlideIndex unit test cases', () => {
     it('returns the last slide index when scrolling beyond a two-slide carousel', () => {
       const twoSlideOffsets = [32, 564];
 
-      const viewport = setupViewport(twoSlideOffsets, 1064);
+      const slidesTrack = setupSlidesTrack(twoSlideOffsets, 1064);
 
-      const actualActiveSlideIndex = getActiveSlideIndex(viewport);
+      const actualActiveSlideIndex = getActiveSlideIndex(slidesTrack);
 
       expect(actualActiveSlideIndex).toBe(1);
     });
 
-    it('returns index 0 when the viewport contains no slides', () => {
+    it('returns index 0 when the slides track contains no slides', () => {
       const emptySlideOffsets: ReadonlyArray<number> = [];
 
-      const viewport = setupViewport(emptySlideOffsets, 750);
+      const slidesTrack = setupSlidesTrack(emptySlideOffsets, 750);
 
-      const actualActiveSlideIndex = getActiveSlideIndex(viewport);
+      const actualActiveSlideIndex = getActiveSlideIndex(slidesTrack);
 
       expect(actualActiveSlideIndex).toBe(0);
     });

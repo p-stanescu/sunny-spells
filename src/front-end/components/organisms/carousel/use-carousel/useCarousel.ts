@@ -4,10 +4,10 @@ import { getActiveSlideIndex } from './getActiveSlideIndex.ts';
 import type { UseCarouselReturn } from './types/useCarouselTypes.ts';
 
 export const handleSlideClick = (
-  viewport: HTMLDivElement,
+  carouselSlidesTrack: HTMLDivElement,
   clickedSlideIndex: number,
 ): void => {
-  const slides = viewport.children;
+  const slides = carouselSlidesTrack.children;
 
   const clickedSlide = slides[clickedSlideIndex];
 
@@ -15,15 +15,15 @@ export const handleSlideClick = (
 };
 
 export function useCarousel(): UseCarouselReturn {
-  const viewportRef = useRef<HTMLDivElement>(null);
+  const carouselSlidesTrackRef = useRef<HTMLDivElement>(null);
 
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
   return {
-    viewportRef,
+    carouselSlidesTrackRef,
     activeSlideIndex,
     handleSlideClick: (clickedSlideIndex) =>
-      handleSlideClick(viewportRef.current!, clickedSlideIndex),
+      handleSlideClick(carouselSlidesTrackRef.current!, clickedSlideIndex),
     handleSlideScroll: (event) =>
       setActiveSlideIndex(getActiveSlideIndex(event.currentTarget)),
   };

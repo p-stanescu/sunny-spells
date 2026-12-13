@@ -5,17 +5,16 @@ import * as styles from './carousel.css.ts';
 import type { CarouselProps } from './types/carouselTypes.ts';
 import { useCarousel } from './use-carousel/useCarousel.ts';
 
-export function Carousel({
-  label,
-  children,
-  layout = 'carousel',
-}: CarouselProps): ReactNode {
+export function Carousel({ label, children }: CarouselProps): ReactNode {
   const slides = Children.toArray(children);
-
   const slideCount = slides.length;
 
-  const { viewportRef, activeSlideIndex, handleSlideClick, handleSlideScroll } =
-    useCarousel();
+  const {
+    carouselSlidesTrackRef,
+    activeSlideIndex,
+    handleSlideClick,
+    handleSlideScroll,
+  } = useCarousel();
 
   const carouselSlides = Children.map(slides, (slide, index) => (
     <div
@@ -31,13 +30,12 @@ export function Carousel({
   return (
     <section
       className={styles.carouselContainer}
-      data-layout={layout}
       aria-label={label}
       aria-roledescription="carousel"
     >
       <div
-        ref={viewportRef}
-        className={styles.viewport}
+        ref={carouselSlidesTrackRef}
+        className={styles.carouselSlidesTrack}
         onScroll={handleSlideScroll}
       >
         {carouselSlides}

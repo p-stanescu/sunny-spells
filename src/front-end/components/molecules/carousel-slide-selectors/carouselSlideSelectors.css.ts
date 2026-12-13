@@ -1,13 +1,16 @@
 import { style } from '@vanilla-extract/css';
 
 import { pillRadius } from '../../../global-styles/global.css.ts';
-import { MOBILE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
+import {
+  MOBILE_MEDIA_QUERY,
+  WIDE_MEDIA_QUERY,
+} from '../../../global-styles/mediaQueries.ts';
 
-export const slideSelectorContainer = style({
+export const controls = style({
   // Structure
   // Keep the controls above the carousel's overlapping shadow area.
   zIndex: 1,
-  marginInline: 'auto',
+  margin: '1.5rem auto',
   display: 'flex',
   gap: '1.7rem',
 
@@ -19,11 +22,12 @@ export const slideSelectorContainer = style({
   backgroundColor: '#DDE3DC',
 
   '@media': {
-    [MOBILE_MEDIA_QUERY]: { gap: '0.85rem' },
+    [MOBILE_MEDIA_QUERY]: { gap: '0.85rem', marginBlock: '1rem' },
+    [WIDE_MEDIA_QUERY]: { display: 'none' },
   },
 });
 
-export const slideSelector = style({
+export const dot = style({
   // Structure
   width: '1.275rem',
   aspectRatio: '1',
@@ -36,16 +40,13 @@ export const slideSelector = style({
   backgroundColor: '#A7B0AC',
   cursor: 'pointer',
 
-  selectors: {
-    '&:focus-visible': {
-      outline: '0.1875rem solid #F6F8EF',
-      outlineOffset: '0.1875rem',
-    },
-    '&[aria-current="true"]': {
-      backgroundColor: '#243C32',
-    },
+  ':focus-visible': {
+    outline: '0.1875rem solid #F6F8EF',
+    outlineOffset: '0.1875rem',
   },
   '@media': {
     [MOBILE_MEDIA_QUERY]: { width: '0.85rem' },
   },
 });
+
+export const activeDot = style([dot, { backgroundColor: '#243C32' }]);
