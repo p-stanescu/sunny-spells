@@ -13,23 +13,17 @@ export function NavigationItem({ label, destination }: NavigationItemData) {
     '/national-parks': 'forest',
   } as const;
 
-  const iconName = iconNames[destination];
-
-  const navigationItem = (
-    <li>
-      <Link
-        to={destination}
-        viewTransition
-        aria-label={label}
-        className={styles.navigationLink}
-      >
-        <span className={styles.iconSurface}>
-          <Icon name={iconName} />
-        </span>
-        <IconLabel label={label} />
-      </Link>
-    </li>
+  return (
+    <Link
+      to={destination}
+      viewTransition
+      aria-label={label}
+      className={styles.navigationLink}
+    >
+      <span className={styles.iconSurface}>
+        <Icon name={iconNames[destination]} />
+      </span>
+      <IconLabel label={label} />
+    </Link>
   );
-
-  return navigationItem;
 }

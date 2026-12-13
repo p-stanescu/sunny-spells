@@ -4,7 +4,7 @@ import { routeTree } from './routeTree.gen.ts';
 
 export const router = createRouter({
   routeTree,
-  scrollToTopSelectors: ['#app-layout'],
+  scrollToTopSelectors: ['#app-page'],
 });
 
 declare module '@tanstack/react-router' {

@@ -21,7 +21,7 @@ for (const viewport of [
     expect((await second.boundingBox())!.y).toBeGreaterThan(
       (await first.boundingBox())!.y,
     );
-    const scroller = page.locator('#app-layout');
+    const scroller = page.locator('#app-page');
     expect(
       await scroller.evaluate(
         (element) => element.scrollWidth - element.clientWidth,
@@ -85,32 +85,35 @@ for (const viewport of [
   { width: 844, height: 390 },
   { width: 1280, height: 900 },
 ]) {
-  test(`navigation stays in place while the gallery scrolls at ${viewport.width} by ${viewport.height}`, async ({
+  test(`navigation stays in place while the gallery scrolls at the ${viewport.width} by ${viewport.height} breakpoint`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/national-parks');
-    const content = page.locator('#app-layout');
+    const content = page.locator('#app-page');
     const navigation = page.getByRole('navigation', {
       name: 'Primary navigation',
     });
     await expect(page.locator('article')).toHaveCount(15);
 
-    const contentBounds = await content.boundingBox();
-    expect(contentBounds?.height).toBe(viewport.height);
-    expect(contentBounds?.width).toBe(viewport.width);
-    const initialNavigation = await navigation.boundingBox();
-
-    await content.evaluate((element) => {
-      element.scrollTop = element.scrollHeight;
-    });
-    const lastCard = await page.locator('article').last().boundingBox();
+    const layout = page.locator('#app-layout');
+    await expect(layout).toHaveCSS('height', `${viewport.height}px`);
+    await expect(layout).toHaveCSS('width', `${viewport.width}px`);
+    await expect(content.getByRole('navigation')).toHaveCount(0);
     const navigationBounds = await navigation.boundingBox();
-    if (lastCard === null || navigationBounds === null)
-      throw new Error('Gallery or navigation is not visible');
+    if (!navigationBounds) throw new Error('Navigation is not visible');
 
-    expect(navigationBounds.x).toBe(initialNavigation!.x);
-    expect(navigationBounds.y).toBeCloseTo(initialNavigation!.y, 0);
+    for (const fraction of [0.5, 0.95, 1]) {
+      await content.evaluate((element, fraction) => {
+        element.scrollTop =
+          (element.scrollHeight - element.clientHeight) * fraction;
+      }, fraction);
+      await expect(navigation).toBeInViewport({ ratio: 1 });
+      expect(await navigation.boundingBox()).toEqual(navigationBounds);
+    }
+    const lastCard = await page.locator('article').last().boundingBox();
+    if (!lastCard) throw new Error('Last card is not visible');
+
     const landscape = viewport.width > viewport.height;
     if (landscape) {
       expect(lastCard.x + lastCard.width).toBeLessThan(navigationBounds.x);
@@ -120,11 +123,13 @@ for (const viewport of [
       .getByRole('list')
       .evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
     const bottom = landscape ? viewport.height : navigationBounds.y;
-    expect(bottom - lastCard.y - lastCard.height).toBeCloseTo(cardGap, 0);
+    // The scroll limit rounds to whole pixels even when the navbar height is fractional.
+    const lastCardGap = bottom - (lastCard.y + lastCard.height);
+    expect(Math.abs(lastCardGap - cardGap)).toBeLessThan(1);
   });
 }
 
-// A browser can scroll the gallery and move the sticky navbar as its viewport
+// A browser can scroll the gallery and move the navbar as its viewport
 // shrinks. The controls inside each should keep their size and spacing.
 function controlLayout(elements: Locator): Promise<DOMRectInit[]> {
   return elements.evaluateAll((items) =>
@@ -149,12 +154,12 @@ for (const { width, height, visibleHeight } of [
     await page.goto('/national-parks');
     const search = page.getByRole('searchbox');
     await expect(search).toBeVisible();
-    const scroller = page.locator('#app-layout');
+    const layout = page.locator('#app-layout');
     const controls = page.locator('main h1, main input, nav a');
     const before = await controlLayout(controls);
     await search.click();
     await page.setViewportSize({ width, height: visibleHeight });
-    await expect(scroller).toHaveCSS('height', `${visibleHeight}px`);
+    await expect(layout).toHaveCSS('height', `${visibleHeight}px`);
     await search.fill('Lake District');
     await search.scrollIntoViewIfNeeded();
     await expect(search).toBeInViewport({ ratio: 1 });
@@ -168,9 +173,9 @@ for (const { width, height, visibleHeight } of [
       await expect(status).toBeVisible();
       expect(await controlLayout(controls)).toEqual(before);
       expect(
-        await scroller.evaluate(
-          (element) => element.scrollWidth - element.clientWidth,
-        ),
+        await page
+          .locator('#app-page')
+          .evaluate((element) => element.scrollWidth - element.clientWidth),
       ).toBe(0);
     }
     await expect(status).toHaveText(
@@ -195,7 +200,7 @@ for (const { width, height, visibleHeight } of [
     const gallery = page.locator('main h1, main input, article, nav a');
     const before = await controlLayout(gallery);
     const navigation = page.getByRole('navigation');
-    const scroller = page.locator('#app-layout');
+    const layout = page.locator('#app-layout');
     const initialNavigation = await navigation.boundingBox();
 
     await page.setViewportSize({ width, height: visibleHeight });
@@ -208,10 +213,10 @@ for (const { width, height, visibleHeight } of [
 
     const halfway = Math.round((visibleHeight + height) / 2);
     await page.setViewportSize({ width, height: halfway });
-    await expect(scroller).toHaveCSS('height', `${halfway}px`);
+    await expect(layout).toHaveCSS('height', `${halfway}px`);
     expect(await controlLayout(gallery)).toEqual(before);
     await page.setViewportSize({ width, height });
-    await expect(scroller).toHaveCSS('height', `${height}px`);
+    await expect(layout).toHaveCSS('height', `${height}px`);
     expect(await navigation.boundingBox()).toEqual(initialNavigation);
     expect(await controlLayout(gallery)).toEqual(before);
   });

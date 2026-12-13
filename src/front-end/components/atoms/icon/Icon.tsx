@@ -5,11 +5,5 @@ type IconProps = {
 };
 
 export function Icon({ name }: IconProps) {
-  const maskClassName = styles[name];
-
-  return (
-    <span className={styles.icon} aria-hidden="true">
-      <span className={maskClassName} />
-    </span>
-  );
+  return <span className={styles[name]} aria-hidden="true" />;
 }

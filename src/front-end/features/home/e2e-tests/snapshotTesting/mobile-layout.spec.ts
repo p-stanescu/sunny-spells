@@ -49,7 +49,7 @@ async function expectNavigationLayout(
     expect(bounds.y + bounds.height / 2).toBeCloseTo(height / 2, 0);
   } else {
     expect(bounds.height).toBeLessThanOrEqual(width <= 600 ? 100 : 112);
-    expect(bounds.width).toBeCloseTo(Math.min(768, width - 24), 0);
+    expect(bounds.width).toBeCloseTo(width * 0.94, 0);
     expect(bounds.x).toBeCloseTo((width - bounds.width) / 2, 0);
     expect(bounds.y + bounds.height).toBeCloseTo(height - 16, 0);
   }
@@ -85,7 +85,9 @@ async function expectHomeGaps(page: Page): Promise<void> {
   const cardToDots = dots.y - (card.y + card.height);
   const bottom =
     navbar.width > navbar.height ? navbar.y : page.viewportSize()!.height;
-  expect(bottom - (dots.y + dots.height)).toBeCloseTo(cardToDots, 0);
+  // The scroll limit rounds to whole pixels, but the controls can land between pixels.
+  const dotsToBottom = bottom - (dots.y + dots.height);
+  expect(Math.abs(dotsToBottom - cardToDots)).toBeLessThan(1);
 }
 
 async function expectHomeLayout(
@@ -108,7 +110,7 @@ async function expectHomeLayout(
   if (!photo) throw new Error('Carousel photo is not visible');
   expect(photo.height).toBeGreaterThanOrEqual(photo.width - 1);
 
-  const scroller = page.locator('#app-layout');
+  const scroller = page.locator('#app-page');
   if ((width === 375 && height === 667) || height <= 500) {
     const scrollableHeight = await scroller.evaluate(
       (element) => element.scrollHeight - element.clientHeight,
@@ -225,13 +227,13 @@ for (const destination of ['National Parks', 'Map']) {
     await mockMapWeatherData(page);
     await page.goto('/home');
     await expect(page.getByRole('article')).toHaveCount(3);
-    const app = page.locator('#app-layout');
-    await app.evaluate((element) => {
+    const scroller = page.locator('#app-page');
+    await scroller.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
-    expect(await app.evaluate((element) => element.scrollTop)).toBeGreaterThan(
-      0,
-    );
+    expect(
+      await scroller.evaluate((element) => element.scrollTop),
+    ).toBeGreaterThan(0);
 
     const navigation = page.getByRole('navigation');
     const link = navigation.getByRole('link', {
@@ -244,7 +246,7 @@ for (const destination of ['National Parks', 'Map']) {
 
     // The browser bars can expand after following a link in portrait.
     await page.setViewportSize({ width: 390, height: 664 });
-    await expect(app).toHaveJSProperty('scrollTop', 0);
+    await expect(scroller).toHaveJSProperty('scrollTop', 0);
     const main = await page.getByRole('main').boundingBox();
     expect(main!.y).toBeCloseTo(0, 0);
     await expect(navigation).toBeInViewport({ ratio: 1 });
@@ -509,7 +511,7 @@ const breakpointViewports = [
 
 async function expectNoContentOverflow(page: Page): Promise<void> {
   const overflow = await page
-    .locator('#app-layout')
+    .locator('#app-page')
     .evaluate((element) => element.scrollWidth - element.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 }

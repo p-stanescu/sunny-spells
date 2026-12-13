@@ -49,9 +49,9 @@ for (const viewport of [
         attributionBounds!.x + attributionBounds!.width,
       ).toBeLessThanOrEqual(viewport.width);
       expect(
-        await content.evaluate(
-          (element) => element.scrollHeight - element.clientHeight,
-        ),
+        await page
+          .locator('#app-page')
+          .evaluate((element) => element.scrollHeight - element.clientHeight),
       ).toBeLessThanOrEqual(1);
     });
   });

@@ -35,7 +35,7 @@ async function focusWithKeyboard(page: Page, locator: Locator): Promise<void> {
 async function preparePageForScreenshot(page: Page): Promise<void> {
   // Keep the screenshot width stable whether the browser overlays scrollbars or reserves space.
   await page.addStyleTag({
-    content: '#app-layout { scrollbar-width: none; }',
+    content: '#app-page { scrollbar-width: none; }',
   });
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -120,7 +120,7 @@ for (const { name, width, height } of viewports) {
         pageScreenshotOptions,
       );
       if (name === 'mobile') {
-        await page.locator('#app-layout').evaluate((element) => {
+        await page.locator('#app-page').evaluate((element) => {
           element.scrollTop = element.scrollHeight;
         });
         await expect(page).toHaveScreenshot(`home-bottom-${name}.png`);

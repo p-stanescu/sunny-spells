@@ -23,7 +23,7 @@ async function preparePageForScreenshot(page: Page): Promise<void> {
     // macOS overlay-scrollbar preferences otherwise change the gallery's available width.
     const scrollbarStyle = document.createElement('style');
     scrollbarStyle.textContent =
-      '#app-layout::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
+      '#app-page::-webkit-scrollbar { width: 15px; height: 15px; background: transparent; }';
     document.head.append(scrollbarStyle);
     for (const image of document.images) {
       image.loading = 'eager';
@@ -81,11 +81,11 @@ for (const { name, width, height } of viewports) {
         pageScreenshotOptions,
       );
 
-      await page.locator('#app-layout').evaluate((element) => {
+      await page.locator('#app-page').evaluate((element) => {
         element.scrollTop = element.scrollHeight;
       });
       await expect(page.getByRole('article').last()).toBeInViewport();
-      await page.locator('#app-layout').evaluate((element) => {
+      await page.locator('#app-page').evaluate((element) => {
         element.scrollTop = 0;
       });
 

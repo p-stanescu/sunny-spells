@@ -6,53 +6,34 @@ import {
   SIDEBAR_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
 
-export const navbarLayout = style({
-  position: 'sticky',
-  bottom: 'max(1rem, env(safe-area-inset-bottom))',
+export const navbar = style({
+  // Structure
+  display: 'flex',
   zIndex: 1,
-  width: 'min(48rem, calc(100% - 1.5rem))',
-  margin: 'auto auto max(1rem, env(safe-area-inset-bottom))',
+  margin: '0 3% max(1rem, env(safe-area-inset-bottom))',
+  padding: '0.25rem',
+
+  // Skin
+  viewTransitionName: 'navigation',
+  backgroundColor: '#FDFDF8',
+  border: '0.0625rem solid #DDE1D6',
+  borderRadius: cornerRadius,
 
   '@media': {
     [SIDEBAR_MEDIA_QUERY]: {
+      gridColumn: 2,
+      gridRow: 1,
+      alignSelf: 'center',
+      flexDirection: 'column',
       width: '3.5rem',
       height: '16rem',
-      top: 'max(1rem, 50dvh - 8rem)',
-      bottom: 'auto',
       margin: '0 0.5rem',
     },
     [LARGE_SIDEBAR_MEDIA_QUERY]: {
       width: '6.5rem',
       // Keep the normal height above the keyboard, but let enlarged text use the available space.
       height: 'clamp(384px, 100svh - 2rem, 24rem)',
-      top: 'max(1rem, 50dvh - 12rem)',
       marginInline: '1rem',
-    },
-  },
-});
-
-export const navbarAppearance = style({
-  viewTransitionName: 'navigation',
-  backgroundColor: '#FDFDF8',
-  border: '0.0625rem solid #DDE1D6',
-  borderRadius: cornerRadius,
-});
-
-export const navigationList = style({
-  // Structure
-  display: 'grid',
-  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-  margin: 0,
-  padding: 'clamp(0.25rem, 0.7vw, 0.375rem) 0.25rem',
-
-  // Skin
-  listStyle: 'none',
-
-  '@media': {
-    [SIDEBAR_MEDIA_QUERY]: {
-      height: '100%',
-      gridTemplateColumns: 'minmax(0, 1fr)',
-      gridTemplateRows: 'repeat(3, 1fr)',
     },
   },
 });
