@@ -1,3 +1,4 @@
+import * as styles from './resetMapViewControl.css.ts';
 import type {
   MapView,
   ResetMapViewControl,
@@ -13,12 +14,11 @@ export function createResetMapViewControl(
 
   const resetButton = document.createElement('button');
   resetButton.type = 'button';
-  resetButton.className = 'maplibregl-ctrl-reset-view';
   resetButton.title = 'Reset map to default view';
   resetButton.setAttribute('aria-label', 'Reset map to default view');
 
   const resetIcon = document.createElement('span');
-  resetIcon.className = 'maplibregl-ctrl-reset-view-icon';
+  resetIcon.className = styles.resetIcon;
   resetIcon.setAttribute('aria-hidden', 'true');
 
   resetButton.append(resetIcon);

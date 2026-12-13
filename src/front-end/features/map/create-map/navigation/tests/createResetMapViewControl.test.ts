@@ -26,13 +26,11 @@ describe('createResetMapViewControl', () => {
 
     const resetButton = container.querySelector('button');
 
-    const resetIcon = container.querySelector(
-      '.maplibregl-ctrl-reset-view-icon',
-    );
-
     expect(container.className).toBe('maplibregl-ctrl maplibregl-ctrl-group');
     expect(resetButton).not.toBeNull();
-    expect(resetIcon).not.toBeNull();
+    expect(
+      resetButton?.querySelector('span')?.getAttribute('aria-hidden'),
+    ).toBe('true');
     expect(resetButton?.getAttribute('aria-label')).toBe(
       'Reset map to default view',
     );

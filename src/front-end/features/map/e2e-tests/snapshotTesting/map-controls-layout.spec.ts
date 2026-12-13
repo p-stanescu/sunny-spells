@@ -144,9 +144,7 @@ test.describe('Map page success test cases: controls', () => {
       'background-size',
       '44px 44px',
     );
-    const resetIcon = resetMapViewButton.locator(
-      '.maplibregl-ctrl-reset-view-icon',
-    );
+    const resetIcon = resetMapViewButton.locator('[aria-hidden="true"]');
 
     await expect(resetIcon).toHaveCSS('width', '20px');
     await expect(resetIcon).toHaveCSS('height', '20px');
