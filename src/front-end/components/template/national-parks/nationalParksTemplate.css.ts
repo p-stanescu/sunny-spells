@@ -3,7 +3,6 @@ import { GALLERY_WIDE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts
 
 export const layout = style({
   // Structure
-  flexShrink: 0,
   width: 'calc(100% - 2rem)',
   maxWidth: '80rem',
   marginInline: 'auto',

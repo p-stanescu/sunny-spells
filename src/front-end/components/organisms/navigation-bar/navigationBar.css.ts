@@ -6,20 +6,12 @@ import {
   SIDEBAR_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
 
-export const navbar = style({
-  // Structure
+export const navbarLayout = style({
   position: 'sticky',
   bottom: 'max(1rem, env(safe-area-inset-bottom))',
-  flexShrink: 0,
   zIndex: 1,
-  viewTransitionName: 'navigation',
   width: 'min(48rem, calc(100% - 1.5rem))',
   margin: 'auto auto max(1rem, env(safe-area-inset-bottom))',
-
-  // Skin
-  backgroundColor: '#FDFDF8',
-  border: '0.0625rem solid #DDE1D6',
-  borderRadius: cornerRadius,
 
   '@media': {
     [SIDEBAR_MEDIA_QUERY]: {
@@ -38,6 +30,13 @@ export const navbar = style({
       marginInline: '1rem',
     },
   },
+});
+
+export const navbarAppearance = style({
+  viewTransitionName: 'navigation',
+  backgroundColor: '#FDFDF8',
+  border: '0.0625rem solid #DDE1D6',
+  borderRadius: cornerRadius,
 });
 
 export const navigationList = style({

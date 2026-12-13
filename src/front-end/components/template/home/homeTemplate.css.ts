@@ -1,11 +1,10 @@
 import { style } from '@vanilla-extract/css';
 import { WIDE_MEDIA_QUERY } from '../../../global-styles/mediaQueries.ts';
 
-export const layout = style({
-  // Structure
+export const homePageLayout = style({
   display: 'grid',
-  gridTemplateRows: 'auto 1fr',
-  flex: '1 0 auto',
+  // The introduction fits its content and the parks fill the remaining height.
+  gridTemplateRows: 'max-content 1fr',
 
   '@media': {
     [WIDE_MEDIA_QUERY]: {
