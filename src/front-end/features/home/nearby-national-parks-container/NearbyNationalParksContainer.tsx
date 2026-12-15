@@ -1,8 +1,7 @@
 import * as styles from './nearbyNationalParksContainer.css.ts';
 
 import { StatusCard } from '../../../components/molecules/status-card/StatusCard.tsx';
-import { Carousel } from '../../../components/organisms/carousel/Carousel.tsx';
-import { NearbyParkCard } from './NearbyParkCard.tsx';
+import { NearbyParksCarousel } from './NearbyParksCarousel.tsx';
 import type { NearbyNationalParksStatusTypes } from './types/nearbyNationalParksTypes.ts';
 import { useNearbyNationalParks } from './useNearbyNationalParks.ts';
 
@@ -47,18 +46,9 @@ export function NearbyNationalParksContainer() {
   return (
     <div className={styles.nearbyNationalParksContainer}>
       {nearbyNationalParks.status === 'success' ? (
-        <Carousel label="Nearby national park locations">
-          {nearbyNationalParks.nearbyNationalParkPoints.map(
-            ({ park, point, distanceMiles }) => (
-              <NearbyParkCard
-                key={`${park.id}-${point.id}`}
-                park={park}
-                point={point}
-                distanceMiles={distanceMiles}
-              />
-            ),
-          )}
-        </Carousel>
+        <NearbyParksCarousel
+          locations={nearbyNationalParks.nearbyNationalParkPoints}
+        />
       ) : (
         <StatusCard {...statusCardProps} />
       )}

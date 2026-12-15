@@ -2,8 +2,7 @@ import { test } from '@playwright/test';
 import { expect, geowright } from 'geowright';
 import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
-
-test.use({ hasTouch: true });
+import { zoomToPark } from './test-helpers/zoomToPark.ts';
 
 test.beforeEach(async ({ page }) => {
   await mockMapWeatherData(page);
@@ -15,16 +14,16 @@ test.describe('National park boundaries', () => {
     page,
   }) => {
     const map = geowright(page, { failureScreenshots: false });
+    const parks = Object.values(nationalParks);
+    const boundaryLayers = [
+      'national-park-boundaries-fill',
+      'national-park-boundaries-outline',
+    ];
 
-    for (const { id } of Object.values(nationalParks)) {
-      await expect(map).toHaveFeature({
-        layer: 'national-park-boundaries-fill',
-        where: { id },
-      });
-      await expect(map).toHaveFeature({
-        layer: 'national-park-boundaries-outline',
-        where: { id },
-      });
+    for (const { id } of parks) {
+      for (const layer of boundaryLayers) {
+        await expect(map).toHaveFeature({ layer, where: { id } });
+      }
     }
   });
 
@@ -33,23 +32,17 @@ test.describe('National park boundaries', () => {
   }) => {
     const map = geowright(page, { failureScreenshots: false });
 
-    const { northYorkMoors } = nationalParks;
+    const { id, points } = nationalParks.northYorkMoors;
 
-    const { lon, lat } = northYorkMoors.points[0].coordinate;
-
-    const parkLocation = { lng: lon, lat };
-
-    for (let zoomStep = 0; zoomStep < 4; zoomStep += 1) {
-      await map.doubleTapAt(parkLocation);
-    }
+    await zoomToPark(map, points[0].coordinate);
 
     await expect(map).toHaveFeature({
       layer: 'national-park-boundaries-outline',
-      where: { id: northYorkMoors.id },
+      where: { id },
     });
     await expect(map).toHaveFeature({
       layer: 'national-park-boundaries-label',
-      where: { id: northYorkMoors.id, label: /^North York\s+Moors$/ },
+      where: { id, label: /^North York\s+Moors$/ },
     });
   });
 });

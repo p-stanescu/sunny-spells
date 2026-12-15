@@ -1,8 +1,8 @@
-import moorlandBackground from '../../../images/background/splash-page/moorland_splash_background.webp';
-import splashRouteOverlay from '../../../images/overlays/sunny-spells-overlay.svg';
+import moorlandBackground from '../../images/background/splash-page/moorland_splash_background.webp';
+import splashRouteOverlay from '../../images/overlays/sunny-spells-overlay.svg';
 
-import { Image } from '../../../components/atoms/image/Image.tsx';
-import { Heading } from '../../../components/atoms/typorgraphy/heading/heading.tsx';
+import { Image } from '../../components/atoms/image/Image.tsx';
+import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
 import { useSplashScreenHook } from './useSplashScreenHook.ts';
 
 import * as styles from './splashScreen.css.ts';

@@ -1,5 +1,4 @@
 import { renderHook } from '@testing-library/react';
-import type { Map } from 'maplibre-gl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { displayNationalParkBoundaries } from '../displayNationalParkBoundaries.ts';
 import type { MapInstance } from '../types/nationalParkRenderingTypes.ts';
@@ -10,18 +9,15 @@ vi.mock('../displayNationalParkBoundaries.ts', () => ({
 }));
 
 describe('useDisplayNationalParkBoundaries', () => {
-  const mockDisplayNationalParkBoundaries = vi.mocked(
-    displayNationalParkBoundaries,
-  );
-
-  const initializedMap = {
-    getSource: vi.fn<Map['getSource']>(),
-    addSource: vi.fn<Map['addSource']>(),
-    addLayer: vi.fn<Map['addLayer']>(),
-  } satisfies MapInstance;
+  const displayBoundaries = vi.mocked(displayNationalParkBoundaries);
+  const initializedMap: MapInstance = {
+    getSource: vi.fn(),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+  };
 
   beforeEach(() => {
-    mockDisplayNationalParkBoundaries.mockReset();
+    displayBoundaries.mockReset();
   });
 
   describe('success test cases', () => {
@@ -31,33 +27,23 @@ describe('useDisplayNationalParkBoundaries', () => {
         { initialProps: null },
       );
 
-      expect(mockDisplayNationalParkBoundaries).not.toHaveBeenCalled();
+      expect(displayBoundaries).not.toHaveBeenCalled();
 
       rerender(initializedMap);
 
-      expect(mockDisplayNationalParkBoundaries).toHaveBeenCalledExactlyOnceWith(
-        initializedMap,
-      );
+      expect(displayBoundaries).toHaveBeenCalledExactlyOnceWith(initializedMap);
     });
 
-    it('displays boundaries when the map is already initialized', () => {
-      renderHook(() => useDisplayNationalParkBoundaries(initializedMap));
-
-      expect(mockDisplayNationalParkBoundaries).toHaveBeenCalledExactlyOnceWith(
-        initializedMap,
-      );
-    });
-
-    it('does not display boundaries again when the map is unchanged', () => {
+    it('displays boundaries once when the initialized map stays the same', () => {
       const { rerender } = renderHook(useDisplayNationalParkBoundaries, {
         initialProps: initializedMap,
       });
 
+      expect(displayBoundaries).toHaveBeenCalledExactlyOnceWith(initializedMap);
+
       rerender(initializedMap);
 
-      expect(mockDisplayNationalParkBoundaries).toHaveBeenCalledExactlyOnceWith(
-        initializedMap,
-      );
+      expect(displayBoundaries).toHaveBeenCalledTimes(1);
     });
 
     it('displays boundaries on a replacement map', () => {
@@ -69,12 +55,8 @@ describe('useDisplayNationalParkBoundaries', () => {
 
       rerender(replacementMap);
 
-      expect(mockDisplayNationalParkBoundaries).toHaveBeenCalledTimes(2);
-
-      const actualReplacementMap =
-        mockDisplayNationalParkBoundaries.mock.calls[1][0];
-
-      expect(actualReplacementMap).toBe(replacementMap);
+      expect(displayBoundaries).toHaveBeenCalledTimes(2);
+      expect(displayBoundaries.mock.calls[1][0]).toBe(replacementMap);
     });
   });
 
@@ -82,7 +64,7 @@ describe('useDisplayNationalParkBoundaries', () => {
     it('propagates a failure from displaying the boundaries', () => {
       const expectedDisplayError = new Error('Unable to display boundaries');
 
-      mockDisplayNationalParkBoundaries.mockImplementation(() => {
+      displayBoundaries.mockImplementation(() => {
         throw expectedDisplayError;
       });
 

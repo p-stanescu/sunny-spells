@@ -1,5 +1,30 @@
 import { expect, test, type Locator } from '@playwright/test';
 
+test('gallery header and cards use one column on phones and two on tablets and desktop', async ({
+  page,
+}) => {
+  await page.goto('/national-parks');
+  const header = page.locator('main header');
+  const grid = page.getByRole('main').getByRole('list');
+
+  for (const { width, height, expectedColumns } of [
+    { width: 390, height: 844, expectedColumns: 1 },
+    { width: 768, height: 390, expectedColumns: 1 },
+    { width: 952, height: 427, expectedColumns: 1 },
+    { width: 767, height: 1024, expectedColumns: 1 },
+    { width: 768, height: 1024, expectedColumns: 2 },
+    { width: 1024, height: 768, expectedColumns: 2 },
+    { width: 1920, height: 1080, expectedColumns: 2 },
+  ]) {
+    await page.setViewportSize({ width, height });
+    const columns = await grid.evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns,
+    );
+    expect(columns.split(' ')).toHaveLength(expectedColumns);
+    await expect(header).toHaveCSS('grid-template-columns', columns);
+  }
+});
+
 for (const viewport of [
   { width: 768, height: 1024 },
   { width: 1376, height: 1032 },
@@ -102,6 +127,9 @@ for (const viewport of [
     await expect(content.getByRole('navigation')).toHaveCount(0);
     const navigationBounds = await navigation.boundingBox();
     if (!navigationBounds) throw new Error('Navigation is not visible');
+    const topGap = await page
+      .locator('main header')
+      .evaluate((header) => header.getBoundingClientRect().top);
 
     for (const fraction of [0.5, 0.95, 1]) {
       await content.evaluate((element, fraction) => {
@@ -118,14 +146,10 @@ for (const viewport of [
     if (landscape) {
       expect(lastCard.x + lastCard.width).toBeLessThan(navigationBounds.x);
     }
-    const cardGap = await page
-      .getByRole('main')
-      .getByRole('list')
-      .evaluate((element) => parseFloat(getComputedStyle(element).rowGap));
     const bottom = landscape ? viewport.height : navigationBounds.y;
     // The scroll limit rounds to whole pixels even when the navbar height is fractional.
     const lastCardGap = bottom - (lastCard.y + lastCard.height);
-    expect(Math.abs(lastCardGap - cardGap)).toBeLessThan(1);
+    expect(Math.abs(lastCardGap - topGap)).toBeLessThan(1);
   });
 }
 
@@ -171,6 +195,9 @@ for (const { width, height, visibleHeight } of [
       await search.fill(query);
       await expect(search).toHaveValue(query);
       await expect(status).toBeVisible();
+      await expect(status).toHaveText(
+        'No national parks found. Try another search.',
+      );
       expect(await controlLayout(controls)).toEqual(before);
       expect(
         await page
@@ -178,9 +205,6 @@ for (const { width, height, visibleHeight } of [
           .evaluate((element) => element.scrollWidth - element.clientWidth),
       ).toBe(0);
     }
-    await expect(status).toHaveText(
-      'No national parks found. Try a shorter search.',
-    );
     await page.setViewportSize({ width, height });
     await search.blur();
     expect(await controlLayout(controls)).toEqual(before);

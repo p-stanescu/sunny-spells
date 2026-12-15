@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import './mapControls.css';
+import './mapControls.css.ts';
 import * as styles from './mapPage.css.ts';
 import { useMapViewModel } from './useMapViewModel.ts';
 

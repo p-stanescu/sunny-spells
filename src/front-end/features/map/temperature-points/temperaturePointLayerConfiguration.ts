@@ -6,7 +6,7 @@ import type { WeatherDataPoint } from '../../../../back-end/application/weather-
  */
 export const TEMPERATURE_POINTS_SOURCE_ID = 'weather-points';
 
-export const TEMPERATURE_MARKER_IMAGE_ID = 'temperatures:pin';
+const TEMPERATURE_MARKER_IMAGE_ID = 'temperatures:pin';
 
 /**
  * Population-rank and zoom ranges progressively reveal more temperature

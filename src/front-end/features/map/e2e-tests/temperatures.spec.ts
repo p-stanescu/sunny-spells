@@ -1,17 +1,12 @@
 import { test } from '@playwright/test';
 import { expect, geowright } from 'geowright';
 import { createMapWeatherData } from './test-helpers/createMapWeatherData.ts';
-
-test.use({ hasTouch: true });
+import { zoomToPark } from './test-helpers/zoomToPark.ts';
 
 test.describe('Temperatures', () => {
   const weatherData = createMapWeatherData();
   const { cairngorms, northYorkMoors, dartmoor } = weatherData.nationalParks;
   const [overviewPoint, additionalPoint] = northYorkMoors.points;
-  const parkLocation = {
-    lng: overviewPoint.coordinate.lon,
-    lat: overviewPoint.coordinate.lat,
-  };
 
   test.beforeEach(async ({ page }) => {
     await page.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
@@ -68,9 +63,7 @@ test.describe('Temperatures', () => {
       });
       await expect(map).not.toHaveFeature(additionalTemperatureMarker);
 
-      for (let zoomStep = 0; zoomStep < 4; zoomStep += 1) {
-        await map.doubleTapAt(parkLocation);
-      }
+      await zoomToPark(map, overviewPoint.coordinate);
 
       await expect(map).toHaveFeature({
         source: 'weather-points',
@@ -100,9 +93,7 @@ test.describe('Temperatures', () => {
 
       const map = geowright(page, { failureScreenshots: false });
 
-      for (let zoomStep = 0; zoomStep < 4; zoomStep += 1) {
-        await map.doubleTapAt(parkLocation);
-      }
+      await zoomToPark(map, overviewPoint.coordinate);
 
       await expect(map).toHaveFeature({
         layer: 'national-park-boundaries-outline',

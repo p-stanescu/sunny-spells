@@ -74,7 +74,7 @@ export type NationalParkKey = keyof NationalParks;
  * references, so each park can be addressed as one complete designated
  * geographic area.
  */
-export type NationalParks = typeof nationalParks;
+type NationalParks = typeof nationalParks;
 
 /**
  * Root collection of authored geographic location points.

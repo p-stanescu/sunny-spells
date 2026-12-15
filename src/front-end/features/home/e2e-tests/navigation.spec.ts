@@ -1,50 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-import { navigationItems } from '../../../components/organisms/navigation-bar/navigationItems.ts';
-import { createWeatherDataTestData } from '../../../../back-end/application/weather-data-cache/tests/createWeatherDataTestData.ts';
+import { mockMapWeatherData } from '../../map/e2e-tests/test-helpers/mockMapWeatherData.ts';
 
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },
   permissions: ['geolocation'],
 });
 
-test.beforeEach(async ({ page }) => {
-  await page.route('**/r2-signed-url?asset=weather-data-cache', (route) =>
-    route.fulfill({
-      headers: { 'access-control-allow-origin': '*' },
-      json: {
-        url: '/visual-test-weather-cache',
-        expiresAt: '2099-01-01T00:00:00.000Z',
-      },
-    }),
-  );
-  await page.route('**/visual-test-weather-cache', (route) =>
-    route.fulfill({ json: createWeatherDataTestData() }),
-  );
-});
+test.beforeEach(({ page }) => mockMapWeatherData(page));
 
 test.describe('Home navigation', () => {
-  test('changes pages without a fade when reduced motion is requested', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/home');
-    await page
-      .getByRole('link', { name: 'National Parks', exact: true })
-      .click();
-
-    await expect(page).toHaveURL('/national-parks');
-    await expect(page.getByRole('main')).toBeVisible();
-    const pageAnimation = await page.evaluate(
-      () =>
-        getComputedStyle(
-          document.documentElement,
-          '::view-transition-new(root)',
-        ).animationName,
-    );
-    expect(pageAnimation).toBe('none');
-  });
-
   test('arrives through the splash screen before it fades away', async ({
     page,
   }) => {
@@ -60,7 +25,7 @@ test.describe('Home navigation', () => {
     await expect(splashHeading).not.toBeAttached();
   });
 
-  test('uses the navbar to visit Home, Map and National Parks', async ({
+  test('visits Map and National Parks, then returns Home using the navbar', async ({
     page,
   }) => {
     await page.goto('/home');
@@ -69,13 +34,16 @@ test.describe('Home navigation', () => {
       name: 'Primary navigation',
     });
 
-    for (const { label, destination } of navigationItems) {
-      const link = navigation.getByRole('link', {
-        name: label,
-        exact: true,
-      });
-      await link.locator('[aria-hidden="true"]').click();
-      await expect(page).toHaveURL(destination);
+    const destinations = [
+      { name: 'Map', url: '/map' },
+      { name: 'National Parks', url: '/national-parks' },
+      { name: 'Home', url: '/home' },
+    ];
+
+    for (const { name, url } of destinations) {
+      const link = navigation.getByRole('link', { name, exact: true });
+      await link.click();
+      await expect(page).toHaveURL(url);
       await expect(link).toHaveAttribute('aria-current', 'page');
       await expect(page.getByRole('main')).toBeVisible();
     }

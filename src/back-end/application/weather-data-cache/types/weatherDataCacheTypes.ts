@@ -48,7 +48,7 @@ export type WeatherDataPoint = WeatherDataNationalPark['points'][number];
  * feature represented by a WeatherDataPoint. At present this is limited
  * to air temperature, but it may contain other measurements in the future.
  */
-export type WeatherConditions = WeatherDataPoint['weather'];
+type WeatherConditions = WeatherDataPoint['weather'];
 
 /**
  * Temperature in degrees Celsius.

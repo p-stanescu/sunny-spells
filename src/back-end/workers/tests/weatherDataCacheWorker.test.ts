@@ -13,7 +13,6 @@ vi.mock('../../../shared-utils/logger/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),
-    warn: vi.fn(),
   },
 }));
 
@@ -63,7 +62,6 @@ describe('weatherDataCacheWorker unit test cases', () => {
           scheduledTime: Date.parse('2026-06-20T06:00:00Z'),
         } as ScheduledController,
         env,
-        {} as ExecutionContext,
       );
 
       expect(createWeatherDataCache).toHaveBeenCalledTimes(1);
@@ -113,7 +111,6 @@ describe('weatherDataCacheWorker unit test cases', () => {
             WEATHER_DATA_BUCKET: undefined as unknown as R2Bucket,
             WEATHER_DATA_CACHE_OBJECT_KEY: testWeatherDataCacheObjectKey,
           },
-          {} as ExecutionContext,
         ),
       ).rejects.toStrictEqual(error);
 
@@ -149,7 +146,6 @@ describe('weatherDataCacheWorker unit test cases', () => {
             scheduledTime: Date.parse('2026-06-20T06:00:00Z'),
           } as ScheduledController,
           env,
-          {} as ExecutionContext,
         ),
       ).rejects.toBe(error);
 

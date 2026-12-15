@@ -1,6 +1,6 @@
 import type { LabelStyle } from './types/mapLabelTypes.ts';
 
-export const TOWN_LABEL_MIN_ZOOM = 8;
+const TOWN_LABEL_MIN_ZOOM = 8;
 
 /**
  * Defines the visibility and readable sizing rules for labels in the base map.

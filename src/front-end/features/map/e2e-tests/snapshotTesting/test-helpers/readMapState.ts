@@ -43,21 +43,12 @@ export async function readMapState(page: Page): Promise<MapState> {
 
     const temperatureLayerIds = temperatureLayers.map(({ id }) => id);
 
-    const boundaryLayerIds = [
-      'national-park-boundaries-fill',
-      'national-park-boundaries-outline',
-    ];
-
     const cityFeatureQuery = {
       layers: cityLayerIds,
     };
 
     const townFeatureQuery = {
       layers: townLayerIds,
-    };
-
-    const boundaryFeatureQuery = {
-      layers: boundaryLayerIds,
     };
 
     const temperatureFeatureQuery = {
@@ -68,16 +59,12 @@ export async function readMapState(page: Page): Promise<MapState> {
 
     const renderedTownFeatures = map.queryRenderedFeatures(townFeatureQuery);
 
-    const renderedBoundaryFeatures =
-      map.queryRenderedFeatures(boundaryFeatureQuery);
-
     const renderedTemperatureFeatures = map.queryRenderedFeatures(
       temperatureFeatureQuery,
     );
 
     const mapState: MapState = {
       zoom: map.getZoom(),
-      renderedBoundaryFeatures,
       renderedTemperatureFeatures,
       renderedCityFeatures,
       renderedTownFeatures,

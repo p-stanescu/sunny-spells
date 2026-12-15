@@ -1,117 +1,93 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 
-test.describe('National park gallery', () => {
-  test.use({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
+function getGallery(page: Page): {
+  searchBox: Locator;
+  cards: Locator;
+  message: Locator;
+} {
+  const nationalParksGallery = page.getByRole('region', {
+    name: 'National park results',
   });
+
+  return {
+    searchBox: nationalParksGallery.getByRole('searchbox', {
+      name: 'Search parks',
+    }),
+    cards: nationalParksGallery.getByRole('article'),
+    message: nationalParksGallery.getByRole('status'),
+  };
+}
+
+test.describe('National park gallery', () => {
+  const viewport = { width: 390, height: 844 };
+  test.use({ viewport });
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/national-parks');
-    await page.evaluate(() => document.fonts.ready);
   });
 
   test.describe('success test cases', () => {
     test('swipes down through the gallery and back to the top', async ({
       page,
     }) => {
-      const actualGallery = page.getByRole('region', {
-        name: 'National park results',
-      });
+      const { searchBox } = getGallery(page);
+      await expect(searchBox).toBeInViewport({ ratio: 1 });
 
-      const searchBox = actualGallery.getByRole('searchbox', {
-        name: 'Search parks',
-      });
-
-      const testSwipe = await actualGallery.evaluate((element) => {
-        const { left, width } = element.getBoundingClientRect();
-
-        return {
-          x: left + width / 2,
-          startY: window.innerHeight * 0.8,
-          returnY: window.innerHeight * 0.2,
-          distance: window.innerHeight * 0.6,
-        };
-      });
-
+      const top = viewport.height * 0.2;
+      const bottom = viewport.height * 0.8;
       const touchSession = await page.context().newCDPSession(page);
 
-      try {
+      async function swipe(fromY: number, toY: number): Promise<void> {
         await touchSession.send('Input.synthesizeScrollGesture', {
-          x: testSwipe.x,
-          y: testSwipe.startY,
-          yDistance: -testSwipe.distance,
+          x: viewport.width / 2,
+          y: fromY,
+          yDistance: toY - fromY,
           gestureSourceType: 'touch',
           preventFling: true,
         });
+      }
 
+      try {
+        await swipe(bottom, top);
         await expect(searchBox).not.toBeInViewport();
 
-        await touchSession.send('Input.synthesizeScrollGesture', {
-          x: testSwipe.x,
-          y: testSwipe.returnY,
-          yDistance: testSwipe.distance,
-          gestureSourceType: 'touch',
-          preventFling: true,
-        });
+        await swipe(top, bottom);
+        await expect(searchBox).toBeInViewport({ ratio: 1 });
       } finally {
         await touchSession.detach();
       }
-
-      await expect(searchBox).toBeInViewport({ ratio: 1 });
     });
 
     test('taps the search field and finds a national park', async ({
       page,
     }) => {
-      const actualGallery = page.getByRole('region', {
-        name: 'National park results',
-      });
-
-      const searchBox = actualGallery.getByRole('searchbox', {
-        name: 'Search parks',
-      });
+      const { searchBox, cards } = getGallery(page);
+      const parkName = nationalParks.lakeDistrict.name;
 
       await searchBox.tap();
       await expect(searchBox).toBeFocused();
-      await searchBox.fill(nationalParks.lakeDistrict.name);
+      await searchBox.fill(parkName);
 
-      const actualMatchingParkHeading = actualGallery.getByRole('heading', {
-        name: nationalParks.lakeDistrict.name,
-        exact: true,
-      });
-
-      await expect(actualMatchingParkHeading).toBeInViewport();
+      await expect(cards).toHaveCount(1);
+      await expect(
+        cards.getByRole('heading', { name: parkName, exact: true }),
+      ).toBeInViewport();
     });
   });
 
   test.describe('failure test cases', () => {
-    test('shows a no-results message when searching for a park that does not exist', async ({
-      page,
-    }) => {
-      const actualGallery = page.getByRole('region', {
-        name: 'National park results',
-      });
+    test('shows a message when no parks match', async ({ page }) => {
+      const { searchBox, cards, message } = getGallery(page);
 
-      const searchBox = actualGallery.getByRole('searchbox', {
-        name: 'Search parks',
-      });
+      await searchBox.fill('Atlantis National Park');
 
-      const invalidSearchParameter = 'Atlantis National Park';
-
-      await searchBox.tap();
-      await searchBox.fill(invalidSearchParameter);
-
-      const actualNoResultsMessage = actualGallery.getByRole('status');
-
-      await expect(actualNoResultsMessage).toHaveText(
-        `No national parks match “${invalidSearchParameter}”. Try another search.`,
+      await expect(message).toHaveText(
+        'No national parks found. Try another search.',
       );
-      await expect(actualNoResultsMessage).toBeInViewport();
-      await expect(actualGallery.getByRole('article')).toHaveCount(0);
+      await expect(message).toBeInViewport();
+      await expect(cards).toHaveCount(0);
     });
   });
 });

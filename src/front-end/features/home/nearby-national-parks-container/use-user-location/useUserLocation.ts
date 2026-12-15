@@ -49,7 +49,7 @@ export function getUserCoordinates(
   );
 }
 
-export function handleLocationPermissionChange(
+function handleLocationPermissionChange(
   currentPermissionState: PermissionState,
   previousPermissionState: PermissionState | null,
   setUserLocation: (state: UserLocationState) => void,
@@ -68,7 +68,7 @@ export function handleLocationPermissionChange(
   }
 }
 
-export function createLocationPermissionHandler(
+function createLocationPermissionHandler(
   permissionStatus: PermissionStatus,
   setUserLocation: (state: UserLocationState) => void,
 ): () => void {

@@ -105,8 +105,8 @@ for (const { name, width, height } of viewports) {
         );
 
       await search.fill('no-matching-park');
-      await expect(page.getByRole('status')).toContainText(
-        'No national parks match',
+      await expect(page.getByRole('status')).toHaveText(
+        'No national parks found. Try another search.',
       );
       await expect(page.locator('article')).toHaveCount(0);
       if (name === 'mobile')

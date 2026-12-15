@@ -1,37 +1,21 @@
-import type { Map } from 'maplibre-gl';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+
 import { applyMapTemperatureMarkers } from '../applyMapTemperatureMarkers.ts';
+import type { TemperatureMarkerMap } from '../types/mapMarkerTypes.ts';
 
-describe('applyMapTemperatureMarkers', () => {
-  afterEach(() => vi.unstubAllEnvs());
+afterEach(() => vi.unstubAllEnvs());
 
-  describe('success test cases', () => {
-    const testCases = [
-      {
-        testParameter: '/',
-        expectedResult: `${window.location.origin}/map/temperature-markers/sprite`,
-      },
-      {
-        testParameter: '/sunny-spells/',
-        expectedResult: `${window.location.origin}/sunny-spells/map/temperature-markers/sprite`,
-      },
-    ];
+it.each(['/', '/sunny-spells/'])(
+  'registers the temperature sprite under the base path %s',
+  (basePath) => {
+    vi.stubEnv('BASE_URL', basePath);
+    const addSprite = vi.fn<TemperatureMarkerMap['addSprite']>();
 
-    it.each(testCases)(
-      'registers an additional sprite using the application base $testParameter',
-      ({ testParameter, expectedResult }) => {
-        vi.stubEnv('BASE_URL', testParameter);
-        const map = {
-          addSprite: vi.fn<Map['addSprite']>(),
-        } satisfies Pick<Map, 'addSprite'>;
+    applyMapTemperatureMarkers({ addSprite });
 
-        applyMapTemperatureMarkers(map);
-
-        expect(map.addSprite).toHaveBeenCalledExactlyOnceWith(
-          'temperatures',
-          expectedResult,
-        );
-      },
+    expect(addSprite).toHaveBeenCalledExactlyOnceWith(
+      'temperatures',
+      `${window.location.origin}${basePath}map/temperature-markers/sprite`,
     );
-  });
-});
+  },
+);

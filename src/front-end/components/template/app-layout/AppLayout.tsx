@@ -1,6 +1,6 @@
 import { Outlet } from '@tanstack/react-router';
 
-import { SplashScreen } from '../../../features/home/splash-screen/splashScreen.tsx';
+import { SplashScreen } from '../../../features/splash-screen/splashScreen.tsx';
 import { NavigationBar } from '../../organisms/navigation-bar/NavigationBar.tsx';
 import * as styles from './appLayout.css.ts';
 

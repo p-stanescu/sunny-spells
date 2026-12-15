@@ -9,7 +9,6 @@ vi.mock('../../../shared-utils/logger/createLogger.ts', () => ({
   logger: {
     info: vi.fn(),
     error: vi.fn(),
-    warn: vi.fn(),
   },
 }));
 

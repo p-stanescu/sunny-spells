@@ -13,21 +13,10 @@ import type { WeatherDataCacheJobEnvironment } from './types/weatherDataCacheJob
  * Cloudflare calls this function automatically when the cron trigger
  * configured in Terraform runs each day at 07:00 UTC.
  *
- * The `controller`, `env` and `ctx` arguments are passed in by the
- * Cloudflare Workers runtime:
- *
- * - `controller` contains information about the scheduled event, such as
- *   the cron expression and scheduled time.
- * - `env` contains the Worker bindings and environment variables configured
- *   in Terraform, including the R2 bucket binding.
- * - `ctx` is the Worker execution context.
- *
  */
 export async function weatherDataCacheWorker(
   _controller: ScheduledController,
   env: WeatherDataCacheJobEnvironment,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _ctx: ExecutionContext,
 ): Promise<void> {
   try {
     if (

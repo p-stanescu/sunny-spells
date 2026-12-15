@@ -6,7 +6,7 @@ export const appPageLayout = style({
   position: 'fixed',
   inset: 0,
   display: 'grid',
-  gridTemplateRows: '1fr',
+  gridTemplateRows: '1fr auto',
 
   '@media': {
     [SIDEBAR_MEDIA_QUERY]: {

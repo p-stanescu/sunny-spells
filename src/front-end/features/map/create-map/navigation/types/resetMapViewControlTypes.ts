@@ -5,7 +5,7 @@ export type MapView = {
   padding: NonNullable<FitBoundsOptions['padding']>;
 };
 
-export type ResettableMap = Pick<Map, 'fitBounds'>;
+type ResettableMap = Pick<Map, 'fitBounds'>;
 
 export type ResetMapViewControl = {
   onAdd: (map: ResettableMap) => HTMLElement;

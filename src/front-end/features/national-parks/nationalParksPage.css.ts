@@ -3,50 +3,32 @@ import {
   cornerRadius,
   secondaryTextColor,
 } from '../../global-styles/global.css.ts';
-import {
-  GALLERY_TABLET_MEDIA_QUERY,
-  GALLERY_WIDE_MEDIA_QUERY,
-} from '../../global-styles/mediaQueries.ts';
-
-const wideColumns = 'repeat(auto-fill, minmax(min(100%, 25rem), 1fr))';
 
 export const gallery = style({
-  // Structure
   display: 'grid',
-  gap: '1.5rem',
+  maxWidth: '84rem',
+  marginInline: 'auto',
+  padding: 'clamp(1rem, 4vw, 2rem)',
+  gap: 'clamp(1.5rem, 4vw, 3rem)',
 });
 
 export const header = style({
-  // Structure
   display: 'grid',
-  gap: 'inherit',
   alignItems: 'center',
+  gap: '1.5rem',
   '@media': {
-    [GALLERY_WIDE_MEDIA_QUERY]: {
-      gridTemplateColumns: wideColumns,
-      marginBottom: '1.5rem',
-    },
+    '(min-width: 768px)': { gridTemplateColumns: '1fr 1fr' },
   },
 });
 
 export const parkGrid = style({
-  // Structure
   display: 'grid',
   gap: '1.25rem',
-
   margin: 0,
   padding: 0,
-
-  // Skin
   listStyle: 'none',
   '@media': {
-    '(min-width: 768px)': { gap: 'inherit' },
-    [GALLERY_TABLET_MEDIA_QUERY]: {
-      gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 19rem), 1fr))',
-    },
-    [GALLERY_WIDE_MEDIA_QUERY]: {
-      gridTemplateColumns: wideColumns,
-    },
+    '(min-width: 768px)': { gridTemplateColumns: '1fr 1fr', gap: '1.5rem' },
   },
 });
 
@@ -57,7 +39,6 @@ export const emptySearchState = style({
   // Skin
   border: '0.0625rem dashed #AEB8B0',
   borderRadius: cornerRadius,
-
   color: secondaryTextColor,
   textAlign: 'center',
 });

@@ -7,6 +7,19 @@ import {
 // Keep the heading and parks within a centred 80rem column.
 export const homeGutter = 'max(2rem, 50% - 40rem)';
 
+export const homePageLayout = style({
+  display: 'grid',
+  // The introduction fits its content and the parks fill the remaining height.
+  gridTemplateRows: 'max-content 1fr',
+
+  '@media': {
+    [WIDE_MEDIA_QUERY]: {
+      rowGap: '1.5rem',
+      paddingBottom: '1rem',
+    },
+  },
+});
+
 export const homeIntroduction = style({
   display: 'grid',
   '@media': {
