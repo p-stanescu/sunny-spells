@@ -86,8 +86,6 @@ export default defineConfig(({ mode }) => {
       host: isBrowserTest ? 'localhost' : env.FRONTEND_HOST,
       port: Number(env.FRONTEND_PORT),
       strictPort: true,
-      // Keep infrastructure files and local caches outside the dev server.
-      fs: { allow: ['index.html', 'src/front-end', 'node_modules'] },
       headers: localSecureHeaders,
       proxy: localProxyServer,
     },
