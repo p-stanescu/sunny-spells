@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 
-test('gallery header and cards use one column on phones and two on tablets and desktop', async ({
+test('gallery header and cards switch to two columns at the 48rem breakpoint', async ({
   page,
 }) => {
   await page.goto('/national-parks');
@@ -9,13 +9,10 @@ test('gallery header and cards use one column on phones and two on tablets and d
 
   for (const { width, height, expectedColumns } of [
     { width: 390, height: 844, expectedColumns: 1 },
-    { width: 768, height: 390, expectedColumns: 1 },
-    { width: 952, height: 427, expectedColumns: 1 },
     { width: 767, height: 1024, expectedColumns: 1 },
-    { width: 768, height: 447, expectedColumns: 1 },
-    { width: 768, height: 448, expectedColumns: 2 },
+    { width: 768, height: 390, expectedColumns: 2 },
     { width: 768, height: 1024, expectedColumns: 2 },
-    { width: 1024, height: 380, expectedColumns: 2 },
+    { width: 952, height: 427, expectedColumns: 2 },
     { width: 1024, height: 768, expectedColumns: 2 },
     { width: 1920, height: 1080, expectedColumns: 2 },
   ]) {
@@ -32,26 +29,29 @@ for (const viewport of [
   { width: 768, height: 1024 },
   { width: 1376, height: 1032 },
 ]) {
-  test(`tablet gallery reflows to one column with larger text at ${viewport.width} by ${viewport.height}`, async ({
+  test(`tablet gallery fits larger text in two columns at ${viewport.width} by ${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/national-parks');
     const cards = page.getByRole('article');
     await expect(cards).toHaveCount(15);
-    const first = cards.first();
-    const second = cards.nth(1);
-    expect((await first.boundingBox())!.y).toBe(
-      (await second.boundingBox())!.y,
-    );
-
     await page.addStyleTag({ content: 'html { font-size: 200% }' });
     const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
     const search = await page.getByRole('searchbox').boundingBox();
-    expect(search!.y).toBeGreaterThanOrEqual(heading!.y + heading!.height);
-    expect((await second.boundingBox())!.y).toBeGreaterThan(
-      (await first.boundingBox())!.y,
+    expect(search!.x).toBeGreaterThanOrEqual(heading!.x + heading!.width);
+    expect((await cards.first().boundingBox())!.y).toBe(
+      (await cards.nth(1).boundingBox())!.y,
     );
+    const clippedCards = await cards.evaluateAll(
+      (items) =>
+        items.filter(
+          (card) =>
+            card.scrollWidth > card.clientWidth ||
+            card.scrollHeight > card.clientHeight,
+        ).length,
+    );
+    expect(clippedCards).toBe(0);
     const scroller = page.locator('#app-page');
     expect(
       await scroller.evaluate(
@@ -65,7 +65,7 @@ for (const viewport of [
   { width: 667, height: 375 },
   { width: 924, height: 412 },
 ]) {
-  test(`gallery photos fill the card height at ${viewport.width} by ${viewport.height}`, async ({
+  test(`gallery photos have a 3:2 crop and even insets at ${viewport.width} by ${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -84,10 +84,14 @@ for (const viewport of [
     if (!cardBounds || !photoBounds)
       throw new Error('Park card is not visible');
 
-    const topGap = photoBounds.y - cardBounds.y;
-    const bottomGap =
-      cardBounds.y + cardBounds.height - (photoBounds.y + photoBounds.height);
-    expect(bottomGap).toBeCloseTo(topGap, 0);
+    const inset = photoBounds.x - cardBounds.x;
+    expect(inset).toBeGreaterThan(0);
+    expect(photoBounds.y - cardBounds.y).toBeCloseTo(inset, 0);
+    expect(photoBounds.width).toBeCloseTo(cardBounds.width - 2 * inset, 0);
+    expect(photoBounds.width / photoBounds.height).toBeCloseTo(1.5);
+
+    // Let Playwright capture the full card when it exceeds the fixed app viewport.
+    await page.addStyleTag({ content: '#app-layout { position: static }' });
     await expect(card).toHaveScreenshot(
       `park-photo-${viewport.width}x${viewport.height}.png`,
     );
@@ -153,9 +157,12 @@ for (const viewport of [
       expect(lastCard.x + lastCard.width).toBeLessThan(navigationBounds.x);
     }
     const bottom = landscape ? viewport.height : navigationBounds.y;
+    const listMargin = await page
+      .locator('main ul')
+      .evaluate((list) => parseFloat(getComputedStyle(list).marginBottom));
     // The scroll limit rounds to whole pixels even when the navbar height is fractional.
     const lastCardGap = bottom - (lastCard.y + lastCard.height);
-    expect(Math.abs(lastCardGap - topGap)).toBeLessThan(1);
+    expect(Math.abs(lastCardGap - listMargin - topGap)).toBeLessThan(1);
   });
 }
 
