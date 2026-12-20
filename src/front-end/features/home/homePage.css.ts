@@ -45,7 +45,7 @@ export const bannerImage = style({
       borderRadius: '0 0 0 1.5rem',
     },
     [WIDE_MEDIA_QUERY]: {
-      // Fill the right gutter and extend behind the sidebar.
+      // Fill the right gutter and extend behind the navbar.
       gridColumn: 'span 2',
       marginInlineEnd: '-8.5rem',
     },

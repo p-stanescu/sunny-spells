@@ -24,7 +24,7 @@ for (const width of [320, 390, 430]) {
   });
 }
 
-test('landscape iPhone fills the screen and leaves room on both sides of the sidebar', async ({
+test('landscape iPhone fills the screen and leaves room on both sides of the navbar', async ({
   page,
 }) => {
   const viewport = { width: 844, height: 330 };

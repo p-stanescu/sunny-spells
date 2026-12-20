@@ -1,7 +1,7 @@
 import { globalStyle } from '@vanilla-extract/css';
 import {
   MOBILE_MEDIA_QUERY,
-  SIDEBAR_MEDIA_QUERY,
+  NAVBAR_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
 
 // MapLibre creates the controls, so target its classes inside this map only.
@@ -13,7 +13,7 @@ globalStyle(
 globalStyle('#park-map .maplibregl-ctrl-bottom-left', {
   bottom: '10rem',
   '@media': {
-    [SIDEBAR_MEDIA_QUERY]: { bottom: 'env(safe-area-inset-bottom)' },
+    [NAVBAR_MEDIA_QUERY]: { bottom: 'env(safe-area-inset-bottom)' },
   },
 });
 

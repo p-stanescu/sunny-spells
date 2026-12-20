@@ -3,6 +3,15 @@ import {
   cornerRadius,
   secondaryTextColor,
 } from '../../global-styles/global.css.ts';
+import {
+  GALLERY_TABLET_MEDIA_QUERY,
+  GALLERY_WIDE_MEDIA_QUERY,
+} from '../../global-styles/mediaQueries.ts';
+
+const twoColumns = `${GALLERY_TABLET_MEDIA_QUERY}, ${GALLERY_WIDE_MEDIA_QUERY}`;
+// Keep at most two columns, dropping to one when larger text needs the space.
+const galleryColumns =
+  'repeat(auto-fill, minmax(clamp(40%, 19rem, 100%), 1fr))';
 
 export const gallery = style({
   display: 'grid',
@@ -17,7 +26,7 @@ export const header = style({
   alignItems: 'center',
   gap: '1.5rem',
   '@media': {
-    '(min-width: 768px)': { gridTemplateColumns: '1fr 1fr' },
+    [twoColumns]: { gridTemplateColumns: galleryColumns },
   },
 });
 
@@ -28,7 +37,7 @@ export const parkGrid = style({
   padding: 0,
   listStyle: 'none',
   '@media': {
-    '(min-width: 768px)': { gridTemplateColumns: '1fr 1fr', gap: '1.5rem' },
+    [twoColumns]: { gridTemplateColumns: galleryColumns, gap: '1.5rem' },
   },
 });
 
