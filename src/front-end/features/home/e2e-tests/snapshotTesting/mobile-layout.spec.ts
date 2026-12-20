@@ -24,8 +24,9 @@ const viewports = [
   { width: 1032, height: 1376 },
   { width: 1024, height: 768 },
   { width: 1180, height: 820 },
-  { width: 1376, height: 1032 },
   { width: 1280, height: 900 },
+  { width: 1376, height: 1032 },
+  { width: 1392, height: 905 },
   { width: 1920, height: 1080 },
 ];
 
@@ -101,6 +102,13 @@ async function expectHomeLayout(
     await expectParkGrid(page);
     return;
   }
+  if (width > height) {
+    const banner = await page
+      .getByRole('img', { name: /^Two hikers/ })
+      .boundingBox();
+    const navbar = await page.getByRole('navigation').boundingBox();
+    expect(banner!.x + banner!.width).toBeLessThan(navbar!.x);
+  }
   await expect(selectors).toBeVisible();
   const photo = await page
     .locator('article')
@@ -122,10 +130,6 @@ async function expectHomeLayout(
   });
   await expect(selectors).toBeInViewport({ ratio: 1 });
   if (height > 500) await expectHomeGaps(page);
-
-  if (width === 667) {
-    await expect(page).toHaveScreenshot(`home-${width}x${height}.png`);
-  }
 }
 
 async function expectBannerEdges(page: Page): Promise<void> {
@@ -473,6 +477,9 @@ for (const { width, height } of viewports) {
     await expectNavigationLayout(page, width, height);
 
     await expectHomeLayout(page, width, height);
+    if (width === 667) {
+      await expect(page).toHaveScreenshot(`home-${width}x${height}.png`);
+    }
 
     for (const label of ['Home', 'Map', 'National Parks']) {
       const link = navigation.getByRole('link', { name: label, exact: true });

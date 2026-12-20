@@ -5,6 +5,8 @@ import {
   NAVBAR_MEDIA_QUERY,
 } from '../../../global-styles/mediaQueries.ts';
 
+export const largeNavbarSpace = '8.5rem';
+
 export const appPageLayout = style({
   position: 'fixed',
   inset: 0,
@@ -18,6 +20,6 @@ export const appPageContainer = style({
   overflowY: 'auto',
   '@media': {
     [NAVBAR_MEDIA_QUERY]: { paddingRight: '4.5rem' },
-    [LARGE_NAVBAR_MEDIA_QUERY]: { paddingRight: '8.5rem' },
+    [LARGE_NAVBAR_MEDIA_QUERY]: { paddingRight: largeNavbarSpace },
   },
 });
