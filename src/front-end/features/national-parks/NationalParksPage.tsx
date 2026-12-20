@@ -13,46 +13,42 @@ export function NationalParksPage(): ReactNode {
     useNationalParksGallerySearch();
 
   return (
-    <main>
-      <section className={styles.gallery} aria-label="National park results">
-        <header className={styles.header}>
-          <Heading headingSize="h1" className={pageHeading}>
-            National Parks
-          </Heading>
-          <SearchField
-            label="Search parks"
-            placeholder="Search national parks"
-            value={nationalParkSearchQuery}
-            onSearchQueryChange={setNationalParkSearchQuery}
-          />
-        </header>
+    <main className={styles.nationalParkLayout}>
+      <header className={styles.nationalParkHeader}>
+        <Heading headingSize="h1" className={pageHeading}>
+          National Parks
+        </Heading>
+        <SearchField
+          label="Search parks"
+          placeholder="Search national parks"
+          value={nationalParkSearchQuery}
+          onSearchQueryChange={setNationalParkSearchQuery}
+        />
+      </header>
 
-        {matchingParks.length > 0 ? (
-          <ul className={styles.parkGrid}>
-            {matchingParks.map(
-              ({ id, name, description, imageSrc }, parkIndex) => {
-                const isFirstPark = parkIndex === 0;
+      {matchingParks.length > 0 ? (
+        <ul className={styles.nationalParkList}>
+          {matchingParks.map(
+            ({ id, name, description, imageSrc }, parkIndex) => {
+              const isFirstPark = parkIndex === 0;
 
-                return (
-                  <li key={id}>
-                    <NationalParkCard
-                      name={name}
-                      description={description}
-                      imageSrc={imageSrc}
-                      loading={isFirstPark ? 'eager' : 'lazy'}
-                      fetchPriority={isFirstPark ? 'high' : 'auto'}
-                    />
-                  </li>
-                );
-              },
-            )}
-          </ul>
-        ) : (
-          <p className={styles.emptySearchState} role="status">
-            No national parks found. Try another search.
-          </p>
-        )}
-      </section>
+              return (
+                <li key={id}>
+                  <NationalParkCard
+                    name={name}
+                    description={description}
+                    imageSrc={imageSrc}
+                    loading={isFirstPark ? 'eager' : 'lazy'}
+                    fetchPriority={isFirstPark ? 'high' : 'auto'}
+                  />
+                </li>
+              );
+            },
+          )}
+        </ul>
+      ) : (
+        <p role="status">No national parks found. Try another search.</p>
+      )}
     </main>
   );
 }

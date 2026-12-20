@@ -34,7 +34,7 @@ export function NationalParkCard({
         <Heading headingSize="h2" className={styles.heading}>
           {name}
         </Heading>
-        <p className={styles.description}>{description}</p>
+        <p>{description}</p>
       </div>
     </article>
   );

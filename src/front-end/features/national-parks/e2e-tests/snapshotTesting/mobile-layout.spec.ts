@@ -12,7 +12,10 @@ test('gallery header and cards use one column on phones and two on tablets and d
     { width: 768, height: 390, expectedColumns: 1 },
     { width: 952, height: 427, expectedColumns: 1 },
     { width: 767, height: 1024, expectedColumns: 1 },
+    { width: 768, height: 447, expectedColumns: 1 },
+    { width: 768, height: 448, expectedColumns: 2 },
     { width: 768, height: 1024, expectedColumns: 2 },
+    { width: 1024, height: 380, expectedColumns: 2 },
     { width: 1024, height: 768, expectedColumns: 2 },
     { width: 1920, height: 1080, expectedColumns: 2 },
   ]) {
@@ -43,6 +46,9 @@ for (const viewport of [
     );
 
     await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+    const search = await page.getByRole('searchbox').boundingBox();
+    expect(search!.y).toBeGreaterThanOrEqual(heading!.y + heading!.height);
     expect((await second.boundingBox())!.y).toBeGreaterThan(
       (await first.boundingBox())!.y,
     );

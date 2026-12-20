@@ -1,53 +1,29 @@
 import { style } from '@vanilla-extract/css';
-import {
-  cornerRadius,
-  secondaryTextColor,
-} from '../../global-styles/global.css.ts';
-import {
-  GALLERY_TABLET_MEDIA_QUERY,
-  GALLERY_WIDE_MEDIA_QUERY,
-} from '../../global-styles/mediaQueries.ts';
 
-const twoColumns = `${GALLERY_TABLET_MEDIA_QUERY}, ${GALLERY_WIDE_MEDIA_QUERY}`;
-// Keep at most two columns, dropping to one when larger text needs the space.
-const galleryColumns =
-  'repeat(auto-fill, minmax(clamp(40%, 19rem, 100%), 1fr))';
-
-export const gallery = style({
+export const nationalParkLayout = style({
   display: 'grid',
-  maxWidth: '84rem',
-  marginInline: 'auto',
+  alignContent: 'start',
   padding: 'clamp(1rem, 4vw, 2rem)',
-  gap: 'clamp(1.5rem, 4vw, 3rem)',
 });
 
-export const header = style({
+export const nationalParkHeader = style({
   display: 'grid',
-  alignItems: 'center',
-  gap: '1.5rem',
+  gap: 'clamp(1rem, 3vw, 1.5rem)',
   '@media': {
-    [twoColumns]: { gridTemplateColumns: galleryColumns },
+    '(min-width: 48rem)': {
+      gridTemplateColumns: '1fr 1fr',
+    },
   },
 });
 
-export const parkGrid = style({
+export const nationalParkList = style({
   display: 'grid',
-  gap: '1.25rem',
-  margin: 0,
+  gap: 'clamp(1rem, 3vw, 1.5rem)',
   padding: 0,
   listStyle: 'none',
   '@media': {
-    [twoColumns]: { gridTemplateColumns: galleryColumns, gap: '1.5rem' },
+    '(min-width: 48rem)': {
+      gridTemplateColumns: '1fr 1fr',
+    },
   },
-});
-
-export const emptySearchState = style({
-  // Structure
-  padding: '2rem 1.25rem',
-
-  // Skin
-  border: '0.0625rem dashed #AEB8B0',
-  borderRadius: cornerRadius,
-  color: secondaryTextColor,
-  textAlign: 'center',
 });

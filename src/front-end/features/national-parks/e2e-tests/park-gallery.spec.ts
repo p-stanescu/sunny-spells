@@ -7,9 +7,7 @@ function getGallery(page: Page): {
   cards: Locator;
   message: Locator;
 } {
-  const nationalParksGallery = page.getByRole('region', {
-    name: 'National park results',
-  });
+  const nationalParksGallery = page.getByRole('main');
 
   return {
     searchBox: nationalParksGallery.getByRole('searchbox', {
@@ -80,6 +78,7 @@ test.describe('National park gallery', () => {
   test.describe('failure test cases', () => {
     test('shows a message when no parks match', async ({ page }) => {
       const { searchBox, cards, message } = getGallery(page);
+      const initialBounds = await searchBox.boundingBox();
 
       await searchBox.fill('Atlantis National Park');
 
@@ -88,6 +87,7 @@ test.describe('National park gallery', () => {
       );
       await expect(message).toBeInViewport();
       await expect(cards).toHaveCount(0);
+      expect(await searchBox.boundingBox()).toEqual(initialBounds);
     });
   });
 });

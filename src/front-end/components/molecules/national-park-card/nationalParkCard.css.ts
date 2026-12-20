@@ -2,81 +2,37 @@ import { style } from '@vanilla-extract/css';
 
 import {
   cardTitle,
+  cornerRadius,
   parkCard,
-  parkCardImage,
   secondaryTextColor,
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
-import {
-  MOBILE_MEDIA_QUERY,
-  GALLERY_TABLET_MEDIA_QUERY,
-  GALLERY_WIDE_MEDIA_QUERY,
-} from '../../../global-styles/mediaQueries.ts';
 
 export const card = style([
   parkCard,
   {
-    // Structure
     height: '100%',
-    gridTemplateColumns: 'minmax(8.5rem, 46%) minmax(0, 1fr)',
-    '@media': {
-      [`${MOBILE_MEDIA_QUERY}, ${GALLERY_TABLET_MEDIA_QUERY}`]: {
-        gridTemplateColumns: 'minmax(0, 1fr)',
-        gridTemplateRows: 'auto 1fr',
-      },
-    },
-
-    // Skin
-    border: '0.0625rem solid #757E713D',
+    padding: 'clamp(0.625rem, 2vw, 1rem)',
+    gap: '1rem',
     backgroundColor: '#FFFEFA',
   },
 ]);
 
-export const image = style([
-  parkCardImage,
-  {
-    // Structure
-    width: 'calc(100% - 1.25rem)',
-    aspectRatio: '4 / 3',
-    margin: '0.625rem',
-    '@media': {
-      [GALLERY_TABLET_MEDIA_QUERY]: {
-        aspectRatio: '6 / 5',
-        width: 'calc(100% - 2rem)',
-        margin: '1rem',
-      },
-      [GALLERY_WIDE_MEDIA_QUERY]: { aspectRatio: '1' },
-    },
-  },
-]);
+export const image = style({
+  width: '100%',
+  aspectRatio: '3 / 2',
+  objectFit: 'cover',
+  borderRadius: cornerRadius,
+});
 
 export const content = style({
-  // Structure
   display: 'grid',
-  alignContent: 'start',
-  gap: 'clamp(0.75rem, 2vw, 1.25rem)',
-  padding: 'clamp(1rem, 3vw, 1.5rem)',
-  '@media': {
-    [`${MOBILE_MEDIA_QUERY}, ${GALLERY_TABLET_MEDIA_QUERY}`]: {
-      // Structure
-      padding: '0.5rem 1rem 1.25rem',
-    },
-    [GALLERY_WIDE_MEDIA_QUERY]: {
-      gap: '1rem',
-      padding: '1.25rem 1.25rem 1.25rem 0.5rem',
-    },
-  },
+  gap: '0.75rem',
+  color: secondaryTextColor,
+  fontSize: smallTextSize,
 });
 
 export const heading = style([
   cardTitle,
-  {
-    color: '#243C32',
-    fontWeight: 400,
-  },
+  { color: '#243C32', fontWeight: 400 },
 ]);
-
-export const description = style({
-  color: secondaryTextColor,
-  fontSize: smallTextSize,
-});
