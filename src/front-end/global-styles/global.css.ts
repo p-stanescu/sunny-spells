@@ -16,6 +16,10 @@ globalStyle('body', {
   backgroundColor: '#F6F8EF',
   fontFamily: 'system-ui, sans-serif',
   fontSize: 'clamp(1.125rem, 2.1vw, 1.25rem)',
+  // On iPhone, WebKit can enlarge gallery text in landscape and keep it
+  // enlarged after returning to portrait, leaving the cards oversized.
+  // 100% keeps text at the font sizes set by our responsive CSS.
+  WebkitTextSizeAdjust: '100%',
   lineHeight: 1.5,
   overflowWrap: 'anywhere',
 });
