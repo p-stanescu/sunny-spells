@@ -8,7 +8,7 @@ import {
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
 
-export const card = style([
+export const nationalParkCard = style([
   parkCard,
   {
     height: '100%',
@@ -18,21 +18,23 @@ export const card = style([
   },
 ]);
 
-export const image = style({
+export const nationalParkImage = style({
   width: '100%',
   aspectRatio: '3 / 2',
+  maxHeight: '50vh',
+
   objectFit: 'cover',
   borderRadius: cornerRadius,
 });
 
-export const content = style({
+export const nationalParkContent = style({
   display: 'grid',
   gap: '0.75rem',
   color: secondaryTextColor,
   fontSize: smallTextSize,
 });
 
-export const heading = style([
+export const nationalParkHeading = style([
   cardTitle,
   { color: '#243C32', fontWeight: 400 },
 ]);

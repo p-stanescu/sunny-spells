@@ -22,16 +22,16 @@ export function NationalParkCard({
   fetchPriority = 'auto',
 }: NationalParkCardProps): ReactNode {
   return (
-    <article className={styles.card}>
+    <article className={styles.nationalParkCard}>
       <Image
-        className={styles.image}
+        className={styles.nationalParkImage}
         src={imageSrc}
         alt={`${name} landscape`}
         loading={loading}
         fetchPriority={fetchPriority}
       />
-      <div className={styles.content}>
-        <Heading headingSize="h2" className={styles.heading}>
+      <div className={styles.nationalParkContent}>
+        <Heading headingSize="h2" className={styles.nationalParkHeading}>
           {name}
         </Heading>
         <p>{description}</p>

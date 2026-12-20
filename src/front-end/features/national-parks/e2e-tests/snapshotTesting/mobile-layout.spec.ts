@@ -65,7 +65,7 @@ for (const viewport of [
   { width: 667, height: 375 },
   { width: 924, height: 412 },
 ]) {
-  test(`gallery photos have a 3:2 crop and even insets at ${viewport.width} by ${viewport.height}`, async ({
+  test(`landscape photos have even insets and a 50vh cap at ${viewport.width} by ${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -88,7 +88,7 @@ for (const viewport of [
     expect(inset).toBeGreaterThan(0);
     expect(photoBounds.y - cardBounds.y).toBeCloseTo(inset, 0);
     expect(photoBounds.width).toBeCloseTo(cardBounds.width - 2 * inset, 0);
-    expect(photoBounds.width / photoBounds.height).toBeCloseTo(1.5);
+    expect(photoBounds.height).toBeCloseTo(viewport.height / 2, 0);
 
     // Let Playwright capture the full card when it exceeds the fixed app viewport.
     await page.addStyleTag({ content: '#app-layout { position: static }' });
@@ -173,7 +173,16 @@ function controlLayout(elements: Locator): Promise<DOMRectInit[]> {
     items.map((item) => {
       const { x, y, width, height } = item.getBoundingClientRect();
       const section = item.closest('main, nav')!;
-      return { x, y: y - section.getBoundingClientRect().y, width, height };
+      // Only the photo may resize when the viewport height changes.
+      const photoHeight = item.matches('article')
+        ? item.querySelector('img')!.getBoundingClientRect().height
+        : 0;
+      return {
+        x,
+        y: y - section.getBoundingClientRect().y,
+        width,
+        height: height - photoHeight,
+      };
     }),
   );
 }
@@ -236,6 +245,17 @@ for (const { width, height, visibleHeight } of [
     await expect(page.getByRole('article')).toHaveCount(1);
     const gallery = page.locator('main h1, main input, article, nav a');
     const before = await controlLayout(gallery);
+    const photo = page.getByRole('article').getByRole('img');
+    async function checkGallery(viewportHeight: number): Promise<void> {
+      const bounds = (await photo.boundingBox())!;
+      const expectedHeight = Math.min(
+        (bounds.width * 2) / 3,
+        viewportHeight / 2,
+      );
+      expect(bounds.height).toBeCloseTo(expectedHeight, 0);
+      expect(await controlLayout(gallery)).toEqual(before);
+    }
+
     const navigation = page.getByRole('navigation');
     const layout = page.locator('#app-layout');
     const initialNavigation = await navigation.boundingBox();
@@ -246,16 +266,16 @@ for (const { width, height, visibleHeight } of [
     // iOS Done can blur the input before the viewport grows back to full height.
     await search.blur();
     expect(await navigation.boundingBox()).toEqual(openNavigation);
-    expect(await controlLayout(gallery)).toEqual(before);
+    await checkGallery(visibleHeight);
 
     const halfway = Math.round((visibleHeight + height) / 2);
     await page.setViewportSize({ width, height: halfway });
     await expect(layout).toHaveCSS('height', `${halfway}px`);
-    expect(await controlLayout(gallery)).toEqual(before);
+    await checkGallery(halfway);
     await page.setViewportSize({ width, height });
     await expect(layout).toHaveCSS('height', `${height}px`);
     expect(await navigation.boundingBox()).toEqual(initialNavigation);
-    expect(await controlLayout(gallery)).toEqual(before);
+    await checkGallery(height);
   });
 }
 

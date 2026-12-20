@@ -2,11 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../nationalParkCard.css.ts', () => ({
-  card: 'card',
-  image: 'image',
-  content: 'content',
-  heading: 'heading',
-  description: 'description',
+  nationalParkCard: 'nationalParkCard',
+  nationalParkImage: 'nationalParkImage',
+  nationalParkContent: 'nationalParkContent',
+  nationalParkHeading: 'nationalParkHeading',
 }));
 
 import { NationalParkCard } from '../NationalParkCard.tsx';
