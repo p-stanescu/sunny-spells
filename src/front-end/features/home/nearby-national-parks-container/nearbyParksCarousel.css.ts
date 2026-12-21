@@ -7,9 +7,14 @@ import {
   TABLET_PORTRAIT,
 } from '../../../global-styles/mediaQueries.ts';
 
-export const carousel = style({
+export const carouselContainer = style({
   display: 'grid',
   gridTemplateRows: '1fr auto',
+  maxWidth: '60rem',
+  marginInline: '1.5rem',
+  '@media': {
+    [TABLET_LANDSCAPE]: { maxWidth: 'none', marginInline: '3.5rem' },
+  },
 });
 
 export const track = style({

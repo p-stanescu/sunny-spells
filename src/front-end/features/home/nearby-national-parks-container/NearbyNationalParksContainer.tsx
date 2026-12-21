@@ -1,7 +1,6 @@
-import * as styles from './nearbyNationalParksContainer.css.ts';
-
 import { StatusCard } from '../../../components/molecules/status-card/StatusCard.tsx';
 import { NearbyParksCarousel } from './NearbyParksCarousel.tsx';
+import { carouselContainer } from './nearbyParksCarousel.css.ts';
 import type { NearbyNationalParksStatusTypes } from './types/nearbyNationalParksTypes.ts';
 import { useNearbyNationalParks } from './useNearbyNationalParks.ts';
 
@@ -38,20 +37,22 @@ const nearbyParksStatus: NearbyNationalParksStatusTypes = {
 export function NearbyNationalParksContainer() {
   const nearbyNationalParks = useNearbyNationalParks();
 
+  if (nearbyNationalParks.status === 'success') {
+    return (
+      <NearbyParksCarousel
+        locations={nearbyNationalParks.nearbyNationalParkPoints}
+      />
+    );
+  }
+
   const statusCardProps =
     nearbyNationalParks.status === 'error'
       ? nearbyParksStatus[nearbyNationalParks.error]
       : nearbyParksStatus.loading;
 
   return (
-    <div className={styles.nearbyNationalParksContainer}>
-      {nearbyNationalParks.status === 'success' ? (
-        <NearbyParksCarousel
-          locations={nearbyNationalParks.nearbyNationalParkPoints}
-        />
-      ) : (
-        <StatusCard {...statusCardProps} />
-      )}
+    <div className={carouselContainer}>
+      <StatusCard {...statusCardProps} />
     </div>
   );
 }

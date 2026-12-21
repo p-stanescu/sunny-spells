@@ -13,7 +13,7 @@ export function NearbyParksCarousel({ locations }: NearbyParksCarouselProps) {
 
   return (
     <section
-      className={styles.carousel}
+      className={styles.carouselContainer}
       aria-label="Nearby national park locations"
       aria-roledescription="carousel"
     >
