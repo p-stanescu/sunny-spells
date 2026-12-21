@@ -9,6 +9,7 @@ export function NearbyParkCard({
   park,
   point,
   distanceMiles,
+  slideLabel,
 }: NearbyParkCardProps) {
   const temperature = formatTemperatureCelsius(point.weather.temperature.value);
 
@@ -20,7 +21,11 @@ export function NearbyParkCard({
       : `${roundedDistance} miles away`;
 
   return (
-    <article className={styles.card}>
+    <article
+      className={styles.card}
+      aria-roledescription="slide"
+      aria-label={slideLabel}
+    >
       <Image
         className={styles.image}
         src={getNationalParkImage(park.id)}

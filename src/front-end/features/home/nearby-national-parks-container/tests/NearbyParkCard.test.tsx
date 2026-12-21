@@ -19,6 +19,7 @@ describe('NearbyParkCard', () => {
         park={lakeDistrict}
         point={lakeDistrict.points[0]}
         distanceMiles={1}
+        slideLabel="1 of 1"
       />,
     );
 
@@ -56,6 +57,7 @@ describe('NearbyParkCard', () => {
           park={lakeDistrict}
           point={lakeDistrict.points[0]}
           distanceMiles={testParameter}
+          slideLabel="1 of 1"
         />,
       );
 
@@ -71,6 +73,7 @@ describe('NearbyParkCard', () => {
         park={lakeDistrict}
         point={lakeDistrict.points[0]}
         distanceMiles={1}
+        slideLabel="1 of 1"
       />,
     );
 
@@ -87,6 +90,7 @@ describe('NearbyParkCard', () => {
         park={newForest}
         point={newForest.points[0]}
         distanceMiles={updatedDistanceMiles}
+        slideLabel="1 of 1"
       />,
     );
 

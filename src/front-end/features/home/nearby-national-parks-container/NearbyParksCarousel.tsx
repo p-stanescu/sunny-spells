@@ -19,15 +19,11 @@ export function NearbyParksCarousel({ locations }: NearbyParksCarouselProps) {
     >
       <div ref={trackRef} className={styles.track} onScroll={handleSlideScroll}>
         {locations.map((location, index) => (
-          <div
+          <NearbyParkCard
             key={`${location.park.id}-${location.point.id}`}
-            className={styles.slide}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${locations.length}`}
-          >
-            <NearbyParkCard {...location} />
-          </div>
+            {...location}
+            slideLabel={`${index + 1} of ${locations.length}`}
+          />
         ))}
       </div>
 

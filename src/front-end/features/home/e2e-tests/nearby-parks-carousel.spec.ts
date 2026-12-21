@@ -58,7 +58,7 @@ test.describe('Nearby parks carousel', () => {
 
   test('brings a park into view by tapping its selector', async ({ page }) => {
     const carousel = getCarousel(page);
-    const secondSlide = carousel.getByRole('group', { name: '2 of 3' });
+    const secondSlide = carousel.getByRole('article', { name: '2 of 3' });
 
     await carousel.getByRole('button', { name: 'Show slide 2' }).tap();
     await expect(secondSlide).toBeInViewport({ ratio: 1 });
@@ -66,8 +66,8 @@ test.describe('Nearby parks carousel', () => {
 
   test('swipes left to bring the next park into view', async ({ page }) => {
     const carousel = getCarousel(page);
-    const firstSlide = carousel.getByRole('group', { name: '1 of 3' });
-    const secondSlide = carousel.getByRole('group', { name: '2 of 3' });
+    const firstSlide = carousel.getByRole('article', { name: '1 of 3' });
+    const secondSlide = carousel.getByRole('article', { name: '2 of 3' });
 
     await swipe(firstSlide, 'left', 'drag');
     await expect(secondSlide).toBeInViewport({ ratio: 1 });
@@ -77,8 +77,8 @@ test.describe('Nearby parks carousel', () => {
     page,
   }) => {
     const carousel = getCarousel(page);
-    const firstSlide = carousel.getByRole('group', { name: '1 of 3' });
-    const lastSlide = carousel.getByRole('group', { name: '3 of 3' });
+    const firstSlide = carousel.getByRole('article', { name: '1 of 3' });
+    const lastSlide = carousel.getByRole('article', { name: '3 of 3' });
 
     await swipe(firstSlide, 'left', 'fling');
     await expect(lastSlide).toBeInViewport({ ratio: 1 });

@@ -20,9 +20,7 @@ function renderCarousel(count = 3) {
     name: 'Nearby national park locations',
   });
   const track = carousel.getElementsByClassName(styles.track)[0];
-  const slides = within(carousel).queryAllByRole('group', {
-    name: /^\d+ of \d+$/,
-  });
+  const slides = within(carousel).queryAllByRole('article');
 
   // JSDOM has no layout. Model 500px slides separated by a 32px gap.
   slides.forEach((slide, index) => {

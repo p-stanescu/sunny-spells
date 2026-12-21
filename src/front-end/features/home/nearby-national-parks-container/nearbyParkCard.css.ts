@@ -18,6 +18,8 @@ export const card = style([
     containerType: 'inline-size',
     gridTemplateRows: '1fr',
     gridAutoColumns: '2fr 1fr',
+    scrollSnapAlign: 'start',
+    scrollSnapStop: 'always',
     gap: '1rem',
     padding: '0.75rem',
 

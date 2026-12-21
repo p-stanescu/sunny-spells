@@ -13,7 +13,9 @@ export const carousel = style({
 });
 
 export const track = style({
-  display: 'flex',
+  display: 'grid',
+  gridAutoFlow: 'column',
+  gridAutoColumns: '100%',
   gap: '2rem',
   paddingBlock: '0.75rem 1rem',
   overflowX: 'auto',
@@ -28,7 +30,7 @@ export const track = style({
       paddingBlock: '1.5rem',
     },
     [TABLET_LANDSCAPE]: {
-      display: 'grid',
+      gridAutoFlow: 'row',
       gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))',
       gap: '1.5rem',
       margin: 0,
@@ -36,13 +38,6 @@ export const track = style({
       overflow: 'visible',
     },
   },
-});
-
-export const slide = style({
-  display: 'grid',
-  flex: '0 0 100%',
-  scrollSnapAlign: 'start',
-  scrollSnapStop: 'always',
 });
 
 export const controls = style({

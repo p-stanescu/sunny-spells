@@ -230,7 +230,7 @@ for (const { name, width, height } of viewports) {
       await page.keyboard.press('Enter');
       await expect(secondDot).toHaveAttribute('aria-current', 'true');
       await expect(
-        carousel.getByRole('group', { name: '2 of 3' }),
+        carousel.getByRole('article', { name: '2 of 3' }),
       ).toBeInViewport();
       if (name === 'mobile')
         await expect(carousel).toHaveScreenshot(

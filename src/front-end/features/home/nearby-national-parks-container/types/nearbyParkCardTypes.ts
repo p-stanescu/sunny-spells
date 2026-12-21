@@ -7,4 +7,5 @@ export type NearbyParkCardProps = {
   park: Pick<WeatherDataNationalPark, 'id' | 'name'>;
   point: Pick<WeatherDataPoint, 'name' | 'weather'>;
   distanceMiles: number;
+  slideLabel: string;
 };

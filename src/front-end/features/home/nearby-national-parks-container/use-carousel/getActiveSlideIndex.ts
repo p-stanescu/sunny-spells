@@ -1,8 +1,7 @@
 export function getActiveSlideIndex(
   carouselSlidesTrack: HTMLDivElement,
 ): number {
-  const slides =
-    carouselSlidesTrack.children as HTMLCollectionOf<HTMLDivElement>;
+  const slides = carouselSlidesTrack.children as HTMLCollectionOf<HTMLElement>;
   if (slides.length < 2) return 0;
 
   const { scrollLeft } = carouselSlidesTrack;

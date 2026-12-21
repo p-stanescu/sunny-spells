@@ -467,7 +467,7 @@ test('tablet rotation restores the bottom navbar and carousel controls', async (
   await secondDot.focus();
   await page.keyboard.press('Enter');
   await expect(secondDot).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByRole('group', { name: '2 of 3' })).toBeInViewport();
+  await expect(page.getByRole('article', { name: '2 of 3' })).toBeInViewport();
 });
 
 for (const { width, height } of viewports) {
