@@ -2,17 +2,17 @@ import { style } from '@vanilla-extract/css';
 import { cornerRadius } from '../../global-styles/global.css.ts';
 import {
   MOBILE_LANDSCAPE,
+  TABLET_LANDSCAPE,
   TABLET_PORTRAIT,
 } from '../../global-styles/mediaQueries.ts';
-import { threeCards } from './nearby-national-parks-container/nearbyNationalParksContainer.css.ts';
 
 export const homePageLayout = style({
   display: 'grid',
   gridColumn: '1 / -1',
   gridTemplateColumns: 'subgrid',
   gridTemplateRows: 'auto 1fr',
-  '@container': {
-    [threeCards]: {
+  '@media': {
+    [TABLET_LANDSCAPE]: {
       paddingBottom: '1rem',
       rowGap: '1.5rem',
     },
@@ -48,8 +48,8 @@ export const header = style({
   paddingTop: 'clamp(0.5rem, 2vh, 1rem)',
   paddingInline: 'clamp(0.75rem, 3vh, 1.5rem)',
   textWrap: 'balance',
-  '@container': {
-    [threeCards]: { paddingInlineStart: '2rem' },
+  '@media': {
+    [TABLET_LANDSCAPE]: { paddingInlineStart: '2rem' },
   },
 });
 

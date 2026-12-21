@@ -22,7 +22,6 @@ export const appPageContainer = style({
     [`${MOBILE_LANDSCAPE}, ${TABLET_LANDSCAPE}`]: {
       gridTemplateColumns: '1fr 4.5rem',
       paddingBottom: 0,
-      containerType: 'size',
     },
   },
 });

@@ -1,11 +1,11 @@
 import { style } from '@vanilla-extract/css';
 
 import { pillRadius } from '../../../global-styles/global.css.ts';
-
 import {
-  roomyCarousel,
-  threeCards,
-} from './nearbyNationalParksContainer.css.ts';
+  MOBILE_LANDSCAPE,
+  TABLET_LANDSCAPE,
+  TABLET_PORTRAIT,
+} from '../../../global-styles/mediaQueries.ts';
 
 export const carousel = style({
   display: 'grid',
@@ -22,9 +22,12 @@ export const track = style({
   overscrollBehaviorX: 'contain',
   scrollbarWidth: 'none',
 
-  '@container': {
-    [roomyCarousel]: { marginInline: '2rem', paddingBlock: '1.5rem' },
-    [threeCards]: {
+  '@media': {
+    [`${MOBILE_LANDSCAPE}, ${TABLET_PORTRAIT}`]: {
+      marginInline: '2rem',
+      paddingBlock: '1.5rem',
+    },
+    [TABLET_LANDSCAPE]: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit, minmax(15rem, 1fr))',
       gap: '1.5rem',
@@ -50,9 +53,12 @@ export const controls = style({
   borderRadius: pillRadius,
   backgroundColor: '#DDE3DC',
 
-  '@container': {
-    [roomyCarousel]: { gap: '1.7rem', marginBottom: '1.5rem' },
-    [threeCards]: { display: 'none' },
+  '@media': {
+    [`${MOBILE_LANDSCAPE}, ${TABLET_PORTRAIT}`]: {
+      gap: '1.7rem',
+      marginBottom: '1.5rem',
+    },
+    [TABLET_LANDSCAPE]: { display: 'none' },
   },
 });
 
@@ -68,8 +74,8 @@ export const dot = style({
     outline: '0.1875rem solid #F6F8EF',
     outlineOffset: '0.1875rem',
   },
-  '@container': {
-    [roomyCarousel]: { width: '1.275rem' },
+  '@media': {
+    [`${MOBILE_LANDSCAPE}, ${TABLET_PORTRAIT}`]: { width: '1.275rem' },
   },
 });
 

@@ -9,11 +9,12 @@ import {
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
 import {
-  roomyCarousel,
-  threeCards,
-} from './nearbyNationalParksContainer.css.ts';
+  MOBILE_LANDSCAPE,
+  TABLET_LANDSCAPE,
+  TABLET_PORTRAIT,
+} from '../../../global-styles/mediaQueries.ts';
 
-const horizontalCard = '(min-width: 24rem) and (width > 100dvh)';
+const horizontalCard = '(min-width: 22rem) and (width > 100dvh)';
 
 export const card = style([
   parkCard,
@@ -24,9 +25,9 @@ export const card = style([
     gridAutoColumns: '2fr 1fr',
     gap: '1rem',
     padding: '0.75rem',
-    '@container': {
-      [roomyCarousel]: { gap: '1.5rem' },
-      [threeCards]: { gap: '1rem' },
+    '@media': {
+      [`${MOBILE_LANDSCAPE}, ${TABLET_PORTRAIT}`]: { gap: '1.5rem' },
+      [TABLET_LANDSCAPE]: { gap: '1rem' },
     },
 
     // Skin

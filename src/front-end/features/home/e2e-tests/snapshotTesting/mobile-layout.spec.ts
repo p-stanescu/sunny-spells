@@ -121,7 +121,7 @@ async function expectHomeLayout(
 ): Promise<void> {
   const selectors = page.getByLabel('Choose carousel slide');
   if (width > height) await expectBannerEdges(page);
-  if (width >= 1024 && height >= 600 && width > height) {
+  if (width >= 960 && width > height) {
     await expectParkGrid(page);
     return;
   }
@@ -520,9 +520,11 @@ const breakpointViewports = [
   { width: 844, height: 501, grid: false, horizontal: true },
   { width: 960, height: 1440, grid: false },
   { width: 1440, height: 960, grid: true },
-  { width: 1023, height: 768, grid: false },
+  { width: 959, height: 540, grid: false, horizontal: true },
+  { width: 960, height: 540, grid: true },
+  { width: 1023, height: 768, grid: true },
   { width: 1024, height: 768, grid: true },
-  { width: 1024, height: 599, grid: false, horizontal: true },
+  { width: 1024, height: 599, grid: true },
   { width: 1024, height: 600, grid: true },
 ];
 

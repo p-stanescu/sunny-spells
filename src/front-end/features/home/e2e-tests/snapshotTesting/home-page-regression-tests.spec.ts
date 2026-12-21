@@ -207,7 +207,7 @@ for (const { name, width, height } of viewports) {
       });
       await expect(carousel.locator('article')).toHaveCount(3);
       await preparePageForScreenshot(page);
-      if (width >= 1024 && height >= 600 && width > height) {
+      if (width >= 960 && width > height) {
         await expect(page.getByLabel('Choose carousel slide')).toBeHidden();
         const homeLink = page.getByRole('link', { name: 'Home', exact: true });
         await focusWithKeyboard(page, homeLink);
