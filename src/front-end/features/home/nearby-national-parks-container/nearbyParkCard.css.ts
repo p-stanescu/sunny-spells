@@ -8,11 +8,6 @@ import {
   secondaryTextColor,
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
-import {
-  MOBILE_LANDSCAPE,
-  TABLET_LANDSCAPE,
-  TABLET_PORTRAIT,
-} from '../../../global-styles/mediaQueries.ts';
 
 const horizontalCard = '(min-width: 22rem) and (width > 100dvh)';
 
@@ -25,10 +20,6 @@ export const card = style([
     gridAutoColumns: '2fr 1fr',
     gap: '1rem',
     padding: '0.75rem',
-    '@media': {
-      [`${MOBILE_LANDSCAPE}, ${TABLET_PORTRAIT}`]: { gap: '1.5rem' },
-      [TABLET_LANDSCAPE]: { gap: '1rem' },
-    },
 
     // Skin
     border: '0.0625rem solid #243C328B',
