@@ -9,20 +9,24 @@ import {
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
 import {
-  MOBILE_MEDIA_QUERY,
-  WIDE_MEDIA_QUERY,
-} from '../../../global-styles/mediaQueries.ts';
+  roomyCarousel,
+  threeCards,
+} from './nearbyNationalParksContainer.css.ts';
+
+const horizontalCard = '(min-width: 24rem) and (width > 100dvh)';
 
 export const card = style([
   parkCard,
   {
     // Structure
     containerType: 'inline-size',
-    gridTemplateRows: '1fr auto',
-    gap: '1.5rem',
+    gridTemplateRows: '1fr',
+    gridAutoColumns: '2fr 1fr',
+    gap: '1rem',
     padding: '0.75rem',
-    '@media': {
-      [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: { gap: '1rem' },
+    '@container': {
+      [roomyCarousel]: { gap: '1.5rem' },
+      [threeCards]: { gap: '1rem' },
     },
 
     // Skin
@@ -41,7 +45,11 @@ export const image = style([
     // Structure
     gridArea: '1 / 1',
     width: '100%',
+    maxHeight: '100dvh',
     aspectRatio: '1',
+    '@container': {
+      [horizontalCard]: { height: '68dvh' },
+    },
   },
 ]);
 
@@ -72,16 +80,19 @@ export const distanceBadge = style({
 export const summary = style({
   // Structure
   display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) auto',
+  gridTemplateColumns: '1fr',
   alignItems: 'start',
-  gap: '0.5rem 1rem',
-  padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem)',
+  gap: 'min(0.5rem, 2.5dvh) 1rem',
+  padding: '0 0.5rem 0.5rem',
   '@container': {
     '(max-width: 12rem)': { display: 'flex', flexDirection: 'column' },
-  },
-  '@media': {
-    [`${MOBILE_MEDIA_QUERY}, ${WIDE_MEDIA_QUERY}`]: {
-      padding: '0 0.5rem 0.5rem',
+    '(width > 600px)': {
+      padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem)',
+    },
+    [horizontalCard]: {
+      gridColumn: 2,
+      alignContent: 'center',
+      padding: 0,
     },
   },
 });
@@ -92,6 +103,13 @@ export const pointName = style({
 });
 
 export const temperature = style({
-  gridColumn: 2,
-  gridRow: '1 / 3',
+  gridArea: '1 / 2 / 3',
+  // WebKit can keep the old grid position on height-only resizes if this size is inherited.
+  fontSize: smallTextSize,
+  '@container': {
+    [horizontalCard]: {
+      gridArea: 'auto',
+      fontSize: 'clamp(1.5rem, 8dvh, 1.75rem)',
+    },
+  },
 });

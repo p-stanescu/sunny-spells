@@ -1,8 +1,8 @@
 import { style } from '@vanilla-extract/css';
 
 import {
-  LARGE_NAVBAR_MEDIA_QUERY,
-  NAVBAR_MEDIA_QUERY,
+  MOBILE_LANDSCAPE,
+  TABLET_LANDSCAPE,
 } from '../../../global-styles/mediaQueries.ts';
 
 export const appPageLayout = style({
@@ -15,13 +15,18 @@ export const appPageLayout = style({
 export const appPageContainer = style({
   flex: 1,
   display: 'grid',
+  containerType: 'inline-size',
   overflowY: 'auto',
   paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom))',
   '@media': {
-    [NAVBAR_MEDIA_QUERY]: {
+    [`${MOBILE_LANDSCAPE}, ${TABLET_LANDSCAPE}`]: {
       gridTemplateColumns: '1fr 4.5rem',
       paddingBottom: 0,
     },
-    [LARGE_NAVBAR_MEDIA_QUERY]: { gridTemplateColumns: '1fr 8.5rem' },
+    [TABLET_LANDSCAPE]: {
+      gridTemplateColumns: '1fr 8.5rem',
+      // Only this layout lets the carousel check both width and height for three cards.
+      containerType: 'size',
+    },
   },
 });

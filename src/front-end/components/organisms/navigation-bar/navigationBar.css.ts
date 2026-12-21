@@ -2,8 +2,8 @@ import { style } from '@vanilla-extract/css';
 
 import { cornerRadius } from '../../../global-styles/global.css.ts';
 import {
-  LARGE_NAVBAR_MEDIA_QUERY,
-  NAVBAR_MEDIA_QUERY,
+  MOBILE_LANDSCAPE,
+  TABLET_LANDSCAPE,
 } from '../../../global-styles/mediaQueries.ts';
 
 export const navbar = style({
@@ -16,14 +16,14 @@ export const navbar = style({
   marginBottom: 'max(1rem, env(safe-area-inset-bottom))',
   padding: '0.25rem',
   '@media': {
-    [NAVBAR_MEDIA_QUERY]: {
+    [`${MOBILE_LANDSCAPE}, ${TABLET_LANDSCAPE}`]: {
       inset: '0 0.5rem 0 auto',
       margin: 'auto 0',
       flexDirection: 'column',
       width: '3.5rem',
       height: '16rem',
     },
-    [LARGE_NAVBAR_MEDIA_QUERY]: {
+    [TABLET_LANDSCAPE]: {
       right: '1rem',
       width: '6.5rem',
       height: 'clamp(384px, 100svh - 2rem, 24rem)',

@@ -1,19 +1,18 @@
 import { style } from '@vanilla-extract/css';
 import { cornerRadius } from '../../global-styles/global.css.ts';
 import {
-  HOME_BANNER_MEDIA_QUERY,
-  WIDE_MEDIA_QUERY,
+  MOBILE_LANDSCAPE,
+  TABLET_PORTRAIT,
 } from '../../global-styles/mediaQueries.ts';
-
-const shortLandscape = '(orientation: landscape) and (max-height: 30rem)';
+import { threeCards } from './nearby-national-parks-container/nearbyNationalParksContainer.css.ts';
 
 export const homePageLayout = style({
   display: 'grid',
   gridColumn: '1 / -1',
   gridTemplateColumns: 'subgrid',
   gridTemplateRows: 'auto 1fr',
-  '@media': {
-    [WIDE_MEDIA_QUERY]: {
+  '@container': {
+    [threeCards]: {
       paddingBottom: '1rem',
       rowGap: '1.5rem',
     },
@@ -24,11 +23,11 @@ export const homeIntroduction = style({
   display: 'grid',
   gridColumn: '1 / -1',
   '@media': {
-    [HOME_BANNER_MEDIA_QUERY]: {
+    [`${MOBILE_LANDSCAPE}, ${TABLET_PORTRAIT}`]: {
       gridTemplateColumns: '55% 45%',
       minHeight: '18svh',
     },
-    [shortLandscape]: { gridTemplateColumns: '50% 50%' },
+    [MOBILE_LANDSCAPE]: { gridTemplateColumns: '50% 50%' },
   },
 });
 
@@ -38,7 +37,7 @@ export const bannerImage = style({
   objectFit: 'cover',
   borderRadius: '0 0 0.25rem 0.25rem',
   '@media': {
-    [HOME_BANNER_MEDIA_QUERY]: {
+    [`${MOBILE_LANDSCAPE}, ${TABLET_PORTRAIT}`]: {
       order: 1,
       minHeight: '100%',
       borderRadius: `0 0 0 ${cornerRadius}`,
@@ -51,8 +50,8 @@ export const header = style({
   paddingTop: 'clamp(0.5rem, 2vh, 1rem)',
   paddingInline: 'clamp(0.75rem, 3vh, 1.5rem)',
   textWrap: 'balance',
-  '@media': {
-    [WIDE_MEDIA_QUERY]: { paddingInlineStart: '2rem' },
+  '@container': {
+    [threeCards]: { paddingInlineStart: '2rem' },
   },
 });
 

@@ -20,6 +20,7 @@ const viewports = [
   { width: 844, height: 390 },
   { width: 924, height: 412 },
   { width: 932, height: 430 },
+  { width: 952, height: 427 },
   { width: 768, height: 1024 },
   { width: 1032, height: 1376 },
   { width: 1024, height: 768 },
@@ -95,6 +96,24 @@ async function expectHomeGaps(page: Page): Promise<void> {
   expect(Math.abs(dotsToBottom - cardToDots)).toBeLessThan(1);
 }
 
+async function expectCardLayout(
+  page: Page,
+  horizontal: boolean,
+): Promise<void> {
+  const card = page.getByRole('article').first();
+  const photo = await card.getByRole('img').boundingBox();
+  const summary = await card.locator(':scope > div').boundingBox();
+  if (!photo || !summary) throw new Error('Park card is not visible');
+
+  if (horizontal) {
+    expect(summary.x).toBeGreaterThan(photo.x + photo.width);
+    expect(photo.width).toBeCloseTo(2 * summary.width, 0);
+  } else {
+    expect(summary.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+    expect(photo.height).toBeGreaterThanOrEqual(photo.width - 1);
+  }
+}
+
 async function expectHomeLayout(
   page: Page,
   width: number,
@@ -107,13 +126,7 @@ async function expectHomeLayout(
     return;
   }
   await expect(selectors).toBeVisible();
-  const photo = await page
-    .locator('article')
-    .first()
-    .getByRole('img')
-    .boundingBox();
-  if (!photo) throw new Error('Carousel photo is not visible');
-  expect(photo.height).toBeGreaterThanOrEqual(photo.width - 1);
+  await expectCardLayout(page, width > height);
 
   const scroller = page.locator('#app-page');
   if ((width === 375 && height === 667) || height <= 500) {
@@ -503,13 +516,13 @@ const breakpointViewports = [
   { width: 501, height: 900, grid: false },
   { width: 600, height: 900, grid: false },
   { width: 601, height: 900, grid: false },
-  { width: 844, height: 500, grid: false },
-  { width: 844, height: 501, grid: false },
+  { width: 844, height: 500, grid: false, horizontal: true },
+  { width: 844, height: 501, grid: false, horizontal: true },
   { width: 960, height: 1440, grid: false },
   { width: 1440, height: 960, grid: true },
   { width: 1023, height: 768, grid: false },
   { width: 1024, height: 768, grid: true },
-  { width: 1024, height: 599, grid: false },
+  { width: 1024, height: 599, grid: false, horizontal: true },
   { width: 1024, height: 600, grid: true },
 ];
 
@@ -585,7 +598,7 @@ async function loadImages(page: Page): Promise<void> {
   });
 }
 
-for (const { width, height, grid } of breakpointViewports) {
+for (const { width, height, grid, horizontal = false } of breakpointViewports) {
   for (const route of ['home', 'national-parks', 'map']) {
     test(`breakpoint ${route} at ${width} by ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
@@ -609,12 +622,7 @@ for (const { width, height, grid } of breakpointViewports) {
         await expect(page.getByLabel('Choose carousel slide')).toBeVisible({
           visible: !grid,
         });
-        const photo = await page
-          .getByRole('article')
-          .first()
-          .getByRole('img')
-          .boundingBox();
-        expect(photo!.height).toBeGreaterThanOrEqual(photo!.width - 1);
+        await expectCardLayout(page, horizontal);
       }
     });
   }

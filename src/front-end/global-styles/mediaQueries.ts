@@ -1,18 +1,9 @@
-export const MOBILE_MEDIA_QUERY = '(max-width: 600px)';
+// Mobile portrait is the default. A keyboard can make a portrait viewport wider than tall.
+export const MOBILE_LANDSCAPE =
+  '(501px <= width < 960px) and (min-aspect-ratio: 8/5)';
 
-export const GALLERY_TABLET_MEDIA_QUERY =
-  '(768px <= width < 1024px) and (min-height: 28rem)';
+// Shared tablet styles start at portrait width and continue on wider screens.
+export const TABLET_PORTRAIT = '(min-width: 48rem)';
 
-export const GALLERY_WIDE_MEDIA_QUERY = '(min-width: 1024px)';
-
-export const WIDE_MEDIA_QUERY =
-  '(min-width: 1024px) and (min-height: 600px) and (orientation: landscape)';
-
-export const HOME_BANNER_MEDIA_QUERY =
-  '(orientation: landscape), (min-width: 768px)';
-
-export const LARGE_NAVBAR_MEDIA_QUERY =
+export const TABLET_LANDSCAPE =
   '(min-width: 960px) and (orientation: landscape)';
-
-// On smaller screens the keyboard alone can make a portrait viewport wider than tall.
-export const NAVBAR_MEDIA_QUERY = `(min-width: 501px) and (min-aspect-ratio: 8/5), ${LARGE_NAVBAR_MEDIA_QUERY}`;
