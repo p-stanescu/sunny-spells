@@ -9,7 +9,6 @@ export const appPageLayout = style({
   position: 'fixed',
   inset: 0,
   display: 'flex',
-  flexDirection: 'column',
 });
 
 export const appPageContainer = style({

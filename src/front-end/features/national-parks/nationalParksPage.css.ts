@@ -3,8 +3,6 @@ import { style } from '@vanilla-extract/css';
 import { TABLET_PORTRAIT } from '../../global-styles/mediaQueries.ts';
 
 export const nationalParkLayout = style({
-  display: 'grid',
-  alignContent: 'start',
   padding: 'clamp(1rem, 4vw, 2rem)',
 });
 

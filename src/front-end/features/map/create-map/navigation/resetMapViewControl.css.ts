@@ -12,6 +12,4 @@ export const resetIcon = style({
   backgroundColor: '#333333',
   maskImage: `url("${resetMapViewIcon}")`,
   maskSize: 'contain',
-  maskPosition: 'center',
-  maskRepeat: 'no-repeat',
 });

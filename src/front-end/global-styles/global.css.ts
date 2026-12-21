@@ -36,7 +36,6 @@ globalStyle('h3, p', {
 
 globalStyle('nav', {
   lineHeight: 1.2,
-  textWrap: 'balance',
 });
 
 globalStyle('button, input', {
@@ -62,7 +61,6 @@ export const labelText = style({
 export const parkCard = style({
   // Structure
   display: 'grid',
-  overflow: 'hidden',
 
   // Skin
   borderRadius: cornerRadius,
