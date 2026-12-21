@@ -24,10 +24,8 @@ export const homeIntroduction = style({
   gridColumn: '1 / -1',
   '@media': {
     [`${MOBILE_LANDSCAPE}, ${TABLET_PORTRAIT}`]: {
-      gridTemplateColumns: '55% 45%',
-      minHeight: '18svh',
+      gridTemplateColumns: '1fr 1fr',
     },
-    [MOBILE_LANDSCAPE]: { gridTemplateColumns: '50% 50%' },
   },
 });
 

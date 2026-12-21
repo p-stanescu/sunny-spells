@@ -22,10 +22,6 @@ export const appPageContainer = style({
     [`${MOBILE_LANDSCAPE}, ${TABLET_LANDSCAPE}`]: {
       gridTemplateColumns: '1fr 4.5rem',
       paddingBottom: 0,
-    },
-    [TABLET_LANDSCAPE]: {
-      gridTemplateColumns: '1fr 8.5rem',
-      // Only this layout lets the carousel check both width and height for three cards.
       containerType: 'size',
     },
   },
