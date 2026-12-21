@@ -28,9 +28,9 @@ export function HomePage() {
           <p>Explore and discover the current conditions of nearby parks</p>
 
           <Image
+            className={styles.riverOverlay}
             src={riverMotif}
             alt="Illustration of a winding river bordered by reeds"
-            className={styles.introOverlay}
             loading="eager"
           />
         </header>

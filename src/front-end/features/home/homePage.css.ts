@@ -1,65 +1,65 @@
 import { style } from '@vanilla-extract/css';
-import { largeNavbarSpace } from '../../components/template/app-layout/appLayout.css.ts';
+import { cornerRadius } from '../../global-styles/global.css.ts';
 import {
   HOME_BANNER_MEDIA_QUERY,
   WIDE_MEDIA_QUERY,
 } from '../../global-styles/mediaQueries.ts';
 
-const widePagePadding = '2rem';
+const shortLandscape = '(orientation: landscape) and (max-height: 30rem)';
 
 export const homePageLayout = style({
   display: 'grid',
+  gridColumn: '1 / -1',
+  gridTemplateColumns: 'subgrid',
   gridTemplateRows: 'auto 1fr',
-
   '@media': {
     [WIDE_MEDIA_QUERY]: {
-      paddingInline: widePagePadding,
-      rowGap: '1.5rem',
       paddingBottom: '1rem',
+      rowGap: '1.5rem',
     },
   },
 });
 
 export const homeIntroduction = style({
   display: 'grid',
+  gridColumn: '1 / -1',
   '@media': {
-    [HOME_BANNER_MEDIA_QUERY]: { gridTemplateColumns: '3fr 2fr' },
+    [HOME_BANNER_MEDIA_QUERY]: {
+      gridTemplateColumns: '55% 45%',
+      minHeight: '18svh',
+    },
+    [shortLandscape]: { gridTemplateColumns: '50% 50%' },
   },
 });
 
 export const bannerImage = style({
-  // Structure
-  justifySelf: 'stretch',
-  minWidth: 0,
-  height: 'clamp(5rem, 25vw, 12rem)',
+  width: '100%',
+  height: 'clamp(4rem, 22vmin, 9rem)',
   objectFit: 'cover',
-
-  // Skin
   borderRadius: '0 0 0.25rem 0.25rem',
   '@media': {
     [HOME_BANNER_MEDIA_QUERY]: {
+      order: 1,
       minHeight: '100%',
-      borderRadius: '0 0 0 1.5rem',
-    },
-    [WIDE_MEDIA_QUERY]: {
-      width: `calc(100% + ${widePagePadding} + ${largeNavbarSpace})`,
+      borderRadius: `0 0 0 ${cornerRadius}`,
     },
   },
 });
 
 export const header = style({
-  // Structure
-  display: 'grid',
-  padding: 'clamp(1rem, 4vw, 1.5rem) 1.5rem 0',
+  alignContent: 'center',
+  paddingTop: 'clamp(0.5rem, 2vh, 1rem)',
+  paddingInline: 'clamp(0.75rem, 3vh, 1.5rem)',
   textWrap: 'balance',
   '@media': {
-    [HOME_BANNER_MEDIA_QUERY]: { order: -1, alignContent: 'center' },
-    [WIDE_MEDIA_QUERY]: { paddingInlineStart: 0 },
+    [WIDE_MEDIA_QUERY]: { paddingInlineStart: '2rem' },
   },
 });
 
-export const introOverlay = style({
-  // Structure
-  width: '100%',
-  marginTop: '0.75rem',
+export const riverOverlay = style({
+  display: 'block',
+  width: 'min(100%, 34rem)',
+  maxHeight: 'clamp(1.5rem, 6vh, 4.25rem)',
+  objectFit: 'cover',
+  marginTop: '0.25rem',
 });

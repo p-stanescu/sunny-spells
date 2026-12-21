@@ -7,6 +7,6 @@ export const nearbyNationalParksContainer = style({
   maxWidth: '62.8rem',
   paddingInline: '1.5rem',
   '@media': {
-    [WIDE_MEDIA_QUERY]: { maxWidth: 'none' },
+    [WIDE_MEDIA_QUERY]: { maxWidth: 'none', paddingInline: '3.5rem' },
   },
 });

@@ -101,17 +101,10 @@ async function expectHomeLayout(
   height: number,
 ): Promise<void> {
   const selectors = page.getByLabel('Choose carousel slide');
+  if (width > height) await expectBannerEdges(page);
   if (width >= 1024 && height >= 600 && width > height) {
-    await expectBannerEdges(page);
     await expectParkGrid(page);
     return;
-  }
-  if (width > height) {
-    const banner = await page
-      .getByRole('img', { name: /^Two hikers/ })
-      .boundingBox();
-    const navbar = await page.getByRole('navigation').boundingBox();
-    expect(banner!.x + banner!.width).toBeLessThan(navbar!.x);
   }
   await expect(selectors).toBeVisible();
   const photo = await page
@@ -156,13 +149,13 @@ test('the home banner grows with width and moves beside the heading on a portrai
   const intro = page.locator('main header');
 
   for (const { width, height, bannerHeight } of [
-    { width: 300, height: 568, bannerHeight: 80 },
-    { width: 320, height: 568, bannerHeight: 80 },
-    { width: 375, height: 667, bannerHeight: 93.75 },
-    { width: 390, height: 844, bannerHeight: 97.5 },
-    { width: 390, height: 620, bannerHeight: 97.5 },
-    { width: 412, height: 924, bannerHeight: 103 },
-    { width: 767, height: 1024, bannerHeight: 191.75 },
+    { width: 280, height: 568, bannerHeight: 64 },
+    { width: 320, height: 568, bannerHeight: 70.4 },
+    { width: 375, height: 667, bannerHeight: 82.5 },
+    { width: 390, height: 844, bannerHeight: 85.8 },
+    { width: 390, height: 620, bannerHeight: 85.8 },
+    { width: 412, height: 924, bannerHeight: 90.64 },
+    { width: 767, height: 1024, bannerHeight: 144 },
   ]) {
     await page.setViewportSize({ width, height });
     const photo = await banner.boundingBox();

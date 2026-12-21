@@ -24,7 +24,7 @@ for (const width of [320, 390, 430]) {
   });
 }
 
-test('landscape iPhone fills the screen and leaves room on both sides of the navbar', async ({
+test('landscape iPhone keeps the navbar in place over the full-width intro and map', async ({
   page,
 }) => {
   const viewport = { width: 844, height: 330 };
@@ -39,9 +39,8 @@ test('landscape iPhone fills the screen and leaves room on both sides of the nav
   const bounds = await navigation.boundingBox();
   const image = await banner.boundingBox();
   const rightGap = viewport.width - bounds!.x - bounds!.width;
-  expect(image!.x).toBe(0);
+  expect(image!.x + image!.width).toBeCloseTo(viewport.width, 0);
   expect(rightGap).toBe(8);
-  expect(bounds!.x - image!.x - image!.width).toBeCloseTo(rightGap, 0);
 
   await page.goto('/map');
   const canvas = page.locator('.maplibregl-canvas');
