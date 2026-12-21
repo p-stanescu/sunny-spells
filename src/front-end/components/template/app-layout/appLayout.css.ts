@@ -18,8 +18,9 @@ export const appPageContainer = style({
   flex: 1,
   display: 'grid',
   overflowY: 'auto',
+  paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom))',
   '@media': {
-    [NAVBAR_MEDIA_QUERY]: { paddingRight: '4.5rem' },
+    [NAVBAR_MEDIA_QUERY]: { paddingRight: '4.5rem', paddingBottom: 0 },
     [LARGE_NAVBAR_MEDIA_QUERY]: { paddingRight: largeNavbarSpace },
   },
 });

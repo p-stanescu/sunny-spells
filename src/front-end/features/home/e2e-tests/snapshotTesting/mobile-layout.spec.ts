@@ -84,8 +84,12 @@ async function expectHomeGaps(page: Page): Promise<void> {
     .boundingBox();
   if (!card || !dots || !navbar) throw new Error('Home content is not visible');
   const cardToDots = dots.y - (card.y + card.height);
-  const bottom =
-    navbar.width > navbar.height ? navbar.y : page.viewportSize()!.height;
+  if (navbar.width > navbar.height) {
+    expect(dots.y + dots.height).toBeLessThan(navbar.y);
+  }
+  const bottom = await page
+    .getByRole('main')
+    .evaluate((main) => main.getBoundingClientRect().bottom);
   // The scroll limit rounds to whole pixels, but the controls can land between pixels.
   const dotsToBottom = bottom - (dots.y + dots.height);
   expect(Math.abs(dotsToBottom - cardToDots)).toBeLessThan(1);

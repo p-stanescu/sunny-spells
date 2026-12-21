@@ -8,6 +8,8 @@ import {
 
 export const navbar = style({
   // Composition
+  position: 'fixed',
+  inset: 'auto 0 0',
   display: 'flex',
   zIndex: 1,
   marginInline: '3%',
@@ -15,7 +17,6 @@ export const navbar = style({
   padding: '0.25rem',
   '@media': {
     [NAVBAR_MEDIA_QUERY]: {
-      position: 'fixed',
       inset: '0 0.5rem 0 auto',
       margin: 'auto 0',
       flexDirection: 'column',

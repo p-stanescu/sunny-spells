@@ -155,12 +155,15 @@ for (const viewport of [
     const landscape = viewport.width > viewport.height;
     if (landscape) {
       expect(lastCard.x + lastCard.width).toBeLessThan(navigationBounds.x);
+    } else {
+      expect(lastCard.y + lastCard.height).toBeLessThan(navigationBounds.y);
     }
-    const bottom = landscape ? viewport.height : navigationBounds.y;
+    const bottom = await page
+      .getByRole('main')
+      .evaluate((main) => main.getBoundingClientRect().bottom);
     const listMargin = await page
       .locator('main ul')
       .evaluate((list) => parseFloat(getComputedStyle(list).marginBottom));
-    // The scroll limit rounds to whole pixels even when the navbar height is fractional.
     const lastCardGap = bottom - (lastCard.y + lastCard.height);
     expect(Math.abs(lastCardGap - listMargin - topGap)).toBeLessThan(1);
   });
