@@ -3,7 +3,7 @@ import { globalStyle, style } from '@vanilla-extract/css';
 // Design tokens
 export const cornerRadius = '1.5rem';
 export const pillRadius = '2.5rem';
-export const primaryTextColor = '#243C32';
+const primaryTextColor = '#243C32';
 export const secondaryTextColor = '#526158';
 export const smallTextSize = 'clamp(1rem, 1.9vw, 1.125rem)';
 

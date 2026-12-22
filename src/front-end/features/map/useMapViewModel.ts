@@ -4,7 +4,7 @@ import { useDisplayNationalParkBoundaries } from './national-park-boundary/useDi
 import { useDisplayTemperaturePoints } from './temperature-points/useDisplayTemperaturePoints.ts';
 import type { MapLoadState, MapViewModel } from './types/mapViewModelTypes.ts';
 
-/** Owns the map lifecycle and synchronises its park boundaries and weather. */
+/** Owns the map lifecycle and synchronises its park boundaries and weather data */
 export function useMapViewModel(): MapViewModel {
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
