@@ -5,6 +5,7 @@ export const cornerRadius = '1.5rem';
 export const pillRadius = '2.5rem';
 const primaryTextColor = '#243C32';
 export const secondaryTextColor = '#526158';
+export const accentColor = '#315D4F';
 export const smallTextSize = 'clamp(1rem, 1.9vw, 1.125rem)';
 
 // Element defaults
