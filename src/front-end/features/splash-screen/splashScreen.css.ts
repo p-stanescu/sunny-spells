@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
+import moorlandBackground from '../../images/background/splash-page/moorland_splash_background.webp';
 import splashRouteOverlay from '../../images/overlays/sunny-spells-overlay.svg';
 
 const artworkWidth = 'min(92vw, 70dvh, 40rem)';
@@ -13,6 +14,7 @@ export const splash = style({
   justifyItems: 'center',
 
   // Skin
+  background: `url("${moorlandBackground}") center / cover no-repeat`,
   transition: 'opacity 900ms ease',
 });
 
@@ -23,14 +25,6 @@ export const splashLeaving = style([
     pointerEvents: 'none',
   },
 ]);
-
-export const background = style({
-  position: 'absolute',
-  zIndex: -1,
-  width: '100%',
-  height: '100%',
-  objectFit: 'cover',
-});
 
 export const overlay = style({
   // Structure

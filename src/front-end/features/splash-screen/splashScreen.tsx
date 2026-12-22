@@ -1,6 +1,3 @@
-import moorlandBackground from '../../images/background/splash-page/moorland_splash_background.webp';
-
-import { Image } from '../../components/atoms/image/Image.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
 import { useSplashScreenHook } from './useSplashScreenHook.ts';
 
@@ -21,13 +18,6 @@ export function SplashScreen() {
         setSplashPhase('hidden');
       }}
     >
-      <Image
-        className={styles.background}
-        src={moorlandBackground}
-        alt=""
-        loading="eager"
-      />
-
       <section className={styles.overlay}>
         <Heading headingSize="h1" className={styles.heading}>
           Sunny spells
