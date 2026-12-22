@@ -1,6 +1,8 @@
 import { style } from '@vanilla-extract/css';
 
-const artworkWidth = 'min(92vw, 50dvh, 40rem)';
+import splashRouteOverlay from '../../images/overlays/sunny-spells-overlay.svg';
+
+const artworkWidth = 'min(92vw, 70dvh, 40rem)';
 
 export const splash = style({
   // Structure
@@ -8,7 +10,7 @@ export const splash = style({
   inset: 0,
   zIndex: 2,
   display: 'grid',
-  placeItems: 'center',
+  justifyItems: 'center',
 
   // Skin
   transition: 'opacity 900ms ease',
@@ -23,52 +25,36 @@ export const splashLeaving = style([
 ]);
 
 export const background = style({
-  // Structure
   position: 'absolute',
+  zIndex: -1,
   width: '100%',
   height: '100%',
   objectFit: 'cover',
 });
 
-export const content = style({
+export const overlay = style({
+  // Structure
+  display: 'grid',
+  alignContent: 'center',
+  gap: 'min(2rem, 3dvh)',
+  width: artworkWidth,
+  // The 810 × 1440 SVG has 328 more units below the circle than above it.
+  paddingBottom: `calc(${artworkWidth} * 328 / 810)`,
+
   // Skin
+  background: `url("${splashRouteOverlay}") center / 100% no-repeat`,
   color: '#FFFFFF',
   textAlign: 'center',
 });
 
-export const overlay = style({
-  // Structure
-  position: 'absolute',
-  inset: 0,
-  margin: 'auto',
-  width: artworkWidth,
-  pointerEvents: 'none',
-  userSelect: 'none',
-});
-
 export const heading = style({
-  // Skin
-  fontSize: 'clamp(1.5rem, min(8vw, 7dvh), 5rem)',
+  fontSize: 'clamp(1.5rem, min(8vw, 7dvh), 4rem)',
   lineHeight: 1,
 });
 
 export const subheading = style({
-  // Structure
-  display: 'grid',
-  gap: '0.15rem',
-
-  // Skin
-  fontSize: 'clamp(0.625rem, min(2.8vw, 2.8dvh), 1.25rem)',
-  lineHeight: 1.15,
-  letterSpacing: '0.12rem',
+  fontSize: 'clamp(0.625rem, 2.8dvmin, 1.25rem)',
+  lineHeight: 1.3,
+  letterSpacing: '0.1em',
   textTransform: 'uppercase',
-});
-
-export const textStack = style({
-  // Structure
-  display: 'grid',
-  gap: 'min(2rem, 3dvh)',
-  // The circle is centred at y=556 in the SVG's 810 × 1440 viewBox.
-  // Align the whole text group with it, accounting for the empty space below.
-  transform: 'translateY(max(-18.63vw, -10.12dvh, -8.1rem))',
 });

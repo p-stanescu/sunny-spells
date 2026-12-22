@@ -1,5 +1,4 @@
 import moorlandBackground from '../../images/background/splash-page/moorland_splash_background.webp';
-import splashRouteOverlay from '../../images/overlays/sunny-spells-overlay.svg';
 
 import { Image } from '../../components/atoms/image/Image.tsx';
 import { Heading } from '../../components/atoms/typorgraphy/heading/heading.tsx';
@@ -29,25 +28,16 @@ export function SplashScreen() {
         loading="eager"
       />
 
-      <section className={styles.content}>
-        <Image
-          className={styles.overlay}
-          src={splashRouteOverlay}
-          alt=""
-          loading="eager"
-        />
+      <section className={styles.overlay}>
+        <Heading headingSize="h1" className={styles.heading}>
+          Sunny spells
+        </Heading>
 
-        <div className={styles.textStack}>
-          <Heading headingSize="h1" className={styles.heading}>
-            Sunny spells
-          </Heading>
-
-          <Heading headingSize="h3" className={styles.subheading}>
-            <span>Find your next</span>
-
-            <span>great outdoor adventure</span>
-          </Heading>
-        </div>
+        <Heading headingSize="h3" className={styles.subheading}>
+          Find your next
+          <br />
+          great outdoor adventure
+        </Heading>
       </section>
     </main>
   );

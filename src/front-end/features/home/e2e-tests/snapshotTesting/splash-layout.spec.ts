@@ -20,12 +20,8 @@ test.beforeEach(async ({ page }) => {
 test('keeps splash artwork within 430 by 932', async ({ page }) => {
   await page.setViewportSize({ width: 430, height: 932 });
   await page.goto('/');
-  const artwork = page
-    .locator('section')
-    .filter({
-      has: page.getByRole('heading', { name: 'Sunny spells' }),
-    })
-    .locator('img');
-  await expect(artwork).toBeVisible();
+  const heading = page.getByRole('heading', { name: 'Sunny spells' });
+  const artwork = page.locator('section').filter({ has: heading });
+  await expect(artwork).toHaveCSS('background-image', /sunny-spells-overlay/);
   await expect(artwork).toBeInViewport({ ratio: 1 });
 });

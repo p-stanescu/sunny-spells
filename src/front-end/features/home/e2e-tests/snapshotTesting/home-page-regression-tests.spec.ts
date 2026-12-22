@@ -246,16 +246,14 @@ for (const { name, width, height } of viewports) {
       await page.clock.install({ time: new Date('2026-10-21T12:00:00Z') });
       await page.clock.pauseAt(new Date('2026-10-21T12:00:01Z'));
       await page.goto('/');
-      await expect(
-        page.getByRole('heading', { name: 'Sunny spells' }),
-      ).toBeVisible();
+      const heading = page.getByRole('heading', { name: 'Sunny spells' });
+      await expect(heading).toBeVisible();
       await preparePageForScreenshot(page);
-      const artwork = page
-        .locator('section')
-        .filter({
-          has: page.getByRole('heading', { name: 'Sunny spells' }),
-        })
-        .locator('img');
+      const artwork = page.locator('section').filter({ has: heading });
+      await expect(artwork).toHaveCSS(
+        'background-image',
+        /sunny-spells-overlay/,
+      );
       await expect(artwork).toBeInViewport({ ratio: 1 });
       if (name === 'mobile' || name === 'landscape') {
         await expect(page).toHaveScreenshot(
