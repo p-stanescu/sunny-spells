@@ -12,6 +12,8 @@ export function NationalParksPage(): ReactNode {
   const { nationalParkSearchQuery, setNationalParkSearchQuery, matchingParks } =
     useNationalParksGallerySearch();
 
+  const shouldDisplayNationalParks = matchingParks.length > 0;
+
   return (
     <main className={styles.nationalParkLayout}>
       <header className={styles.nationalParkHeader}>
@@ -26,7 +28,7 @@ export function NationalParksPage(): ReactNode {
         />
       </header>
 
-      {matchingParks.length > 0 ? (
+      {shouldDisplayNationalParks ? (
         <ul className={styles.nationalParkList}>
           {matchingParks.map(
             ({ id, name, description, imageSrc }, parkIndex) => {
