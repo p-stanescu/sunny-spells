@@ -13,7 +13,6 @@ export type StatusCardConfiguration = Pick<
   'role'
 > & {
   cardStyle: string;
-  messageStyle: string;
   descriptionStyle: string;
   illustration: ReactNode;
 };

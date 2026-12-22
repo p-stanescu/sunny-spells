@@ -1,6 +1,10 @@
 import { style } from '@vanilla-extract/css';
 
-import { cornerRadius, pillRadius } from '../../../global-styles/global.css.ts';
+import {
+  cornerRadius,
+  pillRadius,
+  primaryTextColor,
+} from '../../../global-styles/global.css.ts';
 
 export const navigationLink = style({
   // Structure
@@ -16,32 +20,27 @@ export const navigationLink = style({
   color: '#68736D',
   textDecoration: 'none',
   borderRadius: cornerRadius,
+  ':focus-visible': {
+    outline: '0.1875rem solid',
+    outlineOffset: '0.125rem',
+  },
   selectors: {
-    '&[aria-current="page"]': {
-      color: '#243C32',
-    },
-    '&:focus-visible': {
-      outline: '0.1875rem solid currentColor',
-      outlineOffset: '0.125rem',
-    },
+    '&[aria-current="page"]': { color: primaryTextColor },
   },
 });
 
 export const iconSurface = style({
   display: 'grid',
   placeItems: 'center',
-  width: 'clamp(4.5rem, 17vw, 9rem)',
-  padding: '0.25rem',
+  padding: 'clamp(0.25rem, 1vw, 0.375rem)',
   '@container': {
-    '(max-width: 7rem)': {
-      width: 'auto',
-      padding: 'clamp(0.25rem, 1vw, 0.375rem)',
+    '(width > 7rem)': {
+      width: 'clamp(4.5rem, 17vw, 9rem)',
+      padding: '0.25rem',
     },
   },
   borderRadius: pillRadius,
   selectors: {
-    '[aria-current="page"] &': {
-      backgroundColor: '#DEE6D8',
-    },
+    '[aria-current="page"] &': { backgroundColor: '#DEE6D8' },
   },
 });

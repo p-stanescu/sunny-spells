@@ -2,15 +2,12 @@ import { style } from '@vanilla-extract/css';
 
 import { cornerRadius } from '../../../global-styles/global.css.ts';
 
-export { cardTitle as heading } from '../../../global-styles/global.css.ts';
-
 export const card = style({
   // Structure
   display: 'grid',
   alignContent: 'center',
   justifyItems: 'center',
   gap: 'clamp(2rem, 7vw, 3.5rem)',
-
   padding: 'clamp(2rem, 8vw, 5rem)',
 
   // Skin
@@ -30,13 +27,12 @@ export const errorCard = style([
 export const message = style({
   // Structure
   display: 'grid',
+  justifyItems: 'center',
   gap: 'clamp(1.5rem, 5vw, 2.5rem)',
 
   // Skin
   textWrap: 'balance',
 });
-
-export const errorMessage = style([message, { justifyItems: 'center' }]);
 
 export const description = style({
   color: '#6A706A',

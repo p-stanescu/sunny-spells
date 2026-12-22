@@ -5,6 +5,7 @@ import { LoadingSpinner } from '../../atoms/loading-spinner/LoadingSpinner.tsx';
 import { LocationErrorIcon } from '../location-error-icon/LocationErrorIcon.tsx';
 import { Heading } from '../../atoms/typorgraphy/heading/heading.tsx';
 
+import { cardTitle } from '../../../global-styles/global.css.ts';
 import * as styles from './statusCard.css.ts';
 import type {
   StatusCardConfiguration,
@@ -18,21 +19,18 @@ const statusCardConfiguration: Record<
 > = {
   loading: {
     cardStyle: styles.card,
-    messageStyle: styles.message,
     descriptionStyle: styles.description,
     role: 'status',
     illustration: <LoadingSpinner />,
   },
   error: {
     cardStyle: styles.errorCard,
-    messageStyle: styles.errorMessage,
     descriptionStyle: styles.errorDescription,
     role: 'alert',
     illustration: <ErrorIcon />,
   },
   'location-error': {
     cardStyle: styles.errorCard,
-    messageStyle: styles.errorMessage,
     descriptionStyle: styles.errorDescription,
     role: 'alert',
     illustration: <LocationErrorIcon />,
@@ -44,15 +42,15 @@ export function StatusCard({
   heading,
   description,
 }: StatusCardProps): ReactNode {
-  const { cardStyle, messageStyle, descriptionStyle, role, illustration } =
+  const { cardStyle, descriptionStyle, role, illustration } =
     statusCardConfiguration[statusType];
 
   return (
     <div className={cardStyle} aria-label={heading} role={role}>
       {illustration}
 
-      <div className={messageStyle}>
-        <Heading headingSize="h2" className={styles.heading}>
+      <div className={styles.message}>
+        <Heading headingSize="h2" className={cardTitle}>
           {heading}
         </Heading>
 
