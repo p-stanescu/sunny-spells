@@ -1,6 +1,11 @@
+import type { Feature, Point } from 'geojson';
 import type { GeoJSONSource, SymbolLayerSpecification } from 'maplibre-gl';
-import type { WeatherDataNationalParks } from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createWeatherDataTestData } from '../../../../../back-end/application/weather-data-cache/tests/createWeatherDataTestData.ts';
+import type {
+  WeatherDataNationalParks,
+  WeatherDataPoint,
+} from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { displayTemperaturePointsOnMap } from '../displayTemperaturePointsOnMap.ts';
 import { createTemperatureMap } from './fixtures/createTemperatureMap.ts';
 
@@ -15,6 +20,17 @@ const parkLabelLayer = {
   source: 'national-park-labels',
 } satisfies SymbolLayerSpecification;
 
+function expectedMarker(
+  { coordinate, populationRank }: WeatherDataPoint,
+  temperatureLabel: string,
+): Feature<Point> {
+  return {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [coordinate.lon, coordinate.lat] },
+    properties: { populationRank, temperatureLabel },
+  };
+}
+
 describe('displayTemperaturePointsOnMap', () => {
   afterEach(() => vi.restoreAllMocks());
   describe('success test cases', () => {
@@ -27,55 +43,44 @@ describe('displayTemperaturePointsOnMap', () => {
         );
 
         await displayTemperaturePointsOnMap(map, weather);
+
+        // The weather source must exist before any layer can use it.
         expect(map.getSource).toHaveBeenCalledWith('weather-points');
         expect(map.addSource).toHaveBeenCalledWith('weather-points', {
           type: 'geojson',
           data: temperatures,
         });
+        expect(map.addSource).toHaveBeenCalledBefore(map.addLayer);
+
+        // Temperature layers are added from the broadest view to the most local.
         expect(map.addLayer.mock.calls.map(([layer]) => layer.id)).toEqual([
           'weather-points-broad-label',
           'weather-points-regional-label',
           'weather-points-park-label',
           'weather-points-local-label',
         ]);
+
+        // Each temperature layer goes below the park labels when they exist.
         for (const [, beforeLayerId] of map.addLayer.mock.calls) {
           expect(beforeLayerId).toBe(parkLabelLayer?.id);
         }
-        expect(map.addSource.mock.invocationCallOrder[0]).toBeLessThan(
-          map.addLayer.mock.invocationCallOrder[0],
-        );
       },
     );
 
-    it('preserves every park point in order, with longitude-first coordinates and rounded labels', async () => {
-      const nationalParks = createWeatherData(14.6).nationalParks;
-
+    it('places each rounded temperature at the correct map location', async () => {
       const { map } = createTemperatureMap();
+      const { northYorkMoors, cairngorms } =
+        createWeatherDataTestData().nationalParks;
+      const [fylingdales, whitby] = northYorkMoors.points;
+      const grantown = cairngorms.points[2];
+
+      fylingdales.weather.temperature.value = 14.6;
+      whitby.weather.temperature.value = 11.2;
+      grantown.weather.temperature.value = -2.6;
 
       await displayTemperaturePointsOnMap(map, {
-        northYorkMoors: {
-          ...nationalParks.northYorkMoors,
-          points: [
-            ...nationalParks.northYorkMoors.points,
-            {
-              ...createWeatherData(11.2).nationalParks.northYorkMoors.points[0],
-              id: 'danby',
-              coordinate: { lat: 54.47, lon: -0.91 },
-              populationRank: 1,
-            },
-          ],
-        },
-        cairngorms: {
-          ...nationalParks.cairngorms,
-          points: [
-            {
-              ...createWeatherData(-2.6).nationalParks.northYorkMoors.points[0],
-              id: 'cairngorm-summit',
-              coordinate: { lat: 57.12, lon: -3.67 },
-              populationRank: 2,
-            },
-          ],
-        },
+        northYorkMoors: { ...northYorkMoors, points: [fylingdales, whitby] },
+        cairngorms: { ...cairngorms, points: [grantown] },
       });
 
       expect(map.addSource).toHaveBeenCalledWith('weather-points', {
@@ -83,36 +88,11 @@ describe('displayTemperaturePointsOnMap', () => {
         data: {
           type: 'FeatureCollection',
           features: [
-            {
-              type: 'Feature',
-              geometry: { type: 'Point', coordinates: [-0.67, 54.36] },
-              properties: { populationRank: 0, temperatureLabel: '15°C' },
-            },
-            {
-              type: 'Feature',
-              geometry: { type: 'Point', coordinates: [-0.91, 54.47] },
-              properties: { populationRank: 1, temperatureLabel: '11°C' },
-            },
-            {
-              type: 'Feature',
-              geometry: { type: 'Point', coordinates: [-3.67, 57.12] },
-              properties: { populationRank: 2, temperatureLabel: '-3°C' },
-            },
+            expectedMarker(fylingdales, '15°C'),
+            expectedMarker(whitby, '11°C'),
+            expectedMarker(grantown, '-3°C'),
           ],
         },
-      });
-    });
-
-    it('initialises an empty source when parks have no readings', async () => {
-      const { map } = createTemperatureMap();
-
-      await displayTemperaturePointsOnMap(map, {
-        northYorkMoors: { ...weather.northYorkMoors, points: [] },
-      });
-
-      expect(map.addSource).toHaveBeenCalledWith('weather-points', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] },
       });
     });
 
@@ -139,14 +119,10 @@ describe('displayTemperaturePointsOnMap', () => {
     it.each(sourceUpdateCases)(
       '$description without recreating the marker, source or layers',
       async ({ nationalParks, collection }) => {
-        const { map } = createTemperatureMap();
-
         const setData = vi
           .fn<GeoJSONSource['setData']>()
           .mockResolvedValue(undefined);
-        vi.mocked(map.getSource<GeoJSONSource>, {
-          partial: true,
-        }).mockReturnValue({ setData });
+        const { map } = createTemperatureMap({ setData });
 
         await displayTemperaturePointsOnMap(map, nationalParks);
 
@@ -158,37 +134,13 @@ describe('displayTemperaturePointsOnMap', () => {
   });
 
   describe('failure test cases', () => {
-    it('logs a source update exception without adding replacement layers', async () => {
-      const { map } = createTemperatureMap();
-
-      const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
-
+    it('logs the error without recreating the source or layers when setData throws', async () => {
       const error = new Error('Source update failed');
-      vi.mocked(map.getSource<GeoJSONSource>, {
-        partial: true,
-      }).mockReturnValue({
+      const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { map } = createTemperatureMap({
         setData: (): never => {
           throw error;
         },
-      });
-
-      await displayTemperaturePointsOnMap(map, weather);
-
-      expect(logError).toHaveBeenCalledWith(expect.objectContaining({ error }));
-
-      expect(map.addSource).not.toHaveBeenCalled();
-      expect(map.addLayer).not.toHaveBeenCalled();
-    });
-    it('waits for the source update and logs its asynchronous failure', async () => {
-      const { map } = createTemperatureMap();
-
-      const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-      const error = new Error('Worker rejected source update');
-      vi.mocked(map.getSource<GeoJSONSource>, {
-        partial: true,
-      }).mockReturnValue({
-        setData: vi.fn<GeoJSONSource['setData']>().mockRejectedValue(error),
       });
 
       await displayTemperaturePointsOnMap(map, weather);

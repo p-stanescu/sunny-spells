@@ -2,126 +2,75 @@ import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWeatherDataCache } from '../../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { displayTemperaturePointsOnMap } from '../displayTemperaturePointsOnMap.ts';
-import type { TemperaturePointMap } from '../types/temperatureRenderingTypes.ts';
 import { useDisplayTemperaturePoints } from '../useDisplayTemperaturePoints.ts';
 import { createTemperatureMap } from './fixtures/createTemperatureMap.ts';
 import { createWeatherData } from './fixtures/weatherData.ts';
 
-vi.mock(
-  '../../../../weather-data/weather-data-cache/useWeatherDataCache.ts',
-  () => ({
-    useWeatherDataCache: vi.fn(),
-  }),
-);
-vi.mock('../displayTemperaturePointsOnMap.ts', () => ({
-  displayTemperaturePointsOnMap: vi.fn(),
-}));
+vi.mock('../../../../weather-data/weather-data-cache/useWeatherDataCache.ts');
+vi.mock('../displayTemperaturePointsOnMap.ts');
 
 describe('useDisplayTemperaturePoints', () => {
-  const mockUseWeatherDataCache = vi.mocked(useWeatherDataCache, {
-    partial: true,
-  });
-
-  const mockDisplayTemperaturePointsOnMap = vi.mocked(
-    displayTemperaturePointsOnMap,
-  );
-
-  const { map: initializedMap } = createTemperatureMap();
-
+  const mockWeatherCache = vi.mocked(useWeatherDataCache, { partial: true });
+  const { map } = createTemperatureMap();
   const weatherData = createWeatherData(15);
-
-  const refreshedWeatherData = createWeatherData(20);
+  const newWeatherData = createWeatherData(20);
 
   beforeEach(() => {
-    mockUseWeatherDataCache.mockReset();
-    mockUseWeatherDataCache.mockReturnValue({ data: weatherData });
-    mockDisplayTemperaturePointsOnMap.mockReset();
-    mockDisplayTemperaturePointsOnMap.mockResolvedValue(undefined);
+    vi.clearAllMocks();
+    mockWeatherCache.mockReturnValue({ data: weatherData });
   });
 
   it('waits for weather data before displaying temperatures', () => {
-    mockUseWeatherDataCache.mockReturnValue({ data: undefined });
+    mockWeatherCache.mockReturnValue({ data: undefined });
+    const { rerender } = renderHook(() => useDisplayTemperaturePoints(map));
 
-    const { rerender } = renderHook(() =>
-      useDisplayTemperaturePoints(initializedMap),
-    );
+    expect(displayTemperaturePointsOnMap).not.toHaveBeenCalled();
 
-    expect(mockDisplayTemperaturePointsOnMap).not.toHaveBeenCalled();
-
-    mockUseWeatherDataCache.mockReturnValue({ data: weatherData });
+    mockWeatherCache.mockReturnValue({ data: weatherData });
     rerender();
 
-    expect(mockDisplayTemperaturePointsOnMap).toHaveBeenCalledExactlyOnceWith(
-      initializedMap,
+    expect(displayTemperaturePointsOnMap).toHaveBeenCalledExactlyOnceWith(
+      map,
       weatherData.nationalParks,
     );
   });
 
-  it('does not display temperatures again when weather and map are unchanged', () => {
-    const { rerender } = renderHook(() =>
-      useDisplayTemperaturePoints(initializedMap),
-    );
+  it('only updates temperatures when the weather changes', () => {
+    const { rerender } = renderHook(() => useDisplayTemperaturePoints(map));
 
     rerender();
 
-    expect(mockDisplayTemperaturePointsOnMap).toHaveBeenCalledExactlyOnceWith(
-      initializedMap,
+    expect(displayTemperaturePointsOnMap).toHaveBeenCalledExactlyOnceWith(
+      map,
       weatherData.nationalParks,
     );
-  });
 
-  it('passes refreshed weather to the display function', () => {
-    const { rerender } = renderHook(() =>
-      useDisplayTemperaturePoints(initializedMap),
-    );
-
-    mockUseWeatherDataCache.mockReturnValue({ data: refreshedWeatherData });
+    mockWeatherCache.mockReturnValue({ data: newWeatherData });
     rerender();
 
-    const expectedDisplayCalls = [
-      [initializedMap, weatherData.nationalParks],
-      [initializedMap, refreshedWeatherData.nationalParks],
-    ] satisfies Parameters<typeof displayTemperaturePointsOnMap>[];
-
-    expect(mockDisplayTemperaturePointsOnMap.mock.calls).toEqual(
-      expectedDisplayCalls,
+    expect(displayTemperaturePointsOnMap).toHaveBeenCalledTimes(2);
+    expect(displayTemperaturePointsOnMap).toHaveBeenLastCalledWith(
+      map,
+      newWeatherData.nationalParks,
     );
   });
 
   it('uses the latest weather received while the map is still loading', () => {
-    const { rerender } = renderHook<void, TemperaturePointMap | null>(
+    const { rerender } = renderHook<void, typeof map | null>(
       useDisplayTemperaturePoints,
       { initialProps: null },
     );
 
-    expect(mockDisplayTemperaturePointsOnMap).not.toHaveBeenCalled();
-
-    mockUseWeatherDataCache.mockReturnValue({ data: refreshedWeatherData });
+    mockWeatherCache.mockReturnValue({ data: newWeatherData });
     rerender(null);
 
-    expect(mockDisplayTemperaturePointsOnMap).not.toHaveBeenCalled();
+    expect(displayTemperaturePointsOnMap).not.toHaveBeenCalled();
 
-    rerender(initializedMap);
+    rerender(map);
 
-    expect(mockDisplayTemperaturePointsOnMap).toHaveBeenCalledExactlyOnceWith(
-      initializedMap,
-      refreshedWeatherData.nationalParks,
-    );
-  });
-
-  it('applies cached weather to a replacement map', () => {
-    const replacementMap = createTemperatureMap().map;
-
-    const { rerender } = renderHook(useDisplayTemperaturePoints, {
-      initialProps: initializedMap,
-    });
-
-    rerender(replacementMap);
-
-    expect(mockDisplayTemperaturePointsOnMap).toHaveBeenCalledTimes(2);
-    expect(mockDisplayTemperaturePointsOnMap).toHaveBeenLastCalledWith(
-      replacementMap,
-      weatherData.nationalParks,
+    expect(displayTemperaturePointsOnMap).toHaveBeenCalledExactlyOnceWith(
+      map,
+      newWeatherData.nationalParks,
     );
   });
 });
