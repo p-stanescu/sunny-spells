@@ -28,8 +28,8 @@ export const overlay = style({
   // Structure
   display: 'grid',
   alignContent: 'center',
-  gap: 'min(2rem, 3dvh)',
-  width: 'min(92vw, 70dvh, 40rem)',
+  gap: 'min(2rem, 3vh)',
+  width: 'min(92vw, 70vh, 40rem)',
 
   // Skin
   background: `url("${splashRouteOverlay}") center / 100% no-repeat`,
@@ -38,12 +38,12 @@ export const overlay = style({
 });
 
 export const heading = style({
-  fontSize: 'clamp(1.5rem, min(8vw, 7dvh), 4rem)',
+  fontSize: 'clamp(1.5rem, 8vmin, 4rem)',
   lineHeight: 1,
 });
 
 export const subheading = style({
-  fontSize: 'clamp(0.625rem, 2.8dvmin, 1.25rem)',
+  fontSize: 'clamp(0.65rem, 3vmin, 1.25rem)',
   lineHeight: 1.3,
   letterSpacing: '0.1em',
   textTransform: 'uppercase',

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { type SplashScreenState } from './types/SplashScreenHookTypes.ts';
 import type { SplashScreenPhase } from './types/SplashScreenPhase.ts';
 
-export const splashDuration = 3300;
+export const splashDuration = 330000;
 
 const getInitialSplashPhase = (): SplashScreenPhase =>
   window.location.pathname === '/' ? 'visible' : 'hidden';
