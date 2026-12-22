@@ -1,15 +1,11 @@
 import { style } from '@vanilla-extract/css';
 
 import {
-  cardTitle,
   parkCard,
   parkCardImage,
-  pillRadius,
   secondaryTextColor,
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
-
-const horizontalCard = '(min-width: 22rem) and (width > 100dvh)';
 
 export const card = style([
   parkCard,
@@ -20,93 +16,42 @@ export const card = style([
     gridAutoColumns: '2fr 1fr',
     scrollSnapAlign: 'start',
     scrollSnapStop: 'always',
-    padding: '0.75rem',
 
     // Skin
-    border: '0.0625rem solid #243C328B',
-    backgroundColor: '#FCFCF8',
-    color: '#29332C',
+    color: secondaryTextColor,
     fontSize: smallTextSize,
   },
 ]);
 
-export const parkName = style([cardTitle, { maxWidth: '18ch' }]);
-
 export const image = style([
   parkCardImage,
   {
-    // Structure
-    gridArea: '1 / 1',
     alignSelf: 'stretch',
-    maxHeight: '100dvh',
-    aspectRatio: '1',
-
-    // Skin
-    backgroundColor: '#B8C3B1',
-
+    aspectRatio: '4 / 3',
     '@container': {
-      [horizontalCard]: { height: '68dvh' },
+      '(min-width: 22rem) and (width > 100dvh)': { aspectRatio: '2 / 1' },
     },
   },
 ]);
 
-export const distanceBadge = style({
-  // Structure
-  gridArea: '1 / 1',
-  placeSelf: 'start',
-  margin: '0.75rem',
-  padding: '0.25em 0.75em',
-
-  // Skin
-  border: '0.0625rem solid #243C321A',
-  borderRadius: pillRadius,
-  backgroundColor: '#F6F8EFF0',
-  color: '#3F4C43',
-
-  '@container': {
-    '(max-width: 12rem)': {
-      gridArea: 'auto',
-      margin: '0 0.5rem',
-      padding: 0,
-      border: 0,
-      background: 'none',
-    },
-  },
-});
-
 export const summary = style({
-  // Structure
   display: 'grid',
-  gridTemplateColumns: '1fr',
-  alignItems: 'start',
-  gap: 'min(0.5rem, 2.5dvh) 1rem',
+  gridTemplateRows: 'auto 1fr auto',
+  gap: '0.5rem',
   padding: '0 0.5rem 0.5rem',
   '@container': {
-    '(max-width: 12rem)': { display: 'flex', flexDirection: 'column' },
-    '(width > 600px)': {
-      padding: '0 clamp(1rem, 4vw, 2rem) clamp(1rem, 3vw, 1.5rem)',
-    },
-    [horizontalCard]: {
-      gridColumn: 2,
-      alignContent: 'center',
-      padding: 0,
-    },
+    '(min-width: 22rem) and (width > 100dvh)': { gridColumn: 2, padding: 0 },
   },
 });
 
-export const pointName = style({
-  color: secondaryTextColor,
-  fontWeight: 600,
+export const details = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'end',
+  gap: '0.5rem',
+  overflowWrap: 'normal',
+  borderTop: '0.0625rem solid #243C3233',
+  paddingTop: '0.75rem',
 });
 
-export const temperature = style({
-  gridArea: '1 / 2 / 3',
-  // WebKit can keep the old grid position on height-only resizes if this size is inherited.
-  fontSize: smallTextSize,
-  '@container': {
-    [horizontalCard]: {
-      gridArea: 'auto',
-      fontSize: 'clamp(1.5rem, 8dvh, 1.75rem)',
-    },
-  },
-});
+export const distance = style({ flex: 1 });

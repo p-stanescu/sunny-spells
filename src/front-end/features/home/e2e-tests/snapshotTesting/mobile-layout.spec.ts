@@ -97,20 +97,43 @@ async function expectHomeGaps(page: Page): Promise<void> {
 }
 
 async function expectCardLayout(
-  page: Page,
+  card: Locator,
   horizontal: boolean,
 ): Promise<void> {
-  const card = page.getByRole('article').first();
   const photo = await card.getByRole('img').boundingBox();
   const summary = await card.locator(':scope > div').boundingBox();
   if (!photo || !summary) throw new Error('Park card is not visible');
 
+  const name = await card.getByRole('heading').boundingBox();
+  const place = await card.getByText(/^Near /).boundingBox();
+  const distance = await card.getByText(/miles? away$/).boundingBox();
+  const temperature = await card
+    .getByLabel(/^Current temperature/)
+    .boundingBox();
+  if (!name || !place || !distance || !temperature)
+    throw new Error('Park details are not visible');
+
+  expect(place.x).toBeCloseTo(name.x, 0);
+  expect(place.y).toBeGreaterThan(name.y + name.height);
+  expect(distance.y).toBeGreaterThan(place.y + place.height);
+  expect(temperature.x).toBeGreaterThan(distance.x + distance.width);
+  expect(temperature.y + temperature.height).toBeCloseTo(
+    distance.y + distance.height,
+    0,
+  );
+
   if (horizontal) {
     expect(summary.x).toBeGreaterThan(photo.x + photo.width);
     expect(photo.width).toBeCloseTo(2 * summary.width, 0);
+    expect(name.y).toBeCloseTo(photo.y, 0);
+    expect(place.y - name.y - name.height).toBeLessThan(name.height);
+    expect(temperature.y + temperature.height).toBeCloseTo(
+      photo.y + photo.height,
+      0,
+    );
   } else {
     expect(summary.y).toBeGreaterThanOrEqual(photo.y + photo.height);
-    expect(photo.height).toBeGreaterThanOrEqual(photo.width - 1);
+    expect(photo.height).toBeGreaterThanOrEqual(photo.width * 0.75 - 1);
   }
 }
 
@@ -126,7 +149,7 @@ async function expectHomeLayout(
     return;
   }
   await expect(selectors).toBeVisible();
-  await expectCardLayout(page, width > height);
+  await expectCardLayout(page.getByRole('article').first(), width > height);
 
   const scroller = page.locator('#app-page');
   if ((width === 375 && height === 667) || height <= 500) {
@@ -196,19 +219,15 @@ async function expectParkGrid(page: Page): Promise<void> {
   const bounds = await cards.evaluateAll((elements) =>
     elements.map((element) => {
       const card = element.getBoundingClientRect();
-      const photo = element.querySelector('img')!.getBoundingClientRect();
       return {
         x: card.x,
         y: card.y,
         right: card.right,
-        photoWidth: photo.width,
-        photoHeight: photo.height,
       };
     }),
   );
   for (const [index, card] of bounds.entries()) {
     expect(card.y).toBeCloseTo(bounds[0].y, 0);
-    expect(card.photoHeight).toBeGreaterThanOrEqual(card.photoWidth - 1);
     if (index > 0) expect(card.x).toBeGreaterThan(bounds[index - 1].right);
   }
   const navigation = await page.getByRole('navigation').boundingBox();
@@ -217,15 +236,7 @@ async function expectParkGrid(page: Page): Promise<void> {
 
   for (const card of await cards.all()) {
     await expect(card).toBeInViewport({ ratio: 1 });
-    const name = await card.getByRole('heading').boundingBox();
-    const place = await card.getByText(/^Near /).boundingBox();
-    const temperature = await card
-      .getByLabel(/^Current temperature/)
-      .boundingBox();
-    expect(place!.x).toBeCloseTo(name!.x, 0);
-    expect(place!.y).toBeGreaterThan(name!.y + name!.height);
-    expect(temperature!.x).toBeGreaterThan(name!.x + name!.width);
-    expect(temperature!.y).toBeCloseTo(name!.y, 0);
+    await expectCardLayout(card, false);
   }
   const cardBottom = await cards
     .last()
@@ -325,6 +336,11 @@ async function expectFontSize(text: Locator, pixels: number): Promise<void> {
 const pageHeadingColor = 'rgb(36, 60, 50)';
 const secondaryColor = 'rgb(82, 97, 88)';
 
+async function expectCardTitle(title: Locator): Promise<void> {
+  await expect(title).toHaveCSS('font-weight', '700');
+  await expect(title).toHaveCSS('color', secondaryColor);
+}
+
 async function expectParkDetails(
   card: Locator,
 ): Promise<{ size: string; lineHeight: string }> {
@@ -374,7 +390,7 @@ for (const { name, width, height } of [
       'text-wrap',
       'balance',
     );
-    await expect(parkName).toHaveCSS('font-weight', '700');
+    await expectCardTitle(parkName);
     expect(parseFloat(details.size)).toBeLessThan(parseFloat(bodySize));
 
     await page.goto('/national-parks');
@@ -387,8 +403,7 @@ for (const { name, width, height } of [
     await expect(gallery).toHaveCSS('color', pageHeadingColor);
     await expect(gallery).toHaveCSS('font-weight', '700');
     await expect(parkName).toHaveCSS('font-size', parkSize);
-    await expect(parkName).toHaveCSS('font-weight', '700');
-    await expect(parkName).toHaveCSS('color', secondaryColor);
+    await expectCardTitle(parkName);
     const description = card.locator('p');
     await expect(description).toHaveCSS('font-size', details.size);
     await expect(description).toHaveCSS('color', secondaryColor);
@@ -571,7 +586,7 @@ for (const route of ['home', 'national-parks']) {
   }
 }
 
-test('distance fits below the photo at 320px with larger text', async ({
+test('distance and temperature stack at 320px with larger text', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -582,11 +597,13 @@ test('distance fits below the photo at 320px with larger text', async ({
   const distance = card.getByText('Less than 1 mile away');
   await distance.scrollIntoViewIfNeeded();
   await expect(distance).toBeInViewport({ ratio: 1 });
-  const photo = await card.getByRole('img').boundingBox();
-  const badge = await distance.boundingBox();
-  const title = await card.getByRole('heading').boundingBox();
-  expect(badge!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height);
-  expect(badge!.y + badge!.height).toBeLessThanOrEqual(title!.y);
+  const place = await card.getByText(/^Near /).boundingBox();
+  const label = await distance.boundingBox();
+  const temperature = await card
+    .getByLabel(/^Current temperature/)
+    .boundingBox();
+  expect(label!.y).toBeGreaterThanOrEqual(place!.y + place!.height);
+  expect(temperature!.y).toBeGreaterThanOrEqual(label!.y + label!.height);
 });
 
 async function loadImages(page: Page): Promise<void> {
@@ -625,7 +642,7 @@ for (const { width, height, grid, horizontal = false } of breakpointViewports) {
         await expect(page.getByLabel('Choose carousel slide')).toBeVisible({
           visible: !grid,
         });
-        await expectCardLayout(page, horizontal);
+        await expectCardLayout(page.getByRole('article').first(), horizontal);
       }
     });
   }
@@ -649,14 +666,14 @@ async function expectReadableCard(page: Page): Promise<void> {
       ),
     ).toBeLessThanOrEqual(1);
   }
-  const name = await card.getByRole('heading').boundingBox();
+  const distance = await card.getByText(/miles? away$/).boundingBox();
   const temperature = await card
     .getByLabel(/^Current temperature/)
     .boundingBox();
-  if (temperature!.y < name!.y + name!.height) {
-    expect(name!.x + name!.width).toBeLessThan(temperature!.x);
+  if (temperature!.y < distance!.y + distance!.height) {
+    expect(distance!.x + distance!.width).toBeLessThan(temperature!.x);
   } else {
-    expect(temperature!.x).toBe(name!.x);
+    expect(temperature!.x).toBe(distance!.x);
   }
 }
 

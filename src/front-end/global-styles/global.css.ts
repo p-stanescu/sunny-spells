@@ -64,9 +64,11 @@ export const parkCard = style({
   // Structure
   display: 'grid',
   gap: '1rem',
+  padding: '0.75rem',
 
   // Skin
   borderRadius: cornerRadius,
+  backgroundColor: '#FFFEFA',
   boxShadow: '0 0 1.5rem #243C3214',
 });
 

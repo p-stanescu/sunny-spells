@@ -7,14 +7,7 @@ import {
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
 
-export const nationalParkCard = style([
-  parkCard,
-  {
-    height: '100%',
-    padding: '0.75rem',
-    backgroundColor: '#FFFEFA',
-  },
-]);
+export const nationalParkCard = style([parkCard, { height: '100%' }]);
 
 export const nationalParkImage = style([
   parkCardImage,
