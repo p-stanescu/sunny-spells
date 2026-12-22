@@ -11,7 +11,7 @@ export const nationalParkCard = style([
   parkCard,
   {
     height: '100%',
-    padding: 'clamp(0.625rem, 2vw, 1rem)',
+    padding: '0.75rem',
     backgroundColor: '#FFFEFA',
   },
 ]);
