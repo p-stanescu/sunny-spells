@@ -2,25 +2,18 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 
-function getGallery(page: Page): {
-  searchBox: Locator;
-  cards: Locator;
-  message: Locator;
-} {
-  const nationalParksGallery = page.getByRole('main');
-
-  return {
-    searchBox: nationalParksGallery.getByRole('searchbox', {
-      name: 'Search parks',
-    }),
-    cards: nationalParksGallery.getByRole('article'),
-    message: nationalParksGallery.getByRole('status'),
-  };
-}
-
 test.describe('National park gallery', () => {
-  const viewport = { width: 390, height: 844 };
-  test.use({ viewport });
+  function getGallery(
+    page: Page,
+  ): Record<'searchBox' | 'cards' | 'message', Locator> {
+    const gallery = page.getByRole('main');
+
+    return {
+      searchBox: gallery.getByRole('searchbox', { name: 'Search parks' }),
+      cards: gallery.getByRole('article'),
+      message: gallery.getByRole('status'),
+    };
+  }
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/national-parks');
@@ -33,25 +26,25 @@ test.describe('National park gallery', () => {
       const { searchBox } = getGallery(page);
       await expect(searchBox).toBeInViewport({ ratio: 1 });
 
-      const top = viewport.height * 0.2;
-      const bottom = viewport.height * 0.8;
+      const { width, height } = page.viewportSize()!;
+      const scrollUpDistance = height * 0.4;
+      const scrollDownDistance = -scrollUpDistance;
       const touchSession = await page.context().newCDPSession(page);
 
-      async function swipe(fromY: number, toY: number): Promise<void> {
+      async function swipe(yDistance: number): Promise<void> {
         await touchSession.send('Input.synthesizeScrollGesture', {
-          x: viewport.width / 2,
-          y: fromY,
-          yDistance: toY - fromY,
+          x: width / 2,
+          y: height / 2,
+          yDistance,
           gestureSourceType: 'touch',
-          preventFling: true,
         });
       }
 
       try {
-        await swipe(bottom, top);
+        await swipe(scrollDownDistance);
         await expect(searchBox).not.toBeInViewport();
 
-        await swipe(top, bottom);
+        await swipe(scrollUpDistance);
         await expect(searchBox).toBeInViewport({ ratio: 1 });
       } finally {
         await touchSession.detach();

@@ -1,17 +1,7 @@
-import { getNationalParkIdentity } from '../../utilities/getNationalParkIdentity.ts';
-import type {
-  NationalPark,
-  NationalParkKey,
-} from '../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
-
+import type { NationalParkKey } from '../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import { getNationalParkImage } from '../../images/national-parks/getNationalParkImage.ts';
-
-export type NationalParkSummary = Readonly<
-  Pick<NationalPark, 'id' | 'name'> & {
-    description: string;
-    imageSrc: string;
-  }
->;
+import { getNationalParkIdentity } from '../../utilities/getNationalParkIdentity.ts';
+import type { NationalParkSummary } from './types/nationalParkSummaryTypes.ts';
 
 const parkDescriptions: ReadonlyArray<{
   parkKey: NationalParkKey;
