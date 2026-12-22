@@ -1,6 +1,10 @@
 import { style } from '@vanilla-extract/css';
 
-import { cornerRadius } from '../../../global-styles/global.css.ts';
+import {
+  cornerRadius,
+  primaryTextColor,
+  secondaryTextColor,
+} from '../../../global-styles/global.css.ts';
 
 export const card = style({
   // Structure
@@ -11,7 +15,7 @@ export const card = style({
   padding: 'clamp(2rem, 8vw, 5rem)',
 
   // Skin
-  color: '#29332C',
+  color: primaryTextColor,
   textAlign: 'center',
 });
 
@@ -35,10 +39,7 @@ export const message = style({
 });
 
 export const description = style({
-  color: '#6A706A',
+  color: secondaryTextColor,
 });
 
-export const errorDescription = style({
-  maxWidth: '27ch',
-  color: '#5D625C',
-});
+export const errorDescription = style([description, { maxWidth: '27ch' }]);

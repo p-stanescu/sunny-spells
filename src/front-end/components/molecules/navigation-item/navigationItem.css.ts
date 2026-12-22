@@ -4,6 +4,7 @@ import {
   cornerRadius,
   pillRadius,
   primaryTextColor,
+  secondaryTextColor,
 } from '../../../global-styles/global.css.ts';
 
 export const navigationLink = style({
@@ -17,7 +18,7 @@ export const navigationLink = style({
   paddingBlock: '0.25rem',
 
   // Skin
-  color: '#68736D',
+  color: secondaryTextColor,
   textDecoration: 'none',
   borderRadius: cornerRadius,
   ':focus-visible': {
