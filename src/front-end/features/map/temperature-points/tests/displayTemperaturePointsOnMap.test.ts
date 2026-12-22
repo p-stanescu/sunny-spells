@@ -1,46 +1,23 @@
-import type { Feature, Point } from 'geojson';
-import type { GeoJSONSource, SymbolLayerSpecification } from 'maplibre-gl';
+import type { GeoJSONSource } from 'maplibre-gl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createWeatherDataTestData } from '../../../../../back-end/application/weather-data-cache/tests/createWeatherDataTestData.ts';
-import type {
-  WeatherDataNationalParks,
-  WeatherDataPoint,
-} from '../../../../../back-end/application/weather-data-cache/types/weatherDataCacheTypes.ts';
 import { displayTemperaturePointsOnMap } from '../displayTemperaturePointsOnMap.ts';
 import { createTemperatureMap } from './fixtures/createTemperatureMap.ts';
-
 import { temperatures } from './fixtures/temperaturePoints.ts';
 import { createWeatherData } from './fixtures/weatherData.ts';
 
 const weather = createWeatherData(15).nationalParks;
-
-const parkLabelLayer = {
-  id: 'national-park-boundaries-label',
-  type: 'symbol',
-  source: 'national-park-labels',
-} satisfies SymbolLayerSpecification;
-
-function expectedMarker(
-  { coordinate, populationRank }: WeatherDataPoint,
-  temperatureLabel: string,
-): Feature<Point> {
-  return {
-    type: 'Feature',
-    geometry: { type: 'Point', coordinates: [coordinate.lon, coordinate.lat] },
-    properties: { populationRank, temperatureLabel },
-  };
-}
+const parkLabelLayer = { id: 'national-park-boundaries-label' };
 
 describe('displayTemperaturePointsOnMap', () => {
   afterEach(() => vi.restoreAllMocks());
+
   describe('success test cases', () => {
     it.each([undefined, parkLabelLayer])(
-      'adds the source and layers, preserving park label priority when the layer is %j',
-      async (parkLabelLayer) => {
+      'adds temperature layers in order when the park label layer is %j',
+      async (layer) => {
         const { map } = createTemperatureMap();
-        vi.mocked(map.getLayer, { partial: true }).mockReturnValue(
-          parkLabelLayer,
-        );
+        vi.mocked(map.getLayer, { partial: true }).mockReturnValue(layer);
 
         await displayTemperaturePointsOnMap(map, weather);
 
@@ -52,18 +29,14 @@ describe('displayTemperaturePointsOnMap', () => {
         });
         expect(map.addSource).toHaveBeenCalledBefore(map.addLayer);
 
-        // Temperature layers are added from the broadest view to the most local.
-        expect(map.addLayer.mock.calls.map(([layer]) => layer.id)).toEqual([
-          'weather-points-broad-label',
-          'weather-points-regional-label',
-          'weather-points-park-label',
-          'weather-points-local-label',
+        // Add layers from broad to local, below park names when present.
+        expect(map.getLayer).toHaveBeenCalledWith(parkLabelLayer.id);
+        expect(map.addLayer.mock.calls).toMatchObject([
+          [{ id: 'weather-points-broad-label' }, layer?.id],
+          [{ id: 'weather-points-regional-label' }, layer?.id],
+          [{ id: 'weather-points-park-label' }, layer?.id],
+          [{ id: 'weather-points-local-label' }, layer?.id],
         ]);
-
-        // Each temperature layer goes below the park labels when they exist.
-        for (const [, beforeLayerId] of map.addLayer.mock.calls) {
-          expect(beforeLayerId).toBe(parkLabelLayer?.id);
-        }
       },
     );
 
@@ -83,54 +56,51 @@ describe('displayTemperaturePointsOnMap', () => {
         cairngorms: { ...cairngorms, points: [grantown] },
       });
 
+      const expectedTemperatures: typeof temperatures = {
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [-0.66999, 54.35857] },
+            properties: { populationRank: 0, temperatureLabel: '15°C' },
+          },
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [-0.6149, 54.4877] },
+            properties: { populationRank: 1, temperatureLabel: '11°C' },
+          },
+          {
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [-3.60963, 57.33041] },
+            properties: { populationRank: 2, temperatureLabel: '-3°C' },
+          },
+        ],
+      };
+
       expect(map.addSource).toHaveBeenCalledWith('weather-points', {
         type: 'geojson',
-        data: {
-          type: 'FeatureCollection',
-          features: [
-            expectedMarker(fylingdales, '15°C'),
-            expectedMarker(whitby, '11°C'),
-            expectedMarker(grantown, '-3°C'),
-          ],
-        },
+        data: expectedTemperatures,
       });
     });
 
-    const sourceUpdateCases: {
-      description: string;
-      nationalParks: Readonly<Partial<WeatherDataNationalParks>>;
-      collection: typeof temperatures;
-    }[] = [
-      {
-        description: 'updates readings',
-        nationalParks: weather,
-        collection: temperatures,
-      },
-      {
-        description: 'clears readings when no points remain',
-        nationalParks: {},
-        collection: {
-          type: 'FeatureCollection',
-          features: [],
-        },
-      },
-    ];
+    it('updates and clears readings without recreating the source or layers', async () => {
+      const setData = vi
+        .fn<GeoJSONSource['setData']>()
+        .mockResolvedValue(undefined);
+      const { map } = createTemperatureMap({ setData });
 
-    it.each(sourceUpdateCases)(
-      '$description without recreating the marker, source or layers',
-      async ({ nationalParks, collection }) => {
-        const setData = vi
-          .fn<GeoJSONSource['setData']>()
-          .mockResolvedValue(undefined);
-        const { map } = createTemperatureMap({ setData });
+      await displayTemperaturePointsOnMap(map, weather);
+      expect(setData).toHaveBeenCalledExactlyOnceWith(temperatures);
 
-        await displayTemperaturePointsOnMap(map, nationalParks);
-
-        expect(setData).toHaveBeenCalledExactlyOnceWith(collection);
-        expect(map.addSource).not.toHaveBeenCalled();
-        expect(map.addLayer).not.toHaveBeenCalled();
-      },
-    );
+      await displayTemperaturePointsOnMap(map, {});
+      expect(setData).toHaveBeenCalledTimes(2);
+      expect(setData).toHaveBeenLastCalledWith({
+        type: 'FeatureCollection',
+        features: [],
+      });
+      expect(map.addSource).not.toHaveBeenCalled();
+      expect(map.addLayer).not.toHaveBeenCalled();
+    });
   });
 
   describe('failure test cases', () => {
