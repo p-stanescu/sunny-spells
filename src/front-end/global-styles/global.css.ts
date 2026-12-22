@@ -3,6 +3,7 @@ import { globalStyle, style } from '@vanilla-extract/css';
 // Design tokens
 export const cornerRadius = '1.5rem';
 export const pillRadius = '2.5rem';
+export const primaryTextColor = '#243C32';
 export const secondaryTextColor = '#526158';
 export const smallTextSize = 'clamp(1rem, 1.9vw, 1.125rem)';
 
@@ -44,7 +45,7 @@ globalStyle('button, input', {
 
 // Shared typography
 export const pageHeading = style({
-  color: '#243C32',
+  color: primaryTextColor,
   fontSize: 'clamp(1.75rem, 4.2vw, 3rem)',
 });
 
@@ -61,6 +62,7 @@ export const labelText = style({
 export const parkCard = style({
   // Structure
   display: 'grid',
+  gap: '1rem',
 
   // Skin
   borderRadius: cornerRadius,
@@ -69,12 +71,11 @@ export const parkCard = style({
 
 export const parkCardImage = style({
   // Structure
-  alignSelf: 'stretch',
+  width: '100%',
   objectFit: 'cover',
 
   // Skin
   borderRadius: cornerRadius,
-  backgroundColor: '#B8C3B1',
 });
 
 // Navbar links trigger a page transition. Keep the crossfade to 100ms

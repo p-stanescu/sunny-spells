@@ -21,7 +21,7 @@ export function NationalParkCard({
         fetchPriority={fetchPriority}
       />
       <div className={styles.nationalParkContent}>
-        <Heading headingSize="h2" className={styles.nationalParkHeading}>
+        <Heading headingSize="h2" className={styles.nationalParkCardHeading}>
           {park.name}
         </Heading>
         <p>{park.description}</p>

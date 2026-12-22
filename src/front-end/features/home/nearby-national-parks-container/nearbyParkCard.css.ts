@@ -20,7 +20,6 @@ export const card = style([
     gridAutoColumns: '2fr 1fr',
     scrollSnapAlign: 'start',
     scrollSnapStop: 'always',
-    gap: '1rem',
     padding: '0.75rem',
 
     // Skin
@@ -38,9 +37,13 @@ export const image = style([
   {
     // Structure
     gridArea: '1 / 1',
-    width: '100%',
+    alignSelf: 'stretch',
     maxHeight: '100dvh',
     aspectRatio: '1',
+
+    // Skin
+    backgroundColor: '#B8C3B1',
+
     '@container': {
       [horizontalCard]: { height: '68dvh' },
     },
