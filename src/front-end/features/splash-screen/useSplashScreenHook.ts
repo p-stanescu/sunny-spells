@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { type SplashScreenState } from './types/SplashScreenHookTypes.ts';
-import type { SplashScreenPhase } from './types/SplashScreenPhase.ts';
+import type {
+  SplashScreenPhase,
+  SplashScreenState,
+} from './types/SplashScreenHookTypes.ts';
 
 export const splashDuration = 3300;
 

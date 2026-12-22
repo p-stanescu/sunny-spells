@@ -9,7 +9,7 @@ export function NationalParkList({
   parks,
   shouldDisplayNationalParks,
 }: NationalParkListProps): ReactNode {
-  if (!shouldDisplayNationalParks) {
+  if (shouldDisplayNationalParks === false) {
     return <p role="status">No national parks found. Try another search.</p>;
   }
 
