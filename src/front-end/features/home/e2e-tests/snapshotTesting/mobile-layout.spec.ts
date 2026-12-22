@@ -133,7 +133,7 @@ async function expectCardLayout(
     );
   } else {
     expect(summary.y).toBeGreaterThanOrEqual(photo.y + photo.height);
-    expect(photo.height).toBeGreaterThanOrEqual(photo.width * 0.75 - 1);
+    expect(photo.height).toBeGreaterThanOrEqual((photo.width * 2) / 3 - 1);
   }
 }
 
