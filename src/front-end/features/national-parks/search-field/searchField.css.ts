@@ -1,14 +1,5 @@
 import { style } from '@vanilla-extract/css';
 
-export const label = style({
-  // Structure
-  position: 'absolute',
-  width: '0.0625rem',
-  height: '0.0625rem',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-});
-
 export const input = style({
   // Structure
   width: '100%',
