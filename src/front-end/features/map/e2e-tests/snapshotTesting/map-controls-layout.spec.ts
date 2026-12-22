@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { captureMapLibreInstance } from './test-helpers/captureMapLibreInstance.ts';
 import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
 import { openMap } from './test-helpers/openMap.ts';
-import { readMapState } from './test-helpers/readMapState.ts';
 import { waitForMapToFinishRendering } from './test-helpers/waitForMapToFinishRendering.ts';
 
 test.use({
@@ -70,10 +69,6 @@ test.describe('Map overview layout', () => {
       await page.reload();
       await captureMapLibreInstance(page);
       await waitForMapToFinishRendering(page);
-      const initialZoom = (await readMapState(page)).zoom;
-      await page
-        .getByRole('button', { name: 'Reset map to default view' })
-        .click();
       await expect
         .poll(async () =>
           page.evaluate(() => {
@@ -95,7 +90,6 @@ test.describe('Map overview layout', () => {
           }),
         )
         .toBe(true);
-      expect((await readMapState(page)).zoom).toBeLessThan(initialZoom);
     });
   }
 });

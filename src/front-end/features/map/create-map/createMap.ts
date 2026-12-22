@@ -3,6 +3,7 @@ import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import { logger } from '../../../../shared-utils/logger/createLogger.ts';
 import { applyMapLabelStyles } from './labels/applyMapLabelStyles.ts';
 import { addMapControls } from './navigation/addMapControls.ts';
+import { DEFAULT_MAP_VIEW } from './navigation/mapControlConfiguration.ts';
 import { applyMapTemperatureMarkers } from './markers/applyMapTemperatureMarkers.ts';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -27,11 +28,8 @@ export function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
     container: mapContainer,
     attributionControl: false,
     style: 'https://tiles.openfreemap.org/styles/liberty',
-    bounds: [
-      [-6.5, 49.8],
-      [2, 61],
-    ],
-    fitBoundsOptions: { padding: 16 },
+    bounds: DEFAULT_MAP_VIEW.bounds,
+    fitBoundsOptions: { padding: DEFAULT_MAP_VIEW.padding },
   };
 
   const map = new maplibregl.Map(mapOptions);

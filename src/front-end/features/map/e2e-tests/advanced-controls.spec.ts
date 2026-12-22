@@ -20,7 +20,7 @@ test.describe('Advanced controls', () => {
     const map = geowright(page, { failureScreenshots: false });
 
     await map.waitForIdle();
-    const { zoom: initialZoom } = await map.viewState();
+    const { center, zoom } = await map.viewState();
 
     await page.getByRole('button', { name: 'Find my location' }).tap();
     await expect(page.locator('.maplibregl-user-location-dot')).toBeVisible();
@@ -30,10 +30,11 @@ test.describe('Advanced controls', () => {
     await expect(map).toHaveView({
       center: { lng: userLocation.longitude, lat: userLocation.latitude },
     });
-    expect((await map.viewState()).zoom).toBeGreaterThan(initialZoom);
+    expect((await map.viewState()).zoom).toBeGreaterThan(zoom);
 
     await page.getByRole('button', { name: 'Reset map to default view' }).tap();
     await map.waitForIdle();
+    await expect(map).toHaveView({ center, zoom });
 
     for (const { id } of [nationalParks.cairngorms, nationalParks.dartmoor]) {
       await expect(map).toHaveFeature({
