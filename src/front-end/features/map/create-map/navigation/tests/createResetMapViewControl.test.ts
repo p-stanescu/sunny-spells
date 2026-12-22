@@ -1,29 +1,28 @@
-import type { Map } from 'maplibre-gl';
-import { describe, expect, it, vi } from 'vitest';
+import { Map, type IControl } from 'maplibre-gl';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createResetMapViewControl } from '../createResetMapViewControl.ts';
 import type { MapView } from '../types/resetMapViewControlTypes.ts';
 
 describe('createResetMapViewControl', () => {
+  const defaultMapView: MapView = {
+    bounds: [
+      [-11, 49.8],
+      [2, 61],
+    ],
+    padding: 32,
+  };
+  const animationSpeed = 1.2;
+  let map: Map;
+  let control: IControl;
+
+  beforeEach(() => {
+    map = vi.mockObject(Map.prototype);
+    control = createResetMapViewControl(defaultMapView, animationSpeed);
+  });
+
   it('renders an accessible outward-arrow button that restores the default view', () => {
-    const defaultMapView: MapView = {
-      bounds: [
-        [-11, 49.8],
-        [2, 61],
-      ],
-      padding: 32,
-    };
-
-    const map = {
-      fitBounds: vi.fn<Map['fitBounds']>(),
-    } satisfies Pick<Map, 'fitBounds'>;
-
-    const animationSpeed = 1.2;
-
-    const control = createResetMapViewControl(defaultMapView, animationSpeed);
-
     const container = control.onAdd(map);
-
     const resetButton = container.querySelector('button');
 
     expect(container.className).toBe('maplibregl-ctrl maplibregl-ctrl-group');
@@ -37,51 +36,25 @@ describe('createResetMapViewControl', () => {
 
     resetButton?.click();
 
-    expect(map.fitBounds).toHaveBeenCalledOnce();
-    expect(map.fitBounds).toHaveBeenCalledWith(defaultMapView.bounds, {
-      padding: defaultMapView.padding,
-      speed: animationSpeed,
-    });
+    expect(map.fitBounds).toHaveBeenCalledExactlyOnceWith(
+      defaultMapView.bounds,
+      {
+        padding: defaultMapView.padding,
+        speed: animationSpeed,
+      },
+    );
   });
 
   it('removes its DOM when MapLibre removes the control', () => {
-    const defaultMapView: MapView = {
-      bounds: [
-        [-11, 49.8],
-        [2, 61],
-      ],
-      padding: 32,
-    };
-
-    const map = {
-      fitBounds: vi.fn<Map['fitBounds']>(),
-    } satisfies Pick<Map, 'fitBounds'>;
-
-    const control = createResetMapViewControl(defaultMapView, 1.2);
-
     const container = control.onAdd(map);
-
     document.body.append(container);
 
-    control.onRemove();
+    control.onRemove(map);
 
     expect(container.isConnected).toBe(false);
   });
 
   it('can be removed safely before MapLibre adds it', () => {
-    const control = createResetMapViewControl(
-      {
-        bounds: [
-          [-11, 49.8],
-          [2, 61],
-        ],
-        padding: 32,
-      },
-      1.2,
-    );
-
-    expect(() => {
-      control.onRemove();
-    }).not.toThrow();
+    expect(() => control.onRemove(map)).not.toThrow();
   });
 });

@@ -1,14 +1,12 @@
+import type { IControl } from 'maplibre-gl';
 import * as styles from './resetMapViewControl.css.ts';
-import type {
-  MapView,
-  ResetMapViewControl,
-} from './types/resetMapViewControlTypes.ts';
+import type { MapView } from './types/resetMapViewControlTypes.ts';
 
 /** Owns its DOM through MapLibre's onAdd/onRemove control lifecycle. */
 export function createResetMapViewControl(
   defaultMapView: MapView,
   animationSpeed: number,
-): ResetMapViewControl {
+): IControl {
   const container = document.createElement('div');
   container.className = 'maplibregl-ctrl maplibregl-ctrl-group';
 
