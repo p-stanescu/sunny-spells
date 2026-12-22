@@ -11,7 +11,7 @@ import {
 import { NATIONAL_PARK_LABEL_POINTS } from './nationalParkLabelPoints.ts';
 import type { MapInstance } from './types/nationalParkRenderingTypes.ts';
 
-export function displayNationalParkBoundaries(map: MapInstance): void {
+export function applyNationalParkBoundaries(map: MapInstance): void {
   const boundarySourceIsMissing =
     map.getSource(NATIONAL_PARK_BOUNDARY_SOURCE_ID) === undefined;
 

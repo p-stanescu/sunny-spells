@@ -1,6 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { logger } from '../../../../shared-utils/logger/createLogger.ts';
+import { applyNationalParkBoundaries } from '../national-park-boundary/applyNationalParkBoundaries.ts';
 import { applyMapLabelStyles } from './labels/applyMapLabelStyles.ts';
 import { addMapControls } from './navigation/addMapControls.ts';
 import { DEFAULT_MAP_VIEW } from './navigation/mapControlConfiguration.ts';
@@ -43,6 +44,7 @@ export function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
   map.on('load', (): void => {
     applyMapLabelStyles(map);
     applyMapTemperatureMarkers(map);
+    applyNationalParkBoundaries(map);
   });
 
   return map;

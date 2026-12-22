@@ -10,9 +10,9 @@ import {
   NATIONAL_PARK_BOUNDARY_SOURCE_ID,
 } from '../nationalParkBoundaryLayerConfiguration.ts';
 import type { MapInstance } from '../types/nationalParkRenderingTypes.ts';
-import { displayNationalParkBoundaries } from '../displayNationalParkBoundaries.ts';
+import { applyNationalParkBoundaries } from '../applyNationalParkBoundaries.ts';
 
-describe('displayNationalParkBoundaries', () => {
+describe('applyNationalParkBoundaries', () => {
   const mockGetSource = vi.mocked(vi.fn<Map['getSource']>(), {
     partial: true,
   });
@@ -26,7 +26,7 @@ describe('displayNationalParkBoundaries', () => {
   beforeEach(() => vi.resetAllMocks());
 
   it('loads boundaries from their URL and adds the boundary and label layers', () => {
-    displayNationalParkBoundaries(initializedMap);
+    applyNationalParkBoundaries(initializedMap);
 
     const expectedSources = [
       [
@@ -58,7 +58,7 @@ describe('displayNationalParkBoundaries', () => {
       type: 'geojson',
     } satisfies Pick<GeoJSONSource, 'id' | 'type'>);
 
-    displayNationalParkBoundaries(initializedMap);
+    applyNationalParkBoundaries(initializedMap);
 
     expect(initializedMap.addSource).not.toHaveBeenCalled();
     expect(initializedMap.addLayer).not.toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe('displayNationalParkBoundaries', () => {
       throw expectedMapError;
     });
 
-    expect(() => displayNationalParkBoundaries(initializedMap)).toThrow(
+    expect(() => applyNationalParkBoundaries(initializedMap)).toThrow(
       expectedMapError,
     );
     expect(initializedMap.addSource).not.toHaveBeenCalled();
