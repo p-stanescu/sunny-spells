@@ -1,10 +1,8 @@
 import { style } from '@vanilla-extract/css';
 
 import {
-  cardTitle,
   parkCard,
   parkCardImage,
-  primaryTextColor,
   secondaryTextColor,
   smallTextSize,
 } from '../../../global-styles/global.css.ts';
@@ -16,11 +14,6 @@ export const nationalParkCard = style([
     padding: 'clamp(0.625rem, 2vw, 1rem)',
     backgroundColor: '#FFFEFA',
   },
-]);
-
-export const nationalParkCardHeading = style([
-  cardTitle,
-  { color: primaryTextColor, fontWeight: 400 },
 ]);
 
 export const nationalParkImage = style([

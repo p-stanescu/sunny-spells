@@ -387,7 +387,8 @@ for (const { name, width, height } of [
     await expect(gallery).toHaveCSS('color', pageHeadingColor);
     await expect(gallery).toHaveCSS('font-weight', '700');
     await expect(parkName).toHaveCSS('font-size', parkSize);
-    await expect(parkName).toHaveCSS('font-weight', '400');
+    await expect(parkName).toHaveCSS('font-weight', '700');
+    await expect(parkName).toHaveCSS('color', secondaryColor);
     const description = card.locator('p');
     await expect(description).toHaveCSS('font-size', details.size);
     await expect(description).toHaveCSS('color', secondaryColor);
