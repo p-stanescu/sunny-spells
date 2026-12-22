@@ -10,18 +10,17 @@ test.use({
   permissions: ['geolocation'],
 });
 
-test.describe('Advanced controls', () => {
-  test('lets the user find their location, then reset to the UK overview', async ({
-    page,
-  }) => {
-    await mockMapWeatherData(page);
-    await page.goto('/map');
+test('lets the user find their location, then reset to the UK overview', async ({
+  page,
+}) => {
+  await mockMapWeatherData(page);
+  await page.goto('/map');
 
-    const map = geowright(page, { failureScreenshots: false });
+  const map = geowright(page, { failureScreenshots: false });
+  await map.waitForIdle();
+  const { center: initialCenter, zoom: initialZoom } = await map.viewState();
 
-    await map.waitForIdle();
-    const { center, zoom } = await map.viewState();
-
+  await test.step('Find my location', async () => {
     await page.getByRole('button', { name: 'Find my location' }).tap();
     await expect(page.locator('.maplibregl-user-location-dot')).toBeVisible();
 
@@ -30,11 +29,13 @@ test.describe('Advanced controls', () => {
     await expect(map).toHaveView({
       center: { lng: userLocation.longitude, lat: userLocation.latitude },
     });
-    expect((await map.viewState()).zoom).toBeGreaterThan(zoom);
+    expect((await map.viewState()).zoom).toBeGreaterThan(initialZoom);
+  });
 
+  await test.step('Reset the map to the UK overview', async () => {
     await page.getByRole('button', { name: 'Reset map to default view' }).tap();
     await map.waitForIdle();
-    await expect(map).toHaveView({ center, zoom });
+    await expect(map).toHaveView({ center: initialCenter, zoom: initialZoom });
 
     for (const { id } of [nationalParks.cairngorms, nationalParks.dartmoor]) {
       await expect(map).toHaveFeature({

@@ -1,5 +1,4 @@
-import type { GeoJSONSource, Map } from 'maplibre-gl';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type Mocked } from 'vitest';
 
 import nationalParkBoundariesUrl from '../nationalParkBoundaries.json?url';
 import { NATIONAL_PARK_LABEL_POINTS } from '../nationalParkLabelPoints.ts';
@@ -13,68 +12,55 @@ import type { MapInstance } from '../types/nationalParkRenderingTypes.ts';
 import { applyNationalParkBoundaries } from '../applyNationalParkBoundaries.ts';
 
 describe('applyNationalParkBoundaries', () => {
-  const mockGetSource = vi.mocked(vi.fn<Map['getSource']>(), {
-    partial: true,
-  });
-
-  const initializedMap = {
-    getSource: mockGetSource,
-    addSource: vi.fn<Map['addSource']>(),
-    addLayer: vi.fn<Map['addLayer']>(),
-  } satisfies MapInstance;
+  const map: Mocked<MapInstance> = {
+    getSource: vi.fn(),
+    addSource: vi.fn(),
+    addLayer: vi.fn(),
+  };
 
   beforeEach(() => vi.resetAllMocks());
 
-  it('loads boundaries from their URL and adds the boundary and label layers', () => {
-    applyNationalParkBoundaries(initializedMap);
+  it('adds park boundaries and labels in drawing order', () => {
+    applyNationalParkBoundaries(map);
 
-    const expectedSources = [
+    expect(map.addSource.mock.calls).toEqual([
       [
         NATIONAL_PARK_BOUNDARY_SOURCE_ID,
-        {
-          type: 'geojson',
-          data: nationalParkBoundariesUrl,
-        },
+        { type: 'geojson', data: nationalParkBoundariesUrl },
       ],
       [
         'national-park-labels',
         { type: 'geojson', data: NATIONAL_PARK_LABEL_POINTS },
       ],
-    ] satisfies Parameters<Map['addSource']>[];
+    ]);
 
-    const expectedLayers = [
+    expect(map.addLayer.mock.calls).toEqual([
       [NATIONAL_PARK_BOUNDARY_FILL_LAYER],
       [NATIONAL_PARK_BOUNDARY_OUTLINE_LAYER],
       [NATIONAL_PARK_BOUNDARY_LABEL_LAYER],
-    ] satisfies Parameters<Map['addLayer']>[];
-
-    expect(initializedMap.addSource.mock.calls).toEqual(expectedSources);
-    expect(initializedMap.addLayer.mock.calls).toEqual(expectedLayers);
+    ]);
   });
 
-  it('does not add duplicate sources or layers when boundaries already exist', () => {
-    mockGetSource.mockReturnValue({
-      id: NATIONAL_PARK_BOUNDARY_SOURCE_ID,
-      type: 'geojson',
-    } satisfies Pick<GeoJSONSource, 'id' | 'type'>);
+  it('skips setup when the boundary source already exists', () => {
+    map.getSource.mockReturnValue({ id: NATIONAL_PARK_BOUNDARY_SOURCE_ID });
 
-    applyNationalParkBoundaries(initializedMap);
+    applyNationalParkBoundaries(map);
 
-    expect(initializedMap.addSource).not.toHaveBeenCalled();
-    expect(initializedMap.addLayer).not.toHaveBeenCalled();
+    expect(map.getSource).toHaveBeenCalledWith(
+      NATIONAL_PARK_BOUNDARY_SOURCE_ID,
+    );
+    expect(map.addSource).not.toHaveBeenCalled();
+    expect(map.addLayer).not.toHaveBeenCalled();
   });
 
-  it('propagates a map error without continuing layer setup', () => {
-    const expectedMapError = new Error('Map style unavailable');
-
-    mockGetSource.mockImplementation(() => {
-      throw expectedMapError;
+  it('stops setup and passes on the error if the source lookup fails', () => {
+    const error = new Error('Map style unavailable');
+    map.getSource.mockImplementation(() => {
+      throw error;
     });
 
-    expect(() => applyNationalParkBoundaries(initializedMap)).toThrow(
-      expectedMapError,
-    );
-    expect(initializedMap.addSource).not.toHaveBeenCalled();
-    expect(initializedMap.addLayer).not.toHaveBeenCalled();
+    expect(() => applyNationalParkBoundaries(map)).toThrow(error);
+    expect(map.addSource).not.toHaveBeenCalled();
+    expect(map.addLayer).not.toHaveBeenCalled();
   });
 });
