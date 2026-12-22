@@ -75,6 +75,7 @@ export const parkCard = style({
 export const parkCardImage = style({
   // Structure
   width: '100%',
+  aspectRatio: '3 / 2',
   objectFit: 'cover',
 
   // Skin

@@ -9,13 +9,7 @@ import {
 
 export const nationalParkCard = style([parkCard, { height: '100%' }]);
 
-export const nationalParkImage = style([
-  parkCardImage,
-  {
-    aspectRatio: '3 / 2',
-    maxHeight: '50vh',
-  },
-]);
+export const nationalParkImage = style([parkCardImage, { maxHeight: '50vh' }]);
 
 export const nationalParkContent = style({
   display: 'grid',

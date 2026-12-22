@@ -27,7 +27,6 @@ export const image = style([
   parkCardImage,
   {
     alignSelf: 'stretch',
-    aspectRatio: '4 / 3',
     '@container': {
       '(min-width: 22rem) and (width > 100dvh)': { aspectRatio: '2 / 1' },
     },
