@@ -3,8 +3,6 @@ import { style } from '@vanilla-extract/css';
 import moorlandBackground from '../../images/background/splash-page/moorland_splash_background.webp';
 import splashRouteOverlay from '../../images/overlays/sunny-spells-overlay.svg';
 
-const artworkWidth = 'min(92vw, 70dvh, 40rem)';
-
 export const splash = style({
   // Structure
   position: 'fixed',
@@ -31,9 +29,7 @@ export const overlay = style({
   display: 'grid',
   alignContent: 'center',
   gap: 'min(2rem, 3dvh)',
-  width: artworkWidth,
-  // The 810 × 1440 SVG has 328 more units below the circle than above it.
-  paddingBottom: `calc(${artworkWidth} * 328 / 810)`,
+  width: 'min(92vw, 70dvh, 40rem)',
 
   // Skin
   background: `url("${splashRouteOverlay}") center / 100% no-repeat`,
