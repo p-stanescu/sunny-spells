@@ -1,7 +1,6 @@
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import react from '@vitejs/plugin-react';
-import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
 
@@ -67,20 +66,6 @@ export default defineConfig(({ mode }) => {
       vanillaExtractPlugin(),
       VitePWA(pwaOptions),
     ],
-
-    // Expose the real map to browser tests only when their dev server requests it.
-    resolve: {
-      alias: isBrowserTest
-        ? {
-            './create-map/createMap.ts': fileURLToPath(
-              new URL(
-                './src/front-end/features/map/e2e-tests/test-helpers/createMapForTests.ts',
-                import.meta.url,
-              ),
-            ),
-          }
-        : {},
-    },
 
     server: {
       host: isBrowserTest ? 'localhost' : env.FRONTEND_HOST,

@@ -43,7 +43,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'pnpm dev:app --bypass-lock',
-    // Override Playwright's '1' so Vite enables the map test wrapper.
+    // Keep Vite bound to localhost during browser tests.
     env: { PLAYWRIGHT_TEST: 'true' },
     url: APPLICATION_URL,
     timeout: 120_000,

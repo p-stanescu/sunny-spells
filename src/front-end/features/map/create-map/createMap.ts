@@ -3,9 +3,9 @@ import mapLibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import { logger } from '../../../../shared-utils/logger/createLogger.ts';
 import { applyNationalParkBoundaries } from '../national-park-boundary/applyNationalParkBoundaries.ts';
 import { applyMapLabelStyles } from './labels/applyMapLabelStyles.ts';
+import { applyMapTemperatureMarkers } from './markers/applyMapTemperatureMarkers.ts';
 import { addMapControls } from './navigation/addMapControls.ts';
 import { DEFAULT_MAP_VIEW } from './navigation/mapControlConfiguration.ts';
-import { applyMapTemperatureMarkers } from './markers/applyMapTemperatureMarkers.ts';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
@@ -34,6 +34,18 @@ export function createMap(mapContainer: HTMLDivElement): maplibregl.Map {
   };
 
   const map = new maplibregl.Map(mapOptions);
+
+  // Geowright recommends registering the map outside production so Playwright
+  // can check features drawn on the canvas. See https://geowright.dev/docs/#register
+  if (import.meta.env.MODE !== 'production') {
+    (window.__geowright_maps ??= {}).main = map;
+
+    map.on('remove', () => {
+      if (window.__geowright_maps?.main === map) {
+        delete window.__geowright_maps.main;
+      }
+    });
+  }
 
   map.on('error', ({ error }): void => {
     logger.error('Unable to render the map', { error });
