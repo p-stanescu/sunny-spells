@@ -2,12 +2,12 @@ import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { getNationalParkImage } from '../../../../images/national-parks/getNationalParkImage.ts';
-import { weatherData } from '../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
+import { getNationalParkImage } from '../../../../../images/national-parks/getNationalParkImage.ts';
+import { weatherData } from '../../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
 import { NearbyParkCard } from '../NearbyParkCard.tsx';
 
 describe('NearbyParkCard', () => {
-  const { lakeDistrict, newForest } = weatherData.nationalParks;
+  const { lakeDistrict } = weatherData.nationalParks;
 
   const imageSrc = getNationalParkImage(lakeDistrict.id);
 

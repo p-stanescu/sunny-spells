@@ -1,11 +1,7 @@
-import type { NearbyNationalParkPoint } from './find-nearby-national-park-points/types/findNearbyNationalParkPointsTypes.ts';
-import { NearbyParkCard } from './NearbyParkCard.tsx';
+import { NearbyParkCard } from '../nearby-park-card/NearbyParkCard.tsx';
 import * as styles from './nearbyParksCarousel.css.ts';
-import { useCarousel } from './use-carousel/useCarousel.ts';
-
-type NearbyParksCarouselProps = {
-  locations: readonly NearbyNationalParkPoint[];
-};
+import type { NearbyParksCarouselProps } from './types/nearbyParksCarouselTypes.ts';
+import { useCarousel } from './useCarousel.ts';
 
 export function NearbyParksCarousel({ locations }: NearbyParksCarouselProps) {
   const { trackRef, activeSlideIndex, handleSlideClick, handleSlideScroll } =

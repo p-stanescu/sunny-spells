@@ -5,7 +5,7 @@ import {
   parkCardImage,
   secondaryTextColor,
   smallTextSize,
-} from '../../../global-styles/global.css.ts';
+} from '../../../../global-styles/global.css.ts';
 
 export const card = style([
   parkCard,

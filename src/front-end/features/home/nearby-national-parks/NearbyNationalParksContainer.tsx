@@ -1,6 +1,6 @@
 import { StatusCard } from '../../../components/molecules/status-card/StatusCard.tsx';
-import { NearbyParksCarousel } from './NearbyParksCarousel.tsx';
-import { carouselContainer } from './nearbyParksCarousel.css.ts';
+import { NearbyParksCarousel } from './nearby-parks-carousel/NearbyParksCarousel.tsx';
+import { carouselContainer } from './nearby-parks-carousel/nearbyParksCarousel.css.ts';
 import type { NearbyNationalParksStatusTypes } from './types/nearbyNationalParksTypes.ts';
 import { useNearbyNationalParks } from './useNearbyNationalParks.ts';
 

@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { weatherData } from '../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
+import { weatherData } from '../../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
 import { NearbyParksCarousel } from '../NearbyParksCarousel.tsx';
 import * as styles from '../nearbyParksCarousel.css.ts';
 

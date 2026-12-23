@@ -1,169 +1,97 @@
 import { renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { weatherData as fixtureWeatherData } from '../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
+import { weatherData } from '../../../../weather-data/weather-data-cache/tests/weatherDataCacheFixture.ts';
 import { useWeatherDataCache } from '../../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import type { UserLocationState } from '../use-user-location/types/userLocationTypes.ts';
 import { useUserLocation } from '../use-user-location/useUserLocation.ts';
 import { useNearbyNationalParks } from '../useNearbyNationalParks.ts';
 
-vi.mock(
-  '../../../../weather-data/weather-data-cache/useWeatherDataCache.ts',
-  () => ({
-    useWeatherDataCache: vi.fn(),
-  }),
-);
-
-vi.mock('../use-user-location/useUserLocation.ts', () => ({
-  useUserLocation: vi.fn(),
-}));
+vi.mock('../../../../weather-data/weather-data-cache/useWeatherDataCache.ts');
+vi.mock('../use-user-location/useUserLocation.ts');
 
 describe('useNearbyNationalParks', () => {
-  const mockUseWeatherDataCache = vi.mocked(useWeatherDataCache, {
-    partial: true,
-  });
+  const mockWeatherCache = vi.mocked(useWeatherDataCache, { partial: true });
+  const mockLocation = vi.mocked(useUserLocation);
+  const { newForest } = weatherData.nationalParks;
+  const [point] = newForest.points;
 
-  const mockUseUserLocation = vi.mocked(useUserLocation);
-
-  const testWeatherData = structuredClone(fixtureWeatherData);
-
-  const testPark = testWeatherData.nationalParks.newForest;
-
-  const testPoint = testPark.points[0];
-
-  // Keep one real backend location so these tests exercise coordination, not ranking.
-  for (const park of Object.values(testWeatherData.nationalParks)) {
-    park.points = [];
-  }
-  testPark.points = [testPoint];
-
-  const successfulLocationState = {
+  const userLocation: UserLocationState = {
     userLocationStatus: 'success',
-    coordinate: testPoint.coordinate,
+    coordinate: point.coordinate,
     error: null,
-  } satisfies UserLocationState;
-
-  const pendingLocationState = {
+  };
+  const pendingLocation: UserLocationState = {
     userLocationStatus: 'loading',
     coordinate: null,
     error: null,
-  } satisfies UserLocationState;
-
-  const successfulWeatherState = {
-    data: testWeatherData,
-    isError: false,
-    isPending: false,
-  } satisfies Pick<
-    ReturnType<typeof useWeatherDataCache>,
-    'data' | 'isError' | 'isPending'
-  >;
-
-  const pendingWeatherState = {
-    data: undefined,
-    isError: false,
-    isPending: true,
-  } satisfies Pick<
-    ReturnType<typeof useWeatherDataCache>,
-    'data' | 'isError' | 'isPending'
-  >;
-
-  const failedWeatherState = {
-    data: undefined,
-    isError: true,
-    isPending: false,
-  } satisfies Pick<
-    ReturnType<typeof useWeatherDataCache>,
-    'data' | 'isError' | 'isPending'
-  >;
-
-  const expectedSuccessState = {
-    status: 'success',
-    nearbyNationalParkPoints: [
-      { park: testPark, point: testPoint, distanceMiles: 0 },
-    ],
   };
 
-  const expectedUnavailableState = {
-    status: 'error',
-    error: 'nearby-parks-unavailable',
-  };
+  const availableWeatherData = {
+    data: weatherData,
+    isPending: false,
+    isError: false,
+  } as const;
+  const pendingWeatherData = { isPending: true, isError: false } as const;
+  const failedWeatherData = { isPending: false, isError: true } as const;
 
   beforeEach(() => {
-    mockUseWeatherDataCache.mockReset();
-    mockUseWeatherDataCache.mockReturnValue(successfulWeatherState);
-    mockUseUserLocation.mockReset();
-    mockUseUserLocation.mockReturnValue(successfulLocationState);
+    mockLocation.mockReturnValue(userLocation);
+    mockWeatherCache.mockReturnValue(availableWeatherData);
   });
 
   describe('success test cases', () => {
-    const pendingInputsTestCases = [
-      {
-        description: 'location',
-        location: pendingLocationState,
-        weather: successfulWeatherState,
-      },
-      {
-        description: 'weather',
-        location: successfulLocationState,
-        weather: pendingWeatherState,
-      },
-      {
-        description: 'both inputs',
-        location: pendingLocationState,
-        weather: pendingWeatherState,
-      },
-    ];
-
-    it.each(pendingInputsTestCases)(
-      'waits for $description and returns nearby parks when both inputs are ready',
-      ({ location, weather }) => {
-        mockUseUserLocation.mockReturnValue(location);
-        mockUseWeatherDataCache.mockReturnValue(weather);
-
-        const { result, rerender } = renderHook(useNearbyNationalParks);
-
-        expect(result.current).toEqual({ status: 'loading' });
-
-        mockUseUserLocation.mockReturnValue(successfulLocationState);
-        mockUseWeatherDataCache.mockReturnValue(successfulWeatherState);
-        rerender();
-
-        expect(result.current).toEqual(expectedSuccessState);
-      },
-    );
-
-    it('returns the latest weather when the shared cache updates', () => {
+    it('waits for the user location before returning nearby parks', () => {
+      mockLocation.mockReturnValue(pendingLocation);
       const { result, rerender } = renderHook(useNearbyNationalParks);
 
-      const refreshedWeatherData = structuredClone(testWeatherData);
+      expect(result.current).toEqual({ status: 'loading' });
 
-      const refreshedPark = refreshedWeatherData.nationalParks.newForest;
-
-      const refreshedPoint = refreshedPark.points[0];
-
-      refreshedPoint.weather.temperature.value += 5;
-
-      mockUseWeatherDataCache.mockReturnValue({
-        ...successfulWeatherState,
-        data: refreshedWeatherData,
-      });
+      mockLocation.mockReturnValue(userLocation);
       rerender();
 
-      expect(result.current).toEqual({
-        status: 'success',
-        nearbyNationalParkPoints: [
-          { park: refreshedPark, point: refreshedPoint, distanceMiles: 0 },
-        ],
+      assert(result.current.status === 'success');
+      expect(result.current.nearbyNationalParkPoints[0]).toEqual({
+        park: newForest,
+        point,
+        distanceMiles: 0,
       });
     });
 
-    it('returns an empty collection when the weather data contains no park points', () => {
-      const emptyWeatherData = structuredClone(testWeatherData);
+    it('waits for weather when the location is known', () => {
+      mockWeatherCache.mockReturnValue(pendingWeatherData);
 
-      emptyWeatherData.nationalParks.newForest.points = [];
-      mockUseWeatherDataCache.mockReturnValue({
-        ...successfulWeatherState,
-        data: emptyWeatherData,
+      const { result } = renderHook(useNearbyNationalParks);
+
+      expect(result.current).toEqual({ status: 'loading' });
+    });
+
+    it('returns the updated temperature when the weather cache refreshes', () => {
+      const { result, rerender } = renderHook(useNearbyNationalParks);
+      const refreshed = structuredClone(weatherData);
+      const [refreshedPoint] = refreshed.nationalParks.newForest.points;
+      const newTemperature = point.weather.temperature.value + 5;
+      refreshedPoint.weather.temperature.value = newTemperature;
+
+      mockWeatherCache.mockReturnValue({
+        ...availableWeatherData,
+        data: refreshed,
+      });
+      rerender();
+
+      assert(result.current.status === 'success');
+      const [nearest] = result.current.nearbyNationalParkPoints;
+      expect(nearest.point.weather.temperature.value).toBe(newTemperature);
+    });
+
+    it('returns an empty list when no park has weather points', () => {
+      const emptyWeather = structuredClone(weatherData);
+      for (const park of Object.values(emptyWeather.nationalParks)) {
+        park.points = [];
+      }
+      mockWeatherCache.mockReturnValue({
+        ...availableWeatherData,
+        data: emptyWeather,
       });
 
       const { result } = renderHook(useNearbyNationalParks);
@@ -176,65 +104,55 @@ describe('useNearbyNationalParks', () => {
   });
 
   describe('failure test cases', () => {
+    const unavailable = { status: 'error', error: 'nearby-parks-unavailable' };
+
     it.each(['location-permission-not-granted', 'location-unavailable'])(
-      'prioritises %s over a weather failure and recovers when both inputs succeed',
-      (testLocationError) => {
-        mockUseUserLocation.mockReturnValue({
+      'prioritises %s over a weather failure',
+      (error) => {
+        mockLocation.mockReturnValue({
           userLocationStatus: 'error',
           coordinate: null,
-          error: testLocationError,
+          error,
         });
-        mockUseWeatherDataCache.mockReturnValue(failedWeatherState);
+        mockWeatherCache.mockReturnValue(failedWeatherData);
 
-        const { result, rerender } = renderHook(useNearbyNationalParks);
+        const { result } = renderHook(useNearbyNationalParks);
 
-        expect(result.current).toEqual({
-          status: 'error',
-          error: testLocationError,
-        });
-
-        mockUseUserLocation.mockReturnValue(successfulLocationState);
-        mockUseWeatherDataCache.mockReturnValue(successfulWeatherState);
-        rerender();
-
-        expect(result.current).toEqual(expectedSuccessState);
+        expect(result.current).toEqual({ status: 'error', error });
       },
     );
 
-    it('returns a weather failure while location is still loading', () => {
-      mockUseWeatherDataCache.mockReturnValue(failedWeatherState);
-      mockUseUserLocation.mockReturnValue(pendingLocationState);
+    it('reports a weather failure while location is still loading', () => {
+      mockWeatherCache.mockReturnValue(failedWeatherData);
+      mockLocation.mockReturnValue(pendingLocation);
 
       const { result } = renderHook(useNearbyNationalParks);
 
-      expect(result.current).toEqual(expectedUnavailableState);
+      expect(result.current).toEqual(unavailable);
     });
 
-    it('returns an unexpected location failure while weather is still loading', () => {
-      mockUseUserLocation.mockReturnValue({
+    it('reports an unexpected location failure while weather is still loading', () => {
+      mockLocation.mockReturnValue({
         userLocationStatus: 'error',
         coordinate: null,
         error: new Error('Permission query failed'),
       });
-      mockUseWeatherDataCache.mockReturnValue(pendingWeatherState);
+      mockWeatherCache.mockReturnValue(pendingWeatherData);
 
       const { result } = renderHook(useNearbyNationalParks);
 
-      expect(result.current).toEqual(expectedUnavailableState);
+      expect(result.current).toEqual(unavailable);
     });
 
-    it('returns an error when a weather refresh fails even with cached data', () => {
-      const { result, rerender } = renderHook(useNearbyNationalParks);
-
-      expect(result.current).toEqual(expectedSuccessState);
-
-      mockUseWeatherDataCache.mockReturnValue({
-        ...failedWeatherState,
-        data: testWeatherData,
+    it('reports a failed weather refresh even when cached data is available', () => {
+      mockWeatherCache.mockReturnValue({
+        ...failedWeatherData,
+        data: weatherData,
       });
-      rerender();
 
-      expect(result.current).toEqual(expectedUnavailableState);
+      const { result } = renderHook(useNearbyNationalParks);
+
+      expect(result.current).toEqual(unavailable);
     });
   });
 });

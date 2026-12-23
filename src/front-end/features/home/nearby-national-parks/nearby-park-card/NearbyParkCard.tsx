@@ -1,8 +1,8 @@
-import { getNationalParkImage } from '../../../images/national-parks/getNationalParkImage.ts';
-import { Image } from '../../../components/atoms/image/Image.tsx';
-import { Heading } from '../../../components/atoms/typorgraphy/heading/heading.tsx';
-import { cardTitle } from '../../../global-styles/global.css.ts';
-import { formatTemperatureCelsius } from '../../../utilities/formatTemperatureCelsius.ts';
+import { getNationalParkImage } from '../../../../images/national-parks/getNationalParkImage.ts';
+import { Image } from '../../../../components/atoms/image/Image.tsx';
+import { Heading } from '../../../../components/atoms/typorgraphy/heading/heading.tsx';
+import { cardTitle } from '../../../../global-styles/global.css.ts';
+import { formatTemperatureCelsius } from '../../../../utilities/formatTemperatureCelsius.ts';
 import * as styles from './nearbyParkCard.css.ts';
 import type { NearbyParkCardProps } from './types/nearbyParkCardTypes.ts';
 

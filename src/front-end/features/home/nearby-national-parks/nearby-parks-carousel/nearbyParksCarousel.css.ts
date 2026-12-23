@@ -1,11 +1,11 @@
 import { style } from '@vanilla-extract/css';
 
-import { pillRadius } from '../../../global-styles/global.css.ts';
+import { pillRadius } from '../../../../global-styles/global.css.ts';
 import {
   MOBILE_LANDSCAPE,
   TABLET_LANDSCAPE,
   TABLET_PORTRAIT,
-} from '../../../global-styles/mediaQueries.ts';
+} from '../../../../global-styles/mediaQueries.ts';
 
 export const carouselContainer = style({
   display: 'grid',
