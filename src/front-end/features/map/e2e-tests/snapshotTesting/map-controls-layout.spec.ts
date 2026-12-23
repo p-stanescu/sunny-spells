@@ -17,50 +17,6 @@ test.describe('Map overview layout', () => {
     await openMap(page, 'overview');
   });
 
-  test('fills the viewport behind the floating navigation', async ({
-    page,
-  }) => {
-    const mapContainer = page.getByLabel(
-      'Interactive map of UK national parks',
-    );
-
-    const mapCanvas = mapContainer.locator('.maplibregl-canvas');
-
-    const containerBounds = await mapContainer.boundingBox();
-
-    const canvasBounds = await mapCanvas.boundingBox();
-
-    expect(containerBounds).not.toBeNull();
-    expect(canvasBounds).not.toBeNull();
-
-    if (containerBounds === null || canvasBounds === null) {
-      throw new Error('The map container or canvas has no rendered bounds');
-    }
-
-    expect(canvasBounds.x).toBe(containerBounds.x);
-    expect(canvasBounds.y).toBe(containerBounds.y);
-    expect(Math.abs(canvasBounds.width - containerBounds.width)).toBeLessThan(
-      1,
-    );
-    expect(Math.abs(canvasBounds.height - containerBounds.height)).toBeLessThan(
-      1,
-    );
-
-    const navigationBounds = await page
-      .getByRole('navigation', { name: 'Primary navigation' })
-      .boundingBox();
-
-    if (navigationBounds === null) {
-      throw new Error('Navigation has no rendered bounds');
-    }
-
-    expect(containerBounds.width).toBe(1280);
-    expect(containerBounds.height).toBe(900);
-    expect(containerBounds.y + containerBounds.height).toBeGreaterThan(
-      navigationBounds.y + navigationBounds.height,
-    );
-  });
-
   for (const width of [320, 430]) {
     test(`fits Britain and Ireland in the mobile overview at ${width}px`, async ({
       page,

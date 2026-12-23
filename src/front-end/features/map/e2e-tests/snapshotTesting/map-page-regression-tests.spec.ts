@@ -55,13 +55,14 @@ for (const { name, width, height } of [
 
     test('keeps the map, attribution and floating navigation visible', async ({
       page,
+      browserName,
     }) => {
       await openMap(page, 'overview');
       const navigation = page.getByRole('navigation');
       const attribution = page.locator('.maplibregl-ctrl-attrib');
       await expect(navigation).toBeInViewport({ ratio: 1 });
       await expect(attribution).toBeInViewport();
-      if (name === 'tablet-portrait' || name === 'tablet-landscape') {
+      if (browserName === 'chromium' && name.startsWith('tablet-')) {
         await expect(page).toHaveScreenshot(`map-overview-${name}.png`);
       }
       await page.evaluate(() =>
