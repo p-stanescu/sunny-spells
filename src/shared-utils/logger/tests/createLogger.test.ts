@@ -1,29 +1,24 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { logger } from '../createLogger.ts';
 
 describe('application logger', () => {
-  it('should call info with a message', () => {
-    const spy = vi.spyOn(logger, 'info');
+  afterEach(() => vi.restoreAllMocks());
 
-    logger.info('test message');
+  it.each([
+    ['info', undefined],
+    ['warn', undefined],
+    ['error', { code: 500 }],
+  ] as const)('writes to console.%s', (level, metadata) => {
+    const output = vi.spyOn(console, level).mockImplementation(() => {});
 
-    expect(spy).toHaveBeenCalledWith('test message');
-  });
+    logger[level]('Weather update', metadata);
 
-  it('should call error with a message and meta', () => {
-    const spy = vi.spyOn(logger, 'error');
-
-    logger.error('something went wrong', { code: 500 });
-
-    expect(spy).toHaveBeenCalledWith('something went wrong', { code: 500 });
-  });
-
-  it('should call warn with a message', () => {
-    const spy = vi.spyOn(logger, 'warn');
-
-    logger.warn('this is a warning');
-
-    expect(spy).toHaveBeenCalledWith('this is a warning');
+    expect(output).toHaveBeenCalledWith({
+      level,
+      message: 'Weather update',
+      timestamp: expect.any(String),
+      ...metadata,
+    });
   });
 });
