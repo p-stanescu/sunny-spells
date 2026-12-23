@@ -22,9 +22,6 @@ export function addMapControls(map: Map): void {
       timeout: 10_000,
     },
     fitBoundsOptions: { maxZoom: 15, speed: MAP_CONTROL_ANIMATION_SPEED },
-    trackUserLocation: false,
-    showAccuracyCircle: true,
-    showUserLocation: true,
   });
 
   const controls: ReadonlyArray<IControl> = [

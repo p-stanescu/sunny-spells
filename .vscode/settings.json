@@ -116,8 +116,6 @@
     "package.json",
     "./dist",
     "**/.terraform/**",
-    ".vscode/extensions.json",
-    ".git",
     "*.tfstate",
     "*.tfstate.*"
   ]

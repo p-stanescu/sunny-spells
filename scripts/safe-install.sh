@@ -27,13 +27,12 @@ printf "📦 Preparing to validate and install: %s\n" "$dependency_package"
 
 # --------------// Package verification \\----------------
 
-resolved_name="$(pnpm view "$dependency_package" name 2>/dev/null || echo "")"
-resolved_version="$(pnpm view "$dependency_package" version 2>/dev/null || echo "")"
-
-if [ $? -eq 0 ] && [ -n "$resolved_name" ] && [ -n "$resolved_version" ]; then
+if resolved_name="$(pnpm view "$dependency_package" name)" &&
+   resolved_version="$(pnpm view "$dependency_package" version)" &&
+   [ -n "$resolved_name" ] && [ -n "$resolved_version" ]; then
   printf "✅ Found '%s' (resolved version: %s)\n\n" "$resolved_name" "$resolved_version"
 else
-  printf "❌ Could not find '%s' in the npm registry (see error above).\n\n" "$dependency_package"
+  printf "❌ Could not resolve '%s' in the npm registry.\n\n" "$dependency_package"
   exit 1
 fi
 
@@ -55,34 +54,23 @@ printf "Maintainers: %s\n\n" "$maintainers"
 
 printf "🔍 Checking OSV for %s@%s…\n\n" "$resolved_name" "$resolved_version"
 
-osv_response="$(curl -s -X POST https://api.osv.dev/v1/query \
+osv_response="$(curl -fsS -X POST https://api.osv.dev/v1/query \
   -H 'Content-Type: application/json' \
   -d "{\"package\":{\"ecosystem\":\"npm\",\"name\":\"$resolved_name\"},\"version\":\"$resolved_version\"}")"
 
-if [ $? -ne 0 ]; then
-  printf "ℹ️  OSV check could not be completed (network or API error). Proceeding without OSV results.\n\n"
-else
-  if [ "$osv_response" = "{}" ]; then
-    printf "✅ No known vulnerabilities found by OSV.\n\n"
-  else
-    printf "❌ Vulnerabilities reported by OSV for %s@%s:\n\n" "$resolved_name" "$resolved_version"
-    printf "%s\n\n" "$osv_response"
-    exit 1
-  fi
+if [ "$osv_response" != "{}" ]; then
+  printf "❌ Vulnerabilities reported by OSV for %s@%s:\n\n" "$resolved_name" "$resolved_version"
+  printf "%s\n\n" "$osv_response"
+  exit 1
 fi
+printf "✅ No known vulnerabilities found by OSV.\n\n"
 
 # --------------// Audit check \\----------------
 
 printf "🛡️  Running dependency audit...\n\n"
 
 pnpm audit
-if [ $? -ne 0 ]; then
-  printf "\n❌ PNPM audit found vulnerabilities.\n"
-  printf "💡 Run 'pnpm audit --fix' to automatically fix issues.\n\n"
-  confirm "⚠️  Vulnerabilities were found. Do you still want to proceed with installation?"
-else
-  printf "✅ Audit passed!\n\n"
-fi
+printf "✅ Audit passed!\n\n"
 
 # --------------// Package installation \\----------------
 
