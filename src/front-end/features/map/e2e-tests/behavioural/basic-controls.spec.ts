@@ -2,8 +2,6 @@ import { test } from '@playwright/test';
 import { expect, geowright } from 'geowright';
 import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
 
-test.use({ hasTouch: true });
-
 test.beforeEach(async ({ page }) => {
   await mockMapWeatherData(page);
   await page.goto('/map');

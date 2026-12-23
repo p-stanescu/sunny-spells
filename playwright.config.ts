@@ -23,7 +23,6 @@ const layoutDevices = [
 export default defineConfig({
   testDir: './src/front-end/features',
   fullyParallel: true,
-  reporter: 'list',
   use: {
     baseURL: APPLICATION_URL,
     // Block service workers so requests consistently reach the test mocks.
@@ -42,10 +41,7 @@ export default defineConfig({
     })),
   ],
   webServer: {
-    command: 'pnpm dev:app --bypass-lock',
-    // Keep Vite bound to localhost during browser tests.
-    env: { PLAYWRIGHT_TEST: 'true' },
+    command: 'pnpm dev:app --host localhost --bypass-lock',
     url: APPLICATION_URL,
-    timeout: 120_000,
   },
 });

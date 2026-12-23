@@ -47,7 +47,6 @@ const localSecureHeaders = {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const isBrowserTest = process.env.PLAYWRIGHT_TEST === 'true';
 
   // Vite only uses this proxy when serving locally, not when building.
   const localProxyServer = {
@@ -68,7 +67,7 @@ export default defineConfig(({ mode }) => {
     ],
 
     server: {
-      host: isBrowserTest ? 'localhost' : env.FRONTEND_HOST,
+      host: env.FRONTEND_HOST,
       port: Number(env.FRONTEND_PORT),
       strictPort: true,
       headers: localSecureHeaders,
