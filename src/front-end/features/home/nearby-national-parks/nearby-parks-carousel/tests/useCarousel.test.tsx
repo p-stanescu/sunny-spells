@@ -5,18 +5,18 @@ import { useCarousel } from '../useCarousel.ts';
 
 function renderCarousel(slideCount: number) {
   const { result } = renderHook(useCarousel);
-  const { trackRef, handleSlideScroll } = result.current;
+  const { carouselTrackRef, handleSlideScroll } = result.current;
   const offsets = [32, 564, 1096].slice(0, slideCount);
 
   render(
-    <div ref={trackRef} onScroll={handleSlideScroll}>
+    <div ref={carouselTrackRef} onScroll={handleSlideScroll}>
       {offsets.map((offset) => (
         <div key={offset} />
       ))}
     </div>,
   );
 
-  const track = trackRef.current!;
+  const track = carouselTrackRef.current!;
   // JSDOM doesn't calculate slide positions.
   offsets.forEach((offsetLeft, index) => {
     Object.defineProperty(track.children[index], 'offsetLeft', {

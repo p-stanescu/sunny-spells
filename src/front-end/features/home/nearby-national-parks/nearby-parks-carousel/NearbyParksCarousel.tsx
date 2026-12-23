@@ -4,8 +4,12 @@ import type { NearbyParksCarouselProps } from './types/nearbyParksCarouselTypes.
 import { useCarousel } from './useCarousel.ts';
 
 export function NearbyParksCarousel({ locations }: NearbyParksCarouselProps) {
-  const { trackRef, activeSlideIndex, handleSlideClick, handleSlideScroll } =
-    useCarousel();
+  const {
+    carouselTrackRef,
+    activeSlideIndex,
+    handleSlideClick,
+    handleSlideScroll,
+  } = useCarousel();
 
   return (
     <section
@@ -13,7 +17,11 @@ export function NearbyParksCarousel({ locations }: NearbyParksCarouselProps) {
       aria-label="Nearby national park locations"
       aria-roledescription="carousel"
     >
-      <div ref={trackRef} className={styles.track} onScroll={handleSlideScroll}>
+      <div
+        ref={carouselTrackRef}
+        className={styles.track}
+        onScroll={handleSlideScroll}
+      >
         {locations.map((location, index) => (
           <NearbyParkCard
             key={`${location.park.id}-${location.point.id}`}
