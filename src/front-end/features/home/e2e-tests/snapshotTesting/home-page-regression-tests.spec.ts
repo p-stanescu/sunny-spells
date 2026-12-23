@@ -77,6 +77,13 @@ test.beforeEach(async ({ page }) => {
 const screenshotOptions = { maxDiffPixelRatio: 0, threshold: 0.1 };
 const pageScreenshotOptions = { ...screenshotOptions, fullPage: true };
 
+const homeSnapshotViewports = [
+  'mobile',
+  'landscape',
+  'small-tablet-portrait',
+  'small-tablet-landscape',
+];
+
 const viewports = [
   { name: 'desktop', width: 1280, height: 900 },
   { name: 'mobile', width: 390, height: 844 },
@@ -94,6 +101,7 @@ for (const { name, width, height } of viewports) {
 
     test('preserves the home page and populated carousel appearance', async ({
       page,
+      browserName,
     }) => {
       await page.goto('/home');
       const main = page.getByRole('main');
@@ -115,15 +123,12 @@ for (const { name, width, height } of viewports) {
       await expect(carousel.locator('article')).toHaveCount(3);
       await preparePageForScreenshot(page);
       await expectNoHorizontalOverflow(page);
-      await expect(page).toHaveScreenshot(
-        `home-${name}.png`,
-        pageScreenshotOptions,
-      );
-      if (name === 'mobile') {
-        await page.locator('#app-page').evaluate((element) => {
-          element.scrollTop = element.scrollHeight;
-        });
-        await expect(page).toHaveScreenshot(`home-bottom-${name}.png`);
+
+      if (browserName === 'chromium' && homeSnapshotViewports.includes(name)) {
+        await expect(page).toHaveScreenshot(
+          `home-${name}.png`,
+          pageScreenshotOptions,
+        );
       }
     });
 

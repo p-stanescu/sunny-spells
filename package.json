@@ -22,6 +22,7 @@
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:e2e": "playwright test",
+    "test:e2e:layout": "playwright test e2e-tests/layout/",
     "test:e2e:home": "playwright test navigation.spec.ts nearby-parks-carousel.spec.ts",
     "test:e2e:national-parks": "playwright test park-gallery.spec.ts",
     "test:e2e:map": "playwright test national-park-boundaries.spec.ts temperatures.spec.ts basic-controls.spec.ts advanced-controls.spec.ts",
