@@ -10,9 +10,11 @@ import type { ExtractedParkPoint } from './types/findNearbyNationalParkPointsTyp
 export function extractParkPoints(
   nationalParks: Readonly<WeatherDataNationalParks>,
 ): ExtractedParkPoint[] {
-  const extractedParkPoints = Object.values(nationalParks).flatMap((park) =>
-    park.points.map((point) => ({ park, point })),
-  );
+  const parks = Object.values(nationalParks);
 
-  return extractedParkPoints;
+  return parks.flatMap((park) => {
+    const pointsWithPark = park.points.map((point) => ({ park, point }));
+
+    return pointsWithPark;
+  });
 }
