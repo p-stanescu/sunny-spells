@@ -1,4 +1,4 @@
-import type * as z from 'zod/mini';
+import type { z } from 'zod';
 
 import type { R2SignedUrlResponseSchema } from '../validation-schemas/R2SignedUrlResponseSchema.ts';
 

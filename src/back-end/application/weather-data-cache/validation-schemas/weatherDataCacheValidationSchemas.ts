@@ -1,4 +1,4 @@
-import * as z from 'zod/mini';
+import { z } from 'zod';
 
 import { nationalParks } from '../../geo-location-data/national-parks/nationalParks.ts';
 import type { GeoLocationPoint } from '../../geo-location-data/types/geoLocationDataTypes.ts';

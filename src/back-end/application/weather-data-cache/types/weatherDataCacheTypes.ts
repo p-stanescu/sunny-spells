@@ -1,4 +1,4 @@
-import type * as z from 'zod/mini';
+import type { z } from 'zod';
 
 import type { GeoLocationWeatherDataSchema } from '../validation-schemas/weatherDataCacheValidationSchemas.ts';
 

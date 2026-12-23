@@ -1,4 +1,4 @@
-import * as z from 'zod/mini';
+import { z } from 'zod';
 
 export const R2SignedUrlResponseSchema = z.object({
   url: z.string(),
