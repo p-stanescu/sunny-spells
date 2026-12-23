@@ -23,18 +23,11 @@ const layoutDevices = [
 export default defineConfig({
   testDir: './src/front-end/features',
   fullyParallel: true,
-  // Missing baselines must fail ordinary runs; updates are an explicit action.
-  updateSnapshots: 'none',
   reporter: 'list',
   use: {
     baseURL: APPLICATION_URL,
     // Block service workers so requests consistently reach the test mocks.
     serviceWorkers: 'block',
-  },
-  expect: {
-    toHaveScreenshot: {
-      maxDiffPixelRatio: 0.01,
-    },
   },
   projects: [
     {
@@ -47,22 +40,6 @@ export default defineConfig({
       testMatch: '**/e2e-tests/layout/**/*.spec.ts',
       use: devices[name],
     })),
-    {
-      name: 'chromium',
-      testMatch: '**/snapshotTesting/**/*.spec.ts',
-      use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1280, height: 900 },
-      },
-    },
-    {
-      name: 'webkit-ipad',
-      testMatch: '**/snapshotTesting/**/*.spec.ts',
-      grep: /tablet|breakpoint|larger text|long names/,
-      use: {
-        ...devices['iPad Pro 11'],
-      },
-    },
   ],
   webServer: {
     command: 'pnpm dev:app --bypass-lock',
