@@ -9,6 +9,8 @@ vi.mock('axios', () => ({
   },
 }));
 
+const futureExpiry = new Date(Date.now() + 60_000).toISOString();
+
 describe('getR2SignedUrl unit test cases', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -24,7 +26,7 @@ describe('getR2SignedUrl unit test cases', () => {
       vi.mocked(axios.get).mockResolvedValue({
         data: {
           url: '/sunny-spells/weather-cache',
-          expiresAt: '2026-08-17T18:00:00.000Z',
+          expiresAt: futureExpiry,
         },
       });
 
@@ -46,7 +48,7 @@ describe('getR2SignedUrl unit test cases', () => {
       vi.mocked(axios.get).mockResolvedValue({
         data: {
           url: 'https://account-id.r2.cloudflarestorage.com/bucket/geo-location-weather-data.json',
-          expiresAt: '2026-08-17T18:00:00.000Z',
+          expiresAt: futureExpiry,
         },
       });
 
@@ -74,7 +76,7 @@ describe('getR2SignedUrl unit test cases', () => {
 
     it('should reject an invalid response', async () => {
       vi.mocked(axios.get).mockResolvedValue({
-        data: { url: 123, expiresAt: '2026-08-17T18:00:00.000Z' },
+        data: { url: 123, expiresAt: futureExpiry },
       });
 
       await expect(getR2SignedUrl()).rejects.toThrow('url');
@@ -87,6 +89,17 @@ describe('getR2SignedUrl unit test cases', () => {
 
       await expect(getR2SignedUrl()).rejects.toThrow('expiresAt');
     });
+
+    it.each(['2099-01-01', '2000-01-01T00:00:00.000Z'])(
+      'should reject an invalid or expired timestamp (%s)',
+      async (expiresAt) => {
+        vi.mocked(axios.get).mockResolvedValue({
+          data: { url: '/sunny-spells/weather-cache', expiresAt },
+        });
+
+        await expect(getR2SignedUrl()).rejects.toThrow('expiresAt');
+      },
+    );
 
     it('should reject when the backend request fails', async () => {
       const requestError = new Error('Request failed with status code 503');
