@@ -1,7 +1,7 @@
 import { test } from '@playwright/test';
 import { expect, geowright } from 'geowright';
-import { createMapWeatherData } from './test-helpers/createMapWeatherData.ts';
-import { zoomToPark } from './test-helpers/zoomToPark.ts';
+import { createMapWeatherData } from '../test-helpers/createMapWeatherData.ts';
+import { zoomToPark } from '../test-helpers/zoomToPark.ts';
 
 test.describe('Temperatures', () => {
   const weatherData = createMapWeatherData();

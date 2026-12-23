@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
+import { nationalParks } from '../../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
 
 test.describe('National park gallery', () => {
   function getGallery(

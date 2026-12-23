@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { mockMapWeatherData } from '../../map/e2e-tests/test-helpers/mockMapWeatherData.ts';
+import { mockMapWeatherData } from '../../../map/e2e-tests/test-helpers/mockMapWeatherData.ts';
 
 test.use({
   geolocation: { latitude: 53.35, longitude: -1.83 },

@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
 
-import { mockMapWeatherData } from '../../map/e2e-tests/test-helpers/mockMapWeatherData.ts';
+import { mockMapWeatherData } from '../../../map/e2e-tests/test-helpers/mockMapWeatherData.ts';
 
 // Three quick flicks before the carousel settles.
 const rapidFlicks = {

@@ -1,8 +1,8 @@
 import { test } from '@playwright/test';
 import { expect, geowright } from 'geowright';
-import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
-import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
-import { zoomToPark } from './test-helpers/zoomToPark.ts';
+import { nationalParks } from '../../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
+import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
+import { zoomToPark } from '../test-helpers/zoomToPark.ts';
 
 test.beforeEach(async ({ page }) => {
   await mockMapWeatherData(page);

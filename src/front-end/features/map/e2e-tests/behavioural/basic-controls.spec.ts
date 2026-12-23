@@ -1,6 +1,6 @@
 import { test } from '@playwright/test';
 import { expect, geowright } from 'geowright';
-import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
+import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
 
 test.use({ hasTouch: true });
 

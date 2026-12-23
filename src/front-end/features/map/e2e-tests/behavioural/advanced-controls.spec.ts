@@ -1,7 +1,7 @@
 import { test } from '@playwright/test';
 import { expect, geowright } from 'geowright';
-import { nationalParks } from '../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
-import { mockMapWeatherData } from './test-helpers/mockMapWeatherData.ts';
+import { nationalParks } from '../../../../../back-end/application/geo-location-data/national-parks/nationalParks.ts';
+import { mockMapWeatherData } from '../test-helpers/mockMapWeatherData.ts';
 
 const userLocation = { latitude: 51.507351, longitude: -0.127758 };
 
