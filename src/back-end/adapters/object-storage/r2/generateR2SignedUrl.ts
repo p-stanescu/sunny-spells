@@ -17,7 +17,7 @@ import type { GenerateR2SignedUrlEnvironment } from './types/r2StorageTypes.ts';
  @returns A result containing the R2 signed URL and the expiry time.
  */
 export async function generateR2SignedUrl({
-  CLOUDFLARE_ACCOUNT_ID: accountId,
+  R2_ENDPOINT: endpoint,
   R2_ACCESS_KEY_ID: accessKeyId,
   R2_SECRET_ACCESS_KEY: secretAccessKey,
   WEATHER_DATA_BUCKET_NAME: bucketName,
@@ -30,9 +30,7 @@ export async function generateR2SignedUrl({
 
     const issuedAt = new Date();
 
-    const objectUrl = new URL(
-      `https://${accountId}.r2.cloudflarestorage.com/${bucketName}/${objectKey}`,
-    );
+    const objectUrl = new URL(`${endpoint}/${bucketName}/${objectKey}`);
 
     objectUrl.searchParams.set(
       'X-Amz-Expires',

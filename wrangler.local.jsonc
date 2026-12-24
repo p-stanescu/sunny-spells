@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sunny-spells-local",
+  "main": "src/back-end/workers/apiWorker.ts",
+  "compatibility_date": "2026-09-03",
+  "compatibility_flags": ["nodejs_compat"],
+  // These dummy credentials must match the local bucket's S3 credentials.
+  "vars": {
+    "WEATHER_DATA_BUCKET_NAME": "sunny-spells-local",
+    "R2_ACCESS_KEY_ID": "local-dev-access-key-id",
+    "R2_SECRET_ACCESS_KEY": "local-dev-secret-access-key",
+  },
+  "r2_buckets": [
+    {
+      "binding": "WEATHER_DATA_BUCKET",
+      "bucket_name": "sunny-spells-local",
+      "local_dev": {
+        "experimental_s3_credentials": {
+          "accessKeyId": "local-dev-access-key-id",
+          "secretAccessKey": "local-dev-secret-access-key",
+        },
+      },
+    },
+  ],
+}

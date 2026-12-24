@@ -3,7 +3,7 @@ locals {
   api_worker_public_bindings = {
     API_BASE_PATH                 = var.api_base_path
     FRONTEND_ORIGIN               = local.frontend_origin
-    CLOUDFLARE_ACCOUNT_ID         = var.cloudflare_account_id
+    R2_ENDPOINT                   = "https://${var.cloudflare_account_id}.r2.cloudflarestorage.com"
     WEATHER_DATA_BUCKET_NAME      = cloudflare_r2_bucket.weather_data.name
     WEATHER_DATA_CACHE_OBJECT_KEY = var.weather_data_cache_object_key
   }

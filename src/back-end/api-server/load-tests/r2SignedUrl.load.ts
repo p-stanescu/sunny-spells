@@ -23,7 +23,7 @@ const apiWorkerConfig = {
     API_BASE_PATH,
     FRONTEND_ORIGIN: `http://localhost:${FRONTEND_PORT}`,
     WEATHER_DATA_CACHE_OBJECT_KEY,
-    CLOUDFLARE_ACCOUNT_ID: 'local',
+    R2_ENDPOINT: 'https://r2.example.test',
     WEATHER_DATA_BUCKET_NAME: 'demo',
     R2_ACCESS_KEY_ID: 'local',
     R2_SECRET_ACCESS_KEY: 'local',

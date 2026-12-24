@@ -3,6 +3,7 @@ import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa';
+import { createLocalProxies } from './scripts/vite/createLocalProxies.ts';
 
 const routerOptions = {
   autoCodeSplitting: true,
@@ -45,33 +46,23 @@ const localSecureHeaders = {
     "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org ws://localhost:*; worker-src 'self'",
 };
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
+export default defineConfig(() => {
+  const plugins = [
+    tanstackRouter(routerOptions),
+    react(),
+    vanillaExtractPlugin(),
+    VitePWA(pwaOptions),
+  ];
 
-  // Vite only uses this proxy when serving locally, not when building.
-  const localProxyServer = {
-    [env.API_BASE_PATH]: {
-      target: `http://localhost:${env.BACKEND_PORT}`,
-      changeOrigin: true,
-    },
+  const env = loadEnv('development', process.cwd(), '');
+
+  const localDevServer = {
+    host: env.FRONTEND_HOST,
+    port: Number(env.FRONTEND_PORT),
+    strictPort: true,
+    headers: localSecureHeaders,
+    proxy: createLocalProxies(env.API_BASE_PATH, env.BACKEND_PORT),
   };
 
-  return {
-    // Keep Vanilla Extract's internal Vite server in the same mode as the build.
-    mode,
-    plugins: [
-      tanstackRouter(routerOptions),
-      react(),
-      vanillaExtractPlugin(),
-      VitePWA(pwaOptions),
-    ],
-
-    server: {
-      host: env.FRONTEND_HOST,
-      port: Number(env.FRONTEND_PORT),
-      strictPort: true,
-      headers: localSecureHeaders,
-      proxy: localProxyServer,
-    },
-  };
+  return { plugins, server: localDevServer };
 });

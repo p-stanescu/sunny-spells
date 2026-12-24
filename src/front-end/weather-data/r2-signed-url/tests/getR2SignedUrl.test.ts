@@ -22,41 +22,45 @@ describe('getR2SignedUrl unit test cases', () => {
   });
 
   describe('success test case', () => {
-    it('should request against the configured relative API base path', async () => {
+    it('should return a relative signed URL unchanged', async () => {
+      const signedPath =
+        '/cdn-cgi/local/r2/s3/demo/weather.json?X-Amz-Signature=abc123';
+
       vi.mocked(axios.get).mockResolvedValue({
         data: {
-          url: '/sunny-spells/weather-cache',
+          url: signedPath,
           expiresAt: futureExpiry,
         },
       });
 
       const result = await getR2SignedUrl();
 
-      expect(result).toBe('/sunny-spells/weather-cache');
+      expect(result).toBe(signedPath);
       expect(axios.get).toHaveBeenCalledTimes(1);
       expect(axios.get).toHaveBeenCalledWith('/sunny-spells/r2-signed-url', {
         params: { asset: 'weather-data-cache' },
       });
     });
 
-    it('should request against a configured absolute API base URL', async () => {
+    it('should return an absolute signed URL unchanged', async () => {
       vi.stubEnv(
         'VITE_API_BASE_URL',
         'https://api.sunny-spells.example.com/sunny-spells',
       );
 
+      const signedUrl =
+        'https://r2.example.test/bucket/weather.json?X-Amz-Signature=abc123';
+
       vi.mocked(axios.get).mockResolvedValue({
         data: {
-          url: 'https://account-id.r2.cloudflarestorage.com/bucket/geo-location-weather-data.json',
+          url: signedUrl,
           expiresAt: futureExpiry,
         },
       });
 
       const result = await getR2SignedUrl();
 
-      expect(result).toBe(
-        'https://account-id.r2.cloudflarestorage.com/bucket/geo-location-weather-data.json',
-      );
+      expect(result).toBe(signedUrl);
       expect(axios.get).toHaveBeenCalledWith(
         'https://api.sunny-spells.example.com/sunny-spells/r2-signed-url',
         { params: { asset: 'weather-data-cache' } },

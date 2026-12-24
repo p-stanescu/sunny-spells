@@ -9,7 +9,7 @@
     "pnpm": ">=11.0.0 <12.0.0"
   },
   "scripts": {
-    "dev:api": "tsx --env-file=.env.development src/back-end/api-server/localDevServer/index.ts",
+    "dev:api": "./scripts/dev-api.sh",
     "dev:app": "vite",
     "build:app": "vite build",
     "build:cloudflare-workers": "tsx scripts/build/cloudflare-workers.ts",
@@ -50,7 +50,6 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
     "@eslint/js": "10.0.1",
-    "@hono/node-server": "^2.1.13",
     "@playwright/test": "^1.66.1",
     "@tanstack/router-plugin": "^1.170.1",
     "@testing-library/jest-dom": "^8.0.0",

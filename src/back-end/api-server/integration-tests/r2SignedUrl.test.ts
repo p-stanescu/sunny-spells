@@ -15,7 +15,7 @@ vi.mock('../../../shared-utils/logger/createLogger.ts', () => ({
 const validEnvironment: ApiServerEnvironment = {
   API_BASE_PATH: z.string().min(1).parse(process.env.API_BASE_PATH),
   FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev',
-  CLOUDFLARE_ACCOUNT_ID: 'test-account-id',
+  R2_ENDPOINT: 'https://r2.example.test',
   R2_ACCESS_KEY_ID: 'test-access-key-id',
   R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
   WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
@@ -47,6 +47,7 @@ describe('GET API signed URL', () => {
       const signedUrl = new URL(responseBody.url);
 
       expect(responseBody.expiresAt).toEqual(expect.any(String));
+      expect(signedUrl.origin).toBe(validEnvironment.R2_ENDPOINT);
       expect(signedUrl.pathname).toBe(
         `/test-weather-data/${validEnvironment.WEATHER_DATA_CACHE_OBJECT_KEY}`,
       );
@@ -103,7 +104,7 @@ describe('GET API signed URL', () => {
     it('should log and return an internal error when signed URL generation fails', async () => {
       const invalidEnvironment = {
         ...validEnvironment,
-        CLOUDFLARE_ACCOUNT_ID: 'invalid account ID',
+        R2_ENDPOINT: 'invalid endpoint',
       };
 
       const response = await server.request(

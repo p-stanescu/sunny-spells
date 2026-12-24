@@ -13,6 +13,8 @@ vi.mock('../../../../../shared-utils/logger/createLogger.ts', () => ({
 describe('generateR2SignedUrl', () => {
   const testWeatherDataCacheObjectKey = 'test-weather-data.json';
 
+  const testR2Endpoint = 'https://r2.example.test';
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -20,7 +22,7 @@ describe('generateR2SignedUrl', () => {
   describe('success test case', () => {
     it('should generate a temporary signed GET URL for an R2 object', async () => {
       const result = await generateR2SignedUrl({
-        CLOUDFLARE_ACCOUNT_ID: 'test-account-id',
+        R2_ENDPOINT: testR2Endpoint,
         R2_ACCESS_KEY_ID: 'test-access-key-id',
         R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
         WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
@@ -31,9 +33,7 @@ describe('generateR2SignedUrl', () => {
 
       const signedUrl = new URL(result.value.url);
 
-      expect(signedUrl.origin).toBe(
-        'https://test-account-id.r2.cloudflarestorage.com',
-      );
+      expect(signedUrl.origin).toBe(testR2Endpoint);
       expect(signedUrl.pathname).toBe(
         `/test-weather-data/${testWeatherDataCacheObjectKey}`,
       );
@@ -51,7 +51,7 @@ describe('generateR2SignedUrl', () => {
   describe('failure test cases', () => {
     it('should log and return a failure when URL construction throws', async () => {
       const result = await generateR2SignedUrl({
-        CLOUDFLARE_ACCOUNT_ID: '%',
+        R2_ENDPOINT: 'invalid endpoint',
         R2_ACCESS_KEY_ID: 'test-access-key-id',
         R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
         WEATHER_DATA_BUCKET_NAME: 'test-weather-data',
