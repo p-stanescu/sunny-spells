@@ -25,6 +25,10 @@ server.use(
 
 server.route(apiBasePath, sunnySpellsRouter);
 
+server.notFound((context) =>
+  context.json({ ok: false, error: 'Route not found' }, 404),
+);
+
 /*
 Final safety net for unexpected errors thrown during Hono request processing.
 Expected failures should be handled by the route before reaching this boundary.

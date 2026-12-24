@@ -187,7 +187,21 @@ describe('GET API signed URL', () => {
   });
 });
 
-describe('API response headers', () => {
+describe('API responses', () => {
+  it('returns a JSON 404 for an unknown route', async () => {
+    const response = await server.request(
+      `${validEnvironment.API_BASE_PATH}/unknown`,
+      undefined,
+      validEnvironment,
+    );
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toStrictEqual({
+      ok: false,
+      error: 'Route not found',
+    });
+  });
+
   it('protects CORS preflight responses', async () => {
     const response = await server.request(
       `${process.env.API_BASE_PATH}/r2-signed-url`,
