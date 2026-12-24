@@ -1,7 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { URL } from 'node:url';
 import { getPlatformProxy } from 'wrangler';
 
+import { logger } from '../../../shared-utils/logger/createLogger.ts';
 import { getTemperaturesForCoordinates } from '../../adapters/openMeteo/temperature/getTemperaturesForCoordinates.ts';
 import { putJsonToR2 } from '../../adapters/object-storage/r2/putJsonToR2.ts';
 import { createWeatherDataCache } from '../../application/weather-data-cache/createWeatherDataCache.ts';
@@ -19,28 +18,20 @@ try {
   const { WEATHER_DATA_BUCKET: bucket, WEATHER_DATA_CACHE_OBJECT_KEY: key } =
     env;
 
-  if (!key) {
-    throw new Error('Set WEATHER_DATA_CACHE_OBJECT_KEY in .env.development');
-  }
+  const cachedWeatherData = await bucket.head(key);
 
-  if (!(await bucket.head(key))) {
-    const previousCache = new URL(
-      './localWeatherDataCache/weatherDataCache.json',
-      import.meta.url,
-    );
+  if (cachedWeatherData === null) {
+    const result = await createWeatherDataCache({
+      getTemperaturesForCoordinates,
+      putToStorage: (data) => putJsonToR2({ bucket, key }, data),
+    });
 
-    if (existsSync(previousCache)) {
-      await bucket.put(key, readFileSync(previousCache, 'utf8'), {
-        httpMetadata: { contentType: 'application/json' },
-      });
-    } else {
-      const result = await createWeatherDataCache({
-        getTemperaturesForCoordinates,
-        putToStorage: (data) => putJsonToR2({ bucket, key }, data),
-      });
-      if (result.ok === false) throw result.error;
-    }
+    process.exitCode = result.ok ? 0 : 1;
   }
+} catch (error: unknown) {
+  logger.error('Failed to seed local weather data', { error });
+
+  throw error;
 } finally {
   await dispose();
 }
