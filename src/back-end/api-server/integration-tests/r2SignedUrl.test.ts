@@ -112,9 +112,15 @@ describe('GET API signed URL', () => {
   });
 
   describe('failure test cases', () => {
-    it('should reject a request without an asset', async () => {
+    it.each([
+      '',
+      '?asset=other',
+      '?asset=weather-data-cache&extra=value',
+      '?asset=weather-data-cache&asset=other',
+      '?asset=weather-data-cache&asset=weather-data-cache',
+    ])('rejects an invalid query "%s"', async (query) => {
       const response = await server.request(
-        `${process.env.API_BASE_PATH}/r2-signed-url`,
+        `${process.env.API_BASE_PATH}/r2-signed-url${query}`,
         undefined,
         validEnvironment,
       );

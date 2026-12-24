@@ -17,7 +17,7 @@ sunnySpellsRouter.get('/r2-signed-url', async (context) => {
 
   const r2SignedUrlReqValidationResult = validate(
     R2SignedUrlReqSchema,
-    req.query(),
+    req.queries(),
   );
 
   if (r2SignedUrlReqValidationResult.ok === false) {
