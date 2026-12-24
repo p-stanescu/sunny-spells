@@ -9,50 +9,25 @@ const loadingState: UserLocationState = {
   error: null,
 };
 
-function handleLocationPermissionChange(
-  currentPermissionState: PermissionState,
-  previousPermissionState: PermissionState | null,
-  setUserLocation: (state: UserLocationState) => void,
-): void {
-  if (currentPermissionState === 'denied') {
-    setUserLocation(locationState.error('location-permission-not-granted'));
-  } else if (
-    previousPermissionState === null ||
-    previousPermissionState === 'denied'
-  ) {
-    getUserCoordinates(setUserLocation);
-  }
-}
-
 function createLocationPermissionHandler(
   permissionStatus: PermissionStatus,
   setUserLocation: (state: UserLocationState) => void,
 ): () => void {
-  // Accepting the initial prompt must not repeat the request that opened it.
-  let previousPermissionState: PermissionState | null = null;
+  // Accepting the initial prompt continues the request that opened it.
+  let hasRequestedCoordinates = false;
 
-  const onPermissionChange = (): void => {
-    const currentPermissionState = permissionStatus.state;
+  return () => {
+    const permissionWasReset =
+      permissionStatus.state === 'prompt' && hasRequestedCoordinates;
 
-    if (
-      previousPermissionState === 'granted' &&
-      currentPermissionState === 'prompt'
-    ) {
+    if (permissionStatus.state === 'denied' || permissionWasReset) {
+      hasRequestedCoordinates = false;
       setUserLocation(locationState.error('location-permission-not-granted'));
-      // Wait for a new grant without reopening the prompt.
-      previousPermissionState = null;
-    } else {
-      handleLocationPermissionChange(
-        currentPermissionState,
-        previousPermissionState,
-        setUserLocation,
-      );
-
-      previousPermissionState = currentPermissionState;
+    } else if (hasRequestedCoordinates === false) {
+      hasRequestedCoordinates = true;
+      getUserCoordinates(setUserLocation);
     }
   };
-
-  return onPermissionChange;
 }
 
 export async function subscribeToLocationPermissionChanges(
