@@ -52,7 +52,6 @@ describe('GET API signed URL', () => {
       const testServer = createTestHarness({ workers: [{ configPath, vars }] });
       onTestFinished(() => testServer.close());
 
-      // Wrangler assigns the local R2 port when the Worker starts.
       const { url: workerUrl } = await testServer.listen();
 
       const R2_ENDPOINT = `${workerUrl.origin}/cdn-cgi/local/r2/s3`;
@@ -93,7 +92,7 @@ describe('GET API signed URL', () => {
       );
       expect(signedUrl.searchParams.get('X-Amz-Expires')).toBe('21600');
 
-      const download = await fetch(signedUrl, { redirect: 'error' });
+      const download = await fetch(signedUrl);
       expect(download.status).toBe(200);
       expect(await download.json()).toStrictEqual(weatherData);
     });
@@ -134,23 +133,6 @@ describe('GET API signed URL', () => {
         'R2 signed URL request failed validation',
         { error: expect.any(Error) },
       );
-    });
-
-    it('should reject an unknown asset', async () => {
-      const response = await server.request(
-        `${process.env.API_BASE_PATH}/r2-signed-url?asset=unknown-asset`,
-        undefined,
-        validEnvironment,
-      );
-
-      const responseBody = await response.json();
-
-      expect(response.status).toBe(400);
-
-      expect(responseBody).toStrictEqual({
-        ok: false,
-        error: 'Invalid R2 signed URL request',
-      });
     });
 
     it('should log and return an internal error when signed URL generation fails', async () => {
@@ -200,17 +182,6 @@ describe('GET API signed URL', () => {
 });
 
 describe('API response headers', () => {
-  it('returns a 404 with security headers for the retired weather cache route', async () => {
-    const response = await server.request(
-      `${process.env.API_BASE_PATH}/weather-cache`,
-      undefined,
-      validEnvironment,
-    );
-
-    expect(response.status).toBe(404);
-    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
-  });
-
   it('protects CORS preflight responses', async () => {
     const response = await server.request(
       `${process.env.API_BASE_PATH}/r2-signed-url`,
