@@ -1,7 +1,14 @@
+// @vitest-environment node
+
+import { loadEnv } from 'vite';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createTestHarness } from 'wrangler';
 import { z } from 'zod';
 
 import { logger } from '../../../shared-utils/logger/createLogger.ts';
+import { R2SignedUrlResponseSchema } from '../../adapters/object-storage/r2/validation-schemas/R2SignedUrlResponseSchema.ts';
+import { createWeatherDataTestData } from '../../application/weather-data-cache/tests/createWeatherDataTestData.ts';
+import type { WeatherDataCacheJobEnvironment } from '../../workers/types/weatherDataCacheJobTypes.ts';
 import { server } from '../server.ts';
 import type { ApiServerEnvironment } from '../types/apiServerEnvironmentTypes.ts';
 
@@ -27,31 +34,76 @@ describe('GET API signed URL', () => {
     vi.clearAllMocks();
   });
 
-  describe('success test case', () => {
-    it('should generate a signed URL for the weather data cache asset', async () => {
-      const response = await server.request(
-        `${process.env.API_BASE_PATH}/r2-signed-url?asset=weather-data-cache`,
-        undefined,
-        validEnvironment,
+  describe('success test cases', () => {
+    it('downloads the weather cache from local R2', async ({
+      onTestFinished,
+    }) => {
+      const { API_BASE_PATH, FRONTEND_PORT, WEATHER_DATA_CACHE_OBJECT_KEY } =
+        loadEnv('development', process.cwd(), '');
+
+      const configPath = 'wrangler.local.jsonc';
+
+      const vars = {
+        API_BASE_PATH,
+        FRONTEND_ORIGIN: `http://localhost:${FRONTEND_PORT}`,
+        WEATHER_DATA_CACHE_OBJECT_KEY,
+      };
+
+      const testServer = createTestHarness({ workers: [{ configPath, vars }] });
+      onTestFinished(() => testServer.close());
+
+      // Wrangler assigns the local R2 port when the Worker starts.
+      const { url: workerUrl } = await testServer.listen();
+
+      const R2_ENDPOINT = `${workerUrl.origin}/cdn-cgi/local/r2/s3`;
+      await testServer.update({
+        workers: [{ configPath, vars: { ...vars, R2_ENDPOINT } }],
+      });
+
+      const {
+        WEATHER_DATA_BUCKET: bucket,
+        WEATHER_DATA_BUCKET_NAME: bucketName,
+      } = await testServer
+        .getWorker<WeatherDataCacheJobEnvironment & ApiServerEnvironment>()
+        .getEnv();
+
+      const weatherData = createWeatherDataTestData();
+      await bucket.put(
+        WEATHER_DATA_CACHE_OBJECT_KEY,
+        JSON.stringify(weatherData),
       );
 
-      const responseBody = (await response.json()) as {
-        url: string;
-        expiresAt: string;
-      };
+      const response = await testServer.fetch(
+        `${API_BASE_PATH}/r2-signed-url?asset=weather-data-cache`,
+      );
 
       expect(response.status).toBe(200);
       expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
       expect(response.headers.get('Cache-Control')).toBe('no-store');
 
+      const responseBody = R2SignedUrlResponseSchema.parse(
+        await response.json(),
+      );
+
       const signedUrl = new URL(responseBody.url);
 
-      expect(responseBody.expiresAt).toEqual(expect.any(String));
-      expect(signedUrl.origin).toBe(validEnvironment.R2_ENDPOINT);
+      expect(signedUrl.origin).toBe(workerUrl.origin);
       expect(signedUrl.pathname).toBe(
-        `/test-weather-data/${validEnvironment.WEATHER_DATA_CACHE_OBJECT_KEY}`,
+        `/cdn-cgi/local/r2/s3/${bucketName}/${WEATHER_DATA_CACHE_OBJECT_KEY}`,
       );
       expect(signedUrl.searchParams.get('X-Amz-Expires')).toBe('21600');
+
+      const download = await fetch(signedUrl, { redirect: 'error' });
+      expect(download.status).toBe(200);
+      expect(await download.json()).toStrictEqual(weatherData);
+    });
+
+    it('logs the requested asset after signing', async () => {
+      await server.request(
+        `${process.env.API_BASE_PATH}/r2-signed-url?asset=weather-data-cache`,
+        undefined,
+        validEnvironment,
+      );
 
       expect(logger.info).toHaveBeenCalledWith(
         'Successfully handled R2 signed URL request',
@@ -148,9 +200,9 @@ describe('GET API signed URL', () => {
 });
 
 describe('API response headers', () => {
-  it('protects unmatched routes', async () => {
+  it('returns a 404 with security headers for the retired weather cache route', async () => {
     const response = await server.request(
-      '/missing',
+      `${process.env.API_BASE_PATH}/weather-cache`,
       undefined,
       validEnvironment,
     );
