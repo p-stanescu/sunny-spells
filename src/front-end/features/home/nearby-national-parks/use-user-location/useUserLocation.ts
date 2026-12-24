@@ -3,16 +3,26 @@ import { useEffect, useState } from 'react';
 import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
 import type { UserLocationState } from './types/userLocationTypes.ts';
 
-const loadingState: UserLocationState = {
-  userLocationStatus: 'loading',
-  coordinate: null,
-  error: null,
+const locationState = {
+  loading: {
+    userLocationStatus: 'loading',
+    coordinate: null,
+    error: null,
+  } satisfies UserLocationState,
+
+  success(coordinate: GeographicCoordinate): UserLocationState {
+    return { userLocationStatus: 'success', coordinate, error: null };
+  },
+
+  error(error: unknown): UserLocationState {
+    return { userLocationStatus: 'error', coordinate: null, error };
+  },
 };
 
 export function getUserCoordinates(
   setUserLocation: (state: UserLocationState) => void,
 ): void {
-  setUserLocation(loadingState);
+  setUserLocation(locationState.loading);
 
   navigator.geolocation.getCurrentPosition(
     (position: GeolocationPosition): void => {
@@ -21,77 +31,52 @@ export function getUserCoordinates(
         lon: position.coords.longitude,
       };
 
-      setUserLocation({
-        userLocationStatus: 'success',
-        coordinate,
-        error: null,
-      });
+      setUserLocation(locationState.success(coordinate));
     },
     (positionError: GeolocationPositionError): void => {
       if (positionError.code === positionError.PERMISSION_DENIED) {
-        setUserLocation({
-          userLocationStatus: 'error',
-          coordinate: null,
-          error: 'location-permission-not-granted',
-        });
+        setUserLocation(locationState.error('location-permission-not-granted'));
       } else if (
         positionError.code === positionError.POSITION_UNAVAILABLE ||
         positionError.code === positionError.TIMEOUT
       ) {
-        setUserLocation({
-          userLocationStatus: 'error',
-          coordinate: null,
-          error: 'location-unavailable',
-        });
+        setUserLocation(locationState.error('location-unavailable'));
       }
     },
     { maximumAge: 60_000, timeout: 15_000 },
   );
 }
 
-function handleLocationPermissionChange(
-  currentPermissionState: PermissionState,
-  previousPermissionState: PermissionState | null,
-  setUserLocation: (state: UserLocationState) => void,
-): void {
-  if (currentPermissionState === 'denied') {
-    setUserLocation({
-      userLocationStatus: 'error',
-      coordinate: null,
-      error: 'location-permission-not-granted',
-    });
-  } else if (
-    previousPermissionState === null ||
-    previousPermissionState === 'denied'
-  ) {
-    getUserCoordinates(setUserLocation);
-  }
-}
-
 function createLocationPermissionHandler(
   permissionStatus: PermissionStatus,
   setUserLocation: (state: UserLocationState) => void,
+  signal: AbortSignal,
 ): () => void {
-  /*
-  Each handler remembers its own previous permission. Null identifies the
-  first run. Accepting a prompt must not repeat the coordinate request
-  that opened it.
-  */
-  let previousPermissionState: PermissionState | null = null;
+  let shouldRequestCoordinates = true;
 
-  const onPermissionChange = (): void => {
-    const currentPermissionState = permissionStatus.state;
+  let permissionVersion = 0;
 
-    handleLocationPermissionChange(
-      currentPermissionState,
-      previousPermissionState,
-      setUserLocation,
-    );
+  return (): void => {
+    if (permissionStatus.state === 'denied') {
+      shouldRequestCoordinates = true;
 
-    previousPermissionState = currentPermissionState;
+      // Ignore pending coordinates even if access is restored before they arrive.
+      permissionVersion += 1;
+      setUserLocation(locationState.error('location-permission-not-granted'));
+    } else if (shouldRequestCoordinates) {
+      // Accepting the prompt continues the request that opened it.
+      shouldRequestCoordinates = false;
+      const requestVersion = permissionVersion;
+
+      getUserCoordinates((state) => {
+        const isCurrentRequest = requestVersion === permissionVersion;
+
+        if (signal.aborted === false && isCurrentRequest) {
+          setUserLocation(state);
+        }
+      });
+    }
   };
-
-  return onPermissionChange;
 }
 
 export async function subscribeToLocationPermissionChanges(
@@ -103,26 +88,29 @@ export async function subscribeToLocationPermissionChanges(
       name: 'geolocation',
     });
 
-    const onPermissionChange = createLocationPermissionHandler(
-      permissionStatus,
-      setUserLocation,
-    );
+    if (signal.aborted === false) {
+      const onPermissionChange = createLocationPermissionHandler(
+        permissionStatus,
+        setUserLocation,
+        signal,
+      );
 
-    // Aborting the effect's controller removes this listener.
-    permissionStatus.addEventListener('change', onPermissionChange, { signal });
-    onPermissionChange();
+      permissionStatus.addEventListener('change', onPermissionChange, {
+        signal,
+      });
+      onPermissionChange();
+    }
   } catch (error: unknown) {
-    setUserLocation({
-      userLocationStatus: 'error',
-      coordinate: null,
-      error,
-    });
+    if (signal.aborted === false) {
+      setUserLocation(locationState.error(error));
+    }
   }
 }
 
 export function useUserLocation(): UserLocationState {
-  const [userLocation, setUserLocation] =
-    useState<UserLocationState>(loadingState);
+  const [userLocation, setUserLocation] = useState<UserLocationState>(
+    locationState.loading,
+  );
 
   useEffect(() => {
     const permissionSubscriptionController = new AbortController();
