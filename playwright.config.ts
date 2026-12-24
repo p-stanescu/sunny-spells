@@ -30,18 +30,18 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'Pixel 7',
+      name: 'Behavioural tests - Pixel 7',
       testMatch: '**/e2e-tests/behavioural/**/*.spec.ts',
       use: devices['Pixel 7'],
     },
     ...layoutDevices.map((name) => ({
-      name: `layout - ${name}`,
+      name: `Layout tests - ${name}`,
       testMatch: '**/e2e-tests/layout/**/*.spec.ts',
       use: devices[name],
     })),
   ],
   webServer: {
-    command: 'pnpm dev:app --host localhost --bypass-lock',
+    command: 'pnpm dev:app --host localhost',
     url: APPLICATION_URL,
   },
 });
