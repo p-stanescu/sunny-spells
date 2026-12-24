@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { r2SignedUrlResponse } from '../../r2-signed-url/tests/r2SignedUrlFixture.ts';
 import { getWeatherDataCache } from '../getWeatherDataCache.ts';
 import { weatherData } from './weatherDataCacheFixture.ts';
 
@@ -9,13 +10,6 @@ vi.mock('axios', () => ({
     get: vi.fn(),
   },
 }));
-
-const R2_SIGNED_URL_RESPONSE = {
-  data: {
-    url: '/sunny-spells/weather-cache',
-    expiresAt: new Date(Date.now() + 60_000).toISOString(),
-  },
-};
 
 describe('getWeatherDataCache', () => {
   beforeEach(() => {
@@ -30,7 +24,7 @@ describe('getWeatherDataCache', () => {
   describe('success cases', () => {
     it('returns one validated weather-data snapshot', async () => {
       vi.mocked(axios.get)
-        .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
+        .mockResolvedValueOnce({ data: r2SignedUrlResponse })
         .mockResolvedValueOnce({ data: weatherData });
 
       const result = await getWeatherDataCache();
@@ -42,17 +36,14 @@ describe('getWeatherDataCache', () => {
         '/sunny-spells/r2-signed-url',
         { params: { asset: 'weather-data-cache' } },
       );
-      expect(axios.get).toHaveBeenNthCalledWith(
-        2,
-        '/sunny-spells/weather-cache',
-      );
+      expect(axios.get).toHaveBeenNthCalledWith(2, r2SignedUrlResponse.url);
     });
   });
 
   describe('failure cases', () => {
     it('rejects an invalid temperature', async () => {
       vi.mocked(axios.get)
-        .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
+        .mockResolvedValueOnce({ data: r2SignedUrlResponse })
         .mockResolvedValueOnce({
           data: {
             ...weatherData,
@@ -83,7 +74,7 @@ describe('getWeatherDataCache', () => {
 
     it('rejects a response missing required top-level fields', async () => {
       vi.mocked(axios.get)
-        .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
+        .mockResolvedValueOnce({ data: r2SignedUrlResponse })
         .mockResolvedValueOnce({
           data: {
             nationalParks: weatherData.nationalParks,
@@ -102,7 +93,7 @@ describe('getWeatherDataCache', () => {
       delete incompleteNationalParks.northYorkMoors;
 
       vi.mocked(axios.get)
-        .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
+        .mockResolvedValueOnce({ data: r2SignedUrlResponse })
         .mockResolvedValueOnce({
           data: {
             ...weatherData,
@@ -123,11 +114,11 @@ describe('getWeatherDataCache', () => {
       await expect(getWeatherDataCache()).rejects.toBe(requestError);
     });
 
-    it('rejects when the weather-cache request fails', async () => {
+    it('rejects when the R2 download fails', async () => {
       const requestError = new Error('Request failed with status code 503');
 
       vi.mocked(axios.get)
-        .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
+        .mockResolvedValueOnce({ data: r2SignedUrlResponse })
         .mockRejectedValueOnce(requestError);
 
       await expect(getWeatherDataCache()).rejects.toBe(requestError);

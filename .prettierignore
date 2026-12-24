@@ -14,9 +14,6 @@
 /pnpm-lock.yaml
 /src/front-end/routeTree.gen.ts
 
-# Generated local weather data
-/src/back-end/api-server/localDevServer/localWeatherDataCache/weatherDataCache.json
-
 # Static boundary data is intentionally minified
 /src/front-end/features/map/national-park-boundary/nationalParkBoundaries.json
 

@@ -3,7 +3,7 @@ set -eu
 
 . ./.env.development
 
-tsx src/back-end/api-server/localDevServer/seedLocalWeatherData.ts
+tsx src/back-end/api-server/localWeatherDataCache/seedLocalWeatherData.ts
 
 exec wrangler dev --local --config wrangler.local.jsonc --env-file .env.development \
   --port "$BACKEND_PORT" \

@@ -5,6 +5,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { r2SignedUrlResponse } from '../../r2-signed-url/tests/r2SignedUrlFixture.ts';
 import { useWeatherDataCache } from '../useWeatherDataCache.ts';
 import { weatherData } from './weatherDataCacheFixture.ts';
 
@@ -13,13 +14,6 @@ vi.mock('axios', () => ({
     get: vi.fn(),
   },
 }));
-
-const R2_SIGNED_URL_RESPONSE = {
-  data: {
-    url: '/sunny-spells/weather-cache',
-    expiresAt: new Date(Date.now() + 60_000).toISOString(),
-  },
-};
 
 describe('useWeatherDataCache', () => {
   let queryClient: QueryClient;
@@ -62,7 +56,7 @@ describe('useWeatherDataCache', () => {
 
   it('starts loading and shares one fetched snapshot between consumers', async () => {
     vi.mocked(axios.get)
-      .mockResolvedValueOnce(R2_SIGNED_URL_RESPONSE)
+      .mockResolvedValueOnce({ data: r2SignedUrlResponse })
       .mockResolvedValueOnce({ data: weatherData });
 
     const firstConsumer = renderHook(() => useWeatherDataCache(), {
