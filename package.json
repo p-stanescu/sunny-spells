@@ -50,6 +50,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
     "@eslint/js": "10.0.1",
+    "@fast-check/vitest": "0.6.2",
     "@playwright/test": "^1.66.1",
     "@tanstack/router-plugin": "^1.170.1",
     "@testing-library/jest-dom": "^8.0.0",
