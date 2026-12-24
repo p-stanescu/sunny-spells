@@ -26,7 +26,7 @@ describe('subscribeToLocationPermissionChanges', () => {
     vi.unstubAllGlobals();
   });
 
-  it('requests coordinates only once when the user accepts the prompt', async () => {
+  it('requests coordinates once per grant, including after a permission reset', async () => {
     const permission: PermissionStatus = Object.assign(new EventTarget(), {
       name: 'geolocation',
       state: 'prompt' as const,
@@ -45,6 +45,19 @@ describe('subscribeToLocationPermissionChanges', () => {
     simulateLocationPermissionChange(permission, 'granted');
 
     expect(mockGetCurrentPosition).toHaveBeenCalledOnce();
+
+    simulateLocationPermissionChange(permission, 'prompt');
+
+    expect(mockSetUserLocation).toHaveBeenLastCalledWith({
+      userLocationStatus: 'error',
+      coordinate: null,
+      error: 'location-permission-not-granted',
+    });
+    expect(mockGetCurrentPosition).toHaveBeenCalledOnce();
+
+    simulateLocationPermissionChange(permission, 'granted');
+
+    expect(mockGetCurrentPosition).toHaveBeenCalledTimes(2);
   });
 
   it('waits for the user to restore blocked access before requesting coordinates', async () => {

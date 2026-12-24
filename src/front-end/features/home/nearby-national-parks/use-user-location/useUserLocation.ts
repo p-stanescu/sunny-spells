@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { getUserCoordinates } from './getUserCoordinates.ts';
+import { getUserCoordinates, locationState } from './getUserCoordinates.ts';
 import type { UserLocationState } from './types/userLocationTypes.ts';
 
 const loadingState: UserLocationState = {
@@ -15,11 +15,7 @@ function handleLocationPermissionChange(
   setUserLocation: (state: UserLocationState) => void,
 ): void {
   if (currentPermissionState === 'denied') {
-    setUserLocation({
-      userLocationStatus: 'error',
-      coordinate: null,
-      error: 'location-permission-not-granted',
-    });
+    setUserLocation(locationState.error('location-permission-not-granted'));
   } else if (
     previousPermissionState === null ||
     previousPermissionState === 'denied'
@@ -32,23 +28,28 @@ function createLocationPermissionHandler(
   permissionStatus: PermissionStatus,
   setUserLocation: (state: UserLocationState) => void,
 ): () => void {
-  /*
-  Each handler remembers its own previous permission. Null identifies the
-  first run. Accepting a prompt must not repeat the coordinate request
-  that opened it.
-  */
+  // Accepting the initial prompt must not repeat the request that opened it.
   let previousPermissionState: PermissionState | null = null;
 
   const onPermissionChange = (): void => {
     const currentPermissionState = permissionStatus.state;
 
-    handleLocationPermissionChange(
-      currentPermissionState,
-      previousPermissionState,
-      setUserLocation,
-    );
+    if (
+      previousPermissionState === 'granted' &&
+      currentPermissionState === 'prompt'
+    ) {
+      setUserLocation(locationState.error('location-permission-not-granted'));
+      // Wait for a new grant without reopening the prompt.
+      previousPermissionState = null;
+    } else {
+      handleLocationPermissionChange(
+        currentPermissionState,
+        previousPermissionState,
+        setUserLocation,
+      );
 
-    previousPermissionState = currentPermissionState;
+      previousPermissionState = currentPermissionState;
+    }
   };
 
   return onPermissionChange;
