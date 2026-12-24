@@ -45,6 +45,42 @@ describe('useUserLocation', () => {
     expect(result.current.coordinate).toBeNull();
   });
 
+  it('retries on grant when the first request was denied while permission stayed at prompt', async () => {
+    const permission: PermissionStatus = Object.assign(new EventTarget(), {
+      name: 'geolocation',
+      state: 'prompt' as const,
+      onchange: null,
+    });
+
+    const getCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>(
+      (onSuccess) => onSuccess(testPosition),
+    );
+    getCurrentPosition.mockImplementationOnce((_, onError) =>
+      onError?.({
+        code: 1,
+        message: 'Permission denied',
+        PERMISSION_DENIED: 1,
+        POSITION_UNAVAILABLE: 2,
+        TIMEOUT: 3,
+      }),
+    );
+
+    vi.stubGlobal('navigator', {
+      permissions: { query: async () => permission },
+      geolocation: { getCurrentPosition },
+    });
+
+    const { result } = renderHook(useUserLocation);
+    await waitFor(() =>
+      expect(result.current.error).toBe('location-permission-not-granted'),
+    );
+    expect(getCurrentPosition).toHaveBeenCalledOnce();
+
+    act(() => simulateLocationPermissionChange(permission, 'granted'));
+
+    expect(result.current.userLocationStatus).toBe('success');
+  });
+
   it('stops listening on unmount and checks permission again on remount', async () => {
     const permission: PermissionStatus = Object.assign(new EventTarget(), {
       name: 'geolocation',

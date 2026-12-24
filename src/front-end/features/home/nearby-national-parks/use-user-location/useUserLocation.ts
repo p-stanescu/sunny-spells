@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import { getUserCoordinates, locationState } from './getUserCoordinates.ts';
 import type { UserLocationState } from './types/userLocationTypes.ts';
@@ -11,6 +11,7 @@ const loadingState: UserLocationState = {
 
 function createLocationPermissionHandler(
   permissionStatus: PermissionStatus,
+  getUserLocationState: () => UserLocationState,
   setUserLocation: (state: UserLocationState) => void,
 ): () => void {
   // Accepting the initial prompt continues the request that opened it.
@@ -20,10 +21,14 @@ function createLocationPermissionHandler(
     const permissionWasReset =
       permissionStatus.state === 'prompt' && hasRequestedCoordinates;
 
+    const shouldRetry =
+      permissionStatus.state === 'granted' &&
+      getUserLocationState().error === 'location-permission-not-granted';
+
     if (permissionStatus.state === 'denied' || permissionWasReset) {
       hasRequestedCoordinates = false;
       setUserLocation(locationState.error('location-permission-not-granted'));
-    } else if (hasRequestedCoordinates === false) {
+    } else if (hasRequestedCoordinates === false || shouldRetry) {
       hasRequestedCoordinates = true;
       getUserCoordinates(setUserLocation);
     }
@@ -31,6 +36,7 @@ function createLocationPermissionHandler(
 }
 
 export async function subscribeToLocationPermissionChanges(
+  getUserLocationState: () => UserLocationState,
   setUserLocation: (state: UserLocationState) => void,
   signal: AbortSignal,
 ): Promise<void> {
@@ -41,6 +47,7 @@ export async function subscribeToLocationPermissionChanges(
 
     const onPermissionChange = createLocationPermissionHandler(
       permissionStatus,
+      getUserLocationState,
       setUserLocation,
     );
 
@@ -60,10 +67,13 @@ export function useUserLocation(): UserLocationState {
   const [userLocation, setUserLocation] =
     useState<UserLocationState>(loadingState);
 
+  const getUserLocationState = useEffectEvent(() => userLocation);
+
   useEffect(() => {
     const permissionSubscriptionController = new AbortController();
 
     void subscribeToLocationPermissionChanges(
+      getUserLocationState,
       setUserLocation,
       permissionSubscriptionController.signal,
     );

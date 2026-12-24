@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { locationState } from '../getUserCoordinates.ts';
 import type { UserLocationState } from '../types/userLocationTypes.ts';
 import { subscribeToLocationPermissionChanges } from '../useUserLocation.ts';
 import { simulateLocationPermissionChange } from './simulateLocationPermissionChange.ts';
@@ -35,6 +36,7 @@ describe('subscribeToLocationPermissionChanges', () => {
     mockPermissionsQuery.mockResolvedValue(permission);
 
     await subscribeToLocationPermissionChanges(
+      () => locationState.loading,
       mockSetUserLocation,
       controller.signal,
     );
@@ -69,6 +71,7 @@ describe('subscribeToLocationPermissionChanges', () => {
     mockPermissionsQuery.mockResolvedValue(permission);
 
     await subscribeToLocationPermissionChanges(
+      () => locationState.loading,
       mockSetUserLocation,
       controller.signal,
     );
@@ -90,6 +93,7 @@ describe('subscribeToLocationPermissionChanges', () => {
     mockPermissionsQuery.mockRejectedValue(error);
 
     await subscribeToLocationPermissionChanges(
+      () => locationState.loading,
       mockSetUserLocation,
       controller.signal,
     );
