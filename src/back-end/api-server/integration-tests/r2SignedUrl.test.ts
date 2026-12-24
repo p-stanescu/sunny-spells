@@ -202,6 +202,24 @@ describe('API responses', () => {
     });
   });
 
+  it.each(['POST', 'PUT', 'PATCH', 'DELETE'])(
+    'returns 405 for %s on the signed URL endpoint',
+    async (method) => {
+      const response = await server.request(
+        `${validEnvironment.API_BASE_PATH}/r2-signed-url?asset=weather-data-cache`,
+        { method },
+        validEnvironment,
+      );
+
+      expect(response.status).toBe(405);
+      expect(response.headers.get('Allow')).toBe('GET, HEAD, OPTIONS');
+      expect(await response.json()).toStrictEqual({
+        ok: false,
+        error: 'Method not allowed',
+      });
+    },
+  );
+
   it('protects CORS preflight responses', async () => {
     const response = await server.request(
       `${process.env.API_BASE_PATH}/r2-signed-url`,

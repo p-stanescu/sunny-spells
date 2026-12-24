@@ -10,7 +10,9 @@ export const sunnySpellsRouter = new Hono<{
   Bindings: ApiServerEnvironment;
 }>();
 
-sunnySpellsRouter.get('/r2-signed-url', async (context) => {
+const signedUrlPath = '/r2-signed-url';
+
+sunnySpellsRouter.get(signedUrlPath, async (context) => {
   const { req, env } = context;
 
   context.header('Cache-Control', 'no-store');
@@ -55,4 +57,10 @@ sunnySpellsRouter.get('/r2-signed-url', async (context) => {
   });
 
   return context.json(r2SignedUrlResult.value);
+});
+
+sunnySpellsRouter.all(signedUrlPath, (context) => {
+  context.header('Allow', 'GET, HEAD, OPTIONS');
+
+  return context.json({ ok: false, error: 'Method not allowed' }, 405);
 });
