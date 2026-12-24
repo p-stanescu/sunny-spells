@@ -14,7 +14,9 @@ test.describe('National park boundaries', () => {
     page,
   }) => {
     const map = geowright(page, { failureScreenshots: false });
+
     const parks = Object.values(nationalParks);
+
     const boundaryLayers = [
       'national-park-boundaries-fill',
       'national-park-boundaries-outline',

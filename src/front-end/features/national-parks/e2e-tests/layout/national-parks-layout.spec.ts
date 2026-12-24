@@ -9,13 +9,18 @@ test('The gallery header and park cards align in one or two columns', async ({
     level: 1,
     name: 'National Parks',
   });
+
   const search = page.getByRole('searchbox', { name: 'Search parks' });
+
   const cards = page.getByRole('article');
 
   await expect(search).toBeInViewport({ ratio: 1 });
   const title = (await heading.boundingBox())!;
+
   const field = (await search.boundingBox())!;
+
   const first = (await cards.first().boundingBox())!;
+
   const second = (await cards.nth(1).boundingBox())!;
 
   // The cards line up with the header in both layouts.

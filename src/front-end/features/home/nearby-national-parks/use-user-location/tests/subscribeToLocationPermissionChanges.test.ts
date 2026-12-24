@@ -6,7 +6,9 @@ import { simulateLocationPermissionChange } from './simulateLocationPermissionCh
 
 describe('subscribeToLocationPermissionChanges', () => {
   const mockGetCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>();
+
   const mockPermissionsQuery = vi.fn<Permissions['query']>();
+
   const mockSetUserLocation = vi.fn<(state: UserLocationState) => void>();
   let controller: AbortController;
 

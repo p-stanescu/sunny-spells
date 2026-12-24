@@ -56,6 +56,13 @@ export default [
       'max-depth': ['warn', 4],
       complexity: ['error', { max: 10 }],
       'sonarjs/cognitive-complexity': ['warn', 20],
+
+      'padding-line-between-statements': [
+        'warn',
+        { blankLine: 'always', prev: 'const', next: 'const' },
+        { blankLine: 'always', prev: 'let', next: 'let' },
+        { blankLine: 'always', prev: 'var', next: 'var' },
+      ],
     },
   },
 
@@ -63,14 +70,14 @@ export default [
   // Tests and test helpers can still import each other and production code.
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['**/tests/**', '**/e2e-tests/**', '**/*.{test,spec}.{ts,tsx}'],
+    ignores: ['**/tests/**', '**/*-tests/**', '**/*.{test,spec}.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             {
-              group: ['**/tests/**', '**/e2e-tests/**'],
+              group: ['**/tests/**', '**/*-tests/**'],
               message:
                 'Production code must not import test fixtures or helpers.',
             },

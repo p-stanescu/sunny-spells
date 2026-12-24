@@ -4,6 +4,7 @@ export function formatCoordinatesForQueryParameters(
   coordinates: ReadonlyArray<GeographicCoordinate>,
 ): { latitude: string; longitude: string } {
   const latitudes = coordinates.map(({ lat }) => lat);
+
   const longitudes = coordinates.map(({ lon }) => lon);
 
   return {

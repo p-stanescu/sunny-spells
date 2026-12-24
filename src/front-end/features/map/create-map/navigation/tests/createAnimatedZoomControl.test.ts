@@ -4,6 +4,7 @@ import { createAnimatedZoomControl } from '../createAnimatedZoomControl.ts';
 
 describe('createAnimatedZoomControl', () => {
   const unsubscribe = vi.fn();
+
   const map = Object.assign(vi.mockObject(Map.prototype), {
     _store: { subscribe: () => unsubscribe },
   });

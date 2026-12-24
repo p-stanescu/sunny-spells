@@ -26,7 +26,7 @@ export default defineConfig({
         'src/**/*.css.ts',
         // Measure application code, excluding tests and their fixtures/helpers.
         'src/**/tests/**',
-        'src/**/e2e-tests/**',
+        'src/**/*-tests/**',
         'src/front-end/main.tsx',
         'src/front-end/router.tsx',
         'src/front-end/routeTree.gen.ts',

@@ -12,6 +12,7 @@ describe('validate', () => {
 
   it('returns the field path and English error for invalid data', () => {
     const schema = z.object({ name: z.string() });
+
     const result = validate(schema, { name: 123 });
 
     expect(result).toEqual({

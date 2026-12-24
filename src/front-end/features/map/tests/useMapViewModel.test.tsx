@@ -23,6 +23,7 @@ describe('useMapViewModel', () => {
   );
 
   const container = document.createElement('div');
+
   const map = vi.mockObject(Map.prototype);
 
   const mapLoadSubscription = {

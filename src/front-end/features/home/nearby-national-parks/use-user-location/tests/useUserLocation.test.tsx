@@ -51,6 +51,7 @@ describe('useUserLocation', () => {
       state: 'denied' as const,
       onchange: null,
     });
+
     const getCurrentPosition = vi.fn((onSuccess: PositionCallback) =>
       onSuccess(testPosition),
     );

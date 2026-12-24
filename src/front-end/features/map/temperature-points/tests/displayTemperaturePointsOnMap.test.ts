@@ -7,6 +7,7 @@ import { temperatures } from './fixtures/temperaturePoints.ts';
 import { createWeatherData } from './fixtures/weatherData.ts';
 
 const weather = createWeatherData(15).nationalParks;
+
 const parkLabelLayer = { id: 'national-park-boundaries-label' };
 
 describe('displayTemperaturePointsOnMap', () => {
@@ -42,9 +43,12 @@ describe('displayTemperaturePointsOnMap', () => {
 
     it('places each rounded temperature at the correct map location', async () => {
       const { map } = createTemperatureMap();
+
       const { northYorkMoors, cairngorms } =
         createWeatherDataTestData().nationalParks;
+
       const [fylingdales, whitby] = northYorkMoors.points;
+
       const grantown = cairngorms.points[2];
 
       fylingdales.weather.temperature.value = 14.6;
@@ -87,6 +91,7 @@ describe('displayTemperaturePointsOnMap', () => {
       const setData = vi
         .fn<GeoJSONSource['setData']>()
         .mockResolvedValue(undefined);
+
       const { map } = createTemperatureMap({ setData });
 
       await displayTemperaturePointsOnMap(map, weather);
@@ -106,7 +111,9 @@ describe('displayTemperaturePointsOnMap', () => {
   describe('failure test cases', () => {
     it('logs the error without recreating the source or layers when setData throws', async () => {
       const error = new Error('Source update failed');
+
       const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
       const { map } = createTemperatureMap({
         setData: (): never => {
           throw error;

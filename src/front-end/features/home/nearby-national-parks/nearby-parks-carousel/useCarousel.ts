@@ -5,6 +5,7 @@ import type { UseCarouselReturn } from './types/useCarouselTypes.ts';
 
 export function useCarousel(): UseCarouselReturn {
   const slidesContainerRef = useRef<HTMLDivElement>(null);
+
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
   return {

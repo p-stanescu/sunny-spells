@@ -6,6 +6,7 @@ import { testPosition } from './testPosition.ts';
 
 describe('getUserCoordinates', () => {
   const getCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>();
+
   const setUserLocation = vi.fn<(state: UserLocationState) => void>();
 
   beforeEach(() => {

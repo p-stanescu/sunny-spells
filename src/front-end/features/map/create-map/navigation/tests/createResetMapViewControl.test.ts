@@ -12,8 +12,10 @@ describe('createResetMapViewControl', () => {
     ],
     padding: 32,
   };
+
   const animationSpeed = 1.2;
   let map: Map;
+
   let control: IControl;
 
   beforeEach(() => {
@@ -23,6 +25,7 @@ describe('createResetMapViewControl', () => {
 
   it('renders an accessible outward-arrow button that restores the default view', () => {
     const container = control.onAdd(map);
+
     const resetButton = container.querySelector('button');
 
     expect(container.className).toBe('maplibregl-ctrl maplibregl-ctrl-group');

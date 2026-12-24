@@ -11,8 +11,11 @@ vi.mock('../displayTemperaturePointsOnMap.ts');
 
 describe('useDisplayTemperaturePoints', () => {
   const mockWeatherCache = vi.mocked(useWeatherDataCache, { partial: true });
+
   const { map } = createTemperatureMap();
+
   const weatherData = createWeatherData(15);
+
   const newWeatherData = createWeatherData(20);
 
   beforeEach(() => {

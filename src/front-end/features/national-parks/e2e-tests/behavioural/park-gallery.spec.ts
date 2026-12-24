@@ -27,8 +27,11 @@ test.describe('National park gallery', () => {
       await expect(searchBox).toBeInViewport({ ratio: 1 });
 
       const { width, height } = page.viewportSize()!;
+
       const scrollUpDistance = height * 0.4;
+
       const scrollDownDistance = -scrollUpDistance;
+
       const touchSession = await page.context().newCDPSession(page);
 
       async function swipe(yDistance: number): Promise<void> {
@@ -55,6 +58,7 @@ test.describe('National park gallery', () => {
       page,
     }) => {
       const { searchBox, cards } = getGallery(page);
+
       const parkName = nationalParks.lakeDistrict.name;
 
       await searchBox.tap();
@@ -71,6 +75,7 @@ test.describe('National park gallery', () => {
   test.describe('failure test cases', () => {
     test('shows a message when no parks match', async ({ page }) => {
       const { searchBox, cards, message } = getGallery(page);
+
       const initialBounds = await searchBox.boundingBox();
 
       await searchBox.fill('Atlantis National Park');

@@ -5,7 +5,9 @@ import { zoomToPark } from '../test-helpers/zoomToPark.ts';
 
 test.describe('Temperatures', () => {
   const weatherData = createMapWeatherData();
+
   const { cairngorms, northYorkMoors, dartmoor } = weatherData.nationalParks;
+
   const [overviewPoint, additionalPoint] = northYorkMoors.points;
 
   test.beforeEach(async ({ page }) => {
@@ -47,8 +49,11 @@ test.describe('Temperatures', () => {
       await page.goto('/map');
 
       const map = geowright(page, { failureScreenshots: false });
+
       const expectedOverviewTemperature = `${Math.round(overviewPoint.weather.temperature.value)}°C`;
+
       const expectedAdditionalTemperature = `${Math.round(additionalPoint.weather.temperature.value)}°C`;
+
       const additionalTemperatureMarker = {
         source: 'weather-points',
         where: {

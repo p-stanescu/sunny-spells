@@ -5,7 +5,9 @@ import { useCarousel } from '../useCarousel.ts';
 
 function renderCarousel(slideCount: number) {
   const { result } = renderHook(useCarousel);
+
   const { carouselTrackRef, handleSlideScroll } = result.current;
+
   const offsets = [32, 564, 1096].slice(0, slideCount);
 
   render(

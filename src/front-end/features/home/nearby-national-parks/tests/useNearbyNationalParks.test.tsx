@@ -12,8 +12,11 @@ vi.mock('../use-user-location/useUserLocation.ts');
 
 describe('useNearbyNationalParks', () => {
   const mockWeatherCache = vi.mocked(useWeatherDataCache, { partial: true });
+
   const mockLocation = vi.mocked(useUserLocation);
+
   const { newForest } = weatherData.nationalParks;
+
   const [point] = newForest.points;
 
   const userLocation: UserLocationState = {
@@ -21,6 +24,7 @@ describe('useNearbyNationalParks', () => {
     coordinate: point.coordinate,
     error: null,
   };
+
   const pendingLocation: UserLocationState = {
     userLocationStatus: 'loading',
     coordinate: null,
@@ -32,7 +36,9 @@ describe('useNearbyNationalParks', () => {
     isPending: false,
     isError: false,
   } as const;
+
   const pendingWeatherData = { isPending: true, isError: false } as const;
+
   const failedWeatherData = { isPending: false, isError: true } as const;
 
   beforeEach(() => {
@@ -68,8 +74,11 @@ describe('useNearbyNationalParks', () => {
 
     it('returns the updated temperature when the weather cache refreshes', () => {
       const { result, rerender } = renderHook(useNearbyNationalParks);
+
       const refreshed = structuredClone(weatherData);
+
       const [refreshedPoint] = refreshed.nationalParks.newForest.points;
+
       const newTemperature = point.weather.temperature.value + 5;
       refreshedPoint.weather.temperature.value = newTemperature;
 

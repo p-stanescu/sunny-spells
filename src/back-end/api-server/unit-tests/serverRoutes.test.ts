@@ -8,6 +8,7 @@ describe('local development routes', () => {
     const testEnvironment: Pick<ApiServerEnvironment, 'FRONTEND_ORIGIN'> = {
       FRONTEND_ORIGIN: 'https://sunny-spells.pages.dev',
     };
+
     const response = await server.request(
       `${process.env.API_BASE_PATH}/weather-cache`,
       undefined,

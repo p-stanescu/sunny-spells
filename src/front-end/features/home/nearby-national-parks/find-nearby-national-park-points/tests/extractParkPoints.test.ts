@@ -12,8 +12,11 @@ describe('extractParkPoints', () => {
 
   it('returns a flat list of park and point pairs, keeping shared point IDs distinct', () => {
     const { broads, southDowns } = weatherData.nationalParks;
+
     const broadsPoint = { ...broads.points[0], id: 'shared-point' };
+
     const southDownsPoint = { ...southDowns.points[0], id: 'shared-point' };
+
     const secondSouthDownsPoint = southDowns.points[1];
 
     const parks = {

@@ -20,8 +20,11 @@ async function swipe(
   if (!bounds) throw new Error('The carousel slide is not visible');
 
   const { x, y, width, height } = bounds;
+
   const left = direction === 'left';
+
   const page = slide.page();
+
   const session = await page.context().newCDPSession(page);
 
   try {
@@ -39,7 +42,9 @@ async function swipe(
 
 test.describe('Nearby parks carousel', () => {
   let firstSlide: Locator;
+
   let secondSlide: Locator;
+
   let lastSlide: Locator;
 
   test.use({

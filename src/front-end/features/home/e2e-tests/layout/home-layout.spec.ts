@@ -15,13 +15,17 @@ test.describe('Home page layout', () => {
 
   test('Banner positioning', async ({ page }) => {
     const banner = page.getByRole('img', { name: /^Two hikers/ });
+
     const heading = page.getByRole('heading', {
       name: 'National parks near you',
     });
 
     const { width, height } = page.viewportSize()!;
+
     const isNarrowPortrait = width < height && width < 768;
+
     const bannerBox = (await banner.boundingBox())!;
+
     const headingBox = (await heading.boundingBox())!;
 
     if (isNarrowPortrait) {
@@ -48,15 +52,20 @@ test.describe('Home page layout', () => {
     const carousel = page.getByRole('region', {
       name: 'Nearby national park locations',
     });
+
     const cards = carousel.getByRole('article');
+
     const { width, height } = page.viewportSize()!;
+
     const isWideLandscape = width >= 960 && width > height;
 
     await expect(cards).toHaveCount(3);
 
     if (isWideLandscape) {
       const first = (await cards.first().boundingBox())!;
+
       const second = (await cards.nth(1).boundingBox())!;
+
       const third = (await cards.last().boundingBox())!;
 
       await test.step('The top edges of all three cards align', () => {
@@ -88,11 +97,17 @@ test.describe('Home page layout', () => {
     await expect(navbar).toBeInViewport({ ratio: 1 });
 
     const viewport = page.viewportSize()!;
+
     const box = (await navbar.boundingBox())!;
+
     const leftGap = box.x;
+
     const topGap = box.y;
+
     const rightGap = viewport.width - (leftGap + box.width);
+
     const bottomGap = viewport.height - (topGap + box.height);
+
     const maxEdgeGap = 16;
 
     if (viewport.width > viewport.height) {

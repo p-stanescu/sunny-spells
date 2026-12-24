@@ -5,8 +5,10 @@ export function getActiveSlideIndex(
   if (slides.length < 2) return 0;
 
   const { scrollLeft } = carouselSlidesTrack;
+
   const trackPosition = slides[0].offsetLeft + scrollLeft;
   let closestDistance = Math.abs(scrollLeft);
+
   let activeSlideIndex = 0;
 
   for (let index = 1; index < slides.length; index++) {

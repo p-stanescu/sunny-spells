@@ -8,6 +8,7 @@ import { NearbyParksCarousel } from '../NearbyParksCarousel.tsx';
 import * as styles from '../nearbyParksCarousel.css.ts';
 
 const { lakeDistrict } = weatherData.nationalParks;
+
 const locations = lakeDistrict.points.map((point, index) => ({
   park: lakeDistrict,
   point,
@@ -19,7 +20,9 @@ function renderCarousel(count = 3) {
   const carousel = screen.getByRole('region', {
     name: 'Nearby national park locations',
   });
+
   const track = carousel.getElementsByClassName(styles.track)[0];
+
   const slides = within(carousel).queryAllByRole('article');
 
   // JSDOM has no layout. Model 500px slides separated by a 32px gap.
@@ -47,6 +50,7 @@ describe('NearbyParksCarousel', () => {
 
   it('scrolls to the chosen location and waits for scrolling to update the dot', async () => {
     const user = userEvent.setup();
+
     const { slides, track } = renderCarousel();
     slides[2].scrollIntoView = vi.fn();
     const third = screen.getByRole('button', { name: 'Show slide 3' });

@@ -9,10 +9,15 @@ test('The map fills the screen and its controls stay clear of the navbar', async
   await page.goto('/map');
 
   const viewport = page.viewportSize()!;
+
   const map = page.getByLabel('Interactive map of UK national parks');
+
   const canvas = map.locator('canvas');
+
   const navbar = page.getByRole('navigation', { name: 'Primary navigation' });
+
   const controls = map.locator('.maplibregl-ctrl-bottom-left');
+
   const attribution = map.locator('.maplibregl-ctrl-attrib');
 
   await expect(canvas).toBeVisible();
@@ -30,6 +35,7 @@ test('The map fills the screen and its controls stay clear of the navbar', async
   await expect(controls).toBeInViewport({ ratio: 1 });
 
   const buttons = (await controls.boundingBox())!;
+
   const navigation = (await navbar.boundingBox())!;
   if (viewport.width > viewport.height) {
     expect(buttons.x + buttons.width).toBeLessThanOrEqual(navigation.x);
