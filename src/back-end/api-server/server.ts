@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { methodNotAllowed } from 'hono/method-not-allowed';
 import { secureHeaders } from 'hono/secure-headers';
 
 import { logger } from '../../shared-utils/logger/createLogger.ts';
@@ -20,6 +21,14 @@ server.use(
   cors({
     origin: (_origin, context) => context.env.FRONTEND_ORIGIN,
     allowMethods: ['GET'],
+  }),
+  methodNotAllowed({
+    app: server,
+    onMethodNotAllowed: (context, methods) =>
+      context.json({ ok: false, error: 'Method not allowed' }, 405, {
+        // CORS handles OPTIONS before the request reaches the router.
+        Allow: [...methods, 'OPTIONS'].join(', '),
+      }),
   }),
 );
 
