@@ -40,7 +40,6 @@
   // ESLint
   "eslint.validate": ["typescript"],
 
-  // Format using Prettier
   "eslint.format.enable": false,
 
   // File handling settings
@@ -52,7 +51,6 @@
   "problems.decorations.enabled": true,
   "problems.showCurrentInStatus": true,
 
-  // Package manager enforcement - pnpm only
   "npm.packageManager": "pnpm",
 
   // Typescript rules

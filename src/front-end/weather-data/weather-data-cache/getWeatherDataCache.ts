@@ -23,8 +23,7 @@ export async function getWeatherDataCache(): Promise<GeoLocationWeatherData> {
   if (validationResult.ok === false) {
     /*
     TanStack Query needs a rejected promise to mark this request as failed.
-    Returning an error object would count as successful data. The consuming
-    feature hook maps the query's error state to its user-facing error type.
+    Returning an error object would count as successful data.
     */
     throw validationResult.error;
   }

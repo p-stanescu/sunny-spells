@@ -13,7 +13,6 @@ import type { GenerateR2SignedUrlEnvironment } from './types/r2StorageTypes.ts';
  S3-compatible API.
 
  Signing is performed locally with the supplied read-only R2 credentials.
- @param args - The R2 object location, signing credentials and URL lifetime.
  @returns A result containing the R2 signed URL and the expiry time.
  */
 export async function generateR2SignedUrl({

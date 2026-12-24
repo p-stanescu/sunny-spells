@@ -55,9 +55,6 @@ export async function createWeatherDataCache({
 
     return success(weatherData);
   } catch (error: unknown) {
-    // Expected operation failures are logged where they are identified, then
-    // returned and propagated as Results. This catch logs only unexpected
-    // errors thrown by the orchestration itself.
     logger.error('Unexpected error in createWeatherDataCache', { error });
 
     return failure(error);

@@ -31,10 +31,6 @@ export type GeographicCoordinate = Readonly<{
 /**
  * A named geographic point.
  *
- * A GeoLocationPoint is built from a name, identifier, coordinate,
- * feature type and directional zone. It represents a geographic
- * feature at a specific point location.
- *
  * Multiple points are associated with a larger designated area such
  * as a National Park.
  */

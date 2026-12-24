@@ -4,7 +4,6 @@ import type { MapInstance, MapLabelStyle } from './types/mapLabelTypes.ts';
  * Configures one existing map-label layer with its text, icon, placement, and
  * zoom rules.
  *
- * @param map - The same map instance constructed by the lifecycle adapter.
  * @param layerId - The identifier of the existing map layer to configure.
  * @param labelStyle - The label presentation rules to apply to the layer.
  * @returns `void`; the matching layer is updated or left unchanged.

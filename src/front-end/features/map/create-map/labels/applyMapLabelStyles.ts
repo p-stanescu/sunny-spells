@@ -11,9 +11,6 @@ import type { MapInstance } from './types/mapLabelTypes.ts';
  * Label layers render text or icons for features such as towns, roads, and
  * points of interest. This function only configures layers that already exist;
  * it does not create map layers or provide their source data.
- *
- * @param map - The same map instance constructed by the lifecycle adapter.
- * @returns `void`; existing map layers are updated through the supplied port.
  */
 export function applyMapLabelStyles(map: MapInstance): void {
   const mapLayerStyles = Object.entries(MAP_LABEL_STYLES);

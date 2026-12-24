@@ -9,7 +9,6 @@ pnpm test
 pnpm build:cloudflare-workers
 pnpm build:app
 
-# Terraform asks for confirmation. Cancellation stops this script too.
 pnpm terraform:apply
 
 # Upload the existing build. If this fails, the backend remains deployed.

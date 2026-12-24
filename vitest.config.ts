@@ -6,9 +6,6 @@ const env = loadEnv('development', process.cwd(), '');
 
 export default defineConfig({
   plugins: [vanillaExtractPlugin()],
-  /*
-  Stores Vite/Vitest transform cache, so unchanged TypeScript files and imports do not need to be reprocessed on every test run.
-  */
   cacheDir: '.vite-cache',
 
   test: {
