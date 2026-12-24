@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getUserCoordinates } from '../getUserCoordinates.ts';
 import type { UserLocationState } from '../types/userLocationTypes.ts';
-import { getUserCoordinates } from '../useUserLocation.ts';
 import { testPosition } from './testPosition.ts';
 
 describe('getUserCoordinates', () => {

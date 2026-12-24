@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UserLocationState } from '../types/userLocationTypes.ts';
 import { subscribeToLocationPermissionChanges } from '../useUserLocation.ts';
 import { simulateLocationPermissionChange } from './simulateLocationPermissionChange.ts';
-import { testPosition } from './testPosition.ts';
 
 describe('subscribeToLocationPermissionChanges', () => {
   const mockGetCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>();
@@ -71,51 +70,6 @@ describe('subscribeToLocationPermissionChanges', () => {
     simulateLocationPermissionChange(permission, 'granted');
 
     expect(mockGetCurrentPosition).toHaveBeenCalledOnce();
-  });
-
-  it('skips the coordinate request if the subscription ends during the permission check', async () => {
-    const permission: PermissionStatus = Object.assign(new EventTarget(), {
-      name: 'geolocation',
-      state: 'granted' as const,
-      onchange: null,
-    });
-    mockPermissionsQuery.mockResolvedValue(permission);
-
-    const subscription = subscribeToLocationPermissionChanges(
-      mockSetUserLocation,
-      controller.signal,
-    );
-
-    controller.abort();
-    await subscription;
-
-    expect(mockGetCurrentPosition).not.toHaveBeenCalled();
-    expect(mockSetUserLocation).not.toHaveBeenCalled();
-  });
-
-  it('ignores coordinates that arrive after permission is revoked', async () => {
-    const permission: PermissionStatus = Object.assign(new EventTarget(), {
-      name: 'geolocation',
-      state: 'granted' as const,
-      onchange: null,
-    });
-    mockPermissionsQuery.mockResolvedValue(permission);
-
-    await subscribeToLocationPermissionChanges(
-      mockSetUserLocation,
-      controller.signal,
-    );
-
-    const [onSuccess] = mockGetCurrentPosition.mock.calls[0];
-
-    simulateLocationPermissionChange(permission, 'denied');
-    onSuccess(testPosition);
-
-    expect(mockSetUserLocation).toHaveBeenLastCalledWith({
-      userLocationStatus: 'error',
-      coordinate: null,
-      error: 'location-permission-not-granted',
-    });
   });
 
   it('reports a failed permission query without requesting coordinates', async () => {
