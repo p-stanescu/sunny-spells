@@ -9,7 +9,7 @@ export function AppLayout() {
     <>
       <SplashScreen />
 
-      <div id="app-layout" className={styles.appPageLayout}>
+      <div className={styles.appPageLayout}>
         <div id="app-page" className={styles.appPageContainer}>
           <Outlet />
         </div>

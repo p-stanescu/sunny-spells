@@ -11,11 +11,7 @@ const baseURL = `http://localhost:${env.FRONTEND_PORT}`;
 export default defineConfig({
   timeout: 60_000,
   outputDir: resolve('test-results/chaos'),
-  use: {
-    baseURL,
-    geolocation: { latitude: 53.35, longitude: -1.83 },
-    permissions: ['geolocation'],
-  },
+  use: { baseURL },
   webServer: [
     {
       command: 'pnpm dev:api',
