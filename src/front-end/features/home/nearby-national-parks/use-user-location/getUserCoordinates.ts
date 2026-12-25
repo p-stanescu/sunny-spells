@@ -1,24 +1,17 @@
-import type { UserLocationResult } from './types/userLocationTypes.ts';
+import type { GetUserCoordinatesResult } from './types/userCoordinatesTypes.ts';
 
-export const permissionDenied: UserLocationResult = {
-  status: 'error',
-  error: 'location-permission-denied',
-};
-
-export function getUserCoordinates(): Promise<UserLocationResult> {
+export function getUserCoordinates(): Promise<GetUserCoordinatesResult> {
   return new Promise((resolve) => {
-    const onPositionSuccessfullyReceived: PositionCallback = ({ coords }) => {
-      const coordinate = {
-        lat: coords.latitude,
-        lon: coords.longitude,
-      };
-
-      resolve({ status: 'success', coordinate });
+    const onPositionReceived: PositionCallback = ({ coords }) => {
+      resolve({
+        status: 'success',
+        coordinate: { lat: coords.latitude, lon: coords.longitude },
+      });
     };
 
     const onPositionError: PositionErrorCallback = (error) => {
       if (error.code === error.PERMISSION_DENIED) {
-        resolve(permissionDenied);
+        resolve({ status: 'error', error: 'location-permission-denied' });
       }
 
       if (
@@ -29,14 +22,13 @@ export function getUserCoordinates(): Promise<UserLocationResult> {
       }
     };
 
-    if (navigator.geolocation === undefined) {
-      resolve({ status: 'error', error: 'location-unavailable' });
-    } else {
-      navigator.geolocation.getCurrentPosition(
-        onPositionSuccessfullyReceived,
-        onPositionError,
-        { maximumAge: 60_000, timeout: 10_000 },
-      );
-    }
+    navigator.geolocation.getCurrentPosition(
+      onPositionReceived,
+      onPositionError,
+      {
+        maximumAge: 60_000,
+        timeout: 10_000,
+      },
+    );
   });
 }

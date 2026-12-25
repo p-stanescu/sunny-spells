@@ -1,68 +1,106 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { type Dispatch, useEffect, useReducer } from 'react';
 
 import { logger } from '../../../../../shared-utils/logger/createLogger.ts';
-import { getUserCoordinates, permissionDenied } from './getUserCoordinates.ts';
-import type { UserLocationState } from './types/userLocationTypes.ts';
+import { getUserCoordinates } from './getUserCoordinates.ts';
+import type { PermissionTransitions } from './types/locationPermissionTypes.ts';
+import type { CoordinateTransitions } from './types/userCoordinatesTypes.ts';
+import type {
+  UserLocationEvent,
+  UserLocationState,
+} from './types/userLocationTypes.ts';
 
-function subscribeToPermissionChanges(
-  onPermissionChange: (state: PermissionState) => void,
-): () => void {
-  const controller = new AbortController();
+const loadingUserLocation: UserLocationState = { status: 'loading' };
 
-  const handleSubscriptionChange = async (): Promise<void> => {
-    try {
-      const permissionStatus = await navigator.permissions.query({
-        name: 'geolocation',
-      });
+const permissionDenied: UserLocationState = {
+  status: 'error',
+  error: 'location-permission-denied',
+};
 
-      permissionStatus.addEventListener(
-        'change',
-        () => onPermissionChange(permissionStatus.state),
-        { signal: controller.signal },
-      );
-    } catch (error) {
-      // keep the initial location result if permission monitoring fails but log the warning
-      logger.warn('Unable to monitor location permission changes', { error });
-    }
-  };
+const permissionTransitions: PermissionTransitions = {
+  loading: {
+    granted: 'currentState',
+    denied: 'permissionDenied',
+    prompt: 'permissionDenied',
+  },
+  success: {
+    granted: 'currentState',
+    denied: 'permissionDenied',
+    prompt: 'permissionDenied',
+  },
+  error: {
+    granted: 'loadingUserLocation',
+    denied: 'currentState',
+    prompt: 'currentState',
+  },
+};
 
-  void handleSubscriptionChange();
+const coordinateTransitions: CoordinateTransitions = {
+  loading: { success: 'coordinatesResult', error: 'coordinatesResult' },
+  success: { success: 'currentState', error: 'coordinatesResult' },
+  error: { success: 'currentState', error: 'currentState' },
+};
 
-  return (): void => controller.abort();
+function getNextUserLocationState(
+  currentState: UserLocationState,
+  event: UserLocationEvent,
+): UserLocationState {
+  const { status } = currentState;
+
+  if (event.type === 'permissionChanged') {
+    const states = { currentState, loadingUserLocation, permissionDenied };
+
+    const stateKey = permissionTransitions[status][event.value];
+
+    return states[stateKey];
+  } else {
+    const states = { currentState, coordinatesResult: event.value };
+
+    const stateKey = coordinateTransitions[status][event.value.status];
+
+    return states[stateKey];
+  }
+}
+
+async function subscribeToPermissionChanges(
+  dispatch: Dispatch<UserLocationEvent>,
+  signal: AbortSignal,
+): Promise<void> {
+  try {
+    const permission = await navigator.permissions.query({
+      name: 'geolocation',
+    });
+
+    const onPermissionChange = (): void => {
+      dispatch({ type: 'permissionChanged', value: permission.state });
+    };
+
+    permission.addEventListener('change', onPermissionChange, { signal });
+  } catch (error) {
+    logger.warn('Unable to monitor location permission changes', { error });
+  }
 }
 
 export function useUserLocation(): UserLocationState {
-  const [userLocation, setUserLocation] = useState<UserLocationState>({
-    status: 'loading',
-  });
+  const [userLocation, dispatch] = useReducer(
+    getNextUserLocationState,
+    loadingUserLocation,
+  );
 
-  // Request the user's location when Home opens, prompting for permission if needed.
+  // Request coordinates when Home opens and when location access is restored.
   useEffect(() => {
-    void getUserCoordinates().then(setUserLocation);
-  }, []);
-
-  const onPermissionChange = useEffectEvent((state: PermissionState) => {
-    const shouldClearLocation = state === 'denied' || state === 'prompt';
-
-    const shouldRetryLocationRequest =
-      state === 'granted' && userLocation === permissionDenied;
-
-    if (shouldClearLocation === true) {
-      setUserLocation(permissionDenied);
+    if (userLocation.status === 'loading') {
+      void getUserCoordinates().then((coordinatesResult) => {
+        dispatch({ type: 'coordinatesResolved', value: coordinatesResult });
+      });
     }
+  }, [userLocation.status]);
 
-    if (shouldRetryLocationRequest === true) {
-      setUserLocation({ status: 'loading' });
-      void getUserCoordinates().then(setUserLocation);
-    }
-  });
-
-  // Listen for later permission changes so Home can update without a reload.
+  // Listen for later permission changes while Home is open.
   useEffect(() => {
-    const unsubscribeFromPermissionChanges =
-      subscribeToPermissionChanges(onPermissionChange);
+    const controller = new AbortController();
+    void subscribeToPermissionChanges(dispatch, controller.signal);
 
-    return (): void => unsubscribeFromPermissionChanges();
+    return (): void => controller.abort();
   }, []);
 
   return userLocation;

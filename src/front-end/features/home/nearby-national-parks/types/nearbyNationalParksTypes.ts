@@ -1,10 +1,8 @@
 import type { StatusCardProps } from '../../../../components/molecules/status-card/types/StatusCardProps.ts';
 import type { NearbyNationalParkPoint } from '../find-nearby-national-park-points/types/findNearbyNationalParkPointsTypes.ts';
+import type { UserLocationError } from '../use-user-location/types/userLocationTypes.ts';
 
-type NearbyNationalParksError =
-  | 'location-permission-denied'
-  | 'location-unavailable'
-  | 'nearby-parks-unavailable';
+type NearbyNationalParksError = UserLocationError | 'nearby-parks-unavailable';
 
 export type NearbyNationalParksStatusTypes = Record<
   NearbyNationalParksError | 'loading',

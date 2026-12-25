@@ -57,14 +57,5 @@ describe('getUserCoordinates', () => {
         });
       },
     );
-
-    it('reports an unavailable location when geolocation is missing', async () => {
-      vi.stubGlobal('navigator', {});
-
-      await expect(getUserCoordinates()).resolves.toEqual({
-        status: 'error',
-        error: 'location-unavailable',
-      });
-    });
   });
 });

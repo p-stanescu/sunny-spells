@@ -1,10 +1,14 @@
-import type { GeographicCoordinate } from '../../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
+import type { PermissionChangedEvent } from './locationPermissionTypes.ts';
+import type {
+  CoordinatesResolvedEvent,
+  GetUserCoordinatesResult,
+} from './userCoordinatesTypes.ts';
 
 export type UserLocationError =
   'location-permission-denied' | 'location-unavailable';
 
-export type UserLocationResult =
-  | { status: 'success'; coordinate: GeographicCoordinate }
-  | { status: 'error'; error: UserLocationError };
+export type UserLocationState =
+  { status: 'loading' } | GetUserCoordinatesResult;
 
-export type UserLocationState = { status: 'loading' } | UserLocationResult;
+export type UserLocationEvent =
+  PermissionChangedEvent | CoordinatesResolvedEvent;
