@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 
+import { logger } from '../../../../../shared-utils/logger/createLogger.ts';
 import { getUserCoordinates, permissionDenied } from './getUserCoordinates.ts';
 import type { UserLocationState } from './types/userLocationTypes.ts';
 
@@ -19,8 +20,9 @@ function subscribeToPermissionChanges(
         () => onPermissionChange(permissionStatus.state),
         { signal: controller.signal },
       );
-    } catch {
-      // Keep the initial location result if permission monitoring fails.
+    } catch (error) {
+      // keep the initial location result if permission monitoring fails but log the warning
+      logger.warn('Unable to monitor location permission changes', { error });
     }
   };
 
