@@ -1,13 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getUserCoordinates } from '../getUserCoordinates.ts';
-import type { UserLocationState } from '../types/userLocationTypes.ts';
 import { testPosition } from './testPosition.ts';
 
 describe('getUserCoordinates', () => {
   const getCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>();
-
-  const setUserLocation = vi.fn<(state: UserLocationState) => void>();
 
   beforeEach(() => {
     vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } });
@@ -19,42 +16,31 @@ describe('getUserCoordinates', () => {
   });
 
   describe('coordinate requests', () => {
-    it('allows a one-minute cached position and waits up to 15 seconds', () => {
-      getUserCoordinates(setUserLocation);
+    it('returns latitude and longitude from the browser position', async () => {
+      const result = getUserCoordinates();
 
-      expect(getCurrentPosition).toHaveBeenCalledOnce();
-      const [, , options] = getCurrentPosition.mock.calls[0];
-      expect(options).toMatchObject({ maximumAge: 60_000, timeout: 15_000 });
-      expect(setUserLocation).toHaveBeenCalledExactlyOnceWith({
-        userLocationStatus: 'loading',
-        coordinate: null,
-        error: null,
-      });
-    });
-
-    it('converts the browser position to latitude and longitude', () => {
-      getUserCoordinates(setUserLocation);
-      const [onSuccess] = getCurrentPosition.mock.calls[0];
+      const [onSuccess, , options] = getCurrentPosition.mock.calls[0];
 
       onSuccess(testPosition);
 
-      expect(setUserLocation).toHaveBeenLastCalledWith({
-        userLocationStatus: 'success',
+      expect(options).toMatchObject({ maximumAge: 60_000, timeout: 10_000 });
+      await expect(result).resolves.toEqual({
+        status: 'success',
         coordinate: { lat: 54.5, lon: -2.5 },
-        error: null,
       });
     });
   });
 
   describe('coordinate errors', () => {
     it.each([
-      { code: 1, expectedError: 'location-permission-not-granted' },
+      { code: 1, expectedError: 'location-permission-denied' },
       { code: 2, expectedError: 'location-unavailable' },
       { code: 3, expectedError: 'location-unavailable' },
     ])(
       'maps coordinate error $code to $expectedError',
-      ({ code, expectedError }) => {
-        getUserCoordinates(setUserLocation);
+      async ({ code, expectedError }) => {
+        const result = getUserCoordinates();
+
         const [, onError] = getCurrentPosition.mock.calls[0];
 
         onError?.({
@@ -65,12 +51,20 @@ describe('getUserCoordinates', () => {
           TIMEOUT: 3,
         });
 
-        expect(setUserLocation).toHaveBeenLastCalledWith({
-          userLocationStatus: 'error',
-          coordinate: null,
+        await expect(result).resolves.toEqual({
+          status: 'error',
           error: expectedError,
         });
       },
     );
+
+    it('reports an unavailable location when geolocation is missing', async () => {
+      vi.stubGlobal('navigator', {});
+
+      await expect(getUserCoordinates()).resolves.toEqual({
+        status: 'error',
+        error: 'location-unavailable',
+      });
+    });
   });
 });

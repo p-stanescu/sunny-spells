@@ -20,16 +20,11 @@ describe('useNearbyNationalParks', () => {
   const [point] = newForest.points;
 
   const userLocation: UserLocationState = {
-    userLocationStatus: 'success',
+    status: 'success',
     coordinate: point.coordinate,
-    error: null,
   };
 
-  const pendingLocation: UserLocationState = {
-    userLocationStatus: 'loading',
-    coordinate: null,
-    error: null,
-  };
+  const pendingLocation: UserLocationState = { status: 'loading' };
 
   const availableWeatherData = {
     data: weatherData,
@@ -47,11 +42,16 @@ describe('useNearbyNationalParks', () => {
   });
 
   describe('success test cases', () => {
+    const loading = {
+      status: 'loading',
+      statusCardProps: { statusType: 'loading' },
+    };
+
     it('waits for the user location before returning nearby parks', () => {
       mockLocation.mockReturnValue(pendingLocation);
       const { result, rerender } = renderHook(useNearbyNationalParks);
 
-      expect(result.current).toEqual({ status: 'loading' });
+      expect(result.current).toMatchObject(loading);
 
       mockLocation.mockReturnValue(userLocation);
       rerender();
@@ -69,7 +69,7 @@ describe('useNearbyNationalParks', () => {
 
       const { result } = renderHook(useNearbyNationalParks);
 
-      expect(result.current).toEqual({ status: 'loading' });
+      expect(result.current).toMatchObject(loading);
     });
 
     it('returns the updated temperature when the weather cache refreshes', () => {
@@ -113,23 +113,27 @@ describe('useNearbyNationalParks', () => {
   });
 
   describe('failure test cases', () => {
-    const unavailable = { status: 'error', error: 'nearby-parks-unavailable' };
+    const unavailable = {
+      status: 'error',
+      error: 'nearby-parks-unavailable',
+      statusCardProps: { statusType: 'error' },
+    };
 
-    it.each(['location-permission-not-granted', 'location-unavailable'])(
-      'prioritises %s over a weather failure',
-      (error) => {
-        mockLocation.mockReturnValue({
-          userLocationStatus: 'error',
-          coordinate: null,
-          error,
-        });
-        mockWeatherCache.mockReturnValue(failedWeatherData);
+    it.each([
+      ['location-permission-denied', 'Location access is off'],
+      ['location-unavailable', 'Location is unavailable'],
+    ] as const)('prioritises %s over a weather failure', (error, heading) => {
+      mockLocation.mockReturnValue({ status: 'error', error });
+      mockWeatherCache.mockReturnValue(failedWeatherData);
 
-        const { result } = renderHook(useNearbyNationalParks);
+      const { result } = renderHook(useNearbyNationalParks);
 
-        expect(result.current).toEqual({ status: 'error', error });
-      },
-    );
+      expect(result.current).toMatchObject({
+        status: 'error',
+        error,
+        statusCardProps: { heading },
+      });
+    });
 
     it('reports a weather failure while location is still loading', () => {
       mockWeatherCache.mockReturnValue(failedWeatherData);
@@ -137,20 +141,7 @@ describe('useNearbyNationalParks', () => {
 
       const { result } = renderHook(useNearbyNationalParks);
 
-      expect(result.current).toEqual(unavailable);
-    });
-
-    it('reports an unexpected location failure while weather is still loading', () => {
-      mockLocation.mockReturnValue({
-        userLocationStatus: 'error',
-        coordinate: null,
-        error: new Error('Permission query failed'),
-      });
-      mockWeatherCache.mockReturnValue(pendingWeatherData);
-
-      const { result } = renderHook(useNearbyNationalParks);
-
-      expect(result.current).toEqual(unavailable);
+      expect(result.current).toMatchObject(unavailable);
     });
 
     it('reports a failed weather refresh even when cached data is available', () => {
@@ -161,7 +152,7 @@ describe('useNearbyNationalParks', () => {
 
       const { result } = renderHook(useNearbyNationalParks);
 
-      expect(result.current).toEqual(unavailable);
+      expect(result.current).toMatchObject(unavailable);
     });
   });
 });

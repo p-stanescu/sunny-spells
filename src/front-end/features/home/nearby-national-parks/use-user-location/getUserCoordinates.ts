@@ -1,49 +1,42 @@
-import type { GeographicCoordinate } from '../../../../../back-end/application/geo-location-data/types/geoLocationDataTypes.ts';
-import type { UserLocationState } from './types/userLocationTypes.ts';
+import type { UserLocationResult } from './types/userLocationTypes.ts';
 
-export const locationState = {
-  loading: {
-    userLocationStatus: 'loading',
-    coordinate: null,
-    error: null,
-  } satisfies UserLocationState,
-
-  success(coordinate: GeographicCoordinate): UserLocationState {
-    return { userLocationStatus: 'success', coordinate, error: null };
-  },
-
-  error(error: unknown): UserLocationState {
-    return { userLocationStatus: 'error', coordinate: null, error };
-  },
+export const permissionDenied: UserLocationResult = {
+  status: 'error',
+  error: 'location-permission-denied',
 };
 
-export function getUserCoordinates(
-  setUserLocation: (state: UserLocationState) => void,
-): void {
-  const onPositionSuccessfullyReceived: PositionCallback = ({ coords }) => {
-    const coordinate = {
-      lat: coords.latitude,
-      lon: coords.longitude,
+export function getUserCoordinates(): Promise<UserLocationResult> {
+  return new Promise((resolve) => {
+    const onPositionSuccessfullyReceived: PositionCallback = ({ coords }) => {
+      const coordinate = {
+        lat: coords.latitude,
+        lon: coords.longitude,
+      };
+
+      resolve({ status: 'success', coordinate });
     };
 
-    setUserLocation(locationState.success(coordinate));
-  };
+    const onPositionError: PositionErrorCallback = (error) => {
+      if (error.code === error.PERMISSION_DENIED) {
+        resolve(permissionDenied);
+      }
 
-  const onPositionError: PositionErrorCallback = (error) => {
-    if (error.code === error.PERMISSION_DENIED) {
-      setUserLocation(locationState.error('location-permission-not-granted'));
-    } else if (
-      error.code === error.POSITION_UNAVAILABLE ||
-      error.code === error.TIMEOUT
-    ) {
-      setUserLocation(locationState.error('location-unavailable'));
+      if (
+        error.code === error.TIMEOUT ||
+        error.code === error.POSITION_UNAVAILABLE
+      ) {
+        resolve({ status: 'error', error: 'location-unavailable' });
+      }
+    };
+
+    if (navigator.geolocation === undefined) {
+      resolve({ status: 'error', error: 'location-unavailable' });
+    } else {
+      navigator.geolocation.getCurrentPosition(
+        onPositionSuccessfullyReceived,
+        onPositionError,
+        { maximumAge: 60_000, timeout: 10_000 },
+      );
     }
-  };
-
-  setUserLocation(locationState.loading);
-  navigator.geolocation.getCurrentPosition(
-    onPositionSuccessfullyReceived,
-    onPositionError,
-    { maximumAge: 60_000, timeout: 15_000 },
-  );
+  });
 }

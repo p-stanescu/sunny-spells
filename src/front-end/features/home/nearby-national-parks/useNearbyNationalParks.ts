@@ -1,7 +1,36 @@
 import { useWeatherDataCache } from '../../../weather-data/weather-data-cache/useWeatherDataCache.ts';
 import { findNearbyNationalParkPoints } from './find-nearby-national-park-points/findNearbyNationalParkPoints.ts';
-import type { NearbyNationalParksState } from './types/nearbyNationalParksTypes.ts';
+import type {
+  NearbyNationalParksState,
+  NearbyNationalParksStatusTypes,
+} from './types/nearbyNationalParksTypes.ts';
 import { useUserLocation } from './use-user-location/useUserLocation.ts';
+
+const nearbyParksStatus: NearbyNationalParksStatusTypes = {
+  loading: {
+    statusType: 'loading',
+    heading: 'Loading nearby parks',
+    description: 'Finding your location and the latest park conditions.',
+  },
+  'location-permission-denied': {
+    statusType: 'location-error',
+    heading: 'Location access is off',
+    description:
+      'Allow location access for this site in your browser settings to see nearby national parks.',
+  },
+  'location-unavailable': {
+    statusType: 'location-error',
+    heading: 'Location is unavailable',
+    description:
+      'Your device could not provide its current location. Please refresh the page to try again.',
+  },
+  'nearby-parks-unavailable': {
+    statusType: 'error',
+    heading: 'Nearby parks are unavailable',
+    description:
+      "We couldn't load the information needed to show nearby parks.",
+  },
+};
 
 export function useNearbyNationalParks(): NearbyNationalParksState {
   const {
@@ -10,36 +39,29 @@ export function useNearbyNationalParks(): NearbyNationalParksState {
     isPending: isWeatherPending,
   } = useWeatherDataCache();
 
-  const {
-    coordinate,
-    userLocationStatus,
-    error: userLocationError,
-  } = useUserLocation();
+  const userLocation = useUserLocation();
 
-  const hasLocationError =
-    userLocationError === 'location-permission-not-granted' ||
-    userLocationError === 'location-unavailable';
-
-  if (hasLocationError === true) {
-    return { status: 'error', error: userLocationError };
+  if (userLocation.status === 'error') {
+    return {
+      ...userLocation,
+      statusCardProps: nearbyParksStatus[userLocation.error],
+    };
   }
 
-  const hasNearbyParksError =
-    userLocationStatus === 'error' || isWeatherError === true;
-
-  if (hasNearbyParksError === true) {
-    return { status: 'error', error: 'nearby-parks-unavailable' };
+  if (isWeatherError === true) {
+    return {
+      status: 'error',
+      error: 'nearby-parks-unavailable',
+      statusCardProps: nearbyParksStatus['nearby-parks-unavailable'],
+    };
   }
 
-  const isLoading =
-    isWeatherPending === true || userLocationStatus === 'loading';
-
-  if (isLoading === true) {
-    return { status: 'loading' };
+  if (isWeatherPending === true || userLocation.status === 'loading') {
+    return { status: 'loading', statusCardProps: nearbyParksStatus.loading };
   }
 
   const nearbyNationalParkPoints = findNearbyNationalParkPoints({
-    userCoordinate: coordinate,
+    userCoordinate: userLocation.coordinate,
     weatherData,
   });
 

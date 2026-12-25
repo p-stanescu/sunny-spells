@@ -1,60 +1,62 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useUserLocation } from '../useUserLocation.ts';
 import { simulateLocationPermissionChange } from './simulateLocationPermissionChange.ts';
 import { testPosition } from './testPosition.ts';
 
 describe('useUserLocation', () => {
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
+  let permission: PermissionStatus;
 
-  it('starts loading, shows coordinates and clears them when access is revoked', async () => {
-    const permission: PermissionStatus = Object.assign(new EventTarget(), {
-      name: 'geolocation',
-      state: 'granted' as const,
-      onchange: null,
-    });
+  const query = vi.fn<Permissions['query']>();
 
-    vi.stubGlobal('navigator', {
-      permissions: { query: async () => permission },
-      geolocation: {
-        getCurrentPosition: (onSuccess: PositionCallback) =>
-          onSuccess(testPosition),
-      },
-    });
+  const getCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>(
+    (onSuccess) => onSuccess(testPosition),
+  );
 
-    const { result } = renderHook(useUserLocation);
-
-    expect(result.current).toEqual({
-      userLocationStatus: 'loading',
-      coordinate: null,
-      error: null,
-    });
-
-    await waitFor(() =>
-      expect(result.current.userLocationStatus).toBe('success'),
-    );
-    expect(result.current.coordinate).not.toBeNull();
-
-    act(() => simulateLocationPermissionChange(permission, 'denied'));
-
-    expect(result.current.userLocationStatus).toBe('error');
-    expect(result.current.coordinate).toBeNull();
-  });
-
-  it('retries on grant when the first request was denied while permission stayed at prompt', async () => {
-    const permission: PermissionStatus = Object.assign(new EventTarget(), {
+  beforeEach(() => {
+    permission = Object.assign(new EventTarget(), {
       name: 'geolocation',
       state: 'prompt' as const,
       onchange: null,
     });
+    query.mockResolvedValue(permission);
 
-    const getCurrentPosition = vi.fn<Geolocation['getCurrentPosition']>(
-      (onSuccess) => onSuccess(testPosition),
-    );
+    vi.stubGlobal('navigator', {
+      permissions: { query },
+      geolocation: { getCurrentPosition },
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it.each(['denied', 'prompt'] as const)(
+    'clears coordinates on %s and retries when access is restored',
+    async (state) => {
+      const { result } = renderHook(useUserLocation);
+      expect(result.current).toEqual({ status: 'loading' });
+      await waitFor(() => expect(result.current.status).toBe('success'));
+
+      act(() => simulateLocationPermissionChange(permission, 'granted'));
+      act(() => simulateLocationPermissionChange(permission, state));
+      expect(result.current).toEqual({
+        status: 'error',
+        error: 'location-permission-denied',
+      });
+      expect(getCurrentPosition).toHaveBeenCalledOnce();
+
+      act(() => simulateLocationPermissionChange(permission, 'granted'));
+      expect(result.current.status).toBe('loading');
+      await waitFor(() => expect(result.current.status).toBe('success'));
+      expect(getCurrentPosition).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('retries on grant after a denial that left permission at prompt', async () => {
     getCurrentPosition.mockImplementationOnce((_, onError) =>
       onError?.({
         code: 1,
@@ -65,50 +67,32 @@ describe('useUserLocation', () => {
       }),
     );
 
-    vi.stubGlobal('navigator', {
-      permissions: { query: async () => permission },
-      geolocation: { getCurrentPosition },
-    });
-
     const { result } = renderHook(useUserLocation);
-    await waitFor(() =>
-      expect(result.current.error).toBe('location-permission-not-granted'),
-    );
-    expect(getCurrentPosition).toHaveBeenCalledOnce();
+    await waitFor(() => expect(result.current.status).toBe('error'));
 
     act(() => simulateLocationPermissionChange(permission, 'granted'));
 
-    expect(result.current.userLocationStatus).toBe('success');
+    await waitFor(() => expect(result.current.status).toBe('success'));
   });
 
-  it('stops listening on unmount and checks permission again on remount', async () => {
-    const permission: PermissionStatus = Object.assign(new EventTarget(), {
-      name: 'geolocation',
-      state: 'denied' as const,
-      onchange: null,
-    });
+  it('keeps the location when permission monitoring fails', async () => {
+    query.mockRejectedValueOnce(new Error('Permission query failed'));
 
-    const getCurrentPosition = vi.fn((onSuccess: PositionCallback) =>
-      onSuccess(testPosition),
-    );
+    const { result } = renderHook(useUserLocation);
 
-    vi.stubGlobal('navigator', {
-      permissions: { query: async () => permission },
-      geolocation: { getCurrentPosition },
-    });
+    await waitFor(() => expect(result.current.status).toBe('success'));
+  });
 
+  it('stops listening on unmount and requests coordinates again on remount', async () => {
     const { result, unmount } = renderHook(useUserLocation);
-    await waitFor(() =>
-      expect(result.current.userLocationStatus).toBe('error'),
-    );
+    await waitFor(() => expect(result.current.status).toBe('success'));
 
+    act(() => simulateLocationPermissionChange(permission, 'denied'));
     unmount();
     simulateLocationPermissionChange(permission, 'granted');
-    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(getCurrentPosition).toHaveBeenCalledOnce();
 
     const { result: remounted } = renderHook(useUserLocation);
-    await waitFor(() =>
-      expect(remounted.current.userLocationStatus).toBe('success'),
-    );
+    await waitFor(() => expect(remounted.current.status).toBe('success'));
   });
 });
